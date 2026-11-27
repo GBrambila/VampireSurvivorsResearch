@@ -53,8 +53,8 @@ class PPOSettings:
             raise ValueError("Tamanhos, épocas e camadas do PPO devem ser inteiros positivos")
         if not 2 <= self.batch_size <= self.rollout_steps or self.rollout_steps % self.batch_size:
             raise ValueError("O minibatch deve dividir o rollout e conter ao menos duas transições")
-        if self.transitions % self.rollout_steps:
-            raise ValueError("O orçamento de transições deve ser múltiplo de rollout_steps")
+        if self.transitions < self.rollout_steps:
+            raise ValueError("O orçamento deve comportar ao menos um rollout")
         if type(self.policy_seed) is not int or not 0 <= self.policy_seed < 2**32:
             raise ValueError("Seed do PPO inválida")
         values = (self.learning_rate, self.gamma, self.gae_lambda, self.entropy_coefficient, self.wall_seconds)
@@ -63,12 +63,22 @@ class PPOSettings:
                 or self.entropy_coefficient < 0 or self.wall_seconds <= 0):
             raise ValueError("Taxa, desconto, entropia ou limite de tempo do PPO inválido")
 
+    @property
+    def scheduled_transitions(self) -> int:
+        return self.transitions // self.rollout_steps * self.rollout_steps
+
 
 @dataclass(frozen=True)
 class Experiment:
     environment: EpisodeSettings
     seeds: SeedPlan
     ppo: PPOSettings
+    evaluation_interval_seconds: float | None = None
+
+    def __post_init__(self) -> None:
+        interval = self.evaluation_interval_seconds
+        if interval is not None and (type(interval) not in (float, int) or not isfinite(interval) or interval <= 0):
+            raise ValueError("O intervalo de avaliação deve ser positivo e finito")
 
     @classmethod
     def from_dict(cls, data: dict) -> "Experiment":
@@ -77,7 +87,8 @@ class Experiment:
             seeds[name] = tuple(seeds[name])
         ppo = dict(data["ppo"])
         ppo["hidden_layers"] = tuple(ppo["hidden_layers"])
-        return cls(EpisodeSettings.from_dict(data["environment"]), SeedPlan(**seeds), PPOSettings(**ppo))
+        return cls(EpisodeSettings.from_dict(data["environment"]), SeedPlan(**seeds), PPOSettings(**ppo),
+                   data.get("evaluation_interval_seconds"))
 
     @classmethod
     def read(cls, path: Path) -> "Experiment":

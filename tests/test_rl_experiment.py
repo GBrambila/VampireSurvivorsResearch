@@ -8,6 +8,7 @@ from vs_sim.research.experiment import Experiment
 
 
 EXPERIMENT = Path(__file__).resolve().parents[1] / "config" / "rl_ppo.json"
+LONG_EXPERIMENT = EXPERIMENT.with_name("rl_ppo_180s.json")
 
 
 def test_seed_plan_is_configured_and_reserves_evaluation_and_development():
@@ -24,7 +25,8 @@ def test_seed_plan_is_configured_and_reserves_evaluation_and_development():
 
 def test_baselines_share_environment_and_have_seeded_replay():
     pytest.importorskip("gymnasium")
-    from vs_sim.research.evaluate import BASELINES, baseline, evaluate
+    from vs_sim.rl import Action
+    from vs_sim.research.evaluate import BASELINES, FIXED_DIRECTIONS, baseline, evaluate
 
     a, b = baseline("random", 21), baseline("random", 21)
     assert [a(0) for _ in range(20)] == [b(1) for _ in range(20)]
@@ -36,6 +38,21 @@ def test_baselines_share_environment_and_have_seeded_replay():
         assert report["summary"]["horizon_rate"] == 1
         assert report["summary"]["time_s"]["mean"] == pytest.approx(0.3)
         assert all(row["termination"] == "horizon" and row["ticks"] == 18 for row in report["episodes"])
+        assert list(report["summary"]["actions"]) == [action.name for action in Action]
+        assert sum(report["summary"]["actions"].values()) == sum(row["decisions"] for row in report["episodes"])
+        assert sum(report["summary"]["action_frequencies"].values()) == pytest.approx(1)
+    assert set(FIXED_DIRECTIONS.values()) == set(Action) - {Action.IDLE}
+    for name, direction in FIXED_DIRECTIONS.items():
+        assert result["policies"][name]["summary"]["action_frequencies"][direction.name] == 1
+
+
+def test_long_experiment_extends_horizon_and_budget_with_same_rules():
+    first, second = Experiment.read(EXPERIMENT), Experiment.read(LONG_EXPERIMENT)
+    assert second.environment == replace(first.environment, horizon_s=180)
+    assert second.seeds == first.seeds
+    assert second.ppo == replace(first.ppo, transitions=500000, wall_seconds=7200)
+    assert second.ppo.scheduled_transitions == 499712
+    assert second.evaluation_interval_seconds == 300
 
 
 def test_audit_validates_a_complete_recorded_observation():

@@ -1,11 +1,15 @@
 """Treinamento PPO em CPU com orçamento e checkpoints reproduzíveis."""
 
 import argparse
+from contextlib import contextmanager
 from dataclasses import asdict, replace
 from hashlib import sha256
 from math import isfinite
 from pathlib import Path
+import signal
+from threading import current_thread, main_thread
 from time import perf_counter
+from uuid import uuid4
 
 import gymnasium as gym
 import torch
@@ -14,10 +18,12 @@ from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv, VecCheckNan
 
-from ..config import parse_config, read_config_data
+from ..config import SimConfig, parse_config, read_config_data
 from .checkpoint import Checkpoint, read_checkpoint, runtime_versions, save_checkpoint
 from .env import ResearchEnv
+from .evaluate import evaluate
 from .experiment import Experiment, SeedPlan, emit_report
+from .monitoring import STATUS_FILE, RunJournal, atomic_json, published_checkpoint, read_status, writer_lock
 from .performance import peak_rss_bytes
 
 
@@ -52,6 +58,30 @@ def _weights_sha256(model: PPO) -> str:
         digest.update(key.encode("utf-8"))
         digest.update(value.detach().cpu().contiguous().numpy().tobytes())
     return digest.hexdigest()
+
+
+@contextmanager
+def _graceful_stop():
+    requested = False
+
+    def request_stop(signum, frame):
+        nonlocal requested
+        requested = True
+
+    handlers = {}
+    try:
+        if current_thread() is main_thread():
+            for name in ("SIGINT", "SIGTERM", "SIGBREAK"):
+                if sig := getattr(signal, name, None):
+                    handlers[sig] = signal.signal(sig, request_stop)
+        yield lambda: requested
+    finally:
+        for sig, previous in handlers.items():
+            signal.signal(sig, previous)
+
+
+class _RolloutStop(Exception):
+    """Encerra o loop do SB3 entre rollouts, após a última otimização."""
 
 
 class TrainingLog(BaseCallback):
@@ -89,16 +119,120 @@ class TrainingLog(BaseCallback):
                 print(f"Passo {self.model.num_timesteps:>5} | seed {row['seed']} | "
                       f"{row['time_s']:.2f} s | XP {row['xp_collected']} | "
                       f"retorno {row['return']:.3f} | {row['termination']}", flush=True)
+        return self._continue_rollout()
+
+    def _continue_rollout(self) -> bool:
         return perf_counter() < self.deadline
+
+
+class DevelopmentTrainingLog(TrainingLog):
+    def __init__(self, *args, config: SimConfig, journal: RunJournal, resume: Checkpoint | None, stop_requested):
+        super().__init__(*args)
+        self.config = config
+        self.journal = journal
+        self.stop_requested = stop_requested
+        previous = resume.manifest.get("development_evaluation", {}) if resume is not None else {}
+        self.seconds_before = previous.get("training_seconds", 0.0)
+        self.clock_start_step = previous.get("clock_start_step", self.initial_step)
+        self.overhead_seconds = 0.0
+        self.last_eval_seconds = 0.0
+
+    def _continue_rollout(self) -> bool:
+        # O lote em andamento ainda será usado na otimização após um pedido de parada.
+        return True
+
+    @property
+    def training_seconds(self) -> float:
+        return perf_counter() - self.started - self.overhead_seconds
+
+    def _on_rollout_start(self) -> None:
+        seconds = self.training_seconds
+        if self.stop_requested():
+            raise _RolloutStop("interrupt")
+        if seconds >= self.experiment.ppo.wall_seconds:
+            raise _RolloutStop("wall_limit")
+        if (self.model.num_timesteps > self.initial_step
+                and seconds - self.last_eval_seconds >= self.experiment.evaluation_interval_seconds):
+            started = perf_counter()
+            self.save_evaluated(self.model, "periodic", seconds)
+            self.journal.set_status("training")
+            self.overhead_seconds += perf_counter() - started
+            if self.stop_requested():
+                raise _RolloutStop("interrupt")
+
+    def save_evaluated(self, model: PPO, phase: str, seconds: float) -> Path:
+        self.journal.set_status("evaluating")
+
+        def action(observation) -> int:
+            value, _ = model.predict(observation, deterministic=True)
+            return int(value.item())
+
+        started = perf_counter()
+        evaluation = evaluate(self.config, self.experiment.environment, self.experiment.seeds.development,
+                              references=(), agent=action)
+        evaluation_seconds = perf_counter() - started
+        result = evaluation["policies"]["ppo"]
+        summary = result["summary"]
+        timesteps = model.num_timesteps
+        directory = self.output / "checkpoints" / f"step-{timesteps:08d}"
+        if directory.exists():
+            directory = directory.with_name(f"{directory.name}-{uuid4().hex[:8]}")
+        total_seconds = self.seconds_before + seconds
+        rate = (timesteps - self.clock_start_step) / total_seconds if total_seconds > 0 else 0.0
+        selected = self.journal.would_select(summary["return"]["mean"])
+        row = {**result, "split": "development", "seeds": evaluation["seeds"], "settings": evaluation["settings"],
+               "phase": phase, "checkpoint": directory.relative_to(self.output).as_posix(), "timesteps": timesteps,
+               "training_seconds": total_seconds, "clock_start_step": self.clock_start_step,
+               "transitions_per_second": rate, "evaluation_seconds": evaluation_seconds, "selected_as_best": selected}
+        save_checkpoint(directory, model, self.scenario, self.experiment, self.seed_env.cursor,
+                        development_evaluation=row)
+        self.checkpoints.append(str(directory))
+        self.journal.record(row)
+        self.last_eval_seconds = seconds
+        actions = " ".join(f"{name}={share:.0%}" for name, share in summary["action_frequencies"].items())
+        label = {"initial": "inicial", "periodic": "periódica", "final": "final"}[phase]
+        print(f"Avaliação {label} | {timesteps} transições | treino {total_seconds:.1f} s | {rate:.1f} trans./s\n"
+              f"  Retorno {summary['return']['mean']:+.3f} | sobrevida média {summary['time_s']['mean']:.1f} s "
+              f"(mediana {summary['time_s']['median']:.1f} s) | horizonte {summary['horizon_rate']:.0%}\n"
+              f"  XP {summary['xp_collected']['mean']:.1f} | abates {summary['kills']['mean']:.1f} | "
+              f"nível {summary['level']['mean']:.1f} | HP {summary['hp_remaining']['mean']:.1f} | {actions}\n"
+              f"  {directory}{' (melhor)' if selected else ''}", flush=True)
+        return directory
 
 
 def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Checkpoint | None = None) -> dict:
     if resume is not None:
         original = resume.experiment
-        comparable = replace(experiment, ppo=replace(experiment.ppo, transitions=original.ppo.transitions,
-                                                     wall_seconds=original.ppo.wall_seconds))
+        comparable = replace(experiment, evaluation_interval_seconds=original.evaluation_interval_seconds,
+                             ppo=replace(experiment.ppo, transitions=original.ppo.transitions,
+                                         wall_seconds=original.ppo.wall_seconds))
         if scenario != resume.manifest["scenario"] or comparable != original:
-            raise ValueError("A retomada só admite alterar os orçamentos de transições e tempo")
+            raise ValueError("A retomada exige cenário, ambiente, seeds e hiperparâmetros compatíveis")
+    if experiment.evaluation_interval_seconds is None:
+        output.mkdir(parents=True, exist_ok=False)
+        return _train(scenario, experiment, output, resume)
+    continuing = output.exists() and resume is not None
+    if not continuing:
+        output.mkdir(parents=True, exist_ok=False)
+    elif not (output / STATUS_FILE).is_file():
+        raise FileExistsError(f"Use uma pasta nova ou retome uma pasta de treino acompanhado: {output}")
+    with writer_lock(output), _graceful_stop() as stop_requested:
+        journal = RunJournal(output)
+        if continuing and published_checkpoint(output, journal.state, "latest").resolve() != resume.directory.resolve():
+            raise ValueError("Para retomar nesta pasta, use o checkpoint mais recente publicado")
+        journal.set_status("starting")
+        try:
+            report = _train(scenario, experiment, output, resume, journal=journal, stop_requested=stop_requested)
+        except (Exception, KeyboardInterrupt) as exc:
+            journal.set_status("interrupted" if isinstance(exc, KeyboardInterrupt) else "failed")
+            raise
+        reason = report["stop_reason"]
+        journal.set_status("interrupted" if reason == "interrupt" else "completed", reason)
+        return report
+
+
+def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpoint | None,
+           *, journal: RunJournal | None = None, stop_requested=None) -> dict:
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     config = parse_config(scenario)
@@ -107,7 +241,6 @@ def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Check
     simulation = ResearchEnv(config, experiment.environment)
     seed_env = TrainingSeeds(simulation, experiment.seeds, cursor)
     wrapped = VecCheckNan(DummyVecEnv([lambda: Monitor(seed_env)]), raise_exception=True, warn_once=False)
-    output.mkdir(parents=True, exist_ok=False)
     try:
         if resume is None:
             model = TimedPPO(
@@ -124,30 +257,62 @@ def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Check
         weights_before = _weights_sha256(model)
         initial_step = model.num_timesteps
         started = perf_counter()
-        callback = TrainingLog(output, scenario, experiment, seed_env, initial_step, started)
-        model.learn(total_timesteps=ppo.transitions, callback=callback, reset_num_timesteps=resume is None)
-        wall = perf_counter() - started
-        last_losses = {name: float(value) for name, value in model.logger.name_to_value.items()
-                       if name.startswith("train/")}
+        log_args = (output, scenario, experiment, seed_env, initial_step, started)
+        if journal is None:
+            callback = TrainingLog(*log_args)
+        else:
+            callback = DevelopmentTrainingLog(*log_args, config=config, journal=journal, resume=resume,
+                                              stop_requested=stop_requested)
+            if journal.state["latest"] is None:
+                callback.save_evaluated(model, "initial", 0.0)
+            journal.set_status("training")
+            callback.started = perf_counter()
+        stop_reason = "transition_budget"
+        ran_learn = journal is None or not stop_requested()
+        if ran_learn:
+            try:
+                model.learn(total_timesteps=ppo.scheduled_transitions, callback=callback,
+                            reset_num_timesteps=resume is None)
+            except _RolloutStop as exc:
+                stop_reason = str(exc)
+        else:
+            stop_reason = "interrupt"
+        training_seconds = callback.training_seconds if journal is not None else perf_counter() - started
+        transitions = model.num_timesteps - initial_step
+        if journal is None and transitions < ppo.scheduled_transitions:
+            stop_reason = "wall_limit"
+        logged = model.logger.name_to_value if ran_learn else {}
+        last_losses = {name: float(value) for name, value in logged.items() if name.startswith("train/")}
         if any(not isfinite(value) for value in last_losses.values()):
             raise FloatingPointError("O PPO produziu métricas de otimização não finitas")
         weights_after = _weights_sha256(model)
-        final = callback.save()
-        transitions = model.num_timesteps - initial_step
+        final = callback.save_evaluated(model, "final", training_seconds) if journal is not None else callback.save()
+        wall = perf_counter() - started if journal is not None else training_seconds
         report = {
             "experiment": asdict(experiment), "versions": runtime_versions(),
             "resume": str(resume.directory) if resume is not None else None,
             "timesteps_before": initial_step, "timesteps_after": model.num_timesteps,
             "transitions": transitions, "requested_transitions": ppo.transitions,
-            "ended_by_wall_limit": transitions < ppo.transitions,
+            "scheduled_transitions": ppo.scheduled_transitions, "stop_reason": stop_reason,
+            "ended_by_wall_limit": stop_reason == "wall_limit", "training_seconds": training_seconds,
             "wall_seconds": wall, "optimization_seconds": model.optimization_seconds,
-            "transitions_per_second": transitions / wall, "peak_rss_bytes": peak_rss_bytes(),
+            "transitions_per_second": transitions / training_seconds if training_seconds > 0 else 0.0,
+            "peak_rss_bytes": peak_rss_bytes(),
             "policy_sha256_before": weights_before, "policy_sha256_after": weights_after,
             "weights_changed": weights_before != weights_after, "last_training_metrics": last_losses,
             "episodes": callback.episodes, "training_seed_cursor": seed_env.cursor,
             "checkpoints": callback.checkpoints, "checkpoint": str(final),
         }
-        emit_report(report, output / "training.json")
+        if journal is None:
+            emit_report(report, output / "training.json")
+        else:
+            session = output / "sessions" / f"{initial_step:08d}-{model.num_timesteps:08d}-{uuid4().hex[:8]}.json"
+            session.parent.mkdir(exist_ok=True)
+            report["session_report"] = str(session)
+            report["best_checkpoint"] = str(published_checkpoint(output, journal.state, "best"))
+            atomic_json(session, report)
+            atomic_json(output / "training.json", report)
+            print(f"Treino encerrado ({stop_reason}) | relatório salvo em {session}", flush=True)
         return report
     finally:
         wrapped.close()
@@ -159,25 +324,36 @@ def main() -> None:
     source.add_argument("--config", type=Path, help="Cenário explícito para iniciar um treino")
     source.add_argument("--resume", type=Path, help="Checkpoint local para continuar o treinamento")
     parser.add_argument("--experiment", type=Path, help="JSON do experimento junto com --config")
-    parser.add_argument("--output", type=Path, required=True, help="Diretório novo para relatórios e checkpoints")
-    parser.add_argument("--transitions", type=int, help="Orçamento adicional, múltiplo do tamanho do rollout")
+    parser.add_argument("--output", type=Path, help="Diretório da execução. Opcional ao retomar um treino acompanhado")
+    parser.add_argument("--transitions", type=int, help="Teto adicional de transições, arredondado para rollouts completos")
     parser.add_argument("--max-wall-seconds", type=float, help="Limite de tempo real desta execução")
+    parser.add_argument("--eval-interval-seconds", type=float, help="Tempo de treino entre avaliações de desenvolvimento")
     parser.add_argument("--horizon", type=float, help="Horizonte ativo ao iniciar um treino")
     parser.add_argument("--smoke", action="store_true", help="Executa dois rollouts curtos e verifica atualização")
     args = parser.parse_args()
 
     resume = None
     if args.resume is not None:
-        if args.experiment is not None or args.smoke or args.horizon is not None:
+        if args.smoke or args.horizon is not None:
             parser.error("A retomada reutiliza o cenário, horizonte e hiperparâmetros do checkpoint")
-        resume = read_checkpoint(args.resume)
+        resume_path = args.resume
+        if (resume_path / STATUS_FILE).is_file():
+            args.output = args.output if args.output is not None else resume_path
+            resume_path = published_checkpoint(resume_path, read_status(resume_path), "latest")
+        resume = read_checkpoint(resume_path)
         scenario, experiment = resume.manifest["scenario"], resume.experiment
+        if args.experiment is not None:
+            experiment = Experiment.read(args.experiment)
     else:
         if args.experiment is None:
             parser.error("--config exige --experiment")
         scenario, experiment = read_config_data(args.config), Experiment.read(args.experiment)
         if args.horizon is not None:
             experiment = replace(experiment, environment=replace(experiment.environment, horizon_s=args.horizon))
+    if args.output is None:
+        parser.error("Informe --output ou retome uma pasta de treino acompanhado")
+    if args.eval_interval_seconds is not None:
+        experiment = replace(experiment, evaluation_interval_seconds=args.eval_interval_seconds)
     ppo = experiment.ppo
     if args.smoke:
         ppo = replace(ppo, transitions=128, rollout_steps=64, batch_size=32, epochs=2,

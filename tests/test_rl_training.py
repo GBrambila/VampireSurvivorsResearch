@@ -1,6 +1,7 @@
 from dataclasses import replace
 import json
 from pathlib import Path
+import signal
 
 import pytest
 
@@ -10,15 +11,22 @@ from vs_sim.config import experimental_config_path, read_config_data
 from vs_sim.research.checkpoint import load_policy, read_checkpoint
 from vs_sim.research.evaluate import evaluate
 from vs_sim.research.experiment import Experiment
-from vs_sim.research.train import train
+from vs_sim.research.monitoring import METRICS_FILE, published_checkpoint, read_status
+from vs_sim.research.train import TimedPPO, train
+
+
+SOURCE = Path(__file__).resolve().parents[1] / "config" / "rl_ppo.json"
+
+
+def small_experiment(**ppo_overrides):
+    experiment = Experiment.read(SOURCE)
+    ppo = replace(experiment.ppo, transitions=16, rollout_steps=8, batch_size=4, epochs=1, checkpoint_rollouts=1)
+    return replace(experiment, environment=replace(experiment.environment, horizon_s=0.16),
+                   ppo=replace(ppo, **ppo_overrides))
 
 
 def test_ppo_updates_saves_evaluates_and_resumes(tmp_path):
-    source = Path(__file__).resolve().parents[1] / "config" / "rl_ppo.json"
-    experiment = Experiment.read(source)
-    experiment = replace(experiment, environment=replace(experiment.environment, horizon_s=0.16),
-                         ppo=replace(experiment.ppo, transitions=16, rollout_steps=8, batch_size=4,
-                                     epochs=1, checkpoint_rollouts=1))
+    experiment = small_experiment()
     raw = read_config_data(experimental_config_path())
     first = train(raw, experiment, tmp_path / "new")
     assert first["timesteps_before"] == 0 and first["transitions"] == 16
@@ -50,3 +58,80 @@ def test_ppo_updates_saves_evaluates_and_resumes(tmp_path):
     manifest.write_text(json.dumps(corrupted), encoding="utf-8")
     with pytest.raises(ValueError, match="encoder"):
         read_checkpoint(loaded.directory)
+
+
+def test_periodic_evaluations_publish_complete_checkpoints_without_changing_training(tmp_path, monkeypatch):
+    raw = read_config_data(experimental_config_path())
+    experiment = small_experiment(transitions=25)
+    control = train(raw, experiment, tmp_path / "control")
+    output = tmp_path / "monitored"
+    original_save = TimedPPO.save
+    seen = []
+
+    def save(model, path):
+        path.write_bytes(b"checkpoint ainda em gravacao")
+        state = read_status(output)
+        assert state["status"] == "evaluating"
+        assert not (output / "checkpoints" / path.parent.name).exists()
+        if state["latest"] is not None:
+            latest = read_checkpoint(published_checkpoint(output, state, "latest"))
+            seen.append(latest.manifest["timesteps"])
+        original_save(model, path)
+
+    monkeypatch.setattr(TimedPPO, "save", save)
+    monitored = replace(experiment, evaluation_interval_seconds=1e-6)
+    report = train(raw, monitored, output)
+    rows = [json.loads(line) for line in (output / METRICS_FILE).read_bytes().splitlines()]
+    assert [row["phase"] for row in rows] == ["initial", "periodic", "periodic", "final"]
+    assert [row["timesteps"] for row in rows] == [0, 8, 16, 24]
+    assert seen == [0, 8, 16]
+    assert report["transitions"] == 24 and report["requested_transitions"] == 25
+    assert report["policy_sha256_after"] == control["policy_sha256_after"]
+    assert report["episodes"] == control["episodes"]
+    assert report["training_seed_cursor"] == control["training_seed_cursor"]
+    assert read_status(output)["status"] == "completed"
+    for row in rows:
+        assert row["seeds"] == list(experiment.seeds.development)
+        assert row["settings"]["horizon_s"] == experiment.environment.horizon_s
+        assert len(row["summary"]["actions"]) == 9
+        assert row["summary"]["horizon_rate"] == 1
+        checkpoint = read_checkpoint(output / row["checkpoint"])
+        assert checkpoint.manifest["development_evaluation"] == row
+    assert read_status(output)["best"]["timesteps"] == 0  # Retorno igual em todos os episódios curtos.
+
+
+def test_interrupt_writes_final_checkpoint_and_continuation_keeps_history(tmp_path, monkeypatch):
+    experiment = replace(small_experiment(transitions=32), evaluation_interval_seconds=1e-6)
+    raw = read_config_data(experimental_config_path())
+    original_train = TimedPPO.train
+    previous_handler = signal.getsignal(signal.SIGINT)
+
+    def interrupt_after_first_rollout(model):
+        original_train(model)
+        signal.raise_signal(signal.SIGINT)
+
+    with monkeypatch.context() as patches:
+        patches.setattr(TimedPPO, "train", interrupt_after_first_rollout)
+        first = train(raw, experiment, tmp_path / "run")
+    run = tmp_path / "run"
+    status = read_status(run)
+    assert first["stop_reason"] == status["stop_reason"] == "interrupt"
+    assert status["status"] == "interrupted"
+    assert first["transitions"] == 8 and first["weights_changed"]
+    assert signal.getsignal(signal.SIGINT) == previous_handler
+    initial_log = (run / METRICS_FILE).read_bytes()
+    latest = read_checkpoint(published_checkpoint(run, status, "latest"))
+    best = read_checkpoint(published_checkpoint(run, status, "best"))
+    continuation = replace(experiment, ppo=replace(experiment.ppo, transitions=8))
+    with pytest.raises(ValueError, match="mais recente"):
+        train(raw, continuation, run, resume=best)
+    second = train(raw, continuation, run, resume=latest)
+    finished = read_status(run)
+    assert finished["status"] == "completed"
+    assert finished["latest"]["timesteps"] == 16
+    assert finished["latest"]["training_seconds"] > status["latest"]["training_seconds"]
+    assert finished["best"] == status["best"]
+    assert second["policy_sha256_before"] == first["policy_sha256_after"]
+    assert second["timesteps_before"] == 8
+    assert (run / METRICS_FILE).read_bytes().startswith(initial_log)
+    assert len(list((run / "sessions").glob("*.json"))) == 2
