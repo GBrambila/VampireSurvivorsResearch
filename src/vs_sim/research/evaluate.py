@@ -14,12 +14,14 @@ import numpy as np
 from ..config import SimConfig, load_config
 from ..rl import Action
 from .encoder import Encoder
-from .episode import Episode, EpisodeSettings
+from .episode import HORIZON_MARGIN, Episode, EpisodeSettings, RewardWeights
 from .experiment import Experiment, emit_report
 
 
 FIXED_DIRECTIONS = {action.name.lower(): action for action in Action if action != Action.IDLE}
 BASELINES = ("idle", "random", "circle", *FIXED_DIRECTIONS)
+MILESTONES_S = (60, 120, 180, 240, 300, 315)
+PREVIOUS_REWARD = RewardWeights()
 
 
 def circular_action(time_s: float) -> Action:
@@ -40,18 +42,32 @@ def baseline(name: str, seed: int) -> Callable[[float], int]:
     raise ValueError(f"Política de referência desconhecida: {name}")
 
 
+def _stats(values: list[float]) -> dict:
+    return {"mean": mean(values), "median": median(values), "stddev": pstdev(values),
+            "minimum": min(values), "maximum": max(values)}
+
+
 def _summary(rows: list[dict]) -> dict:
-    report = {}
-    for key in ("time_s", "xp_collected", "kills", "hp_lost", "hp_remaining", "level", "return"):
-        values = [row[key] for row in rows]
-        report[key] = {"mean": mean(values), "median": median(values), "stddev": pstdev(values),
-                       "minimum": min(values), "maximum": max(values)}
+    report = {key: _stats([row[key] for row in rows]) for key in (
+        "time_s", "xp_collected", "xp_total", "xp_per_minute", "kills", "hp_lost", "hp_remaining", "level",
+        "return", "return_previous", "return_survival", "return_survival_with_death", "action_changes",
+    )}
+    level_times: dict[str, list[float]] = {}
+    for row in rows:
+        for level, time_s in row["level_times_s"].items():
+            level_times.setdefault(level, []).append(time_s)
     counts = {action.name: sum(row["actions"][action.name] for row in rows) for action in Action}
     total = sum(counts.values())
+    change_opportunities = sum(max(row["decisions"] - 1, 0) for row in rows)
     return {
         **report,
         "actions": counts,
         "action_frequencies": {name: count / total for name, count in counts.items()},
+        "action_change_rate": sum(row["action_changes"] for row in rows) / change_opportunities
+        if change_opportunities else 0.0,
+        "level_times_s": {level: {"reached": len(times), **_stats(times)} for level, times in level_times.items()},
+        "milestone_rates": {str(seconds): mean(row["time_s"] >= seconds - HORIZON_MARGIN for row in rows)
+                            for seconds in MILESTONES_S},
         "horizon_rate": mean(row["reached_horizon"] for row in rows),
         "wall_seconds": sum(row["wall_seconds"] for row in rows),
         "terminations": {reason: sum(row["termination"] == reason for row in rows)
@@ -60,25 +76,41 @@ def _summary(rows: list[dict]) -> dict:
 
 
 def evaluate(config: SimConfig, settings: EpisodeSettings, seeds: tuple[int, ...], *,
-             references=BASELINES, agent: Callable[[np.ndarray], int] | None = None) -> dict:
+             references=BASELINES, agent: Callable[[np.ndarray], int] | None = None,
+             stochastic_agent: Callable[[int], Callable[[np.ndarray], int]] | None = None) -> dict:
     episode = Episode(config, settings)
-    encoder = Encoder(settings.observation.common_limit) if agent is not None else None
-    policies = (*references, "ppo") if agent is not None else tuple(references)
+    learned = {}
+    if agent is not None:
+        learned["ppo"] = lambda _: agent
+    if stochastic_agent is not None:
+        learned["ppo_stochastic"] = stochastic_agent
+    encoder = Encoder(settings.observation.common_limit) if learned else None
     output = {}
-    for name in policies:
+    for name in (*references, *learned):
+        policy = learned.get(name)
         episodes = []
         for seed in seeds:
             started = perf_counter()
             episode.reset(seed)
-            select = baseline(name, seed) if name != "ppo" else None
+            select = baseline(name, seed) if policy is None else policy(seed)
             action_counts = dict.fromkeys((action.name for action in Action), 0)
+            previous_action = None
+            changes = 0
             while episode.termination is None:
-                action = agent(encoder.encode(episode.observe())) if select is None else select(episode.sim.t)
+                action = select(episode.sim.t) if policy is None else select(encoder.encode(episode.observe()))
                 action_counts[Action(action).name] += 1
+                changes += previous_action is not None and action != previous_action
+                previous_action = action
                 _, _, _, info = episode.step(action)
             row = info["episode_metrics"]
-            row["actions"] = action_counts
-            row["wall_seconds"] = perf_counter() - started
+            minutes = row["time_s"] / 60
+            survival = PREVIOUS_REWARD.survival_per_second * row["time_s"]
+            survival_with_death = survival - PREVIOUS_REWARD.death_penalty * (row["termination"] == "death")
+            row.update(actions=action_counts, action_changes=changes,
+                       xp_per_minute=row["xp_collected"] / minutes if minutes else 0.0,
+                       return_previous=survival_with_death + PREVIOUS_REWARD.raw_xp * row["xp_collected"],
+                       return_survival=survival, return_survival_with_death=survival_with_death,
+                       wall_seconds=perf_counter() - started)
             episodes.append(row)
         output[name] = {"summary": _summary(episodes), "episodes": episodes}
     return {"settings": asdict(settings), "seeds": list(seeds), "policies": output}
@@ -92,14 +124,20 @@ def main() -> None:
     source.add_argument("--run", type=Path, help="Diretório de treino acompanhado com melhor checkpoint publicado")
     parser.add_argument("--experiment", type=Path, help="Configuração dos episódios e das seeds junto com --config")
     parser.add_argument("--evaluation-config", type=Path, help="Cenário explícito para reavaliar --checkpoint ou --run")
+    parser.add_argument("--evaluation-experiment", type=Path,
+                        help="Horizonte e recompensa alternativos para --checkpoint ou --run")
     parser.add_argument("--split", choices=("development", "evaluation"), default="evaluation")
     parser.add_argument("--horizon", type=float, help="Horizonte alternativo comum a todas as políticas")
+    parser.add_argument("--inference", choices=("deterministic", "stochastic", "both"), default="deterministic",
+                        help="Modo de inferência da política PPO")
     parser.add_argument("--only-agent", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    if args.evaluation_config is not None and args.config is not None:
-        parser.error("--evaluation-config exige --checkpoint ou --run")
+    if args.config is not None and (args.evaluation_config is not None or args.evaluation_experiment is not None
+                                    or args.inference != "deterministic"):
+        parser.error("As substituições de avaliação e a inferência PPO exigem --checkpoint ou --run")
     agent = None
+    stochastic_agent = None
     if args.run is not None:
         from .monitoring import published_checkpoint, read_status
 
@@ -113,7 +151,11 @@ def main() -> None:
         from .checkpoint import load_policy
 
         loaded = load_policy(args.checkpoint)
-        config, experiment, agent = loaded.config, loaded.experiment, loaded.action
+        config, experiment = loaded.config, loaded.experiment
+        if args.inference != "stochastic":
+            agent = loaded.action
+        if args.inference != "deterministic":
+            stochastic_agent = loaded.stochastic_action
         if args.evaluation_config is not None:
             config = load_config(args.evaluation_config)
     else:
@@ -121,13 +163,21 @@ def main() -> None:
             parser.error("--config exige --experiment e avalia as referências")
         config, experiment = load_config(args.config), Experiment.read(args.experiment)
     settings = experiment.environment
+    if args.evaluation_experiment is not None:
+        override = Experiment.read(args.evaluation_experiment).environment
+        settings = replace(settings, horizon_s=override.horizon_s, reward=override.reward)
     if args.horizon is not None:
         settings = replace(settings, horizon_s=args.horizon)
     seeds = getattr(experiment.seeds, args.split)
-    result = evaluate(config, settings, seeds, references=() if args.only_agent else BASELINES, agent=agent)
+    result = evaluate(config, settings, seeds, references=() if args.only_agent else BASELINES, agent=agent,
+                      stochastic_agent=stochastic_agent)
     profile = args.evaluation_config or args.config
     emit_report({"split": args.split, "checkpoint": str(args.checkpoint) if args.checkpoint else None,
-                 "profile": str(profile) if profile else None, **result}, args.output)
+                 "profile": str(profile) if profile else None,
+                 "evaluation_experiment": str(args.evaluation_experiment) if args.evaluation_experiment else None,
+                 "inference": args.inference if args.checkpoint else None,
+                 "stochastic_seed_source": "episode_seed" if stochastic_agent is not None else None,
+                 **result}, args.output)
 
 
 if __name__ == "__main__":

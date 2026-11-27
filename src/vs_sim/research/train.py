@@ -19,10 +19,10 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv, VecCheckNan
 
 from ..config import SimConfig, parse_config, read_config_data
-from .checkpoint import Checkpoint, read_checkpoint, runtime_versions, save_checkpoint
+from .checkpoint import Checkpoint, load_policy, read_checkpoint, runtime_versions, save_checkpoint
 from .env import ResearchEnv
 from .evaluate import evaluate
-from .experiment import Experiment, SeedPlan, emit_report
+from .experiment import Experiment, PPOSettings, SeedPlan, emit_report
 from .monitoring import STATUS_FILE, RunJournal, atomic_json, published_checkpoint, read_status, writer_lock
 from .performance import peak_rss_bytes
 
@@ -86,7 +86,7 @@ class _RolloutStop(Exception):
 
 class TrainingLog(BaseCallback):
     def __init__(self, output: Path, scenario: dict, experiment: Experiment, seed_env: TrainingSeeds,
-                 initial_step: int, started: float):
+                 initial_step: int, started: float, reward_stage: dict | None):
         super().__init__()
         self.output = output
         self.scenario = scenario
@@ -94,13 +94,15 @@ class TrainingLog(BaseCallback):
         self.seed_env = seed_env
         self.initial_step = initial_step
         self.started = started
+        self.reward_stage = reward_stage
         self.deadline = started + experiment.ppo.wall_seconds
         self.episodes = []
         self.checkpoints = []
 
     def save(self) -> Path:
         path = self.output / "checkpoints" / f"step-{self.model.num_timesteps:08d}"
-        save_checkpoint(path, self.model, self.scenario, self.experiment, self.seed_env.cursor)
+        save_checkpoint(path, self.model, self.scenario, self.experiment, self.seed_env.cursor,
+                        reward_stage=self.reward_stage)
         self.checkpoints.append(str(path))
         print(f"Checkpoint salvo em {path}", flush=True)
         return path
@@ -186,7 +188,7 @@ class DevelopmentTrainingLog(TrainingLog):
                "target_step": self.initial_step + self.experiment.ppo.transitions,
                "transitions_per_second": rate, "evaluation_seconds": evaluation_seconds, "selected_as_best": selected}
         save_checkpoint(directory, model, self.scenario, self.experiment, self.seed_env.cursor,
-                        development_evaluation=row)
+                        development_evaluation=row, reward_stage=self.reward_stage)
         self.checkpoints.append(str(directory))
         self.journal.record(row)
         self.last_eval_seconds = seconds
@@ -201,18 +203,37 @@ class DevelopmentTrainingLog(TrainingLog):
         return directory
 
 
-def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Checkpoint | None = None) -> dict:
-    if resume is not None:
-        original = resume.experiment
-        comparable = replace(experiment, evaluation_interval_seconds=original.evaluation_interval_seconds,
-                             ppo=replace(experiment.ppo, transitions=original.ppo.transitions,
-                                         wall_seconds=original.ppo.wall_seconds))
-        if scenario != resume.manifest["scenario"] or comparable != original:
-            raise ValueError("A retomada exige cenário, ambiente, seeds e hiperparâmetros compatíveis")
+def _resume_stage(scenario: dict, experiment: Experiment, resume: Checkpoint, new_reward_stage: bool) -> dict | None:
+    original = resume.experiment
+    comparable = replace(experiment, evaluation_interval_seconds=original.evaluation_interval_seconds,
+                         ppo=replace(experiment.ppo, transitions=original.ppo.transitions,
+                                     wall_seconds=original.ppo.wall_seconds))
+    if new_reward_stage:
+        if experiment.environment.reward == original.environment.reward:
+            raise ValueError("Uma nova etapa exige uma configuração de recompensa diferente")
+        comparable = replace(comparable, environment=replace(comparable.environment, reward=original.environment.reward))
+    if scenario != resume.manifest["scenario"] or comparable != original:
+        raise ValueError("A retomada exige cenário, ambiente, seeds e hiperparâmetros compatíveis")
+    if not new_reward_stage:
+        return resume.manifest.get("reward_stage")
+    return {
+        "parent_checkpoint": str(resume.directory.resolve()), "parent_timesteps": resume.manifest["timesteps"],
+        "parent_model_sha256": resume.manifest["model_sha256"],
+        "parent_reward": asdict(original.environment.reward), "reward": asdict(experiment.environment.reward),
+        "actor": "transferred", "critic": "reinitialized", "optimizer": "reinitialized",
+    }
+
+
+def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Checkpoint | None = None,
+          new_reward_stage: bool = False) -> dict:
+    if new_reward_stage and (resume is None or output.exists()):
+        raise ValueError("Uma nova etapa de recompensa exige um checkpoint e uma pasta de saída nova")
+    reward_stage = _resume_stage(scenario, experiment, resume, new_reward_stage) if resume is not None else None
     if experiment.evaluation_interval_seconds is None:
         output.mkdir(parents=True, exist_ok=False)
-        return _train(scenario, experiment, output, resume)
-    continuing = output.exists() and resume is not None
+        return _train(scenario, experiment, output, resume,
+                      reward_stage=reward_stage, new_reward_stage=new_reward_stage)
+    continuing = not new_reward_stage and output.exists() and resume is not None
     if not continuing:
         output.mkdir(parents=True, exist_ok=False)
     elif not (output / STATUS_FILE).is_file():
@@ -223,7 +244,8 @@ def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Check
             raise ValueError("Para retomar nesta pasta, use o checkpoint mais recente publicado")
         journal.set_status("starting")
         try:
-            report = _train(scenario, experiment, output, resume, journal=journal, stop_requested=stop_requested)
+            report = _train(scenario, experiment, output, resume, journal=journal, stop_requested=stop_requested,
+                            reward_stage=reward_stage, new_reward_stage=new_reward_stage)
         except (Exception, KeyboardInterrupt) as exc:
             journal.set_status("interrupted" if isinstance(exc, KeyboardInterrupt) else "failed")
             raise
@@ -232,8 +254,33 @@ def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Check
         return report
 
 
+def _training_model(wrapped: VecCheckNan, ppo: PPOSettings, resume: Checkpoint | None,
+                    new_reward_stage: bool) -> TimedPPO:
+    if resume is not None and not new_reward_stage:
+        model = TimedPPO.load(resume.model_path, env=wrapped, device="cpu", force_reset=True)
+        if model.num_timesteps != resume.manifest["timesteps"]:
+            raise ValueError("Contador do modelo incompatível com o manifesto")
+        return model
+
+    source = load_policy(resume.directory) if resume is not None else None
+    model = TimedPPO(
+        "MlpPolicy", wrapped, device="cpu", seed=ppo.policy_seed, learning_rate=ppo.learning_rate,
+        n_steps=ppo.rollout_steps, batch_size=ppo.batch_size, n_epochs=ppo.epochs, gamma=ppo.gamma,
+        gae_lambda=ppo.gae_lambda, ent_coef=ppo.entropy_coefficient,
+        policy_kwargs={"net_arch": {"pi": list(ppo.hidden_layers), "vf": list(ppo.hidden_layers)}},
+    )
+    if source is not None:
+        actor, parent = model.policy, source.model.policy
+        # O extrator atual só achata o vetor. As camadas do crítico são independentes.
+        actor.mlp_extractor.policy_net.load_state_dict(parent.mlp_extractor.policy_net.state_dict())
+        actor.action_net.load_state_dict(parent.action_net.state_dict())
+        model.num_timesteps = source.model.num_timesteps
+    return model
+
+
 def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpoint | None,
-           *, journal: RunJournal | None = None, stop_requested=None) -> dict:
+           *, reward_stage: dict | None, new_reward_stage: bool,
+           journal: RunJournal | None = None, stop_requested=None) -> dict:
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     config = parse_config(scenario)
@@ -243,27 +290,17 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
     seed_env = TrainingSeeds(simulation, experiment.seeds, cursor)
     wrapped = VecCheckNan(DummyVecEnv([lambda: Monitor(seed_env)]), raise_exception=True, warn_once=False)
     try:
-        if resume is None:
-            model = TimedPPO(
-                "MlpPolicy", wrapped, device="cpu", seed=ppo.policy_seed, learning_rate=ppo.learning_rate,
-                n_steps=ppo.rollout_steps, batch_size=ppo.batch_size, n_epochs=ppo.epochs, gamma=ppo.gamma,
-                gae_lambda=ppo.gae_lambda, ent_coef=ppo.entropy_coefficient,
-                policy_kwargs={"net_arch": {"pi": list(ppo.hidden_layers), "vf": list(ppo.hidden_layers)}},
-            )
-        else:
-            model = TimedPPO.load(resume.model_path, env=wrapped, device="cpu", force_reset=True)
-            if model.num_timesteps != resume.manifest["timesteps"]:
-                raise ValueError("Contador do modelo incompatível com o manifesto")
+        model = _training_model(wrapped, ppo, resume, new_reward_stage)
         model.optimization_seconds = 0.0
         weights_before = _weights_sha256(model)
         initial_step = model.num_timesteps
         started = perf_counter()
-        log_args = (output, scenario, experiment, seed_env, initial_step, started)
+        log_args = (output, scenario, experiment, seed_env, initial_step, started, reward_stage)
         if journal is None:
             callback = TrainingLog(*log_args)
         else:
-            callback = DevelopmentTrainingLog(*log_args, config=config, journal=journal, resume=resume,
-                                              stop_requested=stop_requested)
+            callback = DevelopmentTrainingLog(*log_args, config=config, journal=journal,
+                                              resume=None if new_reward_stage else resume, stop_requested=stop_requested)
             if journal.state["latest"] is None:
                 callback.save_evaluated(model, "initial", 0.0)
             journal.set_status("training")
@@ -304,6 +341,8 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
             "episodes": callback.episodes, "training_seed_cursor": seed_env.cursor,
             "checkpoints": callback.checkpoints, "checkpoint": str(final),
         }
+        if reward_stage is not None:
+            report["reward_stage"] = reward_stage
         if journal is None:
             emit_report(report, output / "training.json")
         else:
@@ -326,6 +365,8 @@ def main() -> None:
     source.add_argument("--resume", type=Path, help="Checkpoint local para continuar o treinamento")
     parser.add_argument("--experiment", type=Path, help="JSON do experimento junto com --config")
     parser.add_argument("--output", type=Path, help="Diretório da execução. Opcional ao retomar um treino acompanhado")
+    parser.add_argument("--new-reward-stage", action="store_true",
+                        help="Transfere só o ator de --resume para uma saída nova com outra recompensa")
     parser.add_argument("--transitions", type=int, help="Teto adicional de transições, arredondado para rollouts completos")
     parser.add_argument("--max-wall-seconds", type=float, help="Limite de tempo real desta execução")
     parser.add_argument("--eval-interval-seconds", type=float, help="Tempo de treino entre avaliações de desenvolvimento")
@@ -333,6 +374,8 @@ def main() -> None:
     parser.add_argument("--smoke", action="store_true", help="Executa dois rollouts curtos e verifica atualização")
     args = parser.parse_args()
 
+    if args.new_reward_stage and (args.resume is None or args.experiment is None or args.output is None):
+        parser.error("--new-reward-stage exige --resume, --experiment e --output")
     resume = None
     if args.resume is not None:
         if args.smoke or args.horizon is not None:
@@ -361,7 +404,7 @@ def main() -> None:
                       checkpoint_rollouts=1, wall_seconds=min(ppo.wall_seconds, 60))
     if args.transitions is not None:
         ppo = replace(ppo, transitions=args.transitions)
-    elif resume is not None:
+    elif resume is not None and not args.new_reward_stage:
         target = resume.manifest.get("development_evaluation", {}).get("target_step")
         if target is not None:
             remaining = target - resume.manifest["timesteps"]
@@ -370,7 +413,8 @@ def main() -> None:
             ppo = replace(ppo, transitions=remaining)
     if args.max_wall_seconds is not None:
         ppo = replace(ppo, wall_seconds=args.max_wall_seconds)
-    report = train(scenario, replace(experiment, ppo=ppo), args.output, resume=resume)
+    report = train(scenario, replace(experiment, ppo=ppo), args.output, resume=resume,
+                   new_reward_stage=args.new_reward_stage)
     if args.smoke and not report["weights_changed"]:
         raise SystemExit("O smoke test não executou atualização dos parâmetros")
 

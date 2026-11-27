@@ -1,5 +1,6 @@
 from dataclasses import replace
 import json
+from pathlib import Path
 
 import pytest
 
@@ -70,3 +71,55 @@ def test_experimental_first_fire_and_upgrade_rearm_use_separate_rules():
     upgraded = [attack for attack in sim.slash.attacks if attack.level == 2]
     assert [(attack.created_at, attack.side) for attack in upgraded] == [(sim.t, -1)]
     assert sim.slash.next_fire_at == pytest.approx(sim.t + 1.35)
+
+
+def test_controlled_rl_episode_covers_all_waves_and_terminates_at_315s():
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("jsonschema")
+    from vs_sim.research.audit import _validator
+    from vs_sim.research.encoder import Encoder
+    from vs_sim.research.episode import Episode
+    from vs_sim.research.evaluate import circular_action
+    from vs_sim.research.experiment import Experiment
+    from vs_sim.validation import set_controlled_hp
+
+    config = load_config(experimental_config_path())
+    experiment = Experiment.read(Path(__file__).resolve().parents[1] / "config/rl_ppo_315s_xp050.json")
+    episode = Episode(config, experiment.environment, seed=2001)
+    sim = episode.sim
+    assert sim.player.hp == 120
+    set_controlled_hp(sim)
+    encoder = Encoder(episode.settings.observation.common_limit)
+    validator = _validator(Path(__file__).parent / "fixtures/observation_contract")
+    boundaries = sorted({0, config.duration, *(wave.start for wave in config.waves),
+                         *(event.time for event in config.encounter.events)})
+    waves = set()
+    while True:
+        if (wave := sim.wave_at()) is not None:
+            waves.add(wave.start)
+        if boundaries and sim.t >= boundaries[0] - 1e-9:
+            boundary = boundaries.pop(0)
+            observation = episode.observe()
+            validator.validate(observation)
+            encoded = encoder.encode(observation)
+            assert encoded.shape == (5816,) and np.isfinite(encoded).all()
+            assert observation["base"]["time"]["phase_s"] == boundary
+            assert observation["base"]["player"]["xp"] == sim.progression.total_xp
+            assert observation["base"]["player"]["level"] == sim.player.level
+            slash = sim.progression.inventory["HorizontalSlash"]
+            assert observation["perception"]["context"]["weapons"][0]["level"] == slash.level
+            assert sim.encounter.executed == [event for event in config.encounter.events if event.time <= sim.t]
+        if episode.termination is not None:
+            break
+        _, terminated, truncated, info = episode.step(circular_action(sim.t))
+        assert not truncated
+        assert terminated == (sim.t == config.duration)
+
+    assert not boundaries and waves == {wave.start for wave in config.waves}
+    assert sim.victory and sim.t == 315 and episode.ticks == 18900
+    assert info["episode_metrics"]["reached_horizon"] and episode.termination == "scenario_end"
+    assert sim.encounter.special_spawned == 303 and sim.encounter.next_event is None
+    assert sim.progression.gems.generated_xp == sim.progression.collected_xp + sim.progression.gems.available_xp
+    assert sim.progression.granted_xp == 0 and sim.progression.collected_xp > 0 and sim.player.level > 1
+    assert set(sim.progression.inventory) <= {"HorizontalSlash", "AmountCharm", "ArmorCharm"}
+    assert sim.progression.inventory["HorizontalSlash"].level > 1

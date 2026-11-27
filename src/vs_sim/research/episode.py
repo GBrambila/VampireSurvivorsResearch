@@ -2,10 +2,11 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from fractions import Fraction
 from math import ceil, floor, isfinite
 
 from ..config import SimConfig
-from ..progression import UpgradeOption
+from ..progression import UpgradeOption, xp_threshold
 from ..rl import Action, SimulationEnv, discrete_direction
 from ..validation import DT
 from .observation import ObservationOptions, ObservationV2
@@ -14,16 +15,52 @@ from .observation import ObservationOptions, ObservationV2
 HORIZON_MARGIN = 1e-9
 
 
+def _valid_weight(value: float) -> bool:
+    return type(value) in (int, float) and isfinite(value) and value >= 0
+
+
 @dataclass(frozen=True)
 class RewardWeights:
     survival_per_second: float = 0.10
     raw_xp: float = 0.20
     death_penalty: float = 2.0
+    xp_by_level: tuple[tuple[int, float], ...] = ()
 
     def __post_init__(self) -> None:
-        if any(type(weight) not in (int, float) or not isfinite(weight) or weight < 0
-               for weight in (self.survival_per_second, self.raw_xp, self.death_penalty)):
+        if not all(_valid_weight(weight) for weight in (self.survival_per_second, self.raw_xp, self.death_penalty)):
             raise ValueError("Os coeficientes da recompensa devem ser finitos e não negativos")
+        if not isinstance(self.xp_by_level, (list, tuple)):
+            raise ValueError("xp_by_level deve ser uma lista de pares [nível inicial, coeficiente]")
+        schedule = []
+        previous = 1
+        for entry in self.xp_by_level:
+            if not isinstance(entry, (list, tuple)) or len(entry) != 2:
+                raise ValueError("xp_by_level deve conter pares [nível inicial, coeficiente]")
+            level, weight = entry
+            if type(level) is not int or level <= previous or not _valid_weight(weight):
+                raise ValueError("xp_by_level exige níveis crescentes a partir de 2 e coeficientes finitos e não negativos")
+            schedule.append((level, weight))
+            previous = level
+        object.__setattr__(self, "xp_by_level", tuple(schedule))
+
+    def collected_reward(self, raw: int, before: int | Fraction, after: int | Fraction) -> float:
+        if not raw or not self.xp_by_level:
+            return self.raw_xp * raw
+
+        # Divida o XP bruto da coleta na proporção do progresso efetivo em cada faixa.
+        start, weight, weighted_progress = before, self.raw_xp, 0.0
+        for level, next_weight in self.xp_by_level:
+            threshold = xp_threshold(level)
+            if threshold <= start:
+                weight = next_weight
+            elif threshold < after:
+                weighted_progress += (threshold - start) * weight
+                start, weight = threshold, next_weight
+            else:
+                break
+        if after == before:
+            return raw * weight
+        return raw * (weighted_progress + (after - start) * weight) / (after - before)
 
 
 @dataclass(frozen=True)
@@ -98,6 +135,7 @@ class Episode:
         first_event = len(sim.combat_events)
         first_upgrade = len(progression.selections)
         previous_xp, previous_kills = progression.collected_xp, sim.kills
+        previous_effective_xp = progression.total_xp
 
         remaining = settings.horizon_s - start
         full_ticks = floor(min(settings.action_ticks, (remaining + HORIZON_MARGIN) / DT))
@@ -106,6 +144,9 @@ class Episode:
         if full_ticks < settings.action_ticks and remaining > HORIZON_MARGIN and not sim.done and not sim.pending_upgrades:
             sim.step(movement, min(DT, remaining))
 
+        xp = progression.collected_xp - previous_xp
+        weights = settings.reward
+        xp_reward = weights.collected_reward(xp, previous_effective_xp, progression.total_xp)
         # O tempo restante do lote é descartado ao pedir melhoria. Ofertas em cascata
         # são resolvidas na mesma transição, antes da próxima amostra para a política.
         while sim.pending_upgrades:
@@ -122,12 +163,10 @@ class Episode:
         elif truncated:
             self.termination = "horizon"
 
-        xp = progression.collected_xp - previous_xp
         hp_lost = sum(event.hp_before - event.hp_after for event in sim.combat_events[first_event:]
                       if event.kind == "contact_damage")
         self.hp_lost += hp_lost
-        weights = settings.reward
-        terms = {"survival": weights.survival_per_second * active, "xp": weights.raw_xp * xp,
+        terms = {"survival": weights.survival_per_second * active, "xp": xp_reward,
                  "death": -weights.death_penalty if self.termination == "death" else 0.0}
         for name, value in terms.items():
             self.reward_components[name] += value
@@ -144,12 +183,16 @@ class Episode:
     def metrics(self) -> dict:
         sim = self.sim
         player, progression = sim.player, sim.progression
+        level_times = {"1": 0.0}
+        for gain in progression.levels_reached:
+            level_times.update((str(level), gain["time"]) for level in range(gain["first"], gain["last"] + 1))
         return {
             "seed": sim.seed, "time_s": sim.t, "ticks": self.ticks, "decisions": self.decisions,
             "reached_horizon": self.termination in ("horizon", "scenario_end")
             and sim.t >= self.settings.horizon_s - HORIZON_MARGIN,
-            "xp_collected": progression.collected_xp, "kills": sim.kills,
+            "xp_collected": progression.collected_xp, "xp_total": float(progression.total_xp), "kills": sim.kills,
             "hp_lost": self.hp_lost, "hp_remaining": player.hp, "level": player.level,
+            "level_times_s": level_times,
             "upgrades": [dict(choice) for choice in progression.selections],
             "termination": self.termination, "reward_components": self.reward_components.copy(),
             "return": sum(self.reward_components.values()),

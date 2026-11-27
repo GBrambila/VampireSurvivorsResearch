@@ -1,5 +1,6 @@
 """Checkpoint PPO com cenário, ações e especificação do encoder."""
 
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from hashlib import file_digest, sha256
 from importlib.metadata import version
@@ -43,7 +44,8 @@ def runtime_versions() -> dict:
 
 
 def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Experiment,
-                    seed_cursor: int, *, development_evaluation: dict | None = None) -> Path:
+                    seed_cursor: int, *, development_evaluation: dict | None = None,
+                    reward_stage: dict | None = None) -> Path:
     directory.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".checkpoint-", dir=directory.parent) as temporary:
         staged = Path(temporary) / directory.name
@@ -59,6 +61,8 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
         }
         if development_evaluation is not None:
             manifest["development_evaluation"] = development_evaluation
+        if reward_stage is not None:
+            manifest["reward_stage"] = reward_stage
         (staged / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
                                               encoding="utf-8")
         staged.rename(directory)
@@ -115,6 +119,19 @@ class LoadedPolicy:
 
     def action_from_observation(self, observation: dict) -> int:
         return self.action(self.checkpoint.encoder.encode(observation))
+
+    def stochastic_action(self, seed: int) -> Callable[[np.ndarray], int]:
+        generator = torch.Generator(device="cpu").manual_seed(seed)
+        policy = self.model.policy
+        policy.set_training_mode(False)
+
+        def sample(vector: np.ndarray) -> int:
+            with torch.inference_mode():
+                tensor, _ = policy.obs_to_tensor(vector)
+                probabilities = policy.get_distribution(tensor).distribution.probs
+                return int(torch.multinomial(probabilities, 1, generator=generator).item())
+
+        return sample
 
 
 def load_policy(directory: Path) -> LoadedPolicy:

@@ -1,4 +1,4 @@
-from dataclasses import replace
+from dataclasses import asdict, replace
 import json
 from pathlib import Path
 import signal
@@ -7,6 +7,9 @@ import sys
 import pytest
 
 pytest.importorskip("stable_baselines3")
+
+import numpy as np
+import torch
 
 from vs_sim.config import experimental_config_path, read_config_data
 from vs_sim.research.checkpoint import load_policy, read_checkpoint
@@ -41,6 +44,14 @@ def test_ppo_updates_saves_evaluates_and_resumes(tmp_path):
     assert loaded.manifest["encoder"] == loaded.encoder.specification()
     assert loaded.manifest["actions"][7]["keys"] == ["W"]
     assert policy.experiment == experiment
+    observation = np.zeros(loaded.encoder.shape, dtype=np.float32)
+    before_sampling = torch.random.get_rng_state()
+    sample = policy.stochastic_action(2001)
+    actions = [sample(observation) for _ in range(20)]
+    assert all(0 <= action < 9 for action in actions) and len(set(actions)) > 1
+    repeat = policy.stochastic_action(2001)
+    assert actions == [repeat(observation) for _ in range(20)]
+    assert torch.equal(torch.random.get_rng_state(), before_sampling)
     report = evaluate(policy.config, experiment.environment, experiment.seeds.development[:2],
                       references=(), agent=policy.action)
     assert report["policies"]["ppo"]["summary"]["horizon_rate"] == 1
@@ -142,3 +153,57 @@ def test_interrupt_writes_final_checkpoint_and_continuation_keeps_history(tmp_pa
     with pytest.raises(SystemExit) as exhausted:
         main()
     assert exhausted.value.code == 2
+
+
+def test_new_reward_stage_transfers_actor_and_resets_critic_and_optimizer(tmp_path, monkeypatch):
+    raw = read_config_data(experimental_config_path())
+    experiment = replace(small_experiment(), evaluation_interval_seconds=120)
+    run = tmp_path / "parent"
+    first = train(raw, experiment, run)
+    parent_path = Path(first["checkpoint"])
+    parent = load_policy(parent_path)
+    fresh = load_policy(run / "checkpoints" / "step-00000000")
+    parent_manifest = (parent_path / "manifest.json").read_bytes()
+    reward = replace(experiment.environment.reward, raw_xp=0.05)
+    changed = replace(experiment, environment=replace(experiment.environment, reward=reward),
+                      ppo=replace(experiment.ppo, transitions=8))
+    stage = tmp_path / "stage"
+    with pytest.raises(ValueError, match="compatíveis"):
+        train(raw, changed, stage, resume=parent.checkpoint)
+    with pytest.raises(ValueError, match="pasta de saída nova"):
+        train(raw, changed, run, resume=parent.checkpoint, new_reward_stage=True)
+    with pytest.raises(ValueError, match="recompensa diferente"):
+        train(raw, experiment, stage, resume=parent.checkpoint, new_reward_stage=True)
+    assert not stage.exists()
+
+    stage_config = tmp_path / "stage.json"
+    stage_config.write_text(json.dumps(asdict(changed)), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["train", "--resume", str(parent_path), "--output", str(stage),
+                                      "--experiment", str(stage_config), "--new-reward-stage"])
+    main()
+    transferred = load_policy(stage / "checkpoints" / "step-00000016")
+    state = transferred.model.policy.state_dict()
+    parent_state = parent.model.policy.state_dict()
+    fresh_state = fresh.model.policy.state_dict()
+    for key in state:
+        expected = parent_state if key.startswith(("mlp_extractor.policy_net.", "action_net.")) else fresh_state
+        assert torch.equal(state[key], expected[key]), key
+    assert parent.model.policy.optimizer.state and not transferred.model.policy.optimizer.state
+    assert any(not torch.equal(value, fresh_state[key]) for key, value in parent_state.items()
+               if key.startswith("mlp_extractor.value_net."))
+    assert any(not torch.equal(value, fresh_state[key]) for key, value in parent_state.items()
+               if key.startswith("mlp_extractor.policy_net."))
+    provenance = transferred.checkpoint.manifest["reward_stage"]
+    assert provenance["parent_model_sha256"] == parent.checkpoint.manifest["model_sha256"]
+    assert provenance["parent_reward"]["raw_xp"] == 0.2 and provenance["reward"]["raw_xp"] == 0.05
+    assert provenance["parent_timesteps"] == 16 and transferred.experiment == changed
+    assert transferred.checkpoint.manifest["training_seed_cursor"] == first["training_seed_cursor"]
+    assert transferred.checkpoint.manifest["development_evaluation"]["training_seconds"] == 0
+    status = read_status(stage)
+    assert status["latest"]["timesteps"] == 24
+    latest = read_checkpoint(published_checkpoint(stage, status, "latest"))
+    continued = train(raw, changed, stage, resume=latest)
+    assert continued["timesteps_after"] == 32 and continued["weights_changed"]
+    assert continued["reward_stage"] == provenance
+    assert read_checkpoint(Path(continued["checkpoint"])).manifest["reward_stage"] == provenance
+    assert (parent_path / "manifest.json").read_bytes() == parent_manifest

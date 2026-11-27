@@ -89,6 +89,45 @@ def test_actual_xp_and_upgrades_interrupt_without_charge_for_paused_time(profile
     assert next_info["xp_collected"] == 0 and next_info["upgrades"] == [] and next_info["ticks"] == 8
 
 
+def test_level_based_reward_splits_one_collect_over_all_thresholds(profile):
+    settings = EpisodeSettings.from_dict({"reward": {"raw_xp": 0.5, "xp_by_level": [[3, 0.3], [5, 0.1], [7, 0]]}})
+    episode = Episode(profile, settings)
+    episode.sim.progression.gems.drop(0, 0, GemDrop(185, "RedGem"))
+    _, _, _, info = episode.step(Action.IDLE)
+    assert info["xp_collected"] == 185 and episode.sim.player.level == 7
+    assert info["reward_components"]["xp"] == pytest.approx(20 * 0.5 + 60 * 0.3 + 100 * 0.1)
+    assert info["ticks"] == 1 and len(info["upgrades"]) == 6
+    assert episode.metrics()["level_times_s"] == {"1": 0.0, **{str(level): DT for level in range(2, 8)}}
+    episode.sim.progression.gems.drop(0, 0, GemDrop(1, "BlueGem"))
+    _, _, _, info = episode.step(Action.IDLE)
+    assert info["xp_collected"] == 1 and info["reward_components"]["xp"] == 0
+
+
+def test_level_based_reward_uses_raw_xp_with_growth_and_excludes_grants(profile):
+    reward = RewardWeights(raw_xp=0.5, xp_by_level=((3, 0.3),))
+    episode = Episode(profile, EpisodeSettings(reward=reward))
+    sim = episode.sim
+    sim.grant_xp(19)
+    assert episode.step(Action.IDLE)[0] == 0
+    assert sim.player.level == 2
+    sim.progression.set_temporary_modifiers(sim, "test", (StatModifier("Growth", "set", 1.5),))
+    sim.progression.gems.drop(0, 0, GemDrop(2, "BlueGem"))
+    _, _, _, info = episode.step(Action.IDLE)
+    assert sim.player.level == 3 and sim.progression.total_xp == 22
+    assert info["xp_collected"] == 2
+    assert info["reward_components"]["xp"] == pytest.approx(2 * (0.5 + 2 * 0.3) / 3)
+    assert reward.collected_reward(1, 19, 20) == 0.5
+    assert reward.collected_reward(1, 20, 21) == 0.3
+    assert reward.collected_reward(1, 20, 20) == 0.3
+
+
+@pytest.mark.parametrize("schedule", (None, [[1, 0.5]], [[3, 0.3], [3, 0.2]], [[5, 0], [4, 0]],
+                                       [[4, -0.1]], [[3, float("nan")]], [[True, 0]], [[4]]))
+def test_invalid_reward_schedules_fail(schedule):
+    with pytest.raises(ValueError, match="xp_by_level"):
+        EpisodeSettings.from_dict({"reward": {"xp_by_level": schedule}})
+
+
 def test_custom_upgrade_strategy_only_gets_current_offers(profile):
     seen = []
 
