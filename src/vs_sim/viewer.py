@@ -8,6 +8,7 @@ from .dev import DevelopmentSession
 from .attacks import Attack
 from .config import attributes_config_path, multiweapon_config_path, load_config
 from .player_stats import RESERVED_STATS, STAT_NAMES
+from .research.playback import PLAYBACK_SPEEDS, Playback
 from .circular_weapons import CircularWeapon
 from .sim import Simulation
 from .landmark import MerchantMarker
@@ -425,25 +426,36 @@ def main() -> None:
     parser.add_argument("--magnet", action="store_true", help="Mostra o círculo magnético (M)")
     parser.add_argument("--spawn-bounds", action="store_true", help="Mostra o mapa dos limites de geração (G)")
     parser.add_argument("--controlled", action="store_true", help="Usa o HP da carga de teste para diagnóstico visual")
+    parser.add_argument("--checkpoint", type=Path, help="Reproduz uma política PPO a partir de um checkpoint local")
+    parser.add_argument("--playback-speed", type=float, choices=PLAYBACK_SPEEDS, default=1.0,
+                        help="Velocidade inicial de reprodução da política")
     parser.add_argument("--dev", action="store_true", help="Ativa os controles de desenvolvimento F1–F10")
     parser.add_argument("--dev-report-dir", type=Path, default=Path("dev_reports"), help="Diretório para relatórios de F10")
     args = parser.parse_args()
     if args.merchant_x is not None and (not isfinite(args.merchant_x) or args.merchant_x <= 0):
         parser.error("--merchant-x deve ser positivo e finito")
-    config_path = args.config if args.config is not None else attributes_config_path()
-    cfg = load_config(config_path)
+    playback = None
+    if args.checkpoint is not None:
+        if args.config is not None or args.dev or args.controlled or args.merchant_x is not None:
+            parser.error("--checkpoint usa o cenário do treinamento e os controles de reprodução")
+        from .research.checkpoint import load_policy
+
+        playback = Playback(load_policy(args.checkpoint), seed=args.seed, speed=args.playback_speed)
+        config_path = args.checkpoint
+        sim = playback.episode.sim
+        cfg = sim.cfg
+    else:
+        config_path = args.config if args.config is not None else attributes_config_path()
+        cfg = load_config(config_path)
+        sim = Simulation(cfg, seed=args.seed)
     reference = "red_eyed_bat" in cfg.enemy_types
-    sim = Simulation(
-        cfg,
-        seed=args.seed,
-    )
     dev = DevelopmentSession(sim, config_path, controlled=args.controlled) if args.dev else None
     if args.controlled and dev is None:
         set_controlled_hp(sim)
     camera = cfg.viewport
     marker_spec = cfg.merchant_marker
     merchant = None
-    if not args.no_merchant:
+    if not args.no_merchant and playback is None:
         if marker_spec is not None:
             merchant = MerchantMarker.from_experimental(
                 args.merchant_x if args.merchant_x is not None else marker_spec.offset_x,
@@ -465,7 +477,10 @@ def main() -> None:
         title = f"{cfg.player_name} - Simulador 2D"
     else:
         title = "Mad Forest - Antonio / Whip" if reference else "Simulador de pesquisa"
-    pygame.display.set_caption(f"{title} - {cfg.duration:g} s")
+    if playback is None:
+        pygame.display.set_caption(f"{title} - {cfg.duration:g} s")
+    else:
+        pygame.display.set_caption(f"{title} - Política PPO - seed {args.seed}")
     font = pygame.font.SysFont(
         "consolas",
         20,
@@ -565,6 +580,12 @@ def main() -> None:
                 elif (dev is not None and dev.equipment_panel and not dev.attribute_table
                       and dev.equipment_catalog and event.key in equipment_keys):
                     equipment_keys[event.key]()
+                elif playback is not None and event.key == pygame.K_SPACE:
+                    playback.toggle_pause()
+                elif playback is not None and event.key in (pygame.K_EQUALS, pygame.K_PLUS, pygame.K_KP_PLUS):
+                    playback.change_speed(1)
+                elif playback is not None and event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
+                    playback.change_speed(-1)
                 elif (sim.pending_upgrades and pygame.K_1 <= event.key <= pygame.K_9
                       and (dev is None or not dev.equipment_panel)):
                     index = event.key - pygame.K_1
@@ -577,7 +598,10 @@ def main() -> None:
                         if track_arrival:
                             merchant.reset()
                 elif event.key == pygame.K_r:
-                    sim.reset(args.seed)
+                    if playback is None:
+                        sim.reset(args.seed)
+                    else:
+                        playback.restart()
                     if args.controlled:
                         set_controlled_hp(sim)
                     accumulated_time = 0
@@ -596,12 +620,14 @@ def main() -> None:
                         sim.choose_upgrade(option.equipment_id)
                         upgrade_buttons = []
                         break
-        action = _movement(pygame)
+        action = _movement(pygame) if playback is None else (0.0, 0.0)
         frame_ms = clock.tick(render_fps)
         if dev is None and camera is None:
             # O visualizador legado limita a recuperação após travamentos.
             frame_ms = min(frame_ms, 50)
-        if choice_was_pending or sim.pending_upgrades:
+        if playback is not None:
+            playback.advance_frame(frame_ms)
+        elif choice_was_pending or sim.pending_upgrades:
             accumulated_time = 0
             if dev is not None:
                 dev.credit = 0
@@ -785,7 +811,10 @@ def main() -> None:
         if show_hitboxes:
             _draw_hitbox(pygame, screen, sx, sy, physical_radius)
 
-        lines = [f"tempo {sim.t:6.1f}/{sim.cfg.duration:.0f}s", f"HP {sim.player.hp:6.1f}/{sim.player.max_hp:.0f}"]
+        duration = min(playback.episode.settings.horizon_s, sim.cfg.duration) if playback else sim.cfg.duration
+        lines = [f"tempo {sim.t:6.1f}/{duration:.0f}s", f"HP {sim.player.hp:6.1f}/{sim.player.max_hp:.0f}"]
+        if playback is not None:
+            lines.extend(playback.hud())
         if dev is not None:
             lines.extend(line for line in dev.hud() if line)
         if args.controlled:
@@ -838,8 +867,10 @@ def main() -> None:
                     + index * 24,
                 ),
             )
-        if sim.done:
-            if sim.victory:
+        if sim.done or (playback is not None and playback.episode.termination is not None):
+            if not sim.done:
+                message = "FIM: horizonte"
+            elif sim.victory:
                 message = (
                     "FIM: sobreviveu"
                 )
@@ -861,7 +892,7 @@ def main() -> None:
                 (
                     width // 2
                     - text.get_width() // 2,
-                    top + 40,
+                    top + 40 if playback is None else height // 2,
                 ),
             )
         if sim.progression is not None:
