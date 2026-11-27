@@ -239,12 +239,11 @@ Em um checkout novo, crie o ambiente dentro desta pasta. Use Python 3.12.6 para 
 
 
 
-  py -3.12 -m venv .venv
-
-  .\.venv\Scripts\python.exe -m pip install --upgrade pip
-
-
-  .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+```powershell
+py -3.12 --version  # Python 3.12.6
+py -3.12 -m venv .venv
+& '.\.venv\Scripts\python.exe' -m pip install -e ".[dev]" "pygame==2.6.1" "pytest==8.4.2"
+```
 
 
 
@@ -268,6 +267,13 @@ Abrir Pygame
 
   .\.venv\Scripts\python.exe -m vs_sim.viewer --seed 1
 
+
+### Execução no PyCharm
+
+1. Em **File > Open**, abra a raiz do repositório.
+2. No seletor de interpretador, abra **Settings > Add Interpreter > Add Local Interpreter**. Selecione o ambiente existente do tipo **Python** usando `.venv\Scripts\python.exe` na raiz do projeto.
+3. Em **Run > Edit Configurations**, adicione uma configuração **Python**. Em **Module name**, informe `vs_sim.viewer`. Use o interpretador do projeto e a raiz do repositório como **Working directory**. Deixe **Parameters** vazio.
+4. Salve e execute a configuração. O visualizador abre `forest_attributes_315s.json`.
 
 Controles:
 

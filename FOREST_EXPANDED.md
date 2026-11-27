@@ -7,8 +7,8 @@ para as duas primeiras etapas. [Calibração espacial](FOREST_CALIBRATED.md) · 
 Na raiz do projeto, abra o visualizador com os diagnósticos ativos.
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_calibrated_300s.json --hitboxes --spawn-bounds
-& '..\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_calibrated_315s.json --hitboxes --spawn-bounds
+& '.\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_calibrated_300s.json --hitboxes --spawn-bounds
+& '.\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_calibrated_315s.json --hitboxes --spawn-bounds
 ```
 
 Para observar o cercamento mesmo com dano letal no percurso, acrescente
@@ -150,8 +150,8 @@ executados em cada episódio.
 | 05:15 | 315 s | 178 | 1.046 | 303 | 456 | 715 |
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m pytest
-& '..\.venv\Scripts\python.exe' -m vs_sim.validation movement tests/fixtures/movement_reference_60s.csv
-& '..\.venv\Scripts\python.exe' -m vs_sim.validation benchmark --config config/forest_calibrated_300s.json --seed 1 --episodes 1
-& '..\.venv\Scripts\python.exe' -m vs_sim.validation benchmark --config config/forest_calibrated_315s.json --seed 1 --episodes 1
+& '.\.venv\Scripts\python.exe' -m pytest
+& '.\.venv\Scripts\python.exe' -m vs_sim.validation movement tests/fixtures/movement_reference_60s.csv
+& '.\.venv\Scripts\python.exe' -m vs_sim.validation benchmark --config config/forest_calibrated_300s.json --seed 1 --episodes 1
+& '.\.venv\Scripts\python.exe' -m vs_sim.validation benchmark --config config/forest_calibrated_315s.json --seed 1 --episodes 1
 ```

@@ -10,10 +10,10 @@ jogável atual usa o HorizontalSlash. [Combate e medições da Etapa 2](HORIZONT
 
 ## Execução
 
-Na raiz do projeto, use o ambiente Python 3.12 do workspace.
+Execute os comandos na raiz do projeto com seu ambiente virtual local.
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_calibrated.json
+& '.\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_calibrated.json
 ```
 
 WASD ou setas movem Character01. **R** reinicia a mesma seed e **Esc** fecha
@@ -126,9 +126,9 @@ etapa. O círculo magnético e MerchantMarker são referências visuais.
 ## Verificação reproduzível
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m pytest
-& '..\.venv\Scripts\python.exe' -m vs_sim.validation movement tests/fixtures/movement_reference_60s.csv
-& '..\.venv\Scripts\python.exe' -m vs_sim.validation separation --seed 1 --steps 600
+& '.\.venv\Scripts\python.exe' -m pytest
+& '.\.venv\Scripts\python.exe' -m vs_sim.validation movement tests/fixtures/movement_reference_60s.csv
+& '.\.venv\Scripts\python.exe' -m vs_sim.validation separation --seed 1 --steps 600
 ```
 
 O replay isolado passa 3.533 ações com seus deltas a `Simulation.step`,

@@ -68,8 +68,8 @@ solicitado, HP anterior e posterior, mortes e dano de contato. Em
 armadura. A telemetria exporta os eventos em JSON.
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m vs_sim.validation telemetry --config config/forest_calibrated.json --seed 1
-& '..\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_calibrated.json --hitboxes
+& '.\.venv\Scripts\python.exe' -m vs_sim.validation telemetry --config config/forest_calibrated.json --seed 1
+& '.\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_calibrated.json --hitboxes
 ```
 
 A forma geométrica dourada aponta para o lado do ataque e muda de
@@ -106,8 +106,8 @@ perfis, foram 36.000 passos e 600 s simulados. O tempo de parede
 passou de 7,059 s para 7,144 s, com 85,0× e 84,0× o tempo real.
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m pytest
-& '..\.venv\Scripts\python.exe' -m vs_sim.validation movement tests/fixtures/movement_reference_60s.csv
-& '..\.venv\Scripts\python.exe' -m vs_sim.validation separation --seed 1 --steps 600
-& '..\.venv\Scripts\python.exe' -m vs_sim.benchmark --config config/forest_calibrated.json --episodes 10 --seconds 60
+& '.\.venv\Scripts\python.exe' -m pytest
+& '.\.venv\Scripts\python.exe' -m vs_sim.validation movement tests/fixtures/movement_reference_60s.csv
+& '.\.venv\Scripts\python.exe' -m vs_sim.validation separation --seed 1 --steps 600
+& '.\.venv\Scripts\python.exe' -m vs_sim.benchmark --config config/forest_calibrated.json --episodes 10 --seconds 60
 ```

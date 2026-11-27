@@ -3,7 +3,7 @@
 Na raiz do projeto, execute o perfil de 315 s com progressão.
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_progression_315s.json --dev
+& '.\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_progression_315s.json --dev
 ```
 
 Escolha melhorias clicando no cartão ou pressionando a tecla indicada
@@ -80,8 +80,8 @@ pelos benchmarks. O relatório de desenvolvimento registra balanço de XP,
 XP de F9, consolidações, níveis, ofertas, escolhas e inventário.
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m pytest
-& '..\.venv\Scripts\python.exe' -m vs_sim.validation benchmark --config config/forest_progression_315s.json --seed 1 --episodes 1
+& '.\.venv\Scripts\python.exe' -m pytest
+& '.\.venv\Scripts\python.exe' -m vs_sim.validation benchmark --config config/forest_progression_315s.json --seed 1 --episodes 1
 ```
 
 Na carga controlada com seed 1, a política automática completou 315 s em

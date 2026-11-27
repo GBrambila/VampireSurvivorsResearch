@@ -54,11 +54,11 @@ No PyCharm, execute o módulo `vs_sim.viewer` com
 seed e Esc fecha. Os desenhos não reutilizam sprites comerciais.
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/mad_forest_reference.json
-& '..\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/calibration_demo.json
-& '..\.venv\Scripts\python.exe' -m vs_sim.cli --config config/mad_forest_reference.json --seed 1 --seconds 60 --policy circle --json
-& '..\.venv\Scripts\python.exe' -m vs_sim.benchmark --config config/mad_forest_reference.json --episodes 10 --seconds 60
-& '..\.venv\Scripts\python.exe' -m pytest
+& '.\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/mad_forest_reference.json
+& '.\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/calibration_demo.json
+& '.\.venv\Scripts\python.exe' -m vs_sim.cli --config config/mad_forest_reference.json --seed 1 --seconds 60 --policy circle --json
+& '.\.venv\Scripts\python.exe' -m vs_sim.benchmark --config config/mad_forest_reference.json --episodes 10 --seconds 60
+& '.\.venv\Scripts\python.exe' -m pytest
 ```
 
 ## Validação desta alteração

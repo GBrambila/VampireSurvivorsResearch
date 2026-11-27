@@ -5,7 +5,7 @@ O padrão atual está documentado no [modelo de atributos](ATTRIBUTE_MODEL.md).
 O perfil anterior continua disponível em `--config config/forest_progression_315s.json`.
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_multiweapon_315s.json --dev
+& '.\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/forest_multiweapon_315s.json --dev
 ```
 
 **F12** abre o painel e suspende o avanço automático. **↑/↓** seleciona
@@ -152,8 +152,8 @@ restante dentro do nível e no mundo em cada minuto e aos 315 s.
 [Benchmark bruto](MULTIWEAPON_BENCHMARK.json)
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m vs_sim.weapon_telemetry '<diretório da sessão>'
-& '..\.venv\Scripts\python.exe' -m vs_sim.multiweapon_validation --seeds 1 2 3 --workers 3
+& '.\.venv\Scripts\python.exe' -m vs_sim.weapon_telemetry '<diretório da sessão>'
+& '.\.venv\Scripts\python.exe' -m vs_sim.multiweapon_validation --seeds 1 2 3 --workers 3
 ```
 
 ## Pendências

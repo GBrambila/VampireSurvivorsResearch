@@ -15,7 +15,7 @@ O visualizador do cenário de referência inclui um marcador diagnóstico fixo c
 Na raiz do projeto:
 
 ```powershell
-& '..\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/mad_forest_reference.json
+& '.\.venv\Scripts\python.exe' -m vs_sim.viewer --config config/mad_forest_reference.json
 ```
 
 Segure D (ou seta direita) a partir do início. O marcador aparece na borda até entrar na câmera. O HUD registra o primeiro instante em que o centro do jogador entra no raio do marcador. R reinicia a medição. `--merchant-x 480` altera a distância provisória; `--no-merchant` oculta a referência. Nenhum dos parâmetros altera o motor headless.
