@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jev:ai-observation:v1",
+  "title": "JEV Experimental AI Observation v1",
+  "type": "object",
+  "required": ["kind", "schema_version", "input", "time", "match", "player", "weapons", "passives", "environment", "active_effects", "enemies", "priority_enemies", "resources", "breakables", "native_polar", "grid", "coverage", "recent", "quality"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {"const": "ai_observation"},
+    "schema_version": {"const": 1},
+    "input": {
+      "type": "object",
+      "required": ["kind", "snapshot_schema", "seq", "bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["udp", "replay", "synthetic"]},
+        "snapshot_schema": {"enum": [3, 4]},
+        "seq": {"type": "integer", "minimum": 0},
+        "bytes": {"type": ["integer", "null"]}
+      }
+    },
+    "time": {
+      "type": "object",
+      "required": ["capture_utc_ms", "game_monotonic_ticks", "ticks_per_second", "unity_frame", "received_monotonic_ns", "capture_to_receive_ms", "phase_s", "sample_interval_s", "age_at_build_ms"],
+      "additionalProperties": false,
+      "properties": {
+        "capture_utc_ms": {"type": ["integer", "null"]},
+        "game_monotonic_ticks": {"type": ["integer", "null"]},
+        "ticks_per_second": {"type": ["integer", "null"]},
+        "unity_frame": {"type": ["integer", "null"]},
+        "received_monotonic_ns": {"type": ["integer", "null"]},
+        "capture_to_receive_ms": {"type": ["number", "null"]},
+        "phase_s": {"type": ["number", "null"]},
+        "sample_interval_s": {"type": ["number", "null"]},
+        "age_at_build_ms": {"type": ["number", "null"]}
+      }
+    },
+    "match": {
+      "type": "object",
+      "required": ["status", "ordinal", "session", "run", "native_state", "app_state"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"enum": ["playing", "paused", "level_up", "recap", "loading", "idle", "unknown"]},
+        "ordinal": {"type": ["integer", "null"]},
+        "session": {"type": ["string", "null"]},
+        "run": {"type": ["integer", "null"]},
+        "native_state": {"type": ["string", "null"]},
+        "app_state": {"type": ["string", "null"]}
+      }
+    },
+    "player": {"anyOf": [{"$ref": "#/$defs/player"}, {"type": "null"}]},
+    "weapons": {"anyOf": [{"type": "array", "items": {"$ref": "#/$defs/weapon"}}, {"type": "null"}]},
+    "passives": {"type": "null"},
+    "environment": {
+      "type": "object",
+      "required": ["stage", "hard_bounds_world_xywh_u", "hard_bounds_relative_xywh_u", "camera", "solid_bodies", "merchant", "points_of_interest"],
+      "additionalProperties": false,
+      "properties": {
+        "stage": {"type": "null"},
+        "hard_bounds_world_xywh_u": {"anyOf": [{"$ref": "#/$defs/xywh"}, {"type": "null"}]},
+        "hard_bounds_relative_xywh_u": {"anyOf": [{"$ref": "#/$defs/xywh"}, {"type": "null"}]},
+        "camera": {"type": "null"},
+        "solid_bodies": {"type": "null"},
+        "merchant": {"type": "null"},
+        "points_of_interest": {"type": "null"}
+      }
+    },
+    "active_effects": {
+      "type": "object",
+      "required": ["player", "enemies", "hazards"],
+      "additionalProperties": false,
+      "properties": {"player": {"type": "null"}, "enemies": {"type": "null"}, "hazards": {"type": "null"}}
+    },
+    "enemies": {"type": "array", "items": {"$ref": "#/$defs/enemy"}, "minItems": 0, "maxItems": 256},
+    "priority_enemies": {"type": "array", "items": {"$ref": "#/$defs/enemy"}, "minItems": 0, "maxItems": 32},
+    "resources": {"type": "array", "items": {"$ref": "#/$defs/resource"}, "minItems": 0, "maxItems": 64},
+    "breakables": {"type": "array", "items": {"$ref": "#/$defs/breakable"}, "minItems": 0, "maxItems": 32},
+    "native_polar": {"anyOf": [{"$ref": "#/$defs/nativePolar"}, {"type": "null"}]},
+    "grid": {"anyOf": [{"$ref": "#/$defs/grid"}, {"type": "null"}]},
+    "coverage": {
+      "type": "object",
+      "required": ["enemies", "priority", "resources", "breakables", "native_totals", "partial_input"],
+      "additionalProperties": false,
+      "properties": {
+        "enemies": {"$ref": "#/$defs/coverageGroup"},
+        "priority": {"$ref": "#/$defs/coverageGroup"},
+        "resources": {"$ref": "#/$defs/coverageGroup"},
+        "breakables": {"$ref": "#/$defs/coverageGroup"},
+        "native_totals": {"anyOf": [{"$ref": "#/$defs/nativeTotals"}, {"type": "null"}]},
+        "partial_input": {"const": true}
+      }
+    },
+    "recent": {"type": "array", "items": {"$ref": "#/$defs/recent"}, "minItems": 1, "maxItems": 8},
+    "quality": {
+      "type": "object",
+      "required": ["frequency_hz", "clock", "clock_skew", "adjacent_active_interval", "missing_sequences_before", "source_probe_us", "raw_invalid", "events", "stream"],
+      "additionalProperties": false,
+      "properties": {
+        "frequency_hz": {"type": ["number", "null"]},
+        "clock": {"enum": ["game_monotonic", "capture_utc", null]},
+        "clock_skew": {"type": "boolean"},
+        "adjacent_active_interval": {"type": "boolean"},
+        "missing_sequences_before": {"type": ["integer", "null"]},
+        "source_probe_us": {"type": ["integer", "null"]},
+        "raw_invalid": {"type": "integer", "minimum": 0},
+        "events": {"enum": ["matched", "unavailable"]},
+        "stream": {"$ref": "#/$defs/stream"}
+      }
+    }
+  },
+  "$defs": {
+    "vec2": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "xywh": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+    "attributes": {
+      "type": "object",
+      "required": ["max_health_hp", "might_raw", "area_raw", "amount_bonus_raw", "magnet_raw", "armor", "recovery", "move_speed_modifier", "cooldown_multiplier", "duration_multiplier", "projectile_speed_multiplier", "growth", "luck", "curse", "temporary_modifiers"],
+      "additionalProperties": false,
+      "properties": {
+        "max_health_hp": {"type": ["number", "null"]},
+        "might_raw": {"type": ["number", "null"]},
+        "area_raw": {"type": ["number", "null"]},
+        "amount_bonus_raw": {"type": ["number", "null"]},
+        "magnet_raw": {"type": ["number", "null"]},
+        "armor": {"type": "null"},
+        "recovery": {"type": "null"},
+        "move_speed_modifier": {"type": "null"},
+        "cooldown_multiplier": {"type": "null"},
+        "duration_multiplier": {"type": "null"},
+        "projectile_speed_multiplier": {"type": "null"},
+        "growth": {"type": "null"},
+        "luck": {"type": "null"},
+        "curse": {"type": "null"},
+        "temporary_modifiers": {"type": "null"}
+      }
+    },
+    "player": {
+      "type": "object",
+      "required": ["xy_world_u", "velocity_world_u_s", "hp", "hp_max", "hp_fraction", "xp", "xp_next_raw", "speed_raw", "body_radius_factor_raw", "level", "facing_x", "last_move_dir", "pickup_radius_u", "collision_body", "blocked_sides", "invulnerable", "invulnerability_remaining_s", "character", "attributes"],
+      "additionalProperties": false,
+      "properties": {
+        "xy_world_u": {"anyOf": [{"$ref": "#/$defs/vec2"}, {"type": "null"}]},
+        "velocity_world_u_s": {"anyOf": [{"$ref": "#/$defs/vec2"}, {"type": "null"}]},
+        "hp": {"type": ["number", "null"]},
+        "hp_max": {"type": ["number", "null"]},
+        "hp_fraction": {"type": ["number", "null"]},
+        "xp": {"type": ["number", "null"]},
+        "xp_next_raw": {"type": ["number", "null"]},
+        "speed_raw": {"type": ["number", "null"]},
+        "body_radius_factor_raw": {"type": ["number", "null"]},
+        "level": {"type": ["integer", "null"]},
+        "facing_x": {"enum": [-1, 1, null]},
+        "last_move_dir": {"anyOf": [{"$ref": "#/$defs/vec2"}, {"type": "null"}]},
+        "pickup_radius_u": {"type": "null"},
+        "collision_body": {"type": "null"},
+        "blocked_sides": {
+          "anyOf": [
+            {"type": "array", "items": {"enum": ["up", "down", "left", "right"]}, "minItems": 0, "maxItems": 4},
+            {"type": "null"}
+          ]
+        },
+        "invulnerable": {"type": "null"},
+        "invulnerability_remaining_s": {"type": "null"},
+        "character": {"type": "null"},
+        "attributes": {"$ref": "#/$defs/attributes"}
+      }
+    },
+    "timer": {
+      "type": "object",
+      "required": ["seconds", "origin", "method"],
+      "additionalProperties": false,
+      "properties": {
+        "seconds": {"type": "number"},
+        "origin": {"enum": ["observed", "derived", "estimated"]},
+        "method": {"enum": ["native_timer", "last_native_timer", "between_recorded_fires", "recorded_fire_interval"]}
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "required": ["origin", "method", "rectangles", "additional_strikes_unrepresented"],
+      "additionalProperties": false,
+      "properties": {
+        "origin": {"const": "estimated"},
+        "method": {"const": "reference_whip"},
+        "rectangles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["center_xy_u", "size_u"],
+            "additionalProperties": false,
+            "properties": {"center_xy_u": {"$ref": "#/$defs/vec2"}, "size_u": {"$ref": "#/$defs/vec2"}}
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "additional_strikes_unrepresented": {"type": ["integer", "null"]}
+      }
+    },
+    "weapon": {
+      "type": "object",
+      "required": ["type_raw", "level", "evolved", "behavior", "orientation", "power_configured_raw", "effective_damage_hp", "interval", "remaining", "area_configured_raw", "amount_configured", "geometry", "duration_s", "projectile_speed_u_s"],
+      "additionalProperties": false,
+      "properties": {
+        "type_raw": {"type": "string"},
+        "level": {"type": ["integer", "null"]},
+        "evolved": {"type": ["boolean", "null"]},
+        "behavior": {"type": ["string", "null"]},
+        "orientation": {"enum": ["facing", "movement", "independent", null]},
+        "power_configured_raw": {"type": ["number", "null"]},
+        "effective_damage_hp": {"type": "null"},
+        "interval": {"anyOf": [{"$ref": "#/$defs/timer"}, {"type": "null"}]},
+        "remaining": {"anyOf": [{"$ref": "#/$defs/timer"}, {"type": "null"}]},
+        "area_configured_raw": {"type": ["number", "null"]},
+        "amount_configured": {"type": ["integer", "null"]},
+        "geometry": {"anyOf": [{"$ref": "#/$defs/geometry"}, {"type": "null"}]},
+        "duration_s": {"type": "null"},
+        "projectile_speed_u_s": {"type": "null"}
+      }
+    },
+    "enemy": {
+      "type": "object",
+      "required": ["channel", "xy_u", "distance_u", "velocity_u_s", "hp", "boss", "elite", "type_raw", "hitbox", "contact_damage_hp", "potential_xp", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "channel": {"type": "string"},
+        "xy_u": {"$ref": "#/$defs/vec2"},
+        "distance_u": {"type": "number"},
+        "velocity_u_s": {"anyOf": [{"$ref": "#/$defs/vec2"}, {"type": "null"}]},
+        "hp": {"type": ["number", "null"]},
+        "boss": {"enum": [true, null]},
+        "elite": {"type": "null"},
+        "type_raw": {"type": "null"},
+        "hitbox": {"type": "null"},
+        "contact_damage_hp": {"type": "null"},
+        "potential_xp": {"type": "null"},
+        "status": {"type": "null"}
+      }
+    },
+    "resource": {
+      "type": "object",
+      "required": ["channel", "xy_u", "distance_u", "category", "type_raw", "value_raw", "hitbox", "attracted", "collected"],
+      "additionalProperties": false,
+      "properties": {
+        "channel": {"type": "string"},
+        "xy_u": {"$ref": "#/$defs/vec2"},
+        "distance_u": {"type": "number"},
+        "category": {"enum": ["xp", "chest", "heal", "magnet", "utility", "gold", "other"]},
+        "type_raw": {"type": ["string", "integer", "null"]},
+        "value_raw": {"type": ["number", "null"]},
+        "hitbox": {"type": "null"},
+        "attracted": {"type": "null"},
+        "collected": {"type": "null"}
+      }
+    },
+    "breakable": {
+      "type": "object",
+      "required": ["channel", "xy_u", "distance_u", "type_raw", "hp", "hitbox", "active"],
+      "additionalProperties": false,
+      "properties": {
+        "channel": {"type": "string"},
+        "xy_u": {"$ref": "#/$defs/vec2"},
+        "distance_u": {"type": "number"},
+        "type_raw": {"type": ["string", "integer", "null"]},
+        "hp": {"type": "null"},
+        "hitbox": {"type": "null"},
+        "active": {"type": "null"}
+      }
+    },
+    "nativePolar": {
+      "type": "object",
+      "required": ["radii_u", "outer_enemy_and_xp_overflow", "enemy_count", "xp_weight", "wall_sample_score"],
+      "additionalProperties": false,
+      "properties": {
+        "radii_u": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "outer_enemy_and_xp_overflow": {"const": true},
+        "enemy_count": {
+          "anyOf": [
+            {"type": "array", "items": {"type": ["number", "null"]}, "minItems": 24, "maxItems": 24},
+            {"type": "null"}
+          ]
+        },
+        "xp_weight": {
+          "anyOf": [
+            {"type": "array", "items": {"type": ["number", "null"]}, "minItems": 24, "maxItems": 24},
+            {"type": "null"}
+          ]
+        },
+        "wall_sample_score": {
+          "anyOf": [
+            {"type": "array", "items": {"type": ["number", "null"]}, "minItems": 24, "maxItems": 24},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "required": ["index", "enemy_pins", "priority_pins", "hp_samples", "closing_samples", "gem_value_samples", "resource_pins", "nearest_enemy_u", "hp_bins", "closing_max_u_s", "contact_damage_max_hp", "occupied_area_u2", "gem_xp_known"],
+      "additionalProperties": false,
+      "properties": {
+        "index": {"type": "integer", "minimum": 0},
+        "enemy_pins": {"type": "integer", "minimum": 0},
+        "priority_pins": {"type": "integer", "minimum": 0},
+        "hp_samples": {"type": "integer", "minimum": 0},
+        "closing_samples": {"type": "integer", "minimum": 0},
+        "gem_value_samples": {"type": "integer", "minimum": 0},
+        "resource_pins": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "nearest_enemy_u": {"type": ["number", "null"]},
+        "hp_bins": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 6, "maxItems": 6},
+        "closing_max_u_s": {"type": ["number", "null"]},
+        "contact_damage_max_hp": {"type": "null"},
+        "occupied_area_u2": {"type": "null"},
+        "gem_xp_known": {"type": ["number", "null"]}
+      }
+    },
+    "grid": {
+      "type": "object",
+      "required": ["kind", "shape", "radius_u", "hp_bin_upper_edges", "cells"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["cartesian", "polar"]},
+        "shape": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 2, "maxItems": 2},
+        "radius_u": {"type": "number"},
+        "hp_bin_upper_edges": {"type": "array", "items": {"type": "number"}, "minItems": 5, "maxItems": 5},
+        "cells": {"type": "array", "items": {"$ref": "#/$defs/cell"}, "minItems": 0, "maxItems": 441}
+      }
+    },
+    "coverageGroup": {
+      "type": "object",
+      "required": ["channels_present", "received", "invalid_position", "outside_radius", "represented", "excluded_by_limit", "sampled_in_radius"],
+      "additionalProperties": false,
+      "properties": {
+        "channels_present": {"type": "array", "items": {"type": "string"}, "minItems": 0, "maxItems": 3},
+        "received": {"type": ["integer", "null"]},
+        "invalid_position": {"type": ["integer", "null"]},
+        "outside_radius": {"type": ["integer", "null"]},
+        "represented": {"type": "integer", "minimum": 0},
+        "excluded_by_limit": {"type": "integer", "minimum": 0},
+        "sampled_in_radius": {"type": "integer", "minimum": 0}
+      }
+    },
+    "nativeTotals": {
+      "type": "object",
+      "required": ["enemies_stage", "enemies_published", "gems_stage", "gems_published", "bosses_published", "chests_stage", "chests_published", "pickups_stage", "pickups_published", "destructibles_stage", "destructibles_published", "tilemaps"],
+      "additionalProperties": false,
+      "properties": {
+        "enemies_stage": {"type": ["integer", "null"]},
+        "enemies_published": {"type": ["integer", "null"]},
+        "gems_stage": {"type": ["integer", "null"]},
+        "gems_published": {"type": ["integer", "null"]},
+        "bosses_published": {"type": ["integer", "null"]},
+        "chests_stage": {"type": ["integer", "null"]},
+        "chests_published": {"type": ["integer", "null"]},
+        "pickups_stage": {"type": ["integer", "null"]},
+        "pickups_published": {"type": ["integer", "null"]},
+        "destructibles_stage": {"type": ["integer", "null"]},
+        "destructibles_published": {"type": ["integer", "null"]},
+        "tilemaps": {"type": ["integer", "null"]}
+      }
+    },
+    "recent": {
+      "type": "object",
+      "required": ["window_s", "covered_s", "event_covered_s", "intervals", "net_hp_decrease", "xp_progress_gain", "inner_enemy_count_peak", "nearest_pin_min_u", "nearest_pin_change_u", "enemy_hp_loss_observed", "player_hp_loss_observed", "enemy_deaths_observed", "pickup_xp_observed"],
+      "additionalProperties": false,
+      "properties": {
+        "window_s": {"type": "number"},
+        "covered_s": {"type": "number"},
+        "event_covered_s": {"type": "number"},
+        "intervals": {"type": "integer", "minimum": 0},
+        "net_hp_decrease": {"type": ["number", "null"]},
+        "xp_progress_gain": {"type": ["number", "null"]},
+        "inner_enemy_count_peak": {"type": ["number", "null"]},
+        "nearest_pin_min_u": {"type": ["number", "null"]},
+        "nearest_pin_change_u": {"type": ["number", "null"]},
+        "enemy_hp_loss_observed": {"type": ["number", "null"]},
+        "player_hp_loss_observed": {"type": ["number", "null"]},
+        "enemy_deaths_observed": {"type": ["number", "null"]},
+        "pickup_xp_observed": {"type": ["number", "null"]}
+      }
+    },
+    "stream": {
+      "type": "object",
+      "required": ["accepted", "sequence_gaps", "duplicate", "out_of_order", "too_old", "invalid"],
+      "additionalProperties": false,
+      "properties": {
+        "accepted": {"type": "integer", "minimum": 0},
+        "sequence_gaps": {"type": "integer", "minimum": 0},
+        "duplicate": {"type": "integer", "minimum": 0},
+        "out_of_order": {"type": "integer", "minimum": 0},
+        "too_old": {"type": "integer", "minimum": 0},
+        "invalid": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

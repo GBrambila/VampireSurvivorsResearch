@@ -13,7 +13,8 @@ viewer = [
 ]
 dev = [
     "pytest>=8,<9",
-    "pygame>=2.5,<3"
+    "pygame>=2.5,<3",
+    "jsonschema==4.25.1"
 ]
 [project.scripts]
 vs-sim = "vs_sim.cli:main"

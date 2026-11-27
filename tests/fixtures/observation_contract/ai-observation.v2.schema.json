@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jev:ai-observation:v2",
+  "title": "JEV Experimental AI Observation v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schema_version", "base", "perception", "perception_status", "transport", "processing_us"],
+  "properties": {
+    "kind": {"const": "ai_observation"},
+    "schema_version": {"const": 2},
+    "base": {"$ref": "urn:jev:ai-observation:v1"},
+    "perception": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/perception"}]},
+    "perception_status": {"enum": ["observed", "no_player_sample", "legacy_only"]},
+    "transport": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/transport"}]},
+    "processing_us": {"type": "number", "minimum": 0}
+  },
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0},
+    "point": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+    "maybe_point": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/point"}]},
+    "maybe_count": {"type": ["integer", "null"], "minimum": 0},
+    "body": {
+      "type": "object", "additionalProperties": false, "required": ["active", "shape", "radius_u", "size_u"],
+      "properties": {"active": {"type": "boolean"}, "shape": {"enum": ["circle", "box"]},
+        "radius_u": {"type": ["number", "null"], "minimum": 0}, "size_u": {"$ref": "#/$defs/maybe_point"}}
+    },
+    "stats": {
+      "type": "object", "additionalProperties": false, "required": ["samples", "min", "max", "sum", "mean"],
+      "properties": {"samples": {"type": "integer", "minimum": 1}, "min": {"type": "number"},
+        "max": {"type": "number"}, "sum": {"type": "number"}, "mean": {"type": "number"}}
+    },
+    "maybe_stats": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/stats"}]},
+    "region": {
+      "type": "object", "additionalProperties": false,
+      "required": ["index", "enemy_count", "camera_count", "nearest_u", "boss_samples", "boss_count", "elite_count",
+        "hp_bins", "hp", "speed_u_s", "closing_u_s", "attack_power_raw", "footprint_u2", "gem_count", "gem_value_raw"],
+      "properties": {
+        "index": {"type": "integer", "minimum": 0, "maximum": 31}, "enemy_count": {"$ref": "#/$defs/count"},
+        "camera_count": {"$ref": "#/$defs/maybe_count"}, "nearest_u": {"type": ["number", "null"], "minimum": 0},
+        "boss_samples": {"$ref": "#/$defs/count"}, "boss_count": {"$ref": "#/$defs/count"}, "elite_count": {"type": "null"},
+        "hp_bins": {"anyOf": [{"type": "null"}, {"type": "array", "minItems": 9, "maxItems": 9, "items": {"$ref": "#/$defs/count"}}]},
+        "hp": {"$ref": "#/$defs/maybe_stats"}, "speed_u_s": {"$ref": "#/$defs/maybe_stats"}, "closing_u_s": {"$ref": "#/$defs/maybe_stats"},
+        "attack_power_raw": {"$ref": "#/$defs/maybe_stats"}, "footprint_u2": {"$ref": "#/$defs/maybe_stats"},
+        "gem_count": {"$ref": "#/$defs/count"}, "gem_value_raw": {"$ref": "#/$defs/maybe_stats"}
+      }
+    },
+    "enemy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["xy_u", "distance_u", "in_camera", "velocity_u_s", "hp", "attack_power_raw", "body", "boss", "elite", "type_raw"],
+      "properties": {"xy_u": {"$ref": "#/$defs/point"}, "distance_u": {"type": "number", "minimum": 0},
+        "in_camera": {"type": ["boolean", "null"]}, "velocity_u_s": {"$ref": "#/$defs/maybe_point"},
+        "hp": {"type": ["number", "null"], "minimum": 0}, "attack_power_raw": {"type": ["number", "null"], "minimum": 0},
+        "body": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/body"}]}, "boss": {"type": ["boolean", "null"]},
+        "elite": {"type": "null"}, "type_raw": {"type": ["integer", "null"]}}
+    },
+    "loot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["pins", "listed", "complete", "positioned", "eligible", "outside", "omitted"],
+      "properties": {"listed": {"$ref": "#/$defs/maybe_count"}, "complete": {"type": "boolean"},
+        "positioned": {"$ref": "#/$defs/count"}, "eligible": {"$ref": "#/$defs/count"},
+        "outside": {"$ref": "#/$defs/count"}, "omitted": {"$ref": "#/$defs/count"},
+        "pins": {"type": "array", "maxItems": 25, "items": {"type": "object", "additionalProperties": false,
+          "required": ["xy_u", "type_raw", "category", "value_raw"], "properties": {"xy_u": {"$ref": "#/$defs/point"},
+            "type_raw": {"type": ["integer", "null"]}, "category": {"type": "string"}, "value_raw": {"type": ["number", "null"]}}}}}
+    },
+    "population": {
+      "type": "object",
+      "required": ["listed", "complete", "positioned", "in_camera", "in_detail", "far", "entry_failures", "invalid_positions",
+        "duplicates", "common_eligible", "priority_eligible", "common_cap", "priority_cap", "property_cap", "property_samples",
+        "scan_us", "disabled_reads", "property_valid", "common_published", "priority_published", "boss_classified", "common_cap_omitted", "priority_cap_omitted"],
+      "properties": {"listed": {"$ref": "#/$defs/maybe_count"}, "in_camera": {"$ref": "#/$defs/maybe_count"},
+        "complete": {"type": "boolean"}, "disabled_reads": {"type": "array", "items": {"type": "string"}},
+        "property_valid": {"type": "object", "additionalProperties": {"$ref": "#/$defs/count"}}},
+      "additionalProperties": {"$ref": "#/$defs/count"}
+    },
+    "context": {
+      "type": "object", "additionalProperties": false,
+      "required": ["character_type", "stage_type", "velocity_u_s", "body", "magnet_radius_raw", "invulnerable", "invulnerability_timer_raw",
+        "modifiers_raw", "modifier_read_failures", "passives_listed", "passives", "weapons", "active_hitboxes", "whip_geometry_estimate"],
+      "properties": {
+        "character_type": {"type": ["integer", "null"]}, "stage_type": {"type": ["integer", "null"]},
+        "velocity_u_s": {"$ref": "#/$defs/maybe_point"}, "body": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/body"}]},
+        "magnet_radius_raw": {"type": ["number", "null"], "minimum": 0}, "invulnerable": {"type": ["boolean", "null"]},
+        "invulnerability_timer_raw": {"type": ["number", "null"]}, "passives_listed": {"$ref": "#/$defs/maybe_count"},
+        "modifiers_raw": {"type": "object", "additionalProperties": {"type": ["number", "null"]}},
+        "modifier_read_failures": {"type": "array", "items": {"type": "string"}}, "active_hitboxes": {"type": "null"},
+        "passives": {"anyOf": [{"type": "null"}, {"type": "array", "maxItems": 16, "items": {"type": "object",
+          "required": ["type_raw", "level"], "properties": {"type_raw": {"type": ["integer", "null"]}, "level": {"$ref": "#/$defs/maybe_count"}}}}]},
+        "weapons": {"anyOf": [{"type": "null"}, {"type": "array", "maxItems": 12, "items": {"type": "object",
+          "required": ["type_raw", "level", "power_configured_raw", "area_configured_raw", "amount_configured", "speed_configured_raw",
+            "interval_configured_raw", "cooldown_configured_raw", "duration_native_raw", "whip_native_remaining_s"],
+          "additionalProperties": {"type": ["number", "null"]}}}]},
+        "whip_geometry_estimate": {"type": ["object", "null"]}
+      }
+    },
+    "transport": {
+      "type": "object",
+      "required": ["limit_bytes", "serialize_us", "send_failures_before", "oversize_before", "common_byte_omitted", "priority_byte_omitted"],
+      "properties": {"limit_bytes": {"type": "integer", "minimum": 1, "maximum": 24576}},
+      "additionalProperties": {"$ref": "#/$defs/count"}
+    },
+    "perception": {
+      "type": "object", "additionalProperties": false,
+      "required": ["origin_world_u", "radii_u", "radius_basis", "camera", "population", "regions", "hp_bin_upper_edges",
+        "enemies", "priority_enemies", "resources", "merchant", "context", "diagnostics"],
+      "properties": {
+        "origin_world_u": {"$ref": "#/$defs/point"},
+        "radii_u": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "exclusiveMinimum": 0}},
+        "radius_basis": {"enum": ["camera_corner", "configured", "fallback"]},
+        "camera": {"anyOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["size_u", "corners_relative_u"],
+          "properties": {"size_u": {"$ref": "#/$defs/point"}, "corners_relative_u": {"type": "array", "minItems": 4, "maxItems": 4,
+            "items": {"$ref": "#/$defs/point"}}}}]},
+        "population": {"$ref": "#/$defs/population"},
+        "regions": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/region"}},
+        "hp_bin_upper_edges": {"const": [0.25, 0.75, 1.25, 2, 5, 10, 25, 100]},
+        "enemies": {"type": "array", "maxItems": 128, "items": {"$ref": "#/$defs/enemy"}},
+        "priority_enemies": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/enemy"}},
+        "resources": {"type": "object", "required": ["gems", "chests", "pickups", "breakables"], "additionalProperties": {"$ref": "#/$defs/loot"}},
+        "merchant": {"type": "object", "additionalProperties": false, "required": ["present", "xy_u"],
+          "properties": {"present": {"type": ["boolean", "null"]}, "xy_u": {"$ref": "#/$defs/maybe_point"}}},
+        "context": {"$ref": "#/$defs/context"},
+        "diagnostics": {"type": "object", "additionalProperties": false, "required": ["enemy_lifetime_ids", "priority_lifetime_ids"],
+          "properties": {"enemy_lifetime_ids": {"type": "array", "maxItems": 128, "items": {"$ref": "#/$defs/maybe_count"}},
+            "priority_lifetime_ids": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/maybe_count"}}}}
+      }
+    }
+  }
+}

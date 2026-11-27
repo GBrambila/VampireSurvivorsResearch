@@ -57,6 +57,8 @@ class Player:
     horizontal_facing: int = 1
     magnetic_radius: float = 0.0
     visual_radius: float | None = None
+    velocity: tuple[float, float] = field(init=False, default=(0.0, 0.0))
+    last_move_dir: tuple[float, float] = field(init=False, default=(0.0, 0.0))
 
     def __setattr__(self, name: str, value: object) -> None:
         if name == "facing":
@@ -356,8 +358,10 @@ class Simulation:
         self.player.x += ax * self.player.speed * dt
         self.player.y += ay * self.player.speed * dt
         movement = self.player.x - previous_x, self.player.y - previous_y
+        self.player.velocity = ax * self.player.speed, ay * self.player.speed
         if movement[0] or movement[1]:
             self.player.facing = ax, ay
+            self.player.last_move_dir = self.player.facing
             if movement[0] and (self.cfg.weapon_mode == "horizontal_area" or self.cfg.horizontal_slash is not None):
                 self.player.horizontal_facing = 1 if movement[0] > 0 else -1
 
