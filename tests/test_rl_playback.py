@@ -10,7 +10,7 @@ from vs_sim.config import experimental_config_path, load_config
 from vs_sim.encounter import SwarmFormation
 from vs_sim.rl import Action
 from vs_sim.research import playback as player
-from vs_sim.research.episode import EpisodeSettings
+from vs_sim.research.episode import EpisodeSettings, RewardWeights
 from vs_sim.research.monitoring import RunJournal
 from vs_sim.research.playback import BestCheckpointFollower, Playback
 
@@ -73,6 +73,17 @@ def test_playback_can_evaluate_a_frozen_policy_in_the_calibrated_scenario():
     assert Playback(policy, seed=2001).episode.sim.cfg == previous
 
 
+def test_hud_shows_identity_horizon_seed_and_reward_schedule():
+    settings = EpisodeSettings(horizon_s=315, reward=RewardWeights(raw_xp=0.5, xp_by_level=((3, 0.3),)))
+    policy = SimpleNamespace(config=load_config(experimental_config_path()),
+                             experiment=SimpleNamespace(environment=settings), action_from_observation=lambda _: Action.IDLE)
+    playback = Playback(policy, seed=2005, checkpoint=Path("runs/rl-315s-xp050/checkpoints/step-00000512"))
+    hud = "\n".join(playback.hud())
+    for field in ("Run rl-315s-xp050", "step-00000512", "horizonte 315 s", "seed 2005", "tempo +0.1/s",
+                  "XP +0.5/XP", "morte −2", "nível 3+ → 0.3/XP"):
+        assert field in hud
+
+
 def publish(journal, step, score):
     checkpoint = f"checkpoints/step-{step:08d}"
     (journal.run / checkpoint).mkdir(parents=True)
@@ -119,7 +130,7 @@ def test_follow_best_waits_for_boundaries_preserving_seed_speed_and_active_polic
     follower.poll()
     assert follower.playback is playing
     assert loaded == [first]
-    assert any(first in line for line in follower.hud())
+    assert any(first in line for line in playing.hud())
     assert "próxima partida" in follower.status()
     playing.advance_frame(200)
     follower.poll()

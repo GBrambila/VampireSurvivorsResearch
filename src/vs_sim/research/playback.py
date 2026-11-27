@@ -32,9 +32,11 @@ _ACTION_LABELS = ("Par", "L", "SE", "S", "SO", "O", "NO", "N", "NE")
 
 
 class Playback:
-    def __init__(self, policy: "LoadedPolicy", *, seed: int, speed: float = 1.0, config: SimConfig | None = None):
+    def __init__(self, policy: "LoadedPolicy", *, seed: int, speed: float = 1.0, config: SimConfig | None = None,
+                 checkpoint: Path | None = None):
         self.policy = policy
         self.seed = seed
+        self.checkpoint = checkpoint.resolve() if checkpoint is not None else None
         self.episode = Episode(policy.config if config is None else config, policy.experiment.environment, seed=seed)
         self._decision_ms = self.episode.settings.action_ticks * DT * 1000
         self._speed_index = PLAYBACK_SPEEDS.index(speed)
@@ -74,11 +76,23 @@ class Playback:
     def hud(self) -> list[str]:
         action = "—" if self.last_action is None else "+".join(ACTION_KEYS[self.last_action]) or "repouso"
         paused = " | pausado" if self.paused else ""
-        messages = [
-            f"PPO | seed {self.seed} | ação {action} | {self.speed:g}x{paused}",
+        settings = self.episode.settings
+        weights = settings.reward
+        messages = []
+        if self.checkpoint is not None:
+            label = f"Checkpoint {self.checkpoint.name}"
+            if self.checkpoint.parent.name == "checkpoints":
+                label = f"Run {self.checkpoint.parent.parent.name} | {label}"
+            messages.append(label)
+        messages.extend([
+            f"PPO | horizonte {settings.horizon_s:g} s | seed {self.seed} | ação {action} | {self.speed:g}x{paused}",
+            f"Recompensa | tempo +{weights.survival_per_second:g}/s | XP +{weights.raw_xp:g}/XP | morte −{weights.death_penalty:g}",
             f"Retorno {self.total_reward:+.3f} | XP coletado {self.episode.sim.progression.collected_xp}",
             "Espaço: pausar | +/−: velocidade | R: reiniciar | Esc: sair",
-        ]
+        ])
+        if weights.xp_by_level:
+            overrides = " | ".join(f"nível {level}+ → {weight:g}/XP" for level, weight in weights.xp_by_level)
+            messages.append(f"XP por nível | {overrides}")
         if self.last_upgrade is not None:
             messages.append(f"Melhoria {self.last_upgrade['equipment_id']} Nv. {self.last_upgrade['level']}")
         return messages
@@ -159,7 +173,7 @@ class BestCheckpointFollower:
             return
         try:
             speed = self.playback.speed if self.playback is not None else self.speed
-            self.playback = Playback(pending.future.result(), seed=self.seed, speed=speed)
+            self.playback = Playback(pending.future.result(), seed=self.seed, speed=speed, checkpoint=pending.path)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError, EOFError, BadZipFile, ImportError) as exc:
             self._load_error = f"Checkpoint indisponível ({type(exc).__name__})"
             return
@@ -200,7 +214,7 @@ class BestCheckpointFollower:
         if entry is not None:
             summary = entry["summary"]
             lines.extend([
-                f"{self._active.name} | {entry['timesteps']} transições | treino {entry['training_seconds']:.1f} s",
+                f"{entry['timesteps']} transições | treino {entry['training_seconds']:.1f} s",
                 f"Desenv. retorno {summary['return']['mean']:+.2f} | sobrevida {summary['time_s']['mean']:.1f} s | T métricas",
             ])
         if self.show_progress and self._state is not None and self._state["recent"]:

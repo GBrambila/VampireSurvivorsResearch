@@ -4,7 +4,11 @@
     <option name="ENV_FILES" value="" />
     <option name="INTERPRETER_OPTIONS" value="" />
     <option name="PARENT_ENVS" value="true" />
+    <envs>
+      <env name="PYTHONUNBUFFERED" value="1" />
+    </envs>
     <option name="SDK_HOME" value="" />
+    <option name="SDK_NAME" value="C:\Projetos\VampireSurvivorsResearch\vs-simulator\.venv" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
     <option name="IS_MODULE_SDK" value="true" />
     <option name="ADD_CONTENT_ROOTS" value="true" />
@@ -12,7 +16,7 @@
     <option name="RUN_TOOL" value="" />
     <option name="RUN_AS_SCRIPT" value="false" />
     <option name="SCRIPT_NAME" value="vs_sim.viewer" />
-    <option name="PARAMETERS" value="--follow-best runs/rl-180s-v2 --seed 2001" />
+    <option name="PARAMETERS" value="--follow-best runs/rl-315s-xp050 --seed 2001" />
     <option name="SHOW_COMMAND_LINE" value="false" />
     <option name="EMULATE_TERMINAL" value="false" />
     <option name="MODULE_MODE" value="true" />

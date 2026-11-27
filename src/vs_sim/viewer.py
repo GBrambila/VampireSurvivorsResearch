@@ -456,7 +456,8 @@ def main() -> None:
         from .research.checkpoint import load_policy
 
         override = load_config(args.playback_config) if args.playback_config is not None else None
-        playback = Playback(load_policy(args.checkpoint), seed=args.seed, speed=args.playback_speed, config=override)
+        playback = Playback(load_policy(args.checkpoint), seed=args.seed, speed=args.playback_speed, config=override,
+                            checkpoint=args.checkpoint)
         config_path = args.playback_config or args.checkpoint
         sim = playback.episode.sim
         cfg = sim.cfg
