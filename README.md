@@ -9,6 +9,8 @@ O experimento opcional de PPO usa `config/forest_rl_315s.json` e a percepção v
 avaliação e reprodução do checkpoint no visualizador.
 O [guia do PPO de 180 segundos](RL_MONITORING.md) descreve o treino acompanhado,
 a comparação com direções fixas e a reprodução simultânea do melhor checkpoint.
+O [guia de paralelismo em CPU](RL_CPU_PARALLEL.md) reúne a configuração opcional,
+o procedimento térmico e a bancada curta de PPO.
 
 ## Objetivos
 
