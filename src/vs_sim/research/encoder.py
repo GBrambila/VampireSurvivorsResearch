@@ -91,6 +91,8 @@ def _get(source: dict, fields: tuple) -> tuple:
 def _write(row: np.ndarray, fields: tuple, values, *, present: bool = True) -> None:
     width = len(fields)
     for column, ((_, scale), value) in enumerate(zip(fields, values, strict=True)):
+        if value is None:
+            continue
         value = _number(value)
         if value is not None:
             row[column] = value / (abs(value) + scale) if scale is not None else min(1.0, max(-1.0, value))
@@ -200,10 +202,17 @@ class Encoder:
             for row, enemy in zip(self.view(values, group), pe.get(key) or []):
                 _write(row, _ENEMY, _enemy(enemy))
 
-        by_index = {cell["index"]: cell for cell in pe.get("regions") or []}
         pop, camera = pe.get("population") or {}, pe.get("camera")
-        for index, row in enumerate(self.view(values, "regions")):
-            _write(row, _REGION, _region(by_index.get(index, {}), pop, camera, gems), present=index in by_index)
+        regions = self.view(values, "regions")
+        cells = pe.get("regions") or []
+        if len(cells) < REGION_COUNT:
+            empty = np.zeros(regions.shape[1], dtype=values.dtype)
+            _write(empty, _REGION, _region({}, pop, camera, gems), present=False)
+            regions[:] = empty
+        for cell in cells:
+            row = regions[cell["index"]]
+            row.fill(0)
+            _write(row, _REGION, _region(cell, pop, camera, gems))
 
         for row, gem in zip(self.view(values, "gems"), gems.get("pins") or []):
             _write(row, _GEM, (*_vector(gem.get("xy_u")), gem.get("value_raw")))
