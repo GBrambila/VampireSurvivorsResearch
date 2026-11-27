@@ -1,0 +1,211 @@
+{
+  "profile": "config/forest_attributes_315s.json",
+  "source_version": "documenta??o p?blica sem build correspondente identificada",
+  "level_index_starts_at": 0,
+  "offer_weights_classification": "aproximacao_provisoria",
+  "passives": {
+    "DamageCharm": {
+      "stat": "Might",
+      "operation": "percent",
+      "max_level": 5,
+      "levels": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5
+      ],
+      "classification": [
+        "documentado_publicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Spinach"
+    },
+    "AreaCharm": {
+      "stat": "Area",
+      "operation": "percent",
+      "max_level": 5,
+      "levels": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5
+      ],
+      "classification": [
+        "documentado_publicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Candelabrador"
+    },
+    "AmountCharm": {
+      "stat": "Amount",
+      "operation": "flat",
+      "max_level": 2,
+      "levels": [
+        0,
+        1,
+        2
+      ],
+      "classification": [
+        "documentado_publicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Duplicator"
+    },
+    "ProjectileSpeedCharm": {
+      "stat": "ProjectileSpeed",
+      "operation": "percent",
+      "max_level": 5,
+      "levels": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5
+      ],
+      "classification": [
+        "documentado_publicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Bracer"
+    },
+    "DurationCharm": {
+      "stat": "Duration",
+      "operation": "percent",
+      "max_level": 5,
+      "levels": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5
+      ],
+      "classification": [
+        "documentado_publicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Spellbinder"
+    },
+    "CooldownCharm": {
+      "stat": "Cooldown",
+      "operation": "percent",
+      "max_level": 5,
+      "levels": [
+        0,
+        -0.08,
+        -0.16,
+        -0.24,
+        -0.32,
+        -0.4
+      ],
+      "classification": [
+        "documentado_publicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Empty_Tome"
+    },
+    "MovementCharm": {
+      "stat": "MoveSpeed",
+      "operation": "percent",
+      "max_level": 5,
+      "levels": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5
+      ],
+      "classification": [
+        "documentado_publicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Wings"
+    },
+    "GrowthCharm": {
+      "stat": "Growth",
+      "operation": "percent",
+      "max_level": 5,
+      "levels": [
+        0,
+        0.08,
+        0.16,
+        0.24,
+        0.32,
+        0.4
+      ],
+      "classification": [
+        "documentado_publicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Crown"
+    },
+    "MagnetCharm": {
+      "stat": "Magnet",
+      "operation": "multiply",
+      "max_level": 5,
+      "levels": [
+        1,
+        1.5,
+        1.995,
+        2.49375,
+        2.9925,
+        3.980025
+      ],
+      "classification": [
+        "documentado_publicamente",
+        "derivado_matematicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Attractorb"
+    },
+    "ArmorCharm": {
+      "stat": "Armor",
+      "operation": "flat",
+      "max_level": 5,
+      "levels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "classification": [
+        "documentado_publicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Armor_(item)"
+    },
+    "HealthCharm": {
+      "stat": "MaxHealth",
+      "operation": "multiply",
+      "max_level": 5,
+      "levels": [
+        1,
+        1.2,
+        1.44,
+        1.728,
+        2.0736,
+        2.48832
+      ],
+      "classification": [
+        "documentado_publicamente",
+        "derivado_matematicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Hollow_Heart"
+    },
+    "RecoveryCharm": {
+      "stat": "Recovery",
+      "operation": "flat",
+      "max_level": 5,
+      "levels": [
+        0,
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1.0
+      ],
+      "classification": [
+        "documentado_publicamente"
+      ],
+      "source": "https://vampire.survivors.wiki/w/Pummarola"
+    }
+  }
+}

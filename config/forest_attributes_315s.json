@@ -1,0 +1,1391 @@
+{
+  "meta": {
+    "map": "Forest",
+    "window_seconds": 315,
+    "fidelity": "Atributos, passivos e quatro tabelas de armas com rastreabilidade em ATTRIBUTE_MODEL.md",
+    "notes": "Distancias em unidades de mundo e eixo do nucleo com +Y para baixo. Os offsets de MerchantMarker usam o eixo experimental."
+  },
+  "viewport": {
+    "width": 8.1,
+    "height": 4.56,
+    "reference_pixels_per_unit": 100
+  },
+  "player": {
+    "name": "Character01",
+    "max_hp": 120,
+    "armor": 1,
+    "move_speed": 0.9075,
+    "radius": 0.09,
+    "magnetic_radius": 0.3,
+    "visual_radius": 0.13,
+    "collect_radius": 0.28,
+    "might_per_10_levels": 0.1,
+    "might_bonus_cap": 0.5
+  },
+  "separation": {
+    "iterations": 6,
+    "relaxation": 0.85,
+    "allowed_overlap": 0.01
+  },
+  "merchant_marker": {
+    "offset_x": 3.93,
+    "offset_y": -0.37,
+    "radius": 0.16
+  },
+  "weapon": {
+    "name": "HorizontalSlash",
+    "mode": "horizontal_slash",
+    "damage": 1,
+    "cooldown": 1.35,
+    "amount": 1,
+    "cycle_when_empty": true,
+    "attack": {
+      "level": 1,
+      "lifetime": 0.216,
+      "follow_player": false,
+      "hit_policy": "once_per_attack",
+      "geometry": [
+        {
+          "progress": 0,
+          "width": 1.47,
+          "height": 0.22,
+          "offset_x": 0.64,
+          "offset_y_up": 0.16
+        }
+      ]
+    }
+  },
+  "enemy_types": {
+    "FlyingEnemy01": {
+      "experimental_id": 0,
+      "hp": 0.1,
+      "speed": 0.35574,
+      "contact_damage": 5,
+      "radius": 0.06,
+      "radius_max": 0.076,
+      "xp": 1
+    },
+    "FlyingEnemy02": {
+      "experimental_id": 1,
+      "hp": 0.5,
+      "speed": 0.35574,
+      "contact_damage": 5,
+      "radius": 0.076,
+      "radius_max": 0.1,
+      "xp": 1
+    },
+    "FlyingEnemy03": {
+      "experimental_id": 2,
+      "hp": 0.5,
+      "speed": 0.35574,
+      "contact_damage": 5,
+      "radius": 0.096,
+      "radius_max": 0.12,
+      "xp": 1
+    },
+    "EliteEnemy01": {
+      "experimental_id": 3,
+      "hp": 15,
+      "hp_max": 45,
+      "speed": 0.35574,
+      "contact_damage": 10,
+      "radius": 0.084,
+      "radius_max": 0.092,
+      "xp": 1
+    },
+    "SwarmEnemy01": {
+      "experimental_id": 6,
+      "hp": 0.1,
+      "speed": 1.7787,
+      "contact_damage": 1,
+      "radius": 0.06,
+      "radius_max": 0.12,
+      "xp": 1
+    },
+    "GroundEnemy01": {
+      "experimental_id": 7,
+      "hp": 1,
+      "speed": 0.2541,
+      "contact_damage": 10,
+      "radius": 0.124,
+      "radius_max": 0.136,
+      "xp": 1
+    },
+    "GroundEnemy02": {
+      "experimental_id": 8,
+      "hp": 1.5,
+      "speed": 0.2541,
+      "contact_damage": 10,
+      "radius": 0.112,
+      "radius_max": 0.14,
+      "xp": 1
+    },
+    "FastEnemy01": {
+      "experimental_id": 13,
+      "hp": 1,
+      "speed": 0.5082,
+      "contact_damage": 5,
+      "radius": 0.116,
+      "xp": 1
+    },
+    "EncirclementEnemy01": {
+      "experimental_id": 16,
+      "hp": 42,
+      "speed": 0.05082,
+      "contact_damage": 1,
+      "radius": 0.1,
+      "radius_max": 0.128,
+      "xp": 1
+    },
+    "HeavyEnemy01": {
+      "experimental_id": 18,
+      "hp": 15,
+      "speed": 0.2541,
+      "contact_damage": 10,
+      "radius": 0.136,
+      "radius_max": 0.148,
+      "xp": 1
+    },
+    "EliteEnemy02": {
+      "experimental_id": 53,
+      "hp": 50,
+      "speed": 0.20328,
+      "contact_damage": 20,
+      "radius": 0.192,
+      "xp": 1
+    }
+  },
+  "waves": [
+    {
+      "start": 0,
+      "end": 60,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "FlyingEnemy03": 1
+      },
+      "min_alive": 15,
+      "refill_interval": 1
+    },
+    {
+      "start": 60,
+      "end": 120,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "FlyingEnemy01": 1,
+        "GroundEnemy01": 1
+      },
+      "min_alive": 30,
+      "refill_interval": 1
+    },
+    {
+      "start": 120,
+      "end": 180,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "FlyingEnemy01": 1,
+        "FlyingEnemy02": 1,
+        "FlyingEnemy03": 1
+      },
+      "min_alive": 50,
+      "refill_interval": 0.5
+    },
+    {
+      "start": 180,
+      "end": 240,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "GroundEnemy02": 1
+      },
+      "min_alive": 40,
+      "refill_interval": 0.25
+    },
+    {
+      "start": 240,
+      "end": 300,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "GroundEnemy02": 1,
+        "FastEnemy01": 1
+      },
+      "min_alive": 30,
+      "refill_interval": 0.5
+    },
+    {
+      "start": 300,
+      "end": 315,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "HeavyEnemy01": 1
+      },
+      "min_alive": 10,
+      "refill_interval": 1
+    }
+  ],
+  "combat": {
+    "contact_timing": "inclusive",
+    "contact_cooldown": 0.13333333333333333,
+    "minimum_damage": 1,
+    "player_invulnerability": 0
+  },
+  "xp": {
+    "base_to_next": 5,
+    "growth_per_level": 5,
+    "initial_thresholds": [
+      5,
+      15
+    ]
+  },
+  "encounter": {
+    "inner": {
+      "width": 8.046,
+      "height": 5.31
+    },
+    "outer": {
+      "width": 8.796,
+      "height": 6.06
+    },
+    "removal": {
+      "width": 10.2144,
+      "height": 7.296
+    },
+    "starting_spawns": 10,
+    "starting_at": 0.25,
+    "periodic_per_type": 1,
+    "refill_multiplier": 1,
+    "swarm": {
+      "columns": 5,
+      "width": 0.96,
+      "height": 2.34,
+      "side_offset": 5,
+      "removal_grace": 0.5
+    },
+    "encirclement": {
+      "width": 10.5,
+      "height": 6.6,
+      "removal_grace": 15
+    },
+    "events": [
+      {
+        "time": 60,
+        "kind": "EliteEnemy01",
+        "count": 1
+      },
+      {
+        "time": 125,
+        "kind": "SwarmEnemy01",
+        "count": 50,
+        "formation": "swarm"
+      },
+      {
+        "time": 130,
+        "kind": "SwarmEnemy01",
+        "count": 50,
+        "formation": "swarm"
+      },
+      {
+        "time": 135,
+        "kind": "SwarmEnemy01",
+        "count": 50,
+        "formation": "swarm"
+      },
+      {
+        "time": 180,
+        "kind": "EliteEnemy01",
+        "count": 1
+      },
+      {
+        "time": 245,
+        "kind": "SwarmEnemy01",
+        "count": 50,
+        "formation": "swarm"
+      },
+      {
+        "time": 300,
+        "kind": "EncirclementEnemy01",
+        "count": 100,
+        "formation": "encirclement"
+      },
+      {
+        "time": 300,
+        "kind": "EliteEnemy02",
+        "count": 1
+      }
+    ]
+  },
+  "progression": {
+    "gems": {
+      "cap": 400,
+      "blood_cap": 200,
+      "radius": 0.025,
+      "cell_size": 0.3,
+      "magnetic_scale": 1,
+      "acceleration": 2,
+      "max_speed": 1.8,
+      "consolidation": "nearest",
+      "default_drop": {
+        "xp": 1,
+        "appearance": "BlueGem"
+      },
+      "drops": {
+        "FlyingEnemy01": {
+          "xp": 1,
+          "appearance": "BlueGem"
+        },
+        "FlyingEnemy02": {
+          "xp": 1,
+          "appearance": "BlueGem"
+        },
+        "FlyingEnemy03": {
+          "xp": 1,
+          "appearance": "BlueGem"
+        },
+        "EliteEnemy01": {
+          "xp": 3,
+          "appearance": "GreenGem"
+        },
+        "SwarmEnemy01": {
+          "xp": 1,
+          "appearance": "BlueGem"
+        },
+        "GroundEnemy01": {
+          "xp": 2,
+          "appearance": "BlueGem"
+        },
+        "GroundEnemy02": {
+          "xp": 2,
+          "appearance": "BlueGem"
+        },
+        "FastEnemy01": {
+          "xp": 3,
+          "appearance": "GreenGem"
+        },
+        "EncirclementEnemy01": {
+          "xp": 3,
+          "appearance": "GreenGem"
+        },
+        "HeavyEnemy01": {
+          "xp": 3,
+          "appearance": "GreenGem"
+        },
+        "EliteEnemy02": {
+          "xp": 3,
+          "appearance": "GreenGem"
+        }
+      }
+    },
+    "starting_equipment": [
+      "HorizontalSlash"
+    ],
+    "active_limit": 6,
+    "passive_limit": 6,
+    "offer_count": 3,
+    "equipment": [
+      {
+        "id": "HorizontalSlash",
+        "category": "active",
+        "behavior": "HorizontalSlash",
+        "weapon_definition": {
+          "compatibility": [
+            "Might",
+            "Area",
+            "Amount",
+            "Cooldown"
+          ],
+          "levels": [
+            {
+              "damage": 1,
+              "amount": 1,
+              "area": 1,
+              "speed": 1,
+              "duration": 0.216,
+              "cooldown": 1.35
+            },
+            {
+              "damage": 1,
+              "amount": 2,
+              "area": 1,
+              "speed": 1,
+              "duration": 0.2,
+              "cooldown": 1.35,
+              "hitbox_growth": 0.1
+            },
+            {
+              "damage": 1.5,
+              "amount": 2,
+              "area": 1,
+              "speed": 1,
+              "duration": 0.2,
+              "cooldown": 1.35,
+              "hitbox_growth": 0.1
+            },
+            {
+              "damage": 2,
+              "amount": 2,
+              "area": 1.1,
+              "speed": 1,
+              "duration": 0.2,
+              "cooldown": 1.35,
+              "hitbox_growth": 0.1
+            },
+            {
+              "damage": 2.5,
+              "amount": 2,
+              "area": 1.1,
+              "speed": 1,
+              "duration": 0.2,
+              "cooldown": 1.35,
+              "hitbox_growth": 0.1
+            },
+            {
+              "damage": 3,
+              "amount": 2,
+              "area": 1.2,
+              "speed": 1,
+              "duration": 0.183,
+              "cooldown": 1.35,
+              "hitbox_growth": 0.1
+            },
+            {
+              "damage": 3.5,
+              "amount": 2,
+              "area": 1.2,
+              "speed": 1,
+              "duration": 0.183,
+              "cooldown": 1.35,
+              "hitbox_growth": 0.1
+            },
+            {
+              "damage": 4,
+              "amount": 2,
+              "area": 1.2,
+              "speed": 1,
+              "duration": 0.183,
+              "cooldown": 1.35,
+              "hitbox_growth": 0.1
+            }
+          ],
+          "minimum_cycle": 0.016666666666666666,
+          "reset_cooldown_on_upgrade": true,
+          "slash_shot_interval": 0.1,
+          "slash_vertical_step": 0.16
+        }
+      },
+      {
+        "id": "OrbitalProjectile",
+        "category": "active",
+        "behavior": "OrbitalProjectile",
+        "offer_weight": 1.3,
+        "weapon": {
+          "damage": 1,
+          "interval": 6,
+          "lifetime": 3.5,
+          "radius": 0.104,
+          "orbit_radius": 0.5,
+          "speed": 2.19,
+          "body_offset_x": 0.026,
+          "grow_time": 0.5,
+          "shrink_time": 0.5,
+          "hit_interval": 1.7
+        },
+        "weapon_definition": {
+          "compatibility": [
+            "Might",
+            "Area",
+            "Amount",
+            "ProjectileSpeed",
+            "Duration",
+            "Cooldown"
+          ],
+          "levels": [
+            {
+              "damage": 1,
+              "amount": 1,
+              "area": 1,
+              "speed": 1,
+              "duration": 3,
+              "cooldown": 3
+            },
+            {
+              "damage": 1,
+              "amount": 2,
+              "area": 1,
+              "speed": 1,
+              "duration": 3,
+              "cooldown": 3
+            },
+            {
+              "damage": 1,
+              "amount": 2,
+              "area": 1.25,
+              "speed": 1.3,
+              "duration": 3,
+              "cooldown": 3
+            },
+            {
+              "damage": 2,
+              "amount": 2,
+              "area": 1.25,
+              "speed": 1.3,
+              "duration": 3.5,
+              "cooldown": 3
+            },
+            {
+              "damage": 2,
+              "amount": 3,
+              "area": 1.25,
+              "speed": 1.3,
+              "duration": 3.5,
+              "cooldown": 3
+            },
+            {
+              "damage": 2,
+              "amount": 3,
+              "area": 1.5,
+              "speed": 1.6,
+              "duration": 3.5,
+              "cooldown": 3
+            },
+            {
+              "damage": 3,
+              "amount": 3,
+              "area": 1.5,
+              "speed": 1.6,
+              "duration": 4,
+              "cooldown": 3
+            },
+            {
+              "damage": 3,
+              "amount": 4,
+              "area": 1.5,
+              "speed": 1.6,
+              "duration": 4,
+              "cooldown": 3
+            }
+          ],
+          "minimum_cycle": 0.016666666666666666,
+          "reset_cooldown_on_upgrade": true,
+          "base_speed": 2.19,
+          "lifetime_extension": 0.5,
+          "cooldown_includes_intrinsic_duration": true,
+          "orbital_radius_per_area": 0.024
+        }
+      },
+      {
+        "id": "DamageAura",
+        "category": "active",
+        "behavior": "DamageAura",
+        "offer_weight": 1.3,
+        "weapon": {
+          "damage": 0.5,
+          "interval": 1.3,
+          "lifetime": 1.3,
+          "radius": 0.32,
+          "hit_interval": 1.3
+        },
+        "weapon_definition": {
+          "compatibility": [
+            "Might",
+            "Area",
+            "Cooldown"
+          ],
+          "levels": [
+            {
+              "damage": 0.5,
+              "amount": 1,
+              "area": 1,
+              "speed": 1,
+              "duration": 0,
+              "cooldown": 1.3
+            },
+            {
+              "damage": 0.7,
+              "amount": 1,
+              "area": 1.4,
+              "speed": 1,
+              "duration": 0,
+              "cooldown": 1.3
+            },
+            {
+              "damage": 0.8,
+              "amount": 1,
+              "area": 1.4,
+              "speed": 1,
+              "duration": 0,
+              "cooldown": 1.2
+            },
+            {
+              "damage": 0.9,
+              "amount": 1,
+              "area": 1.6,
+              "speed": 1,
+              "duration": 0,
+              "cooldown": 1.2
+            },
+            {
+              "damage": 1.1,
+              "amount": 1,
+              "area": 1.6,
+              "speed": 1,
+              "duration": 0,
+              "cooldown": 1.1
+            },
+            {
+              "damage": 1.2,
+              "amount": 1,
+              "area": 1.8,
+              "speed": 1,
+              "duration": 0,
+              "cooldown": 1.1
+            },
+            {
+              "damage": 1.3,
+              "amount": 1,
+              "area": 1.8,
+              "speed": 1,
+              "duration": 0,
+              "cooldown": 1
+            },
+            {
+              "damage": 1.5,
+              "amount": 1,
+              "area": 2,
+              "speed": 1,
+              "duration": 0,
+              "cooldown": 1
+            }
+          ],
+          "continuous": true
+        }
+      },
+      {
+        "id": "BouncingProjectile",
+        "category": "active",
+        "behavior": "BouncingProjectile",
+        "offer_weight": 1.15,
+        "weapon": {
+          "damage": 1,
+          "interval": 3,
+          "lifetime": 2.35,
+          "radius": 0.08,
+          "speed": 1.815,
+          "bounce_width": 8.6,
+          "bounce_height": 5.4,
+          "hit_interval": 0.5,
+          "shot_interval": 0.2
+        },
+        "weapon_definition": {
+          "compatibility": [
+            "Might",
+            "Area",
+            "Amount",
+            "ProjectileSpeed",
+            "Duration",
+            "Cooldown"
+          ],
+          "levels": [
+            {
+              "damage": 1,
+              "amount": 1,
+              "area": 1,
+              "speed": 1,
+              "duration": 2.25,
+              "cooldown": 3
+            },
+            {
+              "damage": 1.5,
+              "amount": 1,
+              "area": 1,
+              "speed": 1.2,
+              "duration": 2.25,
+              "cooldown": 3
+            },
+            {
+              "damage": 2,
+              "amount": 1,
+              "area": 1,
+              "speed": 1.2,
+              "duration": 2.5,
+              "cooldown": 3
+            },
+            {
+              "damage": 2,
+              "amount": 2,
+              "area": 1,
+              "speed": 1.2,
+              "duration": 2.5,
+              "cooldown": 3
+            },
+            {
+              "damage": 2.5,
+              "amount": 2,
+              "area": 1,
+              "speed": 1.4,
+              "duration": 2.5,
+              "cooldown": 3
+            },
+            {
+              "damage": 3,
+              "amount": 2,
+              "area": 1,
+              "speed": 1.4,
+              "duration": 2.75,
+              "cooldown": 3
+            },
+            {
+              "damage": 3,
+              "amount": 3,
+              "area": 1,
+              "speed": 1.4,
+              "duration": 2.75,
+              "cooldown": 3
+            },
+            {
+              "damage": 3,
+              "amount": 3,
+              "area": 1,
+              "speed": 1.4,
+              "duration": 3.25,
+              "cooldown": 3
+            }
+          ],
+          "minimum_cycle": 0.016666666666666666,
+          "reset_cooldown_on_upgrade": true,
+          "base_speed": 1.815,
+          "lifetime_extension": 0.1
+        }
+      },
+      {
+        "id": "DamageCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "Might",
+                "operation": "percent",
+                "value": 0.1
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Might",
+                "operation": "percent",
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Might",
+                "operation": "percent",
+                "value": 0.3
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Might",
+                "operation": "percent",
+                "value": 0.4
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Might",
+                "operation": "percent",
+                "value": 0.5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "AreaCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "Area",
+                "operation": "percent",
+                "value": 0.1
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Area",
+                "operation": "percent",
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Area",
+                "operation": "percent",
+                "value": 0.3
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Area",
+                "operation": "percent",
+                "value": 0.4
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Area",
+                "operation": "percent",
+                "value": 0.5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "AmountCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "Amount",
+                "operation": "flat",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Amount",
+                "operation": "flat",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ProjectileSpeedCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "ProjectileSpeed",
+                "operation": "percent",
+                "value": 0.1
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "ProjectileSpeed",
+                "operation": "percent",
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "ProjectileSpeed",
+                "operation": "percent",
+                "value": 0.3
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "ProjectileSpeed",
+                "operation": "percent",
+                "value": 0.4
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "ProjectileSpeed",
+                "operation": "percent",
+                "value": 0.5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "DurationCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "Duration",
+                "operation": "percent",
+                "value": 0.1
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Duration",
+                "operation": "percent",
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Duration",
+                "operation": "percent",
+                "value": 0.3
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Duration",
+                "operation": "percent",
+                "value": 0.4
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Duration",
+                "operation": "percent",
+                "value": 0.5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "CooldownCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "Cooldown",
+                "operation": "percent",
+                "value": -0.08
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Cooldown",
+                "operation": "percent",
+                "value": -0.16
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Cooldown",
+                "operation": "percent",
+                "value": -0.24
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Cooldown",
+                "operation": "percent",
+                "value": -0.32
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Cooldown",
+                "operation": "percent",
+                "value": -0.4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "MovementCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "MoveSpeed",
+                "operation": "percent",
+                "value": 0.1
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "MoveSpeed",
+                "operation": "percent",
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "MoveSpeed",
+                "operation": "percent",
+                "value": 0.3
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "MoveSpeed",
+                "operation": "percent",
+                "value": 0.4
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "MoveSpeed",
+                "operation": "percent",
+                "value": 0.5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "GrowthCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "Growth",
+                "operation": "percent",
+                "value": 0.08
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Growth",
+                "operation": "percent",
+                "value": 0.16
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Growth",
+                "operation": "percent",
+                "value": 0.24
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Growth",
+                "operation": "percent",
+                "value": 0.32
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Growth",
+                "operation": "percent",
+                "value": 0.4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "MagnetCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "Magnet",
+                "operation": "multiply",
+                "value": 1.5
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Magnet",
+                "operation": "multiply",
+                "value": 1.995
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Magnet",
+                "operation": "multiply",
+                "value": 2.49375
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Magnet",
+                "operation": "multiply",
+                "value": 2.9925
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Magnet",
+                "operation": "multiply",
+                "value": 3.980025
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ArmorCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "Armor",
+                "operation": "flat",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Armor",
+                "operation": "flat",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Armor",
+                "operation": "flat",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Armor",
+                "operation": "flat",
+                "value": 4
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Armor",
+                "operation": "flat",
+                "value": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "HealthCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "MaxHealth",
+                "operation": "multiply",
+                "value": 1.2
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "MaxHealth",
+                "operation": "multiply",
+                "value": 1.44
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "MaxHealth",
+                "operation": "multiply",
+                "value": 1.728
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "MaxHealth",
+                "operation": "multiply",
+                "value": 2.0736
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "MaxHealth",
+                "operation": "multiply",
+                "value": 2.48832
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "RecoveryCharm",
+        "category": "passive",
+        "behavior": "Attributes",
+        "levels": [
+          {
+            "attributes": [
+              {
+                "stat": "Recovery",
+                "operation": "flat",
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Recovery",
+                "operation": "flat",
+                "value": 0.4
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Recovery",
+                "operation": "flat",
+                "value": 0.6
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Recovery",
+                "operation": "flat",
+                "value": 0.8
+              }
+            ]
+          },
+          {
+            "attributes": [
+              {
+                "stat": "Recovery",
+                "operation": "flat",
+                "value": 1.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "HomingProjectile",
+        "category": "active",
+        "behavior": "HomingProjectile",
+        "levels": [
+          {}
+        ]
+      },
+      {
+        "id": "DirectionalProjectile",
+        "category": "active",
+        "behavior": "DirectionalProjectile",
+        "levels": [
+          {}
+        ]
+      },
+      {
+        "id": "PersistentDamageZone",
+        "category": "active",
+        "behavior": "PersistentDamageZone",
+        "levels": [
+          {}
+        ]
+      }
+    ],
+    "track_weapons": true,
+    "player_stats": {
+      "permanent": [],
+      "bounds": []
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "map": "Mad Forest",
+    "window_seconds": 300,
+    "fidelity": "MVP aproximado; parametros nao-oficiais",
+    "notes": "Tempos, taxas, atributos e composicao abaixo sao placeholders calibraveis. Nao representam afirmacao de valores exatos do jogo original."
+  },
+  "player": {
+    "max_hp": 100.0,
+    "move_speed": 120.0,
+    "radius": 12.0,
+    "collect_radius": 28.0
+  },
+  "weapon": {
+    "name": "nearest_target_proxy",
+    "damage": 10.0,
+    "cooldown": 1.0,
+    "range": 260.0
+  },
+  "enemy_types": {
+    "bat": {
+      "hp": 10.0,
+      "speed": 62.0,
+      "contact_damage": 6.0,
+      "radius": 9.0,
+      "xp": 1
+    },
+    "zombie": {
+      "hp": 22.0,
+      "speed": 32.0,
+      "contact_damage": 10.0,
+      "radius": 12.0,
+      "xp": 2
+    },
+    "ghost": {
+      "hp": 18.0,
+      "speed": 45.0,
+      "contact_damage": 8.0,
+      "radius": 10.0,
+      "xp": 2
+    },
+    "skeleton": {
+      "hp": 30.0,
+      "speed": 38.0,
+      "contact_damage": 12.0,
+      "radius": 11.0,
+      "xp": 3
+    }
+  },
+  "waves": [
+    {
+      "start": 0,
+      "end": 60,
+      "spawn_rate": 1.8,
+      "max_alive": 70,
+      "mix": {
+        "bat": 1.0
+      }
+    },
+    {
+      "start": 60,
+      "end": 120,
+      "spawn_rate": 2.2,
+      "max_alive": 95,
+      "mix": {
+        "bat": 0.55,
+        "zombie": 0.45
+      }
+    },
+    {
+      "start": 120,
+      "end": 180,
+      "spawn_rate": 2.7,
+      "max_alive": 125,
+      "mix": {
+        "zombie": 0.65,
+        "ghost": 0.35
+      }
+    },
+    {
+      "start": 180,
+      "end": 240,
+      "spawn_rate": 3.2,
+      "max_alive": 155,
+      "mix": {
+        "bat": 0.25,
+        "ghost": 0.45,
+        "skeleton": 0.3
+      }
+    },
+    {
+      "start": 240,
+      "end": 300,
+      "spawn_rate": 3.8,
+      "max_alive": 190,
+      "mix": {
+        "ghost": 0.35,
+        "skeleton": 0.65
+      }
+    }
+  ],
+  "spawn": {
+    "min_radius": 390.0,
+    "max_radius": 520.0
+  },
+  "combat": {
+    "contact_cooldown": 0.55
+  },
+  "xp": {
+    "base_to_next": 5,
+    "growth_per_level": 4
+  }
+}

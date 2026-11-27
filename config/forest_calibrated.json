@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "map": "Forest",
+    "window_seconds": 60,
+    "fidelity": "Escala calibrada e combate baseado em medidas experimentais com regras provisorias",
+    "notes": "Distancias em unidades de mundo e eixo do nucleo com +Y para baixo. Os offsets de MerchantMarker usam o eixo experimental."
+  },
+  "viewport": {
+    "width": 8.10,
+    "height": 4.56,
+    "reference_pixels_per_unit": 100
+  },
+  "player": {
+    "name": "Character01",
+    "max_hp": 120,
+    "armor": 1,
+    "move_speed": 0.9075,
+    "radius": 0.09,
+    "magnetic_radius": 0.30,
+    "visual_radius": 0.13,
+    "collect_radius": 0.28,
+    "might_per_10_levels": 0.1,
+    "might_bonus_cap": 0.5
+  },
+  "separation": {
+    "iterations": 6,
+    "relaxation": 0.85,
+    "allowed_overlap": 0.01
+  },
+  "merchant_marker": {
+    "offset_x": 3.93,
+    "offset_y": -0.37,
+    "radius": 0.16
+  },
+  "weapon": {
+    "name": "HorizontalSlash",
+    "mode": "horizontal_slash",
+    "damage": 1.0,
+    "cooldown": 1.35,
+    "amount": 1,
+    "cycle_when_empty": true,
+    "attack": {
+      "level": 1,
+      "lifetime": 0.216,
+      "follow_player": false,
+      "hit_policy": "once_per_attack",
+      "geometry": [
+        {"progress": 0, "width": 1.47, "height": 0.22, "offset_x": 0.64, "offset_y_up": 0.16}
+      ]
+    }
+  },
+  "enemy_types": {
+    "FlyingEnemy01": {
+      "experimental_id": 0,
+      "hp": 0.1,
+      "speed": 0.35574,
+      "contact_damage": 5,
+      "radius": 0.060,
+      "radius_max": 0.076,
+      "xp": 1
+    },
+    "FlyingEnemy02": {
+      "experimental_id": 1,
+      "hp": 0.5,
+      "speed": 0.35574,
+      "contact_damage": 5,
+      "radius": 0.076,
+      "radius_max": 0.100,
+      "xp": 1
+    },
+    "FlyingEnemy03": {
+      "experimental_id": 2,
+      "hp": 0.5,
+      "speed": 0.35574,
+      "contact_damage": 5,
+      "radius": 0.096,
+      "radius_max": 0.120,
+      "xp": 1
+    },
+    "GroundEnemy01": {
+      "experimental_id": 7,
+      "hp": 1,
+      "speed": 0.25410,
+      "contact_damage": 10,
+      "radius": 0.124,
+      "radius_max": 0.136,
+      "xp": 1
+    },
+    "GroundEnemy02": {
+      "experimental_id": 8,
+      "hp": 1.5,
+      "speed": 0.25410,
+      "contact_damage": 10,
+      "radius": 0.112,
+      "radius_max": 0.140,
+      "xp": 1
+    }
+  },
+  "waves": [
+    {
+      "start": 0,
+      "end": 60,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "FlyingEnemy03": 1
+      },
+      "min_alive": 15,
+      "refill_interval": 1
+    }
+  ],
+  "spawn": {
+    "min_radius": 4.85,
+    "max_radius": 5.25,
+    "initial_count": 10,
+    "initial_radius": [0.70, 1.60]
+  },
+  "combat": {
+    "contact_timing": "inclusive",
+    "contact_cooldown": 0.13333333333333333,
+    "minimum_damage": 1,
+    "player_invulnerability": 0
+  },
+  "xp": {
+    "base_to_next": 5,
+    "growth_per_level": 5,
+    "initial_thresholds": [5, 15]
+  }
+}

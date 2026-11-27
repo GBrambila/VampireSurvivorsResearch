@@ -1,0 +1,612 @@
+{
+  "profile": "config/forest_attributes_315s.json",
+  "sources": {
+    "telemetry": {
+      "path": "WEAPON_TELEMETRY.json",
+      "session": "20261125-224131-866f3382c979449dad7e960df9a6dff5",
+      "schema": 1
+    },
+    "public": {
+      "version": "p?gina p?blica sem v?nculo identificado com a build gravada",
+      "HorizontalSlash": "https://vampire.survivors.wiki/w/Whip",
+      "OrbitalProjectile": "https://vampire.survivors.wiki/w/King_Bible",
+      "DamageAura": "https://vampire.survivors.wiki/w/Garlic",
+      "BouncingProjectile": "https://vampire.survivors.wiki/w/Runetracer"
+    }
+  },
+  "units": {
+    "damage": "HP interno por acerto",
+    "amount": "entidades por ativa??o",
+    "area": "fator linear normalizado",
+    "speed": "fator pr?prio normalizado no n?vel 1",
+    "duration": "segundos, configura??o intr?nseca; no slash, vida f?sica",
+    "cooldown": "segundos, recarga pr?pria ou intervalo individual da aura",
+    "hitbox_growth": "segundos at? as dimens?es plenas do ret?ngulo"
+  },
+  "internal_damage_conversion": {
+    "divisor": 10,
+    "classification": "derivado_matematicamente",
+    "basis": "pares exibi??o/documenta??o e poder interno medido"
+  },
+  "weapons": {
+    "HorizontalSlash": {
+      "display_damage_is_reference_only": [
+        10,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "damage": 1,
+          "amount": 1,
+          "area": 1,
+          "speed": 1,
+          "duration": 0.216,
+          "cooldown": 1.35,
+          "hitbox_growth": 0
+        },
+        {
+          "level": 2,
+          "damage": 1,
+          "amount": 2,
+          "area": 1,
+          "speed": 1,
+          "duration": 0.2,
+          "cooldown": 1.35,
+          "hitbox_growth": 0.1
+        },
+        {
+          "level": 3,
+          "damage": 1.5,
+          "amount": 2,
+          "area": 1,
+          "speed": 1,
+          "duration": 0.2,
+          "cooldown": 1.35,
+          "hitbox_growth": 0.1
+        },
+        {
+          "level": 4,
+          "damage": 2,
+          "amount": 2,
+          "area": 1.1,
+          "speed": 1,
+          "duration": 0.2,
+          "cooldown": 1.35,
+          "hitbox_growth": 0.1
+        },
+        {
+          "level": 5,
+          "damage": 2.5,
+          "amount": 2,
+          "area": 1.1,
+          "speed": 1,
+          "duration": 0.2,
+          "cooldown": 1.35,
+          "hitbox_growth": 0.1
+        },
+        {
+          "level": 6,
+          "damage": 3,
+          "amount": 2,
+          "area": 1.2,
+          "speed": 1,
+          "duration": 0.183,
+          "cooldown": 1.35,
+          "hitbox_growth": 0.1
+        },
+        {
+          "level": 7,
+          "damage": 3.5,
+          "amount": 2,
+          "area": 1.2,
+          "speed": 1,
+          "duration": 0.183,
+          "cooldown": 1.35,
+          "hitbox_growth": 0.1
+        },
+        {
+          "level": 8,
+          "damage": 4,
+          "amount": 2,
+          "area": 1.2,
+          "speed": 1,
+          "duration": 0.183,
+          "cooldown": 1.35,
+          "hitbox_growth": 0.1
+        }
+      ],
+      "classified_fields": {
+        "amount": "documentado_publicamente",
+        "area": "documentado_publicamente",
+        "speed": "nao_aplicavel",
+        "cooldown": [
+          "documentado_publicamente",
+          "medido_experimentalmente"
+        ],
+        "damage": {
+          "1-6": "medido_experimentalmente",
+          "7-8": "derivado_matematicamente"
+        },
+        "duration": {
+          "1-6": "aproxima??o em cima das vidas amostradas",
+          "7-8": "aproximacao_provisoria"
+        },
+        "hitbox_growth": {
+          "1": "comportamento do n?vel 1 aprovado nas etapas anteriores",
+          "2-6": "aproximacao_provisoria ajustada ? largura de overlap por idade da entidade",
+          "7-8": "aproximacao_provisoria estendida dos n?veis amostrados"
+        }
+      },
+      "parameters": {
+        "initial_dimensions_world": {
+          "value": [
+            1.47,
+            0.22
+          ],
+          "classification": "medido_experimentalmente",
+          "source": "telemetry"
+        },
+        "vertical_step_world": {
+          "value": 0.16,
+          "original_y_axis": "para cima",
+          "classification": "medido_experimentalmente",
+          "source": "telemetry"
+        },
+        "stagger_s": {
+          "value": 0.1,
+          "classification": [
+            "medido_experimentalmente",
+            "documentado_publicamente"
+          ],
+          "source": [
+            "telemetry",
+            "public"
+          ]
+        },
+        "physical_origin_offsets_world": {
+          "value": [
+            0.64,
+            -0.16
+          ],
+          "classification": "aproximacao_provisoria",
+          "source": "calibra??o aprovada de n?vel 1, posi??o visual e centro f?sico separados na extra??o"
+        },
+        "minimum_cycle_s": {
+          "value": 0.016666666666666666,
+          "classification": "derivado_matematicamente",
+          "source": "passo f?sico de refer?ncia"
+        }
+      }
+    },
+    "OrbitalProjectile": {
+      "display_damage_is_reference_only": [
+        10,
+        10,
+        10,
+        20,
+        20,
+        20,
+        30,
+        30
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "damage": 1,
+          "amount": 1,
+          "area": 1,
+          "speed": 1,
+          "duration": 3,
+          "cooldown": 3
+        },
+        {
+          "level": 2,
+          "damage": 1,
+          "amount": 2,
+          "area": 1,
+          "speed": 1,
+          "duration": 3,
+          "cooldown": 3
+        },
+        {
+          "level": 3,
+          "damage": 1,
+          "amount": 2,
+          "area": 1.25,
+          "speed": 1.3,
+          "duration": 3,
+          "cooldown": 3
+        },
+        {
+          "level": 4,
+          "damage": 2,
+          "amount": 2,
+          "area": 1.25,
+          "speed": 1.3,
+          "duration": 3.5,
+          "cooldown": 3
+        },
+        {
+          "level": 5,
+          "damage": 2,
+          "amount": 3,
+          "area": 1.25,
+          "speed": 1.3,
+          "duration": 3.5,
+          "cooldown": 3
+        },
+        {
+          "level": 6,
+          "damage": 2,
+          "amount": 3,
+          "area": 1.5,
+          "speed": 1.6,
+          "duration": 3.5,
+          "cooldown": 3
+        },
+        {
+          "level": 7,
+          "damage": 3,
+          "amount": 3,
+          "area": 1.5,
+          "speed": 1.6,
+          "duration": 4,
+          "cooldown": 3
+        },
+        {
+          "level": 8,
+          "damage": 3,
+          "amount": 4,
+          "area": 1.5,
+          "speed": 1.6,
+          "duration": 4,
+          "cooldown": 3
+        }
+      ],
+      "classified_fields": {
+        "amount": "documentado_publicamente",
+        "area": "documentado_publicamente",
+        "speed": "documentado_publicamente",
+        "cooldown": [
+          "documentado_publicamente",
+          "medido_experimentalmente"
+        ],
+        "damage": {
+          "1-3": "medido_experimentalmente",
+          "4-8": "derivado_matematicamente"
+        },
+        "duration": {
+          "1-3": [
+            "documentado_publicamente",
+            "medido_experimentalmente"
+          ],
+          "4-8": "documentado_publicamente"
+        }
+      },
+      "parameters": {
+        "reference_omega_rad_s": {
+          "value": 2.19,
+          "classification": "medido_experimentalmente",
+          "source": "overlaps da telemetria com eixo Y convertido"
+        },
+        "orbit_radius_at_neutral_area_world": {
+          "value": 0.5,
+          "classification": "medido_experimentalmente",
+          "source": "telemetry"
+        },
+        "body_radius_at_neutral_area_world": {
+          "value": 0.104,
+          "classification": "medido_experimentalmente",
+          "source": "telemetry"
+        },
+        "body_radius_per_area_world": {
+          "value": 0.024,
+          "classification": "derivado_matematicamente",
+          "source": "inclina??o entre ?reas 1 e 1,25",
+          "continuation": "aproximacao_provisoria"
+        },
+        "body_offset_x_world": {
+          "value": 0.026,
+          "classification": "aproximacao_provisoria",
+          "source": "ajuste da Etapa 5"
+        },
+        "end_ramp_s": {
+          "value": 0.5,
+          "classification": "aproximacao_provisoria",
+          "source": "ajuste da Etapa 5 para crescimento e redu??o"
+        },
+        "lifetime_extension_s": {
+          "value": 0.5,
+          "classification": "aproximacao_provisoria",
+          "source": "diferen?a entre 3,0 s configurados e 3,5 s observados"
+        },
+        "same_projectile_same_target_s": {
+          "value": 1.7,
+          "classification": "documentado_publicamente",
+          "source": "public",
+          "early_rearm_rule": "desconhecido"
+        }
+      }
+    },
+    "DamageAura": {
+      "display_damage_is_reference_only": [
+        5,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        15
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "damage": 0.5,
+          "amount": 1,
+          "area": 1,
+          "speed": 1,
+          "duration": 0,
+          "cooldown": 1.3
+        },
+        {
+          "level": 2,
+          "damage": 0.7,
+          "amount": 1,
+          "area": 1.4,
+          "speed": 1,
+          "duration": 0,
+          "cooldown": 1.3
+        },
+        {
+          "level": 3,
+          "damage": 0.8,
+          "amount": 1,
+          "area": 1.4,
+          "speed": 1,
+          "duration": 0,
+          "cooldown": 1.2
+        },
+        {
+          "level": 4,
+          "damage": 0.9,
+          "amount": 1,
+          "area": 1.6,
+          "speed": 1,
+          "duration": 0,
+          "cooldown": 1.2
+        },
+        {
+          "level": 5,
+          "damage": 1.1,
+          "amount": 1,
+          "area": 1.6,
+          "speed": 1,
+          "duration": 0,
+          "cooldown": 1.1
+        },
+        {
+          "level": 6,
+          "damage": 1.2,
+          "amount": 1,
+          "area": 1.8,
+          "speed": 1,
+          "duration": 0,
+          "cooldown": 1.1
+        },
+        {
+          "level": 7,
+          "damage": 1.3,
+          "amount": 1,
+          "area": 1.8,
+          "speed": 1,
+          "duration": 0,
+          "cooldown": 1
+        },
+        {
+          "level": 8,
+          "damage": 1.5,
+          "amount": 1,
+          "area": 2,
+          "speed": 1,
+          "duration": 0,
+          "cooldown": 1
+        }
+      ],
+      "classified_fields": {
+        "amount": "documentado_publicamente",
+        "area": "documentado_publicamente",
+        "speed": "nao_aplicavel",
+        "cooldown": {
+          "1-2": [
+            "documentado_publicamente",
+            "medido_experimentalmente"
+          ],
+          "3-8": "documentado_publicamente"
+        },
+        "damage": {
+          "1-2": "medido_experimentalmente",
+          "3-8": "derivado_matematicamente"
+        },
+        "duration": "nao_aplicavel"
+      },
+      "parameters": {
+        "radius_level_1_world": {
+          "value": 0.32,
+          "classification": "medido_experimentalmente",
+          "source": "telemetry"
+        },
+        "radius_level_2_world": {
+          "value": 0.448,
+          "classification": "medido_experimentalmente",
+          "source": "telemetry"
+        },
+        "same_target_policy": {
+          "value": "prazo por alvo incluindo sa?da e retorno",
+          "classification": "documentado_publicamente",
+          "source": "public"
+        },
+        "knockback_and_freeze_resistance": {
+          "value": null,
+          "classification": "desconhecido",
+          "source": "efeito indicado em public, pendente neste perfil"
+        }
+      }
+    },
+    "BouncingProjectile": {
+      "display_damage_is_reference_only": [
+        10,
+        15,
+        20,
+        20,
+        25,
+        30,
+        30,
+        30
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "damage": 1,
+          "amount": 1,
+          "area": 1,
+          "speed": 1,
+          "duration": 2.25,
+          "cooldown": 3
+        },
+        {
+          "level": 2,
+          "damage": 1.5,
+          "amount": 1,
+          "area": 1,
+          "speed": 1.2,
+          "duration": 2.25,
+          "cooldown": 3
+        },
+        {
+          "level": 3,
+          "damage": 2,
+          "amount": 1,
+          "area": 1,
+          "speed": 1.2,
+          "duration": 2.5,
+          "cooldown": 3
+        },
+        {
+          "level": 4,
+          "damage": 2,
+          "amount": 2,
+          "area": 1,
+          "speed": 1.2,
+          "duration": 2.5,
+          "cooldown": 3
+        },
+        {
+          "level": 5,
+          "damage": 2.5,
+          "amount": 2,
+          "area": 1,
+          "speed": 1.4,
+          "duration": 2.5,
+          "cooldown": 3
+        },
+        {
+          "level": 6,
+          "damage": 3,
+          "amount": 2,
+          "area": 1,
+          "speed": 1.4,
+          "duration": 2.75,
+          "cooldown": 3
+        },
+        {
+          "level": 7,
+          "damage": 3,
+          "amount": 3,
+          "area": 1,
+          "speed": 1.4,
+          "duration": 2.75,
+          "cooldown": 3
+        },
+        {
+          "level": 8,
+          "damage": 3,
+          "amount": 3,
+          "area": 1,
+          "speed": 1.4,
+          "duration": 3.25,
+          "cooldown": 3
+        }
+      ],
+      "classified_fields": {
+        "amount": "documentado_publicamente",
+        "area": "documentado_publicamente",
+        "speed": "documentado_publicamente",
+        "cooldown": [
+          "documentado_publicamente",
+          "medido_experimentalmente"
+        ],
+        "damage": {
+          "1-2": "medido_experimentalmente",
+          "3-8": "derivado_matematicamente"
+        },
+        "duration": {
+          "1-2": [
+            "documentado_publicamente",
+            "medido_experimentalmente"
+          ],
+          "3-8": "documentado_publicamente"
+        }
+      },
+      "parameters": {
+        "reference_speed_world_s": {
+          "value": 1.815,
+          "classification": "medido_experimentalmente",
+          "source": "telemetry"
+        },
+        "body_radius_world": {
+          "value": 0.08,
+          "classification": "medido_experimentalmente",
+          "source": "telemetry"
+        },
+        "stagger_s": {
+          "value": 0.2,
+          "classification": [
+            "medido_experimentalmente",
+            "documentado_publicamente"
+          ],
+          "source": [
+            "telemetry",
+            "public"
+          ]
+        },
+        "lifetime_extension_s": {
+          "value": 0.1,
+          "classification": "aproximacao_provisoria",
+          "source": "diferen?a entre 2,25 s configurados e 2,35 s observados"
+        },
+        "same_projectile_same_target_s": {
+          "value": 0.5,
+          "classification": "documentado_publicamente",
+          "source": "public",
+          "early_rearm_rule": "desconhecido"
+        },
+        "bounds_world": {
+          "value": [
+            8.6,
+            5.4
+          ],
+          "classification": "aproximacao_provisoria",
+          "source": "ret?ngulo da Etapa 5, an?lise comparativa em ATTRIBUTE_VALIDATION.json"
+        }
+      }
+    }
+  }
+}

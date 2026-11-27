@@ -1,0 +1,51 @@
+# Python e ambientes locais
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# PyCharm
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Testes e análise estática
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Builds e metadados de instalação
+/build/
+/dist/
+.eggs/
+*.egg
+*.egg-info/
+
+# Relatórios locais e profiling
+/dev_reports/
+/reports/
+*.log
+*.prof
+*.pstats
+
+# Saídas de treinamento
+/checkpoints/
+/models/
+/trained_models/
+/runs/
+*.ckpt
+*.onnx
+*.pt
+*.pth
+*.safetensors

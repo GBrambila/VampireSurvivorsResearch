@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "map": "Mad Forest - Antonio / Whip",
+    "window_seconds": 60,
+    "fidelity": "Aproximacao independente; nao calibrada",
+    "notes": "Ver REFERENCE_PROFILE.md. Primeiro minuto: parametros documentados e geometria/velocidade provisoria."
+  },
+  "player": {
+    "max_hp": 120,
+    "move_speed": 120,
+    "radius": 10,
+    "collect_radius": 28,
+    "armor": 1,
+    "might_per_10_levels": 0.1,
+    "might_bonus_cap": 0.5
+  },
+  "weapon": {
+    "name": "Whip",
+    "mode": "horizontal_area",
+    "damage": 10,
+    "cooldown": 1.35,
+    "range": 104,
+    "area_width": 44,
+    "amount": 1,
+    "cycle_when_empty": true
+  },
+  "enemy_types": {
+    "red_eyed_bat": {
+      "hp": 5,
+      "speed": 70,
+      "contact_damage": 5,
+      "radius": 8,
+      "xp": 1
+    }
+  },
+  "waves": [
+    {
+      "start": 0,
+      "end": 60,
+      "spawn_rate": 0,
+      "max_alive": 190,
+      "mix": {
+        "red_eyed_bat": 1
+      },
+      "min_alive": 15,
+      "refill_interval": 1
+    }
+  ],
+  "spawn": {
+    "min_radius": 390,
+    "max_radius": 430,
+    "initial_count": 10,
+    "initial_radius": [
+      70,
+      160
+    ]
+  },
+  "combat": {
+    "contact_cooldown": 0.55,
+    "minimum_damage": 1,
+    "player_invulnerability": 0.5
+  },
+  "xp": {
+    "base_to_next": 5,
+    "growth_per_level": 5,
+    "initial_thresholds": [
+      5,
+      15
+    ]
+  }
+}

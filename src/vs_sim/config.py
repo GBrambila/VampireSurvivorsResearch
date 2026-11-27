@@ -1,0 +1,758 @@
+from __future__ import annotations
+from dataclasses import dataclass, replace
+from pathlib import Path
+import json
+import math
+from typing import Mapping
+from .attacks import HORIZONTAL_SLASH, HorizontalSlashSpec, SlashKeyframe, SlashShot
+from .circular_weapons import CIRCULAR_BEHAVIORS, CircularWeaponSpec
+from .encounter import EncirclementFormation, EncounterSpec, SpawnEvent, SpawnRectangle, SwarmFormation
+from .gems import GEM_APPEARANCES, GemDrop, GemSpec
+from .player_stats import (
+    RESERVED_STATS, STAT_NAMES, PlayerStats, PlayerStatsSpec, StatBounds, StatModifier,
+    resolve_player_stats, validate_stat_modifier, validate_stat_value,
+)
+from .progression import EquipmentModifiers, EquipmentSpec, ProgressionSpec
+from .spatial import experimental_to_world
+from .weapon_stats import OFFENSIVE_STATS, WeaponDefinition, WeaponLevelDelta
+from .weapons import TARGET_SELECTORS
+
+@dataclass(frozen=True)
+class EnemySpec:
+    hp: float
+    speed: float
+    contact_damage: float
+    radius: float
+    xp: int
+    behavior: str = "chase"
+    heading_degrees: float = 0.0
+    radius_max: float | None = None
+    experimental_id: int | None = None
+    hp_max: float | None = None
+
+@dataclass(frozen=True)
+class WaveSpec:
+    start: float
+    end: float
+    spawn_rate: float
+    max_alive: int
+    mix: Mapping[str, float]
+    min_alive: int = 0
+    refill_interval: float = 0.0
+
+
+@dataclass(frozen=True)
+class ViewportSpec:
+    width: float
+    height: float
+    reference_pixels_per_unit: float
+
+
+@dataclass(frozen=True)
+class SeparationSpec:
+    iterations: int
+    relaxation: float
+    allowed_overlap: float
+
+
+@dataclass(frozen=True)
+class MerchantMarkerSpec:
+    offset_x: float
+    offset_y: float
+    radius: float
+
+
+@dataclass(frozen=True)
+class SimConfig:
+    duration: float
+
+    player_max_hp: float
+    player_speed: float
+    player_radius: float
+    collect_radius: float
+    weapon_damage: float
+    weapon_cooldown: float
+    weapon_range: float
+    enemy_types: Mapping[str, EnemySpec]
+    waves: tuple[WaveSpec, ...]
+    spawn_min_radius: float
+    spawn_max_radius: float
+    contact_cooldown: float
+    xp_base_to_next: int
+    xp_growth_per_level: int
+    weapon_mode: str = "nearest"
+    weapon_amount: int = 1
+    weapon_area_width: float = 0.0
+    player_armor: float = 0.0
+    minimum_contact_damage: float = 0.0
+    xp_initial_thresholds: tuple[int, ...] = ()
+    initial_enemy_count: int = 0
+    initial_spawn_radius: tuple[float, float] | None = None
+    weapon_cycle_when_empty: bool = False
+    player_invulnerability: float = 0.0
+    might_per_10_levels: float = 0.0
+    might_bonus_cap: float = 0.0
+    player_name: str = "Jogador"
+    player_magnetic_radius: float = 0.0
+    player_visual_radius: float | None = None
+    viewport: ViewportSpec | None = None
+    separation: SeparationSpec | None = None
+    merchant_marker: MerchantMarkerSpec | None = None
+    horizontal_slash: HorizontalSlashSpec | None = None
+    contact_timing: str = "legacy"
+    encounter: EncounterSpec | None = None
+    progression: ProgressionSpec | None = None
+
+def default_config_path() -> Path:
+    return _scenario_path("waves_0_5min.json")
+
+
+def reference_config_path() -> Path:
+    return _scenario_path("mad_forest_reference.json")
+
+
+def calibration_config_path() -> Path:
+    return _scenario_path("calibration_demo.json")
+
+
+def calibrated_config_path() -> Path:
+    return _scenario_path("forest_calibrated.json")
+
+
+def calibrated_300s_config_path() -> Path:
+    return _scenario_path("forest_calibrated_300s.json")
+
+
+def calibrated_315s_config_path() -> Path:
+    return _scenario_path("forest_calibrated_315s.json")
+
+
+def progression_config_path() -> Path:
+    return _scenario_path("forest_progression_315s.json")
+
+
+def multiweapon_config_path() -> Path:
+    return _scenario_path("forest_multiweapon_315s.json")
+
+
+def attributes_config_path() -> Path:
+    return _scenario_path("forest_attributes_315s.json")
+
+
+def _scenario_path(filename: str) -> Path:
+    package = Path(__file__).resolve().parent
+    checkout = package.parent.parent / "config" / filename
+    if package.parent.name == "src" and checkout.is_file():
+        return checkout
+    return package / "data" / filename
+
+def load_config(path: str | Path | None = None) -> SimConfig:
+    config_path = Path(path) if path else default_config_path()
+    raw = json.loads(config_path.read_text(encoding="utf-8"))
+    try:
+        player = raw["player"]
+        weapon = raw["weapon"]
+        mode = weapon.get("mode", "nearest")
+        encounter = _read_encounter(raw["encounter"]) if "encounter" in raw else None
+        spawn = raw.get("spawn", {}) if encounter is not None else raw["spawn"]
+        combat = raw["combat"]
+        xp = raw["xp"]
+        config = SimConfig(
+            duration=_read_float(raw["meta"]["window_seconds"], "meta.window_seconds"),
+            player_max_hp=_read_float(player["max_hp"], "player.max_hp"),
+            player_speed=_read_float(player["move_speed"], "player.move_speed"),
+            player_radius=_read_float(player["radius"], "player.radius"),
+            collect_radius=_read_float(player["collect_radius"], "player.collect_radius"),
+            weapon_damage=_read_float(weapon["damage"], "weapon.damage"),
+            weapon_cooldown=_read_float(weapon["cooldown"], "weapon.cooldown"),
+            weapon_range=_read_float(
+                weapon.get("range", 0) if mode == HORIZONTAL_SLASH else weapon["range"], "weapon.range",
+            ),
+            enemy_types={
+                name: EnemySpec(**spec) for name, spec in raw["enemy_types"].items()
+            },
+            waves=tuple(WaveSpec(**wave) for wave in raw["waves"]),
+            spawn_min_radius=_read_float(
+                spawn.get("min_radius", 0) if encounter is not None else spawn["min_radius"], "spawn.min_radius",
+            ),
+            spawn_max_radius=_read_float(
+                spawn.get("max_radius", 0) if encounter is not None else spawn["max_radius"], "spawn.max_radius",
+            ),
+            contact_cooldown=_read_float(combat["contact_cooldown"], "combat.contact_cooldown"),
+            xp_base_to_next=_read_int(xp["base_to_next"], "xp.base_to_next"),
+            xp_growth_per_level=_read_int(xp["growth_per_level"], "xp.growth_per_level"),
+            weapon_mode=mode,
+            weapon_amount=weapon.get("amount", 1),
+            weapon_area_width=_read_float(weapon.get("area_width", 0), "weapon.area_width"),
+            player_armor=_read_float(player.get("armor", 0), "player.armor"),
+            minimum_contact_damage=_read_float(combat.get("minimum_damage", 0), "combat.minimum_damage"),
+            xp_initial_thresholds=tuple(xp.get("initial_thresholds", ())),
+            initial_enemy_count=spawn.get("initial_count", 0),
+            initial_spawn_radius=tuple(spawn["initial_radius"]) if "initial_radius" in spawn else None,
+            weapon_cycle_when_empty=weapon.get("cycle_when_empty", False),
+            player_invulnerability=_read_float(combat.get("player_invulnerability", 0), "combat.player_invulnerability"),
+            might_per_10_levels=_read_float(player.get("might_per_10_levels", 0), "player.might_per_10_levels"),
+            might_bonus_cap=_read_float(player.get("might_bonus_cap", 0), "player.might_bonus_cap"),
+            player_name=player.get("name", "Jogador"),
+            player_magnetic_radius=_read_float(player.get("magnetic_radius", 0), "player.magnetic_radius"),
+            player_visual_radius=(
+                _read_float(player["visual_radius"], "player.visual_radius") if "visual_radius" in player else None
+            ),
+            viewport=ViewportSpec(**raw["viewport"]) if "viewport" in raw else None,
+            separation=SeparationSpec(**raw["separation"]) if "separation" in raw else None,
+            merchant_marker=MerchantMarkerSpec(**raw["merchant_marker"]) if "merchant_marker" in raw else None,
+            horizontal_slash=_read_slash(weapon["attack"]) if "attack" in weapon else None,
+            contact_timing=combat.get("contact_timing", "legacy"),
+            encounter=encounter,
+            progression=_read_progression(raw["progression"], player) if "progression" in raw else None,
+        )
+    except (AttributeError, KeyError, TypeError) as exc:
+        raise ValueError(f"Estrutura de configuração inválida: {exc}") from exc
+
+    validate_config(config, require_full_coverage=True)
+    return config
+
+
+def _read_encounter(raw: dict) -> EncounterSpec:
+    return EncounterSpec(
+        inner=SpawnRectangle(**raw["inner"]),
+        outer=SpawnRectangle(**raw["outer"]),
+        removal=SpawnRectangle(**raw["removal"]),
+        starting_spawns=raw["starting_spawns"],
+        starting_at=raw["starting_at"],
+        periodic_per_type=raw["periodic_per_type"],
+        refill_multiplier=raw["refill_multiplier"],
+        swarm=SwarmFormation(**raw["swarm"]),
+        encirclement=EncirclementFormation(**raw["encirclement"]),
+        events=tuple(SpawnEvent(**event) for event in raw.get("events", ())),
+    )
+
+
+def _read_progression(raw: dict, player: dict) -> ProgressionSpec:
+    gems = raw["gems"].copy()
+    gems["default_drop"] = GemDrop(**gems["default_drop"])
+    gems["drops"] = {kind: GemDrop(**drop) for kind, drop in gems["drops"].items()}
+    equipment = []
+    for item in raw["equipment"]:
+        weapon = CircularWeaponSpec(**item["weapon"]) if "weapon" in item else None
+        definition = None
+        if "weapon_definition" in item:
+            fields = dict(item["weapon_definition"])
+            fields["levels"] = tuple(WeaponLevelDelta(**level) for level in fields["levels"])
+            fields["compatibility"] = tuple(fields["compatibility"])
+            definition = WeaponDefinition(**fields)
+        levels = []
+        for level in item.get("levels", ()):
+            fields = dict(level)
+            if "parameters" in fields:
+                if weapon is None:
+                    raise ValueError("parameters exige uma arma circular base")
+                fields["parameters"] = replace(weapon, **fields["parameters"])
+            if "shots" in fields:
+                fields["shots"] = tuple(SlashShot(
+                    shot["delay"], shot["side"], -shot.get("offset_y_up", 0.0),
+                ) for shot in fields["shots"])
+            if "attributes" in fields:
+                fields["attributes"] = tuple(StatModifier(**modifier) for modifier in fields["attributes"])
+            levels.append(EquipmentModifiers(**fields))
+        equipment.append(EquipmentSpec(item["id"], item["category"], item["behavior"], tuple(levels),
+                                       tuple(item.get("requires", ())), item.get("offer_weight", 1.0), weapon,
+                                       definition, item.get("unlock_level", 1)))
+    stats = None
+    if "player_stats" in raw:
+        options = raw["player_stats"]
+        base = {
+            "MaxHealth": player["max_hp"], "MoveSpeed": player["move_speed"],
+            "Magnet": player.get("magnetic_radius", 0), "Armor": player.get("armor", 0),
+        } | options.get("base", {})
+        stats = PlayerStatsSpec(PlayerStats(**base),
+                               tuple(StatModifier(**modifier) for modifier in options.get("permanent", ())),
+                               tuple(StatBounds(**bounds) for bounds in options.get("bounds", ())))
+    return ProgressionSpec(
+        GemSpec(**gems), tuple(equipment), tuple(raw["starting_equipment"]),
+        raw["active_limit"], raw["passive_limit"], raw["offer_count"], raw.get("track_weapons", False), stats,
+    )
+
+
+def _read_slash(raw: dict) -> HorizontalSlashSpec:
+    frames = []
+    for frame in raw["geometry"]:
+        x, y = experimental_to_world(
+            _read_float(frame["offset_x"], "weapon.attack.geometry.offset_x"),
+            _read_float(frame["offset_y_up"], "weapon.attack.geometry.offset_y_up"),
+        )
+        frames.append(SlashKeyframe(
+            _read_float(frame["progress"], "weapon.attack.geometry.progress"),
+            _read_float(frame["width"], "weapon.attack.geometry.width"),
+            _read_float(frame["height"], "weapon.attack.geometry.height"),
+            x, y,
+        ))
+    return HorizontalSlashSpec(
+        level=raw["level"], lifetime=raw["lifetime"], follow_player=raw["follow_player"],
+        hit_policy=raw["hit_policy"], geometry=tuple(frames), repeat_interval=raw.get("repeat_interval", 0.0),
+    )
+
+
+def _read_float(value: object, field: str) -> float:
+    try:
+        if isinstance(value, bool):
+            raise ValueError
+        return float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{field} deve ser um número") from exc
+
+
+def _read_int(value: object, field: str) -> int:
+    try:
+        if isinstance(value, bool) or (isinstance(value, float) and not value.is_integer()):
+            raise ValueError
+        return int(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{field} deve ser um inteiro") from exc
+
+
+def _is_finite_number(value: object) -> bool:
+    try:
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def _validate_number(value: float, field: str, *, positive: bool = False) -> None:
+    if not _is_finite_number(value) or value < 0 or (positive and value == 0):
+        minimum = "positivo" if positive else "não negativo"
+        raise ValueError(f"{field} deve ser um número finito e {minimum}")
+
+
+def _validate_int(value: int, field: str) -> None:
+    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+        raise ValueError(f"{field} deve ser um inteiro não negativo")
+
+
+def validate_config(config: SimConfig, *, require_full_coverage: bool = False) -> None:
+    _validate_number(config.duration, "meta.window_seconds", positive=True)
+    _validate_number(config.player_max_hp, "player.max_hp", positive=True)
+    _validate_number(config.weapon_cooldown, "weapon.cooldown", positive=True)
+    if not isinstance(config.weapon_mode, str) or (
+        config.weapon_mode not in TARGET_SELECTORS and config.weapon_mode != HORIZONTAL_SLASH
+    ):
+        raise ValueError("weapon.mode desconhecido")
+    if config.weapon_mode == HORIZONTAL_SLASH:
+        _validate_slash(config.horizontal_slash)
+    elif config.horizontal_slash is not None:
+        raise ValueError("weapon.attack exige o modo horizontal_slash")
+    if config.contact_timing not in ("legacy", "inclusive"):
+        raise ValueError("combat.contact_timing desconhecido")
+    _validate_int(config.weapon_amount, "weapon.amount")
+    if config.weapon_amount == 0:
+        raise ValueError("weapon.amount deve ser positivo")
+    _validate_number(
+        config.weapon_area_width,
+        "weapon.area_width",
+        positive=config.weapon_mode in ("directional_area", "horizontal_area"),
+    )
+    for field, value in (
+        ("player.move_speed", config.player_speed),
+        ("player.radius", config.player_radius),
+        ("player.magnetic_radius", config.player_magnetic_radius),
+        ("player.collect_radius", config.collect_radius),
+        ("weapon.damage", config.weapon_damage),
+        ("weapon.range", config.weapon_range),
+        ("spawn.min_radius", config.spawn_min_radius),
+        ("spawn.max_radius", config.spawn_max_radius),
+        ("combat.contact_cooldown", config.contact_cooldown),
+        ("player.armor", config.player_armor),
+        ("combat.player_invulnerability", config.player_invulnerability),
+        ("player.might_per_10_levels", config.might_per_10_levels),
+        ("player.might_bonus_cap", config.might_bonus_cap),
+        ("combat.minimum_damage", config.minimum_contact_damage),
+    ):
+        _validate_number(value, field)
+    if not isinstance(config.player_name, str) or not config.player_name.strip():
+        raise ValueError("player.name deve ser um nome não vazio")
+    if config.player_visual_radius is not None:
+        _validate_number(config.player_visual_radius, "player.visual_radius", positive=True)
+    _validate_spatial_config(config)
+    if config.spawn_min_radius > config.spawn_max_radius:
+        raise ValueError("spawn.min_radius deve ser menor ou igual a spawn.max_radius")
+
+    _validate_int(config.xp_base_to_next, "xp.base_to_next")
+    _validate_int(config.xp_growth_per_level, "xp.growth_per_level")
+    if not isinstance(config.xp_initial_thresholds, (tuple, list)):
+        raise ValueError("xp.initial_thresholds deve ser uma sequência")
+    for threshold in config.xp_initial_thresholds:
+        _validate_int(threshold, "xp.initial_thresholds")
+        if threshold == 0:
+            raise ValueError("xp.initial_thresholds deve conter valores positivos")
+    if config.xp_base_to_next + config.xp_growth_per_level == 0:
+        raise ValueError("O primeiro nível de XP deve exigir um valor positivo")
+
+    if not isinstance(config.enemy_types, Mapping):
+        raise ValueError("enemy_types deve ser um mapa de inimigos")
+    for name, enemy in config.enemy_types.items():
+        field = f"enemy_types.{name}"
+        if not isinstance(enemy, EnemySpec):
+            raise ValueError(f"{field} deve ser um EnemySpec")
+        _validate_number(enemy.hp, f"{field}.hp", positive=True)
+        if enemy.hp_max is not None:
+            _validate_number(enemy.hp_max, f"{field}.hp_max", positive=True)
+            if enemy.hp_max < enemy.hp:
+                raise ValueError(f"{field}.hp_max deve ser maior ou igual a hp")
+        _validate_number(enemy.speed, f"{field}.speed")
+        _validate_number(enemy.contact_damage, f"{field}.contact_damage")
+        _validate_number(enemy.radius, f"{field}.radius")
+        if enemy.radius_max is not None:
+            _validate_number(enemy.radius_max, f"{field}.radius_max")
+            if enemy.radius_max < enemy.radius:
+                raise ValueError(f"{field}.radius_max deve ser maior ou igual a radius")
+        if enemy.experimental_id is not None:
+            _validate_int(enemy.experimental_id, f"{field}.experimental_id")
+        _validate_int(enemy.xp, f"{field}.xp")
+        if enemy.behavior not in ("chase", "stationary", "linear"):
+            raise ValueError(f"{field}.behavior desconhecido")
+        if not _is_finite_number(enemy.heading_degrees):
+            raise ValueError(f"{field}.heading_degrees deve ser um ângulo finito")
+
+    if not isinstance(config.waves, (tuple, list)):
+        raise ValueError("waves deve ser uma sequência de ondas")
+    if require_full_coverage and not config.waves:
+        raise ValueError("É necessária ao menos uma onda")
+    _validate_int(config.initial_enemy_count, "spawn.initial_count")
+    if not isinstance(config.weapon_cycle_when_empty, bool):
+        raise ValueError("weapon.cycle_when_empty deve ser booleano")
+    if config.initial_spawn_radius is not None:
+        if not isinstance(config.initial_spawn_radius, (tuple, list)) or len(config.initial_spawn_radius) != 2:
+            raise ValueError("spawn.initial_radius deve conter dois raios")
+        lo, hi = config.initial_spawn_radius
+        _validate_number(lo, "spawn.initial_radius[0]")
+        _validate_number(hi, "spawn.initial_radius[1]")
+        if lo > hi:
+            raise ValueError("spawn.initial_radius deve estar em ordem crescente")
+    previous_end = 0.0
+    for index, wave in enumerate(config.waves):
+        field = f"waves[{index}]"
+        if not isinstance(wave, WaveSpec):
+            raise ValueError(f"{field} deve ser um WaveSpec")
+        _validate_number(wave.start, f"{field}.start")
+        _validate_number(wave.end, f"{field}.end")
+        _validate_number(wave.spawn_rate, f"{field}.spawn_rate")
+        _validate_int(wave.max_alive, f"{field}.max_alive")
+        _validate_int(wave.min_alive, f"{field}.min_alive")
+        _validate_number(wave.refill_interval, f"{field}.refill_interval", positive=wave.min_alive > 0)
+        if wave.min_alive > wave.max_alive:
+            raise ValueError(f"{field}.min_alive excede max_alive")
+        if wave.end <= wave.start:
+            raise ValueError(f"{field} possui intervalo inválido")
+        gap = wave.start - previous_end
+        if gap < -1e-9 or (require_full_coverage and gap > 1e-9):
+            raise ValueError(f"Lacuna ou sobreposição antes de {field}")
+        if not isinstance(wave.mix, Mapping) or not wave.mix:
+            raise ValueError(f"{field}.mix deve ser um mapa de pesos não vazio")
+        for kind, weight in wave.mix.items():
+            if kind not in config.enemy_types:
+                raise ValueError(f"{field}.mix referencia inimigo desconhecido: {kind}")
+            _validate_number(weight, f"{field}.mix.{kind}")
+        total_weight = sum(wave.mix.values(), 0.0)
+        if not math.isfinite(total_weight) or total_weight <= 0.0:
+            raise ValueError(f"{field}.mix deve ter soma finita e positiva")
+        previous_end = wave.end
+
+    if require_full_coverage and abs(previous_end - config.duration) > 1e-9:
+        raise ValueError(f"Ondas devem cobrir 0..{config.duration}s, terminam em {previous_end}s")
+    if config.initial_enemy_count and (
+        not config.waves
+        or config.waves[0].start != 0
+        or config.initial_enemy_count > config.waves[0].max_alive
+    ):
+        raise ValueError("spawn.initial_count exige onda inicial com vagas suficientes")
+    if config.encounter is not None:
+        _validate_encounter(config)
+    if config.progression is not None:
+        _validate_progression(config)
+
+
+def _validate_progression(config: SimConfig) -> None:
+    spec = config.progression
+    if not isinstance(spec, ProgressionSpec) or not isinstance(spec.gems, GemSpec):
+        raise ValueError("progression exige uma configuração de gemas e equipamentos")
+    gems = spec.gems
+    for name in ("cap", "blood_cap"):
+        count = getattr(gems, name)
+        _validate_int(count, f"progression.gems.{name}")
+        if count == 0:
+            raise ValueError(f"progression.gems.{name} deve ser positivo")
+    for name in ("radius", "cell_size", "magnetic_scale", "acceleration", "max_speed"):
+        _validate_number(getattr(gems, name), f"progression.gems.{name}", positive=name in ("radius", "cell_size"))
+    if gems.consolidation not in ("nearest", "oldest"):
+        raise ValueError("Política de consolidação desconhecida")
+    if not isinstance(gems.drops, Mapping) or not gems.drops.keys() <= config.enemy_types.keys():
+        raise ValueError("progression.gems.drops exige tipos cadastrados")
+    for drop in (gems.default_drop, *gems.drops.values()):
+        if not isinstance(drop, GemDrop) or drop.appearance not in GEM_APPEARANCES:
+            raise ValueError("Aparência de gema desconhecida")
+        _validate_int(drop.xp, "progression.gems.xp")
+
+    for name in ("offer_count", "active_limit", "passive_limit"):
+        _validate_int(getattr(spec, name), f"progression.{name}")
+    if spec.offer_count == 0:
+        raise ValueError("progression.offer_count deve ser positivo")
+    if not isinstance(spec.track_weapons, bool):
+        raise ValueError("progression.track_weapons deve ser booleano")
+    if spec.player_stats is not None:
+        _validate_player_stats(spec.player_stats)
+        if not spec.track_weapons:
+            raise ValueError("player_stats exige rastreamento de armas")
+    catalog = {}
+    for item in spec.equipment:
+        if (not isinstance(item, EquipmentSpec) or not isinstance(item.id, str) or not item.id
+                or item.id in catalog or item.category not in ("active", "passive")
+                or not isinstance(item.behavior, str) or not item.max_level):
+            raise ValueError("Equipamento inválido ou duplicado")
+        if item.behavior == "HorizontalSlash" and item.implemented and config.horizontal_slash is None:
+            raise ValueError("HorizontalSlash exige weapon.attack")
+        _validate_number(item.offer_weight, "equipment.offer_weight")
+        _validate_int(item.unlock_level, "equipment.unlock_level")
+        if not item.unlock_level:
+            raise ValueError("equipment.unlock_level deve ser positivo")
+        if item.weapon is not None:
+            if item.category != "active" or item.behavior not in CIRCULAR_BEHAVIORS:
+                raise ValueError("weapon exige um comportamento circular disponível")
+            _validate_circular_weapon(item.behavior, item.weapon)
+        if item.definition is not None:
+            if spec.player_stats is None or item.category != "active" or not item.implemented or item.levels:
+                raise ValueError("weapon_definition exige uma arma implementada com player_stats")
+            _validate_weapon_definition(item)
+        elif spec.player_stats is not None and item.implemented:
+            if item.category != "passive" or item.behavior != "Attributes":
+                raise ValueError("Equipamento no modelo de atributos exige weapon_definition ou Attributes")
+        for level in item.levels:
+            if not isinstance(level, EquipmentModifiers):
+                raise ValueError("Tabela de níveis inválida")
+            _validate_number(level.damage_multiplier, "equipment.damage_multiplier", positive=True)
+            _validate_number(level.cooldown_multiplier, "equipment.cooldown_multiplier", positive=True)
+            _validate_number(level.area_multiplier, "equipment.area_multiplier", positive=True)
+            _validate_number(level.lifetime_multiplier, "equipment.lifetime_multiplier", positive=True)
+            if item.behavior == "Attributes":
+                if spec.player_stats is None or item.category != "passive" or not level.attributes:
+                    raise ValueError("Attributes exige efeitos passivos e player_stats")
+                for modifier in level.attributes:
+                    validate_stat_modifier(modifier)
+                    if modifier.stat in RESERVED_STATS:
+                        raise ValueError(f"Efeito de equipamento indisponível para {modifier.stat}")
+                resolve_player_stats(spec.player_stats, (*spec.player_stats.permanent, *level.attributes))
+            elif level.attributes:
+                raise ValueError("attributes exige comportamento Attributes")
+            if level.parameters is not None:
+                if item.weapon is None:
+                    raise ValueError("parameters exige uma arma circular base")
+                _validate_circular_weapon(item.behavior, level.parameters)
+            if level.shots and (item.behavior != "HorizontalSlash" or not spec.track_weapons):
+                raise ValueError("shots exige HorizontalSlash com rastreamento de armas")
+            for shot in level.shots:
+                if (not isinstance(shot, SlashShot) or type(shot.side) is not int or shot.side not in (-1, 1)
+                        or not _is_finite_number(shot.offset_y)):
+                    raise ValueError("Disparo escalonado inválido")
+                _validate_number(shot.delay, "equipment.shots.delay")
+        catalog[item.id] = item
+    for item in catalog.values():
+        if any(not isinstance(req, str) or req not in catalog or req == item.id for req in item.requires):
+            raise ValueError("Requisito de equipamento inválido")
+    starting = set(spec.starting_equipment)
+    if len(starting) != len(spec.starting_equipment) or not starting <= catalog.keys():
+        raise ValueError("Equipamento inicial inválido ou duplicado")
+    active = slash_count = 0
+    for id in starting:
+        item = catalog[id]
+        if not item.implemented or item.unlock_level != 1 or not set(item.requires) <= starting:
+            raise ValueError("Equipamento inicial indisponível")
+        if item.category == "active":
+            active += 1
+            slash_count += item.behavior == "HorizontalSlash"
+    if slash_count > 1 or active > spec.active_limit or len(starting) - active > spec.passive_limit:
+        raise ValueError("Inventário inicial excede o limite")
+
+
+def _validate_player_stats(spec: PlayerStatsSpec) -> None:
+    if not isinstance(spec, PlayerStatsSpec) or not isinstance(spec.base, PlayerStats):
+        raise ValueError("player_stats exige atributos base")
+    for name in STAT_NAMES:
+        validate_stat_value(name, getattr(spec.base, name))
+    for modifier in spec.permanent:
+        validate_stat_modifier(modifier)
+    bound_names = set()
+    for bound in spec.bounds:
+        if bound.stat not in STAT_NAMES or bound.stat in bound_names:
+            raise ValueError("Limite de atributo inválido ou duplicado")
+        for value in (bound.minimum, bound.maximum):
+            if value is not None:
+                validate_stat_value(bound.stat, value)
+        if bound.minimum is not None and bound.maximum is not None and bound.minimum > bound.maximum:
+            raise ValueError("Limite mínimo de atributo superior ao máximo")
+        bound_names.add(bound.stat)
+    resolve_player_stats(spec, spec.permanent)
+
+
+def _validate_weapon_definition(item: EquipmentSpec) -> None:
+    definition = item.definition
+    compatibility = definition.compatibility
+    excluded = {"HorizontalSlash": ("ProjectileSpeed", "Duration"),
+                "DamageAura": ("Amount", "ProjectileSpeed", "Duration")}
+    supported = set(OFFENSIVE_STATS).difference(excluded.get(item.behavior, ()))
+    if len(set(compatibility)) != len(compatibility) or not set(compatibility) <= supported:
+        raise ValueError("Compatibilidade de atributos de arma inválida")
+    for name in ("base_speed", "lifetime_extension", "minimum_cycle", "slash_shot_interval",
+                 "slash_vertical_step", "orbital_radius_per_area"):
+        _validate_number(getattr(definition, name), f"weapon_definition.{name}")
+    for name in ("continuous", "cooldown_includes_intrinsic_duration", "reset_cooldown_on_upgrade"):
+        if type(getattr(definition, name)) is not bool:
+            raise ValueError(f"weapon_definition.{name} deve ser booleano")
+    if definition.continuous != (item.behavior == "DamageAura"):
+        raise ValueError("Operação contínua exige DamageAura")
+    if item.behavior == "OrbitalProjectile" and definition.orbital_radius_per_area > item.weapon.radius:
+        raise ValueError("O raio orbital mínimo deve ser não negativo")
+    for level in definition.levels:
+        for name in ("damage", "area", "speed", "duration", "cooldown", "hitbox_growth"):
+            positive = name in ("area", "cooldown") or (name == "duration" and not definition.continuous)
+            _validate_number(getattr(level, name), f"weapon_definition.levels.{name}", positive=positive)
+        _validate_int(level.amount, "weapon_definition.levels.amount")
+        if level.amount == 0 or (definition.continuous and level.amount != 1):
+            raise ValueError("Quantidade de ataques inválida no nível da arma")
+
+
+def _validate_circular_weapon(behavior: str, spec: CircularWeaponSpec) -> None:
+    if not isinstance(spec, CircularWeaponSpec):
+        raise ValueError("Parâmetros de arma circular inválidos")
+    for name in ("damage", "interval", "lifetime", "radius", "shot_interval", "orbit_radius",
+                 "speed", "grow_time", "shrink_time", "bounce_width", "bounce_height"):
+        _validate_number(getattr(spec, name), f"equipment.weapon.{name}",
+                         positive=name in ("interval", "lifetime", "radius"))
+    _validate_int(spec.amount, "equipment.weapon.amount")
+    if not spec.amount or (behavior == "DamageAura" and spec.amount != 1):
+        raise ValueError("Quantidade de ataques inválida para a arma circular")
+    if spec.hit_interval is not None:
+        _validate_number(spec.hit_interval, "equipment.weapon.hit_interval", positive=True)
+    if not _is_finite_number(spec.body_offset_x):
+        raise ValueError("equipment.weapon.body_offset_x deve ser finito")
+    if behavior == "BouncingProjectile" and min(spec.bounce_width, spec.bounce_height) <= 2 * spec.radius:
+        raise ValueError("Retângulo de ricochete deve comportar o projétil")
+
+
+def _validate_encounter(config: SimConfig) -> None:
+    spec = config.encounter
+    if not isinstance(spec, EncounterSpec) or config.viewport is None:
+        raise ValueError("encounter exige uma configuração de geração e viewport")
+    if config.initial_enemy_count or config.initial_spawn_radius is not None:
+        raise ValueError("encounter usa starting_spawns em lugar de spawn.initial_count e spawn.initial_radius")
+    if any(wave.spawn_rate or wave.refill_interval <= 0 for wave in config.waves):
+        raise ValueError("encounter exige refill_interval positivo e spawn_rate igual a zero")
+    _validate_int(spec.starting_spawns, "encounter.starting_spawns")
+    _validate_number(spec.starting_at, "encounter.starting_at")
+    if spec.starting_spawns and (
+        not config.waves
+        or config.waves[0].start != 0
+        or spec.starting_at >= min(config.waves[0].end, config.duration)
+    ):
+        raise ValueError("encounter.starting_at deve caber na primeira onda")
+    _validate_int(spec.periodic_per_type, "encounter.periodic_per_type")
+    _validate_number(spec.refill_multiplier, "encounter.refill_multiplier")
+    for name, rect in (("inner", spec.inner), ("outer", spec.outer), ("removal", spec.removal)):
+        if not isinstance(rect, SpawnRectangle):
+            raise ValueError(f"encounter.{name} deve ser um retângulo")
+        _validate_number(rect.width, f"encounter.{name}.width", positive=True)
+        _validate_number(rect.height, f"encounter.{name}.height", positive=True)
+    if not (spec.inner.width < spec.outer.width < spec.removal.width
+            and spec.inner.height < spec.outer.height < spec.removal.height):
+        raise ValueError("encounter exige retângulos de geração e remoção em ordem crescente")
+
+    if not isinstance(spec.swarm, SwarmFormation) or not isinstance(spec.encirclement, EncirclementFormation):
+        raise ValueError("encounter exige as configurações de swarm e encirclement")
+    _validate_int(spec.swarm.columns, "encounter.swarm.columns")
+    if spec.swarm.columns == 0:
+        raise ValueError("encounter.swarm.columns deve ser positivo")
+    _validate_number(spec.swarm.side_offset, "encounter.swarm.side_offset", positive=True)
+    for name, formation in (("swarm", spec.swarm), ("encirclement", spec.encirclement)):
+        _validate_number(formation.width, f"encounter.{name}.width", positive=True)
+        _validate_number(formation.height, f"encounter.{name}.height", positive=True)
+        _validate_number(formation.removal_grace, f"encounter.{name}.removal_grace")
+
+    if not isinstance(spec.events, (list, tuple)):
+        raise ValueError("encounter.events deve ser uma sequência de eventos")
+    peripheral = {kind for wave in config.waves for kind, weight in wave.mix.items() if weight > 0}
+    last = 0.0
+    for event in spec.events:
+        if not isinstance(event, SpawnEvent) or not isinstance(event.kind, str) or event.kind not in config.enemy_types:
+            raise ValueError("encounter.events exige eventos de tipos cadastrados")
+        _validate_number(event.time, "encounter.events.time")
+        _validate_int(event.count, "encounter.events.count")
+        if event.time < last or event.time > config.duration or event.count == 0:
+            raise ValueError("encounter.events exige datas ordenadas dentro da duração e contagens positivas")
+        if event.formation not in ("periphery", "swarm", "encirclement"):
+            raise ValueError("encounter.events.formation desconhecida")
+        if event.formation == "periphery":
+            peripheral.add(event.kind)
+        last = event.time
+
+    for kind in peripheral:
+        enemy = config.enemy_types[kind]
+        radius = enemy.radius if enemy.radius_max is None else enemy.radius_max
+        if (config.viewport.width / 2 + radius >= spec.outer.width / 2
+                and config.viewport.height / 2 + radius >= spec.outer.height / 2):
+            raise ValueError(f"encounter.outer não comporta {kind} fora da área visível")
+
+
+def _validate_spatial_config(config: SimConfig) -> None:
+    viewport = config.viewport
+    if viewport is not None:
+        if not isinstance(viewport, ViewportSpec):
+            raise ValueError("viewport deve ser um ViewportSpec")
+        _validate_number(viewport.width, "viewport.width", positive=True)
+        _validate_number(viewport.height, "viewport.height", positive=True)
+        _validate_number(viewport.reference_pixels_per_unit, "viewport.reference_pixels_per_unit", positive=True)
+
+    separation = config.separation
+    if separation is not None:
+        if not isinstance(separation, SeparationSpec):
+            raise ValueError("separation deve ser um SeparationSpec")
+        _validate_int(separation.iterations, "separation.iterations")
+        if separation.iterations == 0:
+            raise ValueError("separation.iterations deve ser positivo")
+        _validate_number(separation.relaxation, "separation.relaxation", positive=True)
+        _validate_number(separation.allowed_overlap, "separation.allowed_overlap")
+        if separation.relaxation > 1 or separation.allowed_overlap >= 1:
+            raise ValueError("separation exige relaxation em (0, 1] e allowed_overlap em [0, 1)")
+
+    marker = config.merchant_marker
+    if marker is not None:
+        if not isinstance(marker, MerchantMarkerSpec):
+            raise ValueError("merchant_marker deve ser um MerchantMarkerSpec")
+        if not _is_finite_number(marker.offset_x) or not _is_finite_number(marker.offset_y):
+            raise ValueError("merchant_marker exige coordenadas finitas")
+        _validate_number(marker.radius, "merchant_marker.radius", positive=True)
+
+
+def _validate_slash(spec: HorizontalSlashSpec | None) -> None:
+    if not isinstance(spec, HorizontalSlashSpec):
+        raise ValueError("horizontal_slash exige a seção weapon.attack")
+    _validate_int(spec.level, "weapon.attack.level")
+    if spec.level == 0:
+        raise ValueError("weapon.attack.level deve ser positivo")
+    _validate_number(spec.lifetime, "weapon.attack.lifetime", positive=True)
+    if not isinstance(spec.follow_player, bool):
+        raise ValueError("weapon.attack.follow_player deve ser booleano")
+    if spec.hit_policy not in ("once_per_attack", "interval"):
+        raise ValueError("weapon.attack.hit_policy desconhecida")
+    _validate_number(spec.repeat_interval, "weapon.attack.repeat_interval", positive=spec.hit_policy == "interval")
+    if not isinstance(spec.geometry, (tuple, list)) or not spec.geometry:
+        raise ValueError("weapon.attack.geometry exige ao menos um quadro")
+    previous = -1.0
+    for frame in spec.geometry:
+        if not isinstance(frame, SlashKeyframe):
+            raise ValueError("weapon.attack.geometry exige quadros SlashKeyframe")
+        _validate_number(frame.progress, "weapon.attack.geometry.progress")
+        if frame.progress > 1 or frame.progress <= previous or (previous == -1 and frame.progress != 0):
+            raise ValueError("weapon.attack.geometry exige progresso crescente de 0 a 1")
+        _validate_number(frame.width, "weapon.attack.geometry.width", positive=True)
+        _validate_number(frame.height, "weapon.attack.geometry.height", positive=True)
+        if not _is_finite_number(frame.offset_x) or not _is_finite_number(frame.offset_y):
+            raise ValueError("weapon.attack.geometry exige offsets finitos")
+        previous = frame.progress

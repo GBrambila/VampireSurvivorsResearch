@@ -1,0 +1,4686 @@
+{
+  "dt": 0.016666666666666666,
+  "movement": "circle",
+  "upgrades": "first_offered",
+  "xp_granted": 0,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.6",
+  "controlled_hp_runs": [
+    {
+      "profile": "forest_multiweapon_315s.json",
+      "mode": "natural",
+      "seed": 1,
+      "initial_equipment": {
+        "HorizontalSlash": 1
+      },
+      "steps": 18900,
+      "simulated_seconds": 315.0,
+      "max_population": 169,
+      "victory": true,
+      "final_hp": 999998636.0,
+      "wall_seconds": 16.639152000076137,
+      "cpu_seconds": 16.53125,
+      "cpu_ms_per_step": 0.8746693121693122,
+      "wall_realtime_factor": 18.931253227241307,
+      "cpu_realtime_factor": 19.054820415879018,
+      "progression": {
+        "xp_total": 362,
+        "xp_collected": 362,
+        "xp_granted": 0,
+        "xp_generated": 929,
+        "xp_available": 567,
+        "gems_consolidated": 0,
+        "level_reached": 9,
+        "levels_reached": [
+          {
+            "first": 2,
+            "last": 2,
+            "time": 37.88333333333328
+          },
+          {
+            "first": 3,
+            "last": 3,
+            "time": 95.44999999999997
+          },
+          {
+            "first": 4,
+            "last": 4,
+            "time": 128.93333333333368
+          },
+          {
+            "first": 5,
+            "last": 5,
+            "time": 148.98333333333372
+          },
+          {
+            "first": 6,
+            "last": 6,
+            "time": 174.98333333333372
+          },
+          {
+            "first": 7,
+            "last": 7,
+            "time": 220.75
+          },
+          {
+            "first": 8,
+            "last": 8,
+            "time": 257.7666666666664
+          },
+          {
+            "first": 9,
+            "last": 9,
+            "time": 288.6333333333332
+          }
+        ],
+        "offers": [
+          {
+            "level": 2,
+            "time": 37.88333333333328,
+            "options": [
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DamageAura",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 3,
+            "time": 95.44999999999997,
+            "options": [
+              {
+                "equipment_id": "DamageAura",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 4,
+            "time": 128.93333333333368,
+            "options": [
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 5,
+            "time": 148.98333333333372,
+            "options": [
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 6,
+            "time": 174.98333333333372,
+            "options": [
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 3,
+                "acquire": false
+              },
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 7,
+            "time": 220.75,
+            "options": [
+              {
+                "equipment_id": "DamageAura",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 8,
+            "time": 257.7666666666664,
+            "options": [
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 9,
+            "time": 288.6333333333332,
+            "options": [
+              {
+                "equipment_id": "DamageCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          }
+        ],
+        "selections": [
+          {
+            "level": 1,
+            "time": 37.88333333333328,
+            "equipment_id": "OrbitalProjectile",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 95.44999999999997,
+            "equipment_id": "DamageAura",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 128.93333333333368,
+            "equipment_id": "CooldownCharm",
+            "acquire": true
+          },
+          {
+            "level": 2,
+            "time": 148.98333333333372,
+            "equipment_id": "OrbitalProjectile",
+            "acquire": false
+          },
+          {
+            "level": 3,
+            "time": 174.98333333333372,
+            "equipment_id": "OrbitalProjectile",
+            "acquire": false
+          },
+          {
+            "level": 2,
+            "time": 220.75,
+            "equipment_id": "DamageAura",
+            "acquire": false
+          },
+          {
+            "level": 1,
+            "time": 257.7666666666664,
+            "equipment_id": "DamageCharm",
+            "acquire": true
+          },
+          {
+            "level": 2,
+            "time": 288.6333333333332,
+            "equipment_id": "DamageCharm",
+            "acquire": false
+          }
+        ],
+        "equipment": [
+          {
+            "id": "HorizontalSlash",
+            "category": "active",
+            "level": 1,
+            "max_level": 6,
+            "next_fire_at": 315.5791666666676
+          },
+          {
+            "id": "OrbitalProjectile",
+            "category": "active",
+            "level": 3,
+            "max_level": 3,
+            "next_fire_at": 316.2999999999996
+          },
+          {
+            "id": "DamageAura",
+            "category": "active",
+            "level": 2,
+            "max_level": 2,
+            "next_fire_at": 315.7516666666686
+          },
+          {
+            "id": "CooldownCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 3,
+            "next_fire_at": null
+          },
+          {
+            "id": "DamageCharm",
+            "category": "passive",
+            "level": 2,
+            "max_level": 3,
+            "next_fire_at": null
+          }
+        ],
+        "weapons": {
+          "HorizontalSlash": {
+            "damage": 111.49999999999993,
+            "kills": 159,
+            "attacks": 241
+          },
+          "OrbitalProjectile": {
+            "damage": 223.34399999999982,
+            "kills": 209,
+            "attacks": 101
+          },
+          "DamageAura": {
+            "damage": 175.6000000000003,
+            "kills": 199,
+            "attacks": 177
+          }
+        }
+      },
+      "minute_samples": [
+        {
+          "time": 0.0,
+          "population": 0,
+          "population_by_type": {},
+          "spawned": 0,
+          "spatial_removals": 0,
+          "kills": 0,
+          "level": 1,
+          "xp_collected": 0,
+          "xp_remaining_in_world": 0,
+          "xp_into_level": 0,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 0.0,
+              "kills": 0,
+              "attacks": 0
+            }
+          }
+        },
+        {
+          "time": 60,
+          "population": 32,
+          "population_by_type": {
+            "FlyingEnemy03": 31,
+            "EliteEnemy01": 1
+          },
+          "spawned": 79,
+          "spatial_removals": 30,
+          "kills": 17,
+          "level": 2,
+          "xp_collected": 7,
+          "xp_remaining_in_world": 10,
+          "xp_into_level": 2,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 8.5,
+              "kills": 17,
+              "attacks": 45
+            },
+            "OrbitalProjectile": {
+              "damage": 0.0,
+              "kills": 0,
+              "attacks": 4
+            }
+          }
+        },
+        {
+          "time": 120,
+          "population": 49,
+          "population_by_type": {
+            "FlyingEnemy03": 19,
+            "FlyingEnemy01": 24,
+            "GroundEnemy01": 6
+          },
+          "spawned": 199,
+          "spatial_removals": 90,
+          "kills": 60,
+          "level": 3,
+          "xp_collected": 31,
+          "xp_remaining_in_world": 50,
+          "xp_into_level": 11,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 30.500000000000007,
+              "kills": 51,
+              "attacks": 89
+            },
+            "OrbitalProjectile": {
+              "damage": 2.3000000000000003,
+              "kills": 5,
+              "attacks": 14
+            },
+            "DamageAura": {
+              "damage": 3.7,
+              "kills": 4,
+              "attacks": 19
+            }
+          }
+        },
+        {
+          "time": 180,
+          "population": 86,
+          "population_by_type": {
+            "FlyingEnemy03": 31,
+            "FlyingEnemy01": 32,
+            "GroundEnemy01": 1,
+            "FlyingEnemy02": 21,
+            "EliteEnemy01": 1
+          },
+          "spawned": 713,
+          "spatial_removals": 361,
+          "kills": 266,
+          "level": 6,
+          "xp_collected": 131,
+          "xp_remaining_in_world": 160,
+          "xp_into_level": 6,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 48.40000000000003,
+              "kills": 96,
+              "attacks": 136
+            },
+            "OrbitalProjectile": {
+              "damage": 13.399999999999993,
+              "kills": 43,
+              "attacks": 32
+            },
+            "DamageAura": {
+              "damage": 43.300000000000026,
+              "kills": 127,
+              "attacks": 68
+            }
+          }
+        },
+        {
+          "time": 240,
+          "population": 82,
+          "population_by_type": {
+            "FlyingEnemy03": 14,
+            "FlyingEnemy01": 24,
+            "FlyingEnemy02": 11,
+            "EliteEnemy01": 1,
+            "GroundEnemy02": 32
+          },
+          "spawned": 952,
+          "spatial_removals": 487,
+          "kills": 383,
+          "level": 7,
+          "xp_collected": 206,
+          "xp_remaining_in_world": 292,
+          "xp_into_level": 26,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 71.3,
+              "kills": 118,
+              "attacks": 183
+            },
+            "OrbitalProjectile": {
+              "damage": 100.29999999999995,
+              "kills": 116,
+              "attacks": 62
+            },
+            "DamageAura": {
+              "damage": 92.80000000000013,
+              "kills": 149,
+              "attacks": 116
+            }
+          }
+        },
+        {
+          "time": 300,
+          "population": 169,
+          "population_by_type": {
+            "FlyingEnemy03": 7,
+            "FlyingEnemy01": 20,
+            "FlyingEnemy02": 6,
+            "EliteEnemy01": 1,
+            "GroundEnemy02": 15,
+            "FastEnemy01": 19,
+            "EncirclementEnemy01": 100,
+            "EliteEnemy02": 1
+          },
+          "spawned": 1341,
+          "spatial_removals": 627,
+          "kills": 545,
+          "level": 9,
+          "xp_collected": 337,
+          "xp_remaining_in_world": 538,
+          "xp_into_level": 17,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 104.63999999999994,
+              "kills": 155,
+              "attacks": 229
+            },
+            "OrbitalProjectile": {
+              "damage": 186.81599999999992,
+              "kills": 201,
+              "attacks": 95
+            },
+            "DamageAura": {
+              "damage": 160.04800000000023,
+              "kills": 189,
+              "attacks": 165
+            }
+          }
+        },
+        {
+          "time": 315.0,
+          "population": 106,
+          "population_by_type": {
+            "FlyingEnemy03": 6,
+            "FlyingEnemy01": 20,
+            "FlyingEnemy02": 6,
+            "EliteEnemy01": 1,
+            "GroundEnemy02": 3,
+            "FastEnemy01": 6,
+            "EncirclementEnemy01": 55,
+            "EliteEnemy02": 1,
+            "HeavyEnemy01": 8
+          },
+          "spawned": 1355,
+          "spatial_removals": 682,
+          "kills": 567,
+          "level": 9,
+          "xp_collected": 362,
+          "xp_remaining_in_world": 567,
+          "xp_into_level": 42,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 111.49999999999993,
+              "kills": 159,
+              "attacks": 241
+            },
+            "OrbitalProjectile": {
+              "damage": 223.34399999999982,
+              "kills": 209,
+              "attacks": 101
+            },
+            "DamageAura": {
+              "damage": 175.6000000000003,
+              "kills": 199,
+              "attacks": 177
+            }
+          }
+        }
+      ]
+    },
+    {
+      "profile": "forest_attributes_315s.json",
+      "mode": "natural",
+      "seed": 1,
+      "initial_equipment": {
+        "HorizontalSlash": 1
+      },
+      "steps": 18900,
+      "simulated_seconds": 315.0,
+      "max_population": 205,
+      "victory": true,
+      "final_hp": 999995555.0,
+      "wall_seconds": 24.246059500030242,
+      "cpu_seconds": 24.078125,
+      "cpu_ms_per_step": 1.2739748677248677,
+      "wall_realtime_factor": 12.991801822461381,
+      "cpu_realtime_factor": 13.08241401687216,
+      "progression": {
+        "xp_total": 319.08,
+        "xp_collected": 297,
+        "xp_granted": 0,
+        "xp_generated": 921,
+        "xp_available": 624,
+        "gems_consolidated": 0,
+        "level_reached": 8,
+        "levels_reached": [
+          {
+            "first": 2,
+            "last": 2,
+            "time": 37.88333333333328
+          },
+          {
+            "first": 3,
+            "last": 3,
+            "time": 110.4833333333333
+          },
+          {
+            "first": 4,
+            "last": 4,
+            "time": 141.48333333333372
+          },
+          {
+            "first": 5,
+            "last": 5,
+            "time": 176.48333333333372
+          },
+          {
+            "first": 6,
+            "last": 6,
+            "time": 254.71666666666684
+          },
+          {
+            "first": 7,
+            "last": 7,
+            "time": 268.51666666666665
+          },
+          {
+            "first": 8,
+            "last": 8,
+            "time": 289.39999999999964
+          }
+        ],
+        "offers": [
+          {
+            "level": 2,
+            "time": 37.88333333333328,
+            "options": [
+              {
+                "equipment_id": "DurationCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 3,
+            "time": 110.4833333333333,
+            "options": [
+              {
+                "equipment_id": "GrowthCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "MovementCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 4,
+            "time": 141.48333333333372,
+            "options": [
+              {
+                "equipment_id": "AreaCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DurationCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "ArmorCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 5,
+            "time": 176.48333333333372,
+            "options": [
+              {
+                "equipment_id": "DurationCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "AreaCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 6,
+            "time": 254.71666666666684,
+            "options": [
+              {
+                "equipment_id": "AmountCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HealthCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 7,
+            "time": 268.51666666666665,
+            "options": [
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "MagnetCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 8,
+            "time": 289.39999999999964,
+            "options": [
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DamageAura",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          }
+        ],
+        "selections": [
+          {
+            "level": 1,
+            "time": 37.88333333333328,
+            "equipment_id": "DurationCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 110.4833333333333,
+            "equipment_id": "GrowthCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 141.48333333333372,
+            "equipment_id": "AreaCharm",
+            "acquire": true
+          },
+          {
+            "level": 2,
+            "time": 176.48333333333372,
+            "equipment_id": "DurationCharm",
+            "acquire": false
+          },
+          {
+            "level": 1,
+            "time": 254.71666666666684,
+            "equipment_id": "AmountCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 268.51666666666665,
+            "equipment_id": "CooldownCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 289.39999999999964,
+            "equipment_id": "BouncingProjectile",
+            "acquire": true
+          }
+        ],
+        "equipment": [
+          {
+            "id": "HorizontalSlash",
+            "category": "active",
+            "level": 1,
+            "max_level": 8,
+            "next_fire_at": 315.8626666666668
+          },
+          {
+            "id": "DurationCharm",
+            "category": "passive",
+            "level": 2,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "GrowthCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "AreaCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "AmountCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 2,
+            "next_fire_at": null
+          },
+          {
+            "id": "CooldownCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "BouncingProjectile",
+            "category": "active",
+            "level": 1,
+            "max_level": 8,
+            "next_fire_at": 317.0166666666662
+          }
+        ],
+        "weapons": {
+          "HorizontalSlash": {
+            "damage": 446.1000000000005,
+            "kills": 540,
+            "attacks": 285
+          },
+          "BouncingProjectile": {
+            "damage": 50.5,
+            "kills": 24,
+            "attacks": 20
+          }
+        },
+        "xp_growth_bonus": 22.08,
+        "player_stats": {
+          "MaxHealth": 1000000000,
+          "MoveSpeed": 0.9075,
+          "Magnet": 0.3,
+          "Armor": 1.0,
+          "Recovery": 0.0,
+          "Might": 1.0,
+          "Area": 1.1,
+          "Amount": 1,
+          "ProjectileSpeed": 1.0,
+          "Duration": 1.2,
+          "Cooldown": 0.92,
+          "Growth": 1.08,
+          "Luck": 1.0,
+          "Curse": 1.0,
+          "Greed": 1.0,
+          "Revival": 0
+        },
+        "effective_weapons": {
+          "HorizontalSlash": {
+            "damage": 1.0,
+            "amount": 2,
+            "area": 1.1,
+            "speed": 0.0,
+            "duration": 0.216,
+            "cooldown": 1.2420000000000002,
+            "cycle": 1.2420000000000002
+          },
+          "BouncingProjectile": {
+            "damage": 1.0,
+            "amount": 2,
+            "area": 1.1,
+            "speed": 1.815,
+            "duration": 2.8,
+            "cooldown": 2.7600000000000002,
+            "cycle": 2.7600000000000002
+          }
+        }
+      },
+      "minute_samples": [
+        {
+          "time": 0.0,
+          "population": 0,
+          "population_by_type": {},
+          "spawned": 0,
+          "spatial_removals": 0,
+          "kills": 0,
+          "level": 1,
+          "xp_collected": 0,
+          "xp_remaining_in_world": 0,
+          "xp_into_level": 0,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 0.0,
+              "kills": 0,
+              "attacks": 0
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1
+          }
+        },
+        {
+          "time": 60,
+          "population": 32,
+          "population_by_type": {
+            "FlyingEnemy03": 31,
+            "EliteEnemy01": 1
+          },
+          "spawned": 79,
+          "spatial_removals": 30,
+          "kills": 17,
+          "level": 2,
+          "xp_collected": 7,
+          "xp_remaining_in_world": 10,
+          "xp_into_level": 2,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 8.5,
+              "kills": 17,
+              "attacks": 45
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 1
+          }
+        },
+        {
+          "time": 120,
+          "population": 55,
+          "population_by_type": {
+            "FlyingEnemy03": 19,
+            "FlyingEnemy01": 26,
+            "GroundEnemy01": 10
+          },
+          "spawned": 199,
+          "spatial_removals": 90,
+          "kills": 54,
+          "level": 3,
+          "xp_collected": 22,
+          "xp_remaining_in_world": 49,
+          "xp_into_level": 2.08,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 32.30000000000001,
+              "kills": 54,
+              "attacks": 89
+            }
+          },
+          "xp_growth_bonus": 0.08,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 1,
+            "GrowthCharm": 1
+          }
+        },
+        {
+          "time": 180,
+          "population": 158,
+          "population_by_type": {
+            "FlyingEnemy03": 49,
+            "FlyingEnemy01": 59,
+            "GroundEnemy01": 2,
+            "FlyingEnemy02": 47,
+            "EliteEnemy01": 1
+          },
+          "spawned": 707,
+          "spatial_removals": 386,
+          "kills": 163,
+          "level": 5,
+          "xp_collected": 77,
+          "xp_remaining_in_world": 110,
+          "xp_into_level": 1.48,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 74.70000000000005,
+              "kills": 163,
+              "attacks": 134
+            }
+          },
+          "xp_growth_bonus": 4.48,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 2,
+            "GrowthCharm": 1,
+            "AreaCharm": 1
+          }
+        },
+        {
+          "time": 240,
+          "population": 163,
+          "population_by_type": {
+            "FlyingEnemy03": 18,
+            "FlyingEnemy01": 36,
+            "GroundEnemy01": 2,
+            "FlyingEnemy02": 24,
+            "GroundEnemy02": 83
+          },
+          "spawned": 946,
+          "spatial_removals": 517,
+          "kills": 266,
+          "level": 5,
+          "xp_collected": 97,
+          "xp_remaining_in_world": 228,
+          "xp_into_level": 23.08,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 191.19999999999993,
+              "kills": 266,
+              "attacks": 178
+            }
+          },
+          "xp_growth_bonus": 6.08,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 2,
+            "GrowthCharm": 1,
+            "AreaCharm": 1
+          }
+        },
+        {
+          "time": 300,
+          "population": 142,
+          "population_by_type": {
+            "FlyingEnemy02": 3,
+            "FlyingEnemy03": 2,
+            "FlyingEnemy01": 1,
+            "GroundEnemy02": 22,
+            "FastEnemy01": 13,
+            "EncirclementEnemy01": 100,
+            "EliteEnemy02": 1
+          },
+          "spawned": 1335,
+          "spatial_removals": 661,
+          "kills": 532,
+          "level": 8,
+          "xp_collected": 261,
+          "xp_remaining_in_world": 590,
+          "xp_into_level": 35.2,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 420.00000000000045,
+              "kills": 524,
+              "attacks": 261
+            },
+            "BouncingProjectile": {
+              "damage": 10.0,
+              "kills": 8,
+              "attacks": 8
+            }
+          },
+          "xp_growth_bonus": 19.2,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 2,
+            "GrowthCharm": 1,
+            "AreaCharm": 1,
+            "AmountCharm": 1,
+            "CooldownCharm": 1,
+            "BouncingProjectile": 1
+          }
+        },
+        {
+          "time": 315.0,
+          "population": 71,
+          "population_by_type": {
+            "GroundEnemy02": 5,
+            "EncirclementEnemy01": 55,
+            "HeavyEnemy01": 11
+          },
+          "spawned": 1349,
+          "spatial_removals": 714,
+          "kills": 564,
+          "level": 8,
+          "xp_collected": 297,
+          "xp_remaining_in_world": 624,
+          "xp_into_level": 74.08,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 446.1000000000005,
+              "kills": 540,
+              "attacks": 285
+            },
+            "BouncingProjectile": {
+              "damage": 50.5,
+              "kills": 24,
+              "attacks": 20
+            }
+          },
+          "xp_growth_bonus": 22.08,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 2,
+            "GrowthCharm": 1,
+            "AreaCharm": 1,
+            "AmountCharm": 1,
+            "CooldownCharm": 1,
+            "BouncingProjectile": 1
+          }
+        }
+      ]
+    },
+    {
+      "profile": "forest_multiweapon_315s.json",
+      "mode": "natural",
+      "seed": 2,
+      "initial_equipment": {
+        "HorizontalSlash": 1
+      },
+      "steps": 18900,
+      "simulated_seconds": 315.0,
+      "max_population": 149,
+      "victory": true,
+      "final_hp": 999998650.0,
+      "wall_seconds": 15.064172700047493,
+      "cpu_seconds": 14.9375,
+      "cpu_ms_per_step": 0.7903439153439153,
+      "wall_realtime_factor": 20.91054094188703,
+      "cpu_realtime_factor": 21.08786610878661,
+      "progression": {
+        "xp_total": 423,
+        "xp_collected": 423,
+        "xp_granted": 0,
+        "xp_generated": 1012,
+        "xp_available": 589,
+        "gems_consolidated": 0,
+        "level_reached": 10,
+        "levels_reached": [
+          {
+            "first": 2,
+            "last": 2,
+            "time": 38.84999999999995
+          },
+          {
+            "first": 3,
+            "last": 3,
+            "time": 87.71666666666663
+          },
+          {
+            "first": 4,
+            "last": 4,
+            "time": 125.64999999999999
+          },
+          {
+            "first": 5,
+            "last": 5,
+            "time": 134.96666666666704
+          },
+          {
+            "first": 6,
+            "last": 6,
+            "time": 148.5833333333334
+          },
+          {
+            "first": 7,
+            "last": 7,
+            "time": 185.93333333333348
+          },
+          {
+            "first": 8,
+            "last": 8,
+            "time": 240.7500000000002
+          },
+          {
+            "first": 9,
+            "last": 9,
+            "time": 270.883333333333
+          },
+          {
+            "first": 10,
+            "last": 10,
+            "time": 303.91666666666583
+          }
+        ],
+        "offers": [
+          {
+            "level": 2,
+            "time": 38.84999999999995,
+            "options": [
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 3,
+            "time": 87.71666666666663,
+            "options": [
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 4,
+            "time": 125.64999999999999,
+            "options": [
+              {
+                "equipment_id": "DamageAura",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "DamageCharm",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 5,
+            "time": 134.96666666666704,
+            "options": [
+              {
+                "equipment_id": "DamageAura",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 6,
+            "time": 148.5833333333334,
+            "options": [
+              {
+                "equipment_id": "DamageCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 7,
+            "time": 185.93333333333348,
+            "options": [
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 8,
+            "time": 240.7500000000002,
+            "options": [
+              {
+                "equipment_id": "DamageCharm",
+                "level": 3,
+                "acquire": false
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 9,
+            "time": 270.883333333333,
+            "options": [
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 10,
+            "time": 303.91666666666583,
+            "options": [
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          }
+        ],
+        "selections": [
+          {
+            "level": 1,
+            "time": 38.84999999999995,
+            "equipment_id": "OrbitalProjectile",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 87.71666666666663,
+            "equipment_id": "DamageCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 125.64999999999999,
+            "equipment_id": "DamageAura",
+            "acquire": true
+          },
+          {
+            "level": 2,
+            "time": 134.96666666666704,
+            "equipment_id": "DamageAura",
+            "acquire": false
+          },
+          {
+            "level": 2,
+            "time": 148.5833333333334,
+            "equipment_id": "DamageCharm",
+            "acquire": false
+          },
+          {
+            "level": 1,
+            "time": 185.93333333333348,
+            "equipment_id": "BouncingProjectile",
+            "acquire": true
+          },
+          {
+            "level": 3,
+            "time": 240.7500000000002,
+            "equipment_id": "DamageCharm",
+            "acquire": false
+          },
+          {
+            "level": 2,
+            "time": 270.883333333333,
+            "equipment_id": "HorizontalSlash",
+            "acquire": false
+          },
+          {
+            "level": 2,
+            "time": 303.91666666666583,
+            "equipment_id": "OrbitalProjectile",
+            "acquire": false
+          }
+        ],
+        "equipment": [
+          {
+            "id": "HorizontalSlash",
+            "category": "active",
+            "level": 2,
+            "max_level": 6,
+            "next_fire_at": 315.9166666666669
+          },
+          {
+            "id": "OrbitalProjectile",
+            "category": "active",
+            "level": 2,
+            "max_level": 3,
+            "next_fire_at": 320.8666666666666
+          },
+          {
+            "id": "DamageCharm",
+            "category": "passive",
+            "level": 3,
+            "max_level": 3,
+            "next_fire_at": null
+          },
+          {
+            "id": "DamageAura",
+            "category": "active",
+            "level": 2,
+            "max_level": 2,
+            "next_fire_at": 315.4666666666683
+          },
+          {
+            "id": "BouncingProjectile",
+            "category": "active",
+            "level": 1,
+            "max_level": 2,
+            "next_fire_at": 317.95000000000016
+          }
+        ],
+        "weapons": {
+          "HorizontalSlash": {
+            "damage": 160.556,
+            "kills": 198,
+            "attacks": 267
+          },
+          "OrbitalProjectile": {
+            "damage": 47.32519999999999,
+            "kills": 56,
+            "attacks": 49
+          },
+          "DamageAura": {
+            "damage": 254.49119999999982,
+            "kills": 316,
+            "attacks": 146
+          },
+          "BouncingProjectile": {
+            "damage": 57.971999999999994,
+            "kills": 67,
+            "attacks": 44
+          }
+        }
+      },
+      "minute_samples": [
+        {
+          "time": 0.0,
+          "population": 0,
+          "population_by_type": {},
+          "spawned": 0,
+          "spatial_removals": 0,
+          "kills": 0,
+          "level": 1,
+          "xp_collected": 0,
+          "xp_remaining_in_world": 0,
+          "xp_into_level": 0,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 0.0,
+              "kills": 0,
+              "attacks": 0
+            }
+          }
+        },
+        {
+          "time": 60,
+          "population": 37,
+          "population_by_type": {
+            "FlyingEnemy03": 36,
+            "EliteEnemy01": 1
+          },
+          "spawned": 76,
+          "spatial_removals": 19,
+          "kills": 20,
+          "level": 2,
+          "xp_collected": 8,
+          "xp_remaining_in_world": 12,
+          "xp_into_level": 3,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 8.0,
+              "kills": 16,
+              "attacks": 45
+            },
+            "OrbitalProjectile": {
+              "damage": 2.0,
+              "kills": 4,
+              "attacks": 4
+            }
+          }
+        },
+        {
+          "time": 120,
+          "population": 56,
+          "population_by_type": {
+            "FlyingEnemy03": 25,
+            "EliteEnemy01": 1,
+            "FlyingEnemy01": 14,
+            "GroundEnemy01": 16
+          },
+          "spawned": 194,
+          "spatial_removals": 72,
+          "kills": 66,
+          "level": 3,
+          "xp_collected": 42,
+          "xp_remaining_in_world": 43,
+          "xp_into_level": 22,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 28.26000000000001,
+              "kills": 53,
+              "attacks": 89
+            },
+            "OrbitalProjectile": {
+              "damage": 9.2,
+              "kills": 13,
+              "attacks": 14
+            }
+          }
+        },
+        {
+          "time": 180,
+          "population": 99,
+          "population_by_type": {
+            "FlyingEnemy03": 36,
+            "EliteEnemy01": 2,
+            "FlyingEnemy01": 37,
+            "GroundEnemy01": 3,
+            "FlyingEnemy02": 21
+          },
+          "spawned": 702,
+          "spatial_removals": 298,
+          "kills": 305,
+          "level": 6,
+          "xp_collected": 175,
+          "xp_remaining_in_world": 161,
+          "xp_into_level": 50,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 44.760000000000026,
+              "kills": 91,
+              "attacks": 134
+            },
+            "OrbitalProjectile": {
+              "damage": 13.799999999999997,
+              "kills": 26,
+              "attacks": 24
+            },
+            "DamageAura": {
+              "damage": 63.20000000000004,
+              "kills": 188,
+              "attacks": 42
+            }
+          }
+        },
+        {
+          "time": 240,
+          "population": 57,
+          "population_by_type": {
+            "FlyingEnemy03": 11,
+            "EliteEnemy01": 1,
+            "FlyingEnemy01": 7,
+            "FlyingEnemy02": 3,
+            "GroundEnemy02": 35
+          },
+          "spawned": 941,
+          "spatial_removals": 429,
+          "kills": 455,
+          "level": 7,
+          "xp_collected": 244,
+          "xp_remaining_in_world": 330,
+          "xp_into_level": 64,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 77.372,
+              "kills": 126,
+              "attacks": 178
+            },
+            "OrbitalProjectile": {
+              "damage": 27.507999999999992,
+              "kills": 38,
+              "attacks": 34
+            },
+            "DamageAura": {
+              "damage": 148.6920000000001,
+              "kills": 250,
+              "attacks": 88
+            },
+            "BouncingProjectile": {
+              "damage": 29.484000000000012,
+              "kills": 41,
+              "attacks": 19
+            }
+          }
+        },
+        {
+          "time": 300,
+          "population": 138,
+          "population_by_type": {
+            "FlyingEnemy03": 2,
+            "EliteEnemy01": 1,
+            "FlyingEnemy01": 2,
+            "FlyingEnemy02": 1,
+            "GroundEnemy02": 14,
+            "FastEnemy01": 17,
+            "EncirclementEnemy01": 100,
+            "EliteEnemy02": 1
+          },
+          "spawned": 1330,
+          "spatial_removals": 575,
+          "kills": 617,
+          "level": 9,
+          "xp_collected": 396,
+          "xp_remaining_in_world": 562,
+          "xp_into_level": 76,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 140.61599999999996,
+              "kills": 186,
+              "attacks": 245
+            },
+            "OrbitalProjectile": {
+              "damage": 40.32399999999999,
+              "kills": 54,
+              "attacks": 44
+            },
+            "DamageAura": {
+              "damage": 244.43999999999983,
+              "kills": 313,
+              "attacks": 135
+            },
+            "BouncingProjectile": {
+              "damage": 51.86400000000001,
+              "kills": 64,
+              "attacks": 39
+            }
+          }
+        },
+        {
+          "time": 315.0,
+          "population": 75,
+          "population_by_type": {
+            "FlyingEnemy03": 2,
+            "EliteEnemy01": 1,
+            "FlyingEnemy01": 2,
+            "FlyingEnemy02": 1,
+            "GroundEnemy02": 4,
+            "FastEnemy01": 3,
+            "EncirclementEnemy01": 54,
+            "EliteEnemy02": 1,
+            "HeavyEnemy01": 7
+          },
+          "spawned": 1344,
+          "spatial_removals": 632,
+          "kills": 637,
+          "level": 10,
+          "xp_collected": 423,
+          "xp_remaining_in_world": 589,
+          "xp_into_level": 18,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 160.556,
+              "kills": 198,
+              "attacks": 267
+            },
+            "OrbitalProjectile": {
+              "damage": 47.32519999999999,
+              "kills": 56,
+              "attacks": 49
+            },
+            "DamageAura": {
+              "damage": 254.49119999999982,
+              "kills": 316,
+              "attacks": 146
+            },
+            "BouncingProjectile": {
+              "damage": 57.971999999999994,
+              "kills": 67,
+              "attacks": 44
+            }
+          }
+        }
+      ]
+    },
+    {
+      "profile": "forest_attributes_315s.json",
+      "mode": "natural",
+      "seed": 2,
+      "initial_equipment": {
+        "HorizontalSlash": 1
+      },
+      "steps": 18900,
+      "simulated_seconds": 315.0,
+      "max_population": 185,
+      "victory": true,
+      "final_hp": 999998313.0,
+      "wall_seconds": 20.02238209999632,
+      "cpu_seconds": 19.9375,
+      "cpu_ms_per_step": 1.05489417989418,
+      "wall_realtime_factor": 15.732393799439972,
+      "cpu_realtime_factor": 15.799373040752352,
+      "progression": {
+        "xp_total": 610.52,
+        "xp_collected": 571,
+        "xp_granted": 0,
+        "xp_generated": 939,
+        "xp_available": 368,
+        "gems_consolidated": 0,
+        "level_reached": 12,
+        "levels_reached": [
+          {
+            "first": 2,
+            "last": 2,
+            "time": 38.84999999999995
+          },
+          {
+            "first": 3,
+            "last": 3,
+            "time": 89.23333333333332
+          },
+          {
+            "first": 4,
+            "last": 4,
+            "time": 126.9833333333333
+          },
+          {
+            "first": 5,
+            "last": 5,
+            "time": 132.21666666666684
+          },
+          {
+            "first": 6,
+            "last": 6,
+            "time": 137.81666666666692
+          },
+          {
+            "first": 7,
+            "last": 7,
+            "time": 152.53333333333336
+          },
+          {
+            "first": 8,
+            "last": 8,
+            "time": 180.73333333333352
+          },
+          {
+            "first": 9,
+            "last": 9,
+            "time": 232.11666666666676
+          },
+          {
+            "first": 10,
+            "last": 10,
+            "time": 262.61666666666656
+          },
+          {
+            "first": 11,
+            "last": 11,
+            "time": 284.5999999999999
+          },
+          {
+            "first": 12,
+            "last": 12,
+            "time": 312.716666666666
+          }
+        ],
+        "offers": [
+          {
+            "level": 2,
+            "time": 38.84999999999995,
+            "options": [
+              {
+                "equipment_id": "DurationCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "AreaCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 3,
+            "time": 89.23333333333332,
+            "options": [
+              {
+                "equipment_id": "DamageAura",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "MagnetCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 4,
+            "time": 126.9833333333333,
+            "options": [
+              {
+                "equipment_id": "MagnetCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "DamageAura",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 5,
+            "time": 132.21666666666684,
+            "options": [
+              {
+                "equipment_id": "GrowthCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "ArmorCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "RecoveryCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 6,
+            "time": 137.81666666666692,
+            "options": [
+              {
+                "equipment_id": "DamageAura",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "RecoveryCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 7,
+            "time": 152.53333333333336,
+            "options": [
+              {
+                "equipment_id": "ArmorCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DamageAura",
+                "level": 3,
+                "acquire": false
+              },
+              {
+                "equipment_id": "AreaCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 8,
+            "time": 180.73333333333352,
+            "options": [
+              {
+                "equipment_id": "DamageAura",
+                "level": 3,
+                "acquire": false
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "AmountCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 9,
+            "time": 232.11666666666676,
+            "options": [
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "ProjectileSpeedCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DamageAura",
+                "level": 4,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 10,
+            "time": 262.61666666666656,
+            "options": [
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "RecoveryCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "MovementCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 11,
+            "time": 284.5999999999999,
+            "options": [
+              {
+                "equipment_id": "AreaCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "ProjectileSpeedCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "ArmorCharm",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 12,
+            "time": 312.716666666666,
+            "options": [
+              {
+                "equipment_id": "GrowthCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "DurationCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          }
+        ],
+        "selections": [
+          {
+            "level": 1,
+            "time": 38.84999999999995,
+            "equipment_id": "DurationCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 89.23333333333332,
+            "equipment_id": "DamageAura",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 126.9833333333333,
+            "equipment_id": "MagnetCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 132.21666666666684,
+            "equipment_id": "GrowthCharm",
+            "acquire": true
+          },
+          {
+            "level": 2,
+            "time": 137.81666666666692,
+            "equipment_id": "DamageAura",
+            "acquire": false
+          },
+          {
+            "level": 1,
+            "time": 152.53333333333336,
+            "equipment_id": "ArmorCharm",
+            "acquire": true
+          },
+          {
+            "level": 3,
+            "time": 180.73333333333352,
+            "equipment_id": "DamageAura",
+            "acquire": false
+          },
+          {
+            "level": 1,
+            "time": 232.11666666666676,
+            "equipment_id": "OrbitalProjectile",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 262.61666666666656,
+            "equipment_id": "CooldownCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 284.5999999999999,
+            "equipment_id": "AreaCharm",
+            "acquire": true
+          },
+          {
+            "level": 2,
+            "time": 312.716666666666,
+            "equipment_id": "GrowthCharm",
+            "acquire": false
+          }
+        ],
+        "equipment": [
+          {
+            "id": "HorizontalSlash",
+            "category": "active",
+            "level": 1,
+            "max_level": 8,
+            "next_fire_at": 315.4306666666668
+          },
+          {
+            "id": "DurationCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "DamageAura",
+            "category": "active",
+            "level": 3,
+            "max_level": 8,
+            "next_fire_at": null
+          },
+          {
+            "id": "MagnetCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "GrowthCharm",
+            "category": "passive",
+            "level": 2,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "ArmorCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "OrbitalProjectile",
+            "category": "active",
+            "level": 1,
+            "max_level": 8,
+            "next_fire_at": 319.97333333333336
+          },
+          {
+            "id": "CooldownCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "AreaCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          }
+        ],
+        "weapons": {
+          "HorizontalSlash": {
+            "damage": 168.24000000000015,
+            "kills": 231,
+            "attacks": 237
+          },
+          "DamageAura": {
+            "damage": 286.7599999999998,
+            "kills": 326,
+            "attacks": 1
+          },
+          "OrbitalProjectile": {
+            "damage": 23.700000000000003,
+            "kills": 29,
+            "attacks": 15
+          }
+        },
+        "xp_growth_bonus": 39.52,
+        "player_stats": {
+          "MaxHealth": 1000000000,
+          "MoveSpeed": 0.9075,
+          "Magnet": 0.44999999999999996,
+          "Armor": 2.0,
+          "Recovery": 0.0,
+          "Might": 1.1,
+          "Area": 1.1,
+          "Amount": 0,
+          "ProjectileSpeed": 1.0,
+          "Duration": 1.1,
+          "Cooldown": 0.92,
+          "Growth": 1.16,
+          "Luck": 1.0,
+          "Curse": 1.0,
+          "Greed": 1.0,
+          "Revival": 0
+        },
+        "effective_weapons": {
+          "HorizontalSlash": {
+            "damage": 1.1,
+            "amount": 1,
+            "area": 1.1,
+            "speed": 0.0,
+            "duration": 0.216,
+            "cooldown": 1.2420000000000002,
+            "cycle": 1.2420000000000002
+          },
+          "DamageAura": {
+            "damage": 0.8800000000000001,
+            "amount": 1,
+            "area": 1.54,
+            "speed": 0.0,
+            "duration": 0.0,
+            "cooldown": 1.104,
+            "cycle": null
+          },
+          "OrbitalProjectile": {
+            "damage": 1.1,
+            "amount": 1,
+            "area": 1.1,
+            "speed": 2.19,
+            "duration": 3.8000000000000003,
+            "cooldown": 2.7600000000000002,
+            "cycle": 5.76
+          }
+        }
+      },
+      "minute_samples": [
+        {
+          "time": 0.0,
+          "population": 0,
+          "population_by_type": {},
+          "spawned": 0,
+          "spatial_removals": 0,
+          "kills": 0,
+          "level": 1,
+          "xp_collected": 0,
+          "xp_remaining_in_world": 0,
+          "xp_into_level": 0,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 0.0,
+              "kills": 0,
+              "attacks": 0
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1
+          }
+        },
+        {
+          "time": 60,
+          "population": 41,
+          "population_by_type": {
+            "FlyingEnemy03": 40,
+            "EliteEnemy01": 1
+          },
+          "spawned": 76,
+          "spatial_removals": 19,
+          "kills": 16,
+          "level": 2,
+          "xp_collected": 7,
+          "xp_remaining_in_world": 9,
+          "xp_into_level": 2,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 8.0,
+              "kills": 16,
+              "attacks": 45
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 1
+          }
+        },
+        {
+          "time": 120,
+          "population": 60,
+          "population_by_type": {
+            "FlyingEnemy03": 27,
+            "EliteEnemy01": 1,
+            "FlyingEnemy01": 10,
+            "GroundEnemy01": 22
+          },
+          "spawned": 194,
+          "spatial_removals": 72,
+          "kills": 62,
+          "level": 3,
+          "xp_collected": 37,
+          "xp_remaining_in_world": 38,
+          "xp_into_level": 17,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 28.700000000000006,
+              "kills": 52,
+              "attacks": 89
+            },
+            "DamageAura": {
+              "damage": 5.0,
+              "kills": 10,
+              "attacks": 1
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 1,
+            "DamageAura": 1
+          }
+        },
+        {
+          "time": 180,
+          "population": 95,
+          "population_by_type": {
+            "FlyingEnemy03": 37,
+            "EliteEnemy01": 2,
+            "FlyingEnemy01": 32,
+            "GroundEnemy01": 3,
+            "FlyingEnemy02": 21
+          },
+          "spawned": 702,
+          "spatial_removals": 307,
+          "kills": 300,
+          "level": 7,
+          "xp_collected": 230,
+          "xp_remaining_in_world": 101,
+          "xp_into_level": 62,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 50.30000000000002,
+              "kills": 100,
+              "attacks": 134
+            },
+            "DamageAura": {
+              "damage": 71.00000000000003,
+              "kills": 200,
+              "attacks": 1
+            }
+          },
+          "xp_growth_bonus": 12.0,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 1,
+            "DamageAura": 2,
+            "MagnetCharm": 1,
+            "GrowthCharm": 1,
+            "ArmorCharm": 1
+          }
+        },
+        {
+          "time": 240,
+          "population": 103,
+          "population_by_type": {
+            "FlyingEnemy03": 20,
+            "EliteEnemy01": 1,
+            "FlyingEnemy01": 18,
+            "GroundEnemy01": 1,
+            "FlyingEnemy02": 13,
+            "GroundEnemy02": 50
+          },
+          "spawned": 941,
+          "spatial_removals": 438,
+          "kills": 400,
+          "level": 9,
+          "xp_collected": 325,
+          "xp_remaining_in_world": 178,
+          "xp_into_level": 24.6,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 99.80000000000007,
+              "kills": 149,
+              "attacks": 178
+            },
+            "DamageAura": {
+              "damage": 158.20000000000005,
+              "kills": 250,
+              "attacks": 1
+            },
+            "OrbitalProjectile": {
+              "damage": 0.5,
+              "kills": 1,
+              "attacks": 2
+            }
+          },
+          "xp_growth_bonus": 19.6,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 1,
+            "DamageAura": 3,
+            "MagnetCharm": 1,
+            "GrowthCharm": 1,
+            "ArmorCharm": 1,
+            "OrbitalProjectile": 1
+          }
+        },
+        {
+          "time": 300,
+          "population": 185,
+          "population_by_type": {
+            "FlyingEnemy03": 12,
+            "EliteEnemy01": 1,
+            "FlyingEnemy01": 15,
+            "FlyingEnemy02": 11,
+            "GroundEnemy02": 20,
+            "FastEnemy01": 25,
+            "EncirclementEnemy01": 100,
+            "EliteEnemy02": 1
+          },
+          "spawned": 1330,
+          "spatial_removals": 585,
+          "kills": 560,
+          "level": 11,
+          "xp_collected": 534,
+          "xp_remaining_in_world": 342,
+          "xp_into_level": 70.32,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 153.48000000000016,
+              "kills": 212,
+              "attacks": 225
+            },
+            "DamageAura": {
+              "damage": 272.3199999999999,
+              "kills": 323,
+              "attacks": 1
+            },
+            "OrbitalProjectile": {
+              "damage": 22.119999999999997,
+              "kills": 25,
+              "attacks": 12
+            }
+          },
+          "xp_growth_bonus": 36.32,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 1,
+            "DamageAura": 3,
+            "MagnetCharm": 1,
+            "GrowthCharm": 1,
+            "ArmorCharm": 1,
+            "OrbitalProjectile": 1,
+            "CooldownCharm": 1,
+            "AreaCharm": 1
+          }
+        },
+        {
+          "time": 315.0,
+          "population": 116,
+          "population_by_type": {
+            "FlyingEnemy03": 9,
+            "EliteEnemy01": 1,
+            "FlyingEnemy01": 15,
+            "FlyingEnemy02": 11,
+            "GroundEnemy02": 7,
+            "FastEnemy01": 11,
+            "EncirclementEnemy01": 54,
+            "EliteEnemy02": 1,
+            "HeavyEnemy01": 7
+          },
+          "spawned": 1344,
+          "spatial_removals": 642,
+          "kills": 586,
+          "level": 12,
+          "xp_collected": 571,
+          "xp_remaining_in_world": 368,
+          "xp_into_level": 5.52,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 168.24000000000015,
+              "kills": 231,
+              "attacks": 237
+            },
+            "DamageAura": {
+              "damage": 286.7599999999998,
+              "kills": 326,
+              "attacks": 1
+            },
+            "OrbitalProjectile": {
+              "damage": 23.700000000000003,
+              "kills": 29,
+              "attacks": 15
+            }
+          },
+          "xp_growth_bonus": 39.52,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 1,
+            "DamageAura": 3,
+            "MagnetCharm": 1,
+            "GrowthCharm": 2,
+            "ArmorCharm": 1,
+            "OrbitalProjectile": 1,
+            "CooldownCharm": 1,
+            "AreaCharm": 1
+          }
+        }
+      ]
+    },
+    {
+      "profile": "forest_multiweapon_315s.json",
+      "mode": "natural",
+      "seed": 3,
+      "initial_equipment": {
+        "HorizontalSlash": 1
+      },
+      "steps": 18900,
+      "simulated_seconds": 315.0,
+      "max_population": 151,
+      "victory": true,
+      "final_hp": 999998653.0,
+      "wall_seconds": 9.469711299985647,
+      "cpu_seconds": 9.421875,
+      "cpu_ms_per_step": 0.49851190476190477,
+      "wall_realtime_factor": 33.263949662380675,
+      "cpu_realtime_factor": 33.43283582089552,
+      "progression": {
+        "xp_total": 375,
+        "xp_collected": 375,
+        "xp_granted": 0,
+        "xp_generated": 1125,
+        "xp_available": 750,
+        "gems_consolidated": 78,
+        "level_reached": 9,
+        "levels_reached": [
+          {
+            "first": 2,
+            "last": 2,
+            "time": 40.88333333333328
+          },
+          {
+            "first": 3,
+            "last": 3,
+            "time": 86.38333333333331
+          },
+          {
+            "first": 4,
+            "last": 4,
+            "time": 118.06666666666666
+          },
+          {
+            "first": 5,
+            "last": 5,
+            "time": 134.70000000000016
+          },
+          {
+            "first": 6,
+            "last": 6,
+            "time": 151.5
+          },
+          {
+            "first": 7,
+            "last": 7,
+            "time": 192.70000000000016
+          },
+          {
+            "first": 8,
+            "last": 8,
+            "time": 231.53333333333336
+          },
+          {
+            "first": 9,
+            "last": 9,
+            "time": 264.08333333333326
+          }
+        ],
+        "offers": [
+          {
+            "level": 2,
+            "time": 40.88333333333328,
+            "options": [
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 3,
+            "time": 86.38333333333331,
+            "options": [
+              {
+                "equipment_id": "DamageAura",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 4,
+            "time": 118.06666666666666,
+            "options": [
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 5,
+            "time": 134.70000000000016,
+            "options": [
+              {
+                "equipment_id": "DamageAura",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 6,
+            "time": 151.5,
+            "options": [
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 7,
+            "time": 192.70000000000016,
+            "options": [
+              {
+                "equipment_id": "DamageCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 8,
+            "time": 231.53333333333336,
+            "options": [
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DamageCharm",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          },
+          {
+            "level": 9,
+            "time": 264.08333333333326,
+            "options": [
+              {
+                "equipment_id": "DamageCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 3,
+                "acquire": false
+              }
+            ]
+          }
+        ],
+        "selections": [
+          {
+            "level": 1,
+            "time": 40.88333333333328,
+            "equipment_id": "CooldownCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 86.38333333333331,
+            "equipment_id": "DamageAura",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 118.06666666666666,
+            "equipment_id": "BouncingProjectile",
+            "acquire": true
+          },
+          {
+            "level": 2,
+            "time": 134.70000000000016,
+            "equipment_id": "DamageAura",
+            "acquire": false
+          },
+          {
+            "level": 2,
+            "time": 151.5,
+            "equipment_id": "HorizontalSlash",
+            "acquire": false
+          },
+          {
+            "level": 1,
+            "time": 192.70000000000016,
+            "equipment_id": "DamageCharm",
+            "acquire": true
+          },
+          {
+            "level": 2,
+            "time": 231.53333333333336,
+            "equipment_id": "CooldownCharm",
+            "acquire": false
+          },
+          {
+            "level": 2,
+            "time": 264.08333333333326,
+            "equipment_id": "DamageCharm",
+            "acquire": false
+          }
+        ],
+        "equipment": [
+          {
+            "id": "HorizontalSlash",
+            "category": "active",
+            "level": 2,
+            "max_level": 6,
+            "next_fire_at": 315.5116666666654
+          },
+          {
+            "id": "CooldownCharm",
+            "category": "passive",
+            "level": 2,
+            "max_level": 3,
+            "next_fire_at": null
+          },
+          {
+            "id": "DamageAura",
+            "category": "active",
+            "level": 2,
+            "max_level": 2,
+            "next_fire_at": 315.20000000000164
+          },
+          {
+            "id": "BouncingProjectile",
+            "category": "active",
+            "level": 1,
+            "max_level": 2,
+            "next_fire_at": 315.7833333333328
+          },
+          {
+            "id": "DamageCharm",
+            "category": "passive",
+            "level": 2,
+            "max_level": 3,
+            "next_fire_at": null
+          }
+        ],
+        "weapons": {
+          "HorizontalSlash": {
+            "damage": 222.59599999999958,
+            "kills": 274,
+            "attacks": 379
+          },
+          "DamageAura": {
+            "damage": 264.644,
+            "kills": 364,
+            "attacks": 189
+          },
+          "BouncingProjectile": {
+            "damage": 92.99999999999993,
+            "kills": 88,
+            "attacks": 71
+          }
+        }
+      },
+      "minute_samples": [
+        {
+          "time": 0.0,
+          "population": 0,
+          "population_by_type": {},
+          "spawned": 0,
+          "spatial_removals": 0,
+          "kills": 0,
+          "level": 1,
+          "xp_collected": 0,
+          "xp_remaining_in_world": 0,
+          "xp_into_level": 0,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 0.0,
+              "kills": 0,
+              "attacks": 0
+            }
+          }
+        },
+        {
+          "time": 60,
+          "population": 34,
+          "population_by_type": {
+            "FlyingEnemy03": 33,
+            "EliteEnemy01": 1
+          },
+          "spawned": 80,
+          "spatial_removals": 35,
+          "kills": 11,
+          "level": 2,
+          "xp_collected": 6,
+          "xp_remaining_in_world": 5,
+          "xp_into_level": 1,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 5.5,
+              "kills": 11,
+              "attacks": 46
+            }
+          }
+        },
+        {
+          "time": 120,
+          "population": 41,
+          "population_by_type": {
+            "FlyingEnemy03": 17,
+            "FlyingEnemy01": 18,
+            "GroundEnemy01": 6
+          },
+          "spawned": 198,
+          "spatial_removals": 94,
+          "kills": 63,
+          "level": 4,
+          "xp_collected": 45,
+          "xp_remaining_in_world": 39,
+          "xp_into_level": 0,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 25.299999999999997,
+              "kills": 42,
+              "attacks": 92
+            },
+            "DamageAura": {
+              "damage": 8.699999999999998,
+              "kills": 17,
+              "attacks": 28
+            },
+            "BouncingProjectile": {
+              "damage": 1.2000000000000002,
+              "kills": 4,
+              "attacks": 1
+            }
+          }
+        },
+        {
+          "time": 180,
+          "population": 47,
+          "population_by_type": {
+            "FlyingEnemy01": 16,
+            "FlyingEnemy03": 14,
+            "FlyingEnemy02": 16,
+            "EliteEnemy01": 1
+          },
+          "spawned": 766,
+          "spatial_removals": 342,
+          "kills": 377,
+          "level": 6,
+          "xp_collected": 166,
+          "xp_remaining_in_world": 237,
+          "xp_into_level": 41,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 50.50000000000005,
+              "kills": 121,
+              "attacks": 161
+            },
+            "DamageAura": {
+              "damage": 65.1000000000001,
+              "kills": 203,
+              "attacks": 76
+            },
+            "BouncingProjectile": {
+              "damage": 18.3,
+              "kills": 53,
+              "attacks": 22
+            }
+          }
+        },
+        {
+          "time": 240,
+          "population": 46,
+          "population_by_type": {
+            "FlyingEnemy03": 1,
+            "FlyingEnemy02": 3,
+            "FlyingEnemy01": 1,
+            "EliteEnemy01": 1,
+            "GroundEnemy02": 40
+          },
+          "spawned": 1061,
+          "spatial_removals": 499,
+          "kills": 516,
+          "level": 8,
+          "xp_collected": 258,
+          "xp_remaining_in_world": 393,
+          "xp_into_level": 13,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 125.59999999999998,
+              "kills": 175,
+              "attacks": 255
+            },
+            "DamageAura": {
+              "damage": 168.06400000000002,
+              "kills": 277,
+              "attacks": 125
+            },
+            "BouncingProjectile": {
+              "damage": 43.92799999999998,
+              "kills": 64,
+              "attacks": 43
+            }
+          }
+        },
+        {
+          "time": 300,
+          "population": 134,
+          "population_by_type": {
+            "EliteEnemy01": 1,
+            "GroundEnemy02": 19,
+            "FastEnemy01": 13,
+            "EncirclementEnemy01": 100,
+            "EliteEnemy02": 1
+          },
+          "spawned": 1452,
+          "spatial_removals": 616,
+          "kills": 702,
+          "level": 9,
+          "xp_collected": 375,
+          "xp_remaining_in_world": 691,
+          "xp_into_level": 55,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 207.88399999999965,
+              "kills": 264,
+              "attacks": 355
+            },
+            "DamageAura": {
+              "damage": 252.46799999999996,
+              "kills": 358,
+              "attacks": 177
+            },
+            "BouncingProjectile": {
+              "damage": 75.53999999999995,
+              "kills": 80,
+              "attacks": 66
+            }
+          }
+        },
+        {
+          "time": 315.0,
+          "population": 66,
+          "population_by_type": {
+            "EliteEnemy01": 1,
+            "GroundEnemy02": 3,
+            "FastEnemy01": 1,
+            "EncirclementEnemy01": 55,
+            "HeavyEnemy01": 6
+          },
+          "spawned": 1467,
+          "spatial_removals": 675,
+          "kills": 726,
+          "level": 9,
+          "xp_collected": 375,
+          "xp_remaining_in_world": 750,
+          "xp_into_level": 55,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 222.59599999999958,
+              "kills": 274,
+              "attacks": 379
+            },
+            "DamageAura": {
+              "damage": 264.644,
+              "kills": 364,
+              "attacks": 189
+            },
+            "BouncingProjectile": {
+              "damage": 92.99999999999993,
+              "kills": 88,
+              "attacks": 71
+            }
+          }
+        }
+      ]
+    },
+    {
+      "profile": "forest_attributes_315s.json",
+      "mode": "natural",
+      "seed": 3,
+      "initial_equipment": {
+        "HorizontalSlash": 1
+      },
+      "steps": 18900,
+      "simulated_seconds": 315.0,
+      "max_population": 151,
+      "victory": true,
+      "final_hp": 999997721.0,
+      "wall_seconds": 13.311310000019148,
+      "cpu_seconds": 13.15625,
+      "cpu_ms_per_step": 0.6960978835978836,
+      "wall_realtime_factor": 23.664087155925817,
+      "cpu_realtime_factor": 23.942992874109265,
+      "progression": {
+        "xp_total": 254.96,
+        "xp_collected": 242,
+        "xp_granted": 0,
+        "xp_generated": 917,
+        "xp_available": 675,
+        "gems_consolidated": 34,
+        "level_reached": 8,
+        "levels_reached": [
+          {
+            "first": 2,
+            "last": 2,
+            "time": 40.88333333333328
+          },
+          {
+            "first": 3,
+            "last": 3,
+            "time": 77.79999999999995
+          },
+          {
+            "first": 4,
+            "last": 4,
+            "time": 132.45000000000036
+          },
+          {
+            "first": 5,
+            "last": 5,
+            "time": 161.05000000000004
+          },
+          {
+            "first": 6,
+            "last": 6,
+            "time": 232.80000000000004
+          },
+          {
+            "first": 7,
+            "last": 7,
+            "time": 272.2666666666664
+          },
+          {
+            "first": 8,
+            "last": 8,
+            "time": 301.49999999999955
+          }
+        ],
+        "offers": [
+          {
+            "level": 2,
+            "time": 40.88333333333328,
+            "options": [
+              {
+                "equipment_id": "AmountCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "AreaCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DamageAura",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 3,
+            "time": 77.79999999999995,
+            "options": [
+              {
+                "equipment_id": "MovementCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 4,
+            "time": 132.45000000000036,
+            "options": [
+              {
+                "equipment_id": "ArmorCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "AreaCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 5,
+            "time": 161.05000000000004,
+            "options": [
+              {
+                "equipment_id": "GrowthCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "MagnetCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 6,
+            "time": 232.80000000000004,
+            "options": [
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "HorizontalSlash",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "RecoveryCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 7,
+            "time": 272.2666666666664,
+            "options": [
+              {
+                "equipment_id": "BouncingProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "ProjectileSpeedCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "CooldownCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          },
+          {
+            "level": 8,
+            "time": 301.49999999999955,
+            "options": [
+              {
+                "equipment_id": "DurationCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "AmountCharm",
+                "level": 2,
+                "acquire": false
+              },
+              {
+                "equipment_id": "MovementCharm",
+                "level": 2,
+                "acquire": false
+              }
+            ]
+          }
+        ],
+        "selections": [
+          {
+            "level": 1,
+            "time": 40.88333333333328,
+            "equipment_id": "AmountCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 77.79999999999995,
+            "equipment_id": "MovementCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 132.45000000000036,
+            "equipment_id": "ArmorCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 161.05000000000004,
+            "equipment_id": "GrowthCharm",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 232.80000000000004,
+            "equipment_id": "OrbitalProjectile",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 272.2666666666664,
+            "equipment_id": "BouncingProjectile",
+            "acquire": true
+          },
+          {
+            "level": 1,
+            "time": 301.49999999999955,
+            "equipment_id": "DurationCharm",
+            "acquire": true
+          }
+        ],
+        "equipment": [
+          {
+            "id": "HorizontalSlash",
+            "category": "active",
+            "level": 1,
+            "max_level": 8,
+            "next_fire_at": 315.9166666666669
+          },
+          {
+            "id": "AmountCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 2,
+            "next_fire_at": null
+          },
+          {
+            "id": "MovementCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "ArmorCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "GrowthCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          },
+          {
+            "id": "OrbitalProjectile",
+            "category": "active",
+            "level": 1,
+            "max_level": 8,
+            "next_fire_at": 316.8166666666667
+          },
+          {
+            "id": "BouncingProjectile",
+            "category": "active",
+            "level": 1,
+            "max_level": 8,
+            "next_fire_at": 317.2833333333331
+          },
+          {
+            "id": "DurationCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          }
+        ],
+        "weapons": {
+          "HorizontalSlash": {
+            "damage": 380.7999999999999,
+            "kills": 511,
+            "attacks": 437
+          },
+          "OrbitalProjectile": {
+            "damage": 36.4,
+            "kills": 35,
+            "attacks": 28
+          },
+          "BouncingProjectile": {
+            "damage": 84.6,
+            "kills": 45,
+            "attacks": 30
+          }
+        },
+        "xp_growth_bonus": 12.96,
+        "player_stats": {
+          "MaxHealth": 1000000000,
+          "MoveSpeed": 0.9982500000000001,
+          "Magnet": 0.3,
+          "Armor": 2.0,
+          "Recovery": 0.0,
+          "Might": 1.0,
+          "Area": 1.0,
+          "Amount": 1,
+          "ProjectileSpeed": 1.0,
+          "Duration": 1.1,
+          "Cooldown": 1.0,
+          "Growth": 1.08,
+          "Luck": 1.0,
+          "Curse": 1.0,
+          "Greed": 1.0,
+          "Revival": 0
+        },
+        "effective_weapons": {
+          "HorizontalSlash": {
+            "damage": 1.0,
+            "amount": 2,
+            "area": 1.0,
+            "speed": 0.0,
+            "duration": 0.216,
+            "cooldown": 1.35,
+            "cycle": 1.35
+          },
+          "OrbitalProjectile": {
+            "damage": 1.0,
+            "amount": 2,
+            "area": 1.0,
+            "speed": 2.19,
+            "duration": 3.8000000000000003,
+            "cooldown": 3.0,
+            "cycle": 6.0
+          },
+          "BouncingProjectile": {
+            "damage": 1.0,
+            "amount": 2,
+            "area": 1.0,
+            "speed": 1.815,
+            "duration": 2.575,
+            "cooldown": 3.0,
+            "cycle": 3.0
+          }
+        }
+      },
+      "minute_samples": [
+        {
+          "time": 0.0,
+          "population": 0,
+          "population_by_type": {},
+          "spawned": 0,
+          "spatial_removals": 0,
+          "kills": 0,
+          "level": 1,
+          "xp_collected": 0,
+          "xp_remaining_in_world": 0,
+          "xp_into_level": 0,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 0.0,
+              "kills": 0,
+              "attacks": 0
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1
+          }
+        },
+        {
+          "time": 60,
+          "population": 13,
+          "population_by_type": {
+            "FlyingEnemy03": 12,
+            "EliteEnemy01": 1
+          },
+          "spawned": 83,
+          "spatial_removals": 36,
+          "kills": 34,
+          "level": 2,
+          "xp_collected": 8,
+          "xp_remaining_in_world": 26,
+          "xp_into_level": 3,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 17.0,
+              "kills": 34,
+              "attacks": 59
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "AmountCharm": 1
+          }
+        },
+        {
+          "time": 120,
+          "population": 34,
+          "population_by_type": {
+            "FlyingEnemy03": 1,
+            "EliteEnemy01": 1,
+            "FlyingEnemy01": 20,
+            "GroundEnemy01": 12
+          },
+          "spawned": 243,
+          "spatial_removals": 113,
+          "kills": 96,
+          "level": 3,
+          "xp_collected": 37,
+          "xp_remaining_in_world": 87,
+          "xp_into_level": 17,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 53.000000000000036,
+              "kills": 96,
+              "attacks": 147
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "AmountCharm": 1,
+            "MovementCharm": 1
+          }
+        },
+        {
+          "time": 180,
+          "population": 78,
+          "population_by_type": {
+            "EliteEnemy01": 2,
+            "FlyingEnemy01": 31,
+            "FlyingEnemy02": 24,
+            "FlyingEnemy03": 21
+          },
+          "spawned": 781,
+          "spatial_removals": 417,
+          "kills": 286,
+          "level": 5,
+          "xp_collected": 100,
+          "xp_remaining_in_world": 226,
+          "xp_into_level": 21.6,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 127.19999999999969,
+              "kills": 286,
+              "attacks": 237
+            }
+          },
+          "xp_growth_bonus": 1.6,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "AmountCharm": 1,
+            "MovementCharm": 1,
+            "ArmorCharm": 1,
+            "GrowthCharm": 1
+          }
+        },
+        {
+          "time": 240,
+          "population": 82,
+          "population_by_type": {
+            "EliteEnemy01": 2,
+            "FlyingEnemy01": 9,
+            "FlyingEnemy02": 6,
+            "FlyingEnemy03": 3,
+            "GroundEnemy02": 62
+          },
+          "spawned": 1020,
+          "spatial_removals": 559,
+          "kills": 379,
+          "level": 6,
+          "xp_collected": 126,
+          "xp_remaining_in_world": 333,
+          "xp_into_level": 4.68,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 237.29999999999959,
+              "kills": 379,
+              "attacks": 325
+            },
+            "OrbitalProjectile": {
+              "damage": 1.0,
+              "kills": 0,
+              "attacks": 4
+            }
+          },
+          "xp_growth_bonus": 3.68,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "AmountCharm": 1,
+            "MovementCharm": 1,
+            "ArmorCharm": 1,
+            "GrowthCharm": 1,
+            "OrbitalProjectile": 1
+          }
+        },
+        {
+          "time": 300,
+          "population": 135,
+          "population_by_type": {
+            "EliteEnemy01": 2,
+            "GroundEnemy02": 18,
+            "FastEnemy01": 14,
+            "EncirclementEnemy01": 100,
+            "EliteEnemy02": 1
+          },
+          "spawned": 1409,
+          "spatial_removals": 702,
+          "kills": 572,
+          "level": 7,
+          "xp_collected": 228,
+          "xp_remaining_in_world": 642,
+          "xp_into_level": 59.84,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 364.2999999999999,
+              "kills": 504,
+              "attacks": 415
+            },
+            "OrbitalProjectile": {
+              "damage": 28.9,
+              "kills": 34,
+              "attacks": 24
+            },
+            "BouncingProjectile": {
+              "damage": 36.6,
+              "kills": 34,
+              "attacks": 20
+            }
+          },
+          "xp_growth_bonus": 11.84,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "AmountCharm": 1,
+            "MovementCharm": 1,
+            "ArmorCharm": 1,
+            "GrowthCharm": 1,
+            "OrbitalProjectile": 1,
+            "BouncingProjectile": 1
+          }
+        },
+        {
+          "time": 315.0,
+          "population": 66,
+          "population_by_type": {
+            "EliteEnemy01": 2,
+            "GroundEnemy02": 5,
+            "FastEnemy01": 3,
+            "EncirclementEnemy01": 49,
+            "EliteEnemy02": 1,
+            "HeavyEnemy01": 6
+          },
+          "spawned": 1423,
+          "spatial_removals": 766,
+          "kills": 591,
+          "level": 8,
+          "xp_collected": 242,
+          "xp_remaining_in_world": 675,
+          "xp_into_level": 9.96,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 380.7999999999999,
+              "kills": 511,
+              "attacks": 437
+            },
+            "OrbitalProjectile": {
+              "damage": 36.4,
+              "kills": 35,
+              "attacks": 28
+            },
+            "BouncingProjectile": {
+              "damage": 84.6,
+              "kills": 45,
+              "attacks": 30
+            }
+          },
+          "xp_growth_bonus": 12.96,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "AmountCharm": 1,
+            "MovementCharm": 1,
+            "ArmorCharm": 1,
+            "GrowthCharm": 1,
+            "OrbitalProjectile": 1,
+            "BouncingProjectile": 1,
+            "DurationCharm": 1
+          }
+        }
+      ]
+    }
+  ],
+  "natural_hp_attribute_runs": [
+    {
+      "mode": "natural",
+      "seed": 1,
+      "initial_equipment": {
+        "HorizontalSlash": 1
+      },
+      "steps": 2182,
+      "simulated_seconds": 36.366666666666646,
+      "max_population": 28,
+      "victory": false,
+      "final_hp": 0.0,
+      "wall_seconds": 0.43131010001525283,
+      "cpu_seconds": 0.4375,
+      "cpu_ms_per_step": 0.20050412465627865,
+      "wall_realtime_factor": 84.31675183442395,
+      "cpu_realtime_factor": 83.12380952380947,
+      "progression": {
+        "xp_total": 4,
+        "xp_collected": 4,
+        "xp_granted": 0,
+        "xp_generated": 9,
+        "xp_available": 5,
+        "gems_consolidated": 0,
+        "level_reached": 1,
+        "levels_reached": [],
+        "offers": [],
+        "selections": [],
+        "equipment": [
+          {
+            "id": "HorizontalSlash",
+            "category": "active",
+            "level": 1,
+            "max_level": 8,
+            "next_fire_at": 36.46666666666668
+          }
+        ],
+        "weapons": {
+          "HorizontalSlash": {
+            "damage": 4.5,
+            "kills": 9,
+            "attacks": 27
+          }
+        },
+        "xp_growth_bonus": 0,
+        "player_stats": {
+          "MaxHealth": 120.0,
+          "MoveSpeed": 0.9075,
+          "Magnet": 0.3,
+          "Armor": 1.0,
+          "Recovery": 0.0,
+          "Might": 1.0,
+          "Area": 1.0,
+          "Amount": 0,
+          "ProjectileSpeed": 1.0,
+          "Duration": 1.0,
+          "Cooldown": 1.0,
+          "Growth": 1.0,
+          "Luck": 1.0,
+          "Curse": 1.0,
+          "Greed": 1.0,
+          "Revival": 0
+        },
+        "effective_weapons": {
+          "HorizontalSlash": {
+            "damage": 1.0,
+            "amount": 1,
+            "area": 1.0,
+            "speed": 0.0,
+            "duration": 0.216,
+            "cooldown": 1.35,
+            "cycle": 1.35
+          }
+        }
+      },
+      "minute_samples": [
+        {
+          "time": 0.0,
+          "population": 0,
+          "population_by_type": {},
+          "spawned": 0,
+          "spatial_removals": 0,
+          "kills": 0,
+          "level": 1,
+          "xp_collected": 0,
+          "xp_remaining_in_world": 0,
+          "xp_into_level": 0,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 0.0,
+              "kills": 0,
+              "attacks": 0
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1
+          }
+        },
+        {
+          "time": 36.366666666666646,
+          "population": 28,
+          "population_by_type": {
+            "FlyingEnemy03": 28
+          },
+          "spawned": 55,
+          "spatial_removals": 18,
+          "kills": 9,
+          "level": 1,
+          "xp_collected": 4,
+          "xp_remaining_in_world": 5,
+          "xp_into_level": 4,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 4.5,
+              "kills": 9,
+              "attacks": 27
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1
+          }
+        }
+      ]
+    },
+    {
+      "mode": "natural",
+      "seed": 2,
+      "initial_equipment": {
+        "HorizontalSlash": 1
+      },
+      "steps": 2475,
+      "simulated_seconds": 41.249999999999986,
+      "max_population": 36,
+      "victory": false,
+      "final_hp": 0.0,
+      "wall_seconds": 0.645489800022915,
+      "cpu_seconds": 0.640625,
+      "cpu_ms_per_step": 0.2588383838383838,
+      "wall_realtime_factor": 63.904960231030145,
+      "cpu_realtime_factor": 64.390243902439,
+      "progression": {
+        "xp_total": 5,
+        "xp_collected": 5,
+        "xp_granted": 0,
+        "xp_generated": 7,
+        "xp_available": 2,
+        "gems_consolidated": 0,
+        "level_reached": 2,
+        "levels_reached": [
+          {
+            "first": 2,
+            "last": 2,
+            "time": 38.84999999999995
+          }
+        ],
+        "offers": [
+          {
+            "level": 2,
+            "time": 38.84999999999995,
+            "options": [
+              {
+                "equipment_id": "DurationCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "OrbitalProjectile",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "AreaCharm",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          }
+        ],
+        "selections": [
+          {
+            "level": 1,
+            "time": 38.84999999999995,
+            "equipment_id": "DurationCharm",
+            "acquire": true
+          }
+        ],
+        "equipment": [
+          {
+            "id": "HorizontalSlash",
+            "category": "active",
+            "level": 1,
+            "max_level": 8,
+            "next_fire_at": 41.86666666666669
+          },
+          {
+            "id": "DurationCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 5,
+            "next_fire_at": null
+          }
+        ],
+        "weapons": {
+          "HorizontalSlash": {
+            "damage": 3.5,
+            "kills": 7,
+            "attacks": 31
+          }
+        },
+        "xp_growth_bonus": 0,
+        "player_stats": {
+          "MaxHealth": 120.0,
+          "MoveSpeed": 0.9075,
+          "Magnet": 0.3,
+          "Armor": 1.0,
+          "Recovery": 0.0,
+          "Might": 1.0,
+          "Area": 1.0,
+          "Amount": 0,
+          "ProjectileSpeed": 1.0,
+          "Duration": 1.1,
+          "Cooldown": 1.0,
+          "Growth": 1.0,
+          "Luck": 1.0,
+          "Curse": 1.0,
+          "Greed": 1.0,
+          "Revival": 0
+        },
+        "effective_weapons": {
+          "HorizontalSlash": {
+            "damage": 1.0,
+            "amount": 1,
+            "area": 1.0,
+            "speed": 0.0,
+            "duration": 0.216,
+            "cooldown": 1.35,
+            "cycle": 1.35
+          }
+        }
+      },
+      "minute_samples": [
+        {
+          "time": 0.0,
+          "population": 0,
+          "population_by_type": {},
+          "spawned": 0,
+          "spatial_removals": 0,
+          "kills": 0,
+          "level": 1,
+          "xp_collected": 0,
+          "xp_remaining_in_world": 0,
+          "xp_into_level": 0,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 0.0,
+              "kills": 0,
+              "attacks": 0
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1
+          }
+        },
+        {
+          "time": 41.249999999999986,
+          "population": 36,
+          "population_by_type": {
+            "FlyingEnemy03": 36
+          },
+          "spawned": 57,
+          "spatial_removals": 14,
+          "kills": 7,
+          "level": 2,
+          "xp_collected": 5,
+          "xp_remaining_in_world": 2,
+          "xp_into_level": 0,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 3.5,
+              "kills": 7,
+              "attacks": 31
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "DurationCharm": 1
+          }
+        }
+      ]
+    },
+    {
+      "mode": "natural",
+      "seed": 3,
+      "initial_equipment": {
+        "HorizontalSlash": 1
+      },
+      "steps": 3563,
+      "simulated_seconds": 59.38333333333331,
+      "max_population": 29,
+      "victory": false,
+      "final_hp": 0.0,
+      "wall_seconds": 0.7694832000415772,
+      "cpu_seconds": 0.765625,
+      "cpu_ms_per_step": 0.21488212180746563,
+      "wall_realtime_factor": 77.17300823477974,
+      "cpu_realtime_factor": 77.56190476190473,
+      "progression": {
+        "xp_total": 8,
+        "xp_collected": 8,
+        "xp_granted": 0,
+        "xp_generated": 27,
+        "xp_available": 19,
+        "gems_consolidated": 0,
+        "level_reached": 2,
+        "levels_reached": [
+          {
+            "first": 2,
+            "last": 2,
+            "time": 40.88333333333328
+          }
+        ],
+        "offers": [
+          {
+            "level": 2,
+            "time": 40.88333333333328,
+            "options": [
+              {
+                "equipment_id": "AmountCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "AreaCharm",
+                "level": 1,
+                "acquire": true
+              },
+              {
+                "equipment_id": "DamageAura",
+                "level": 1,
+                "acquire": true
+              }
+            ]
+          }
+        ],
+        "selections": [
+          {
+            "level": 1,
+            "time": 40.88333333333328,
+            "equipment_id": "AmountCharm",
+            "acquire": true
+          }
+        ],
+        "equipment": [
+          {
+            "id": "HorizontalSlash",
+            "category": "active",
+            "level": 1,
+            "max_level": 8,
+            "next_fire_at": 59.41666666666671
+          },
+          {
+            "id": "AmountCharm",
+            "category": "passive",
+            "level": 1,
+            "max_level": 2,
+            "next_fire_at": null
+          }
+        ],
+        "weapons": {
+          "HorizontalSlash": {
+            "damage": 13.5,
+            "kills": 27,
+            "attacks": 57
+          }
+        },
+        "xp_growth_bonus": 0,
+        "player_stats": {
+          "MaxHealth": 120.0,
+          "MoveSpeed": 0.9075,
+          "Magnet": 0.3,
+          "Armor": 1.0,
+          "Recovery": 0.0,
+          "Might": 1.0,
+          "Area": 1.0,
+          "Amount": 1,
+          "ProjectileSpeed": 1.0,
+          "Duration": 1.0,
+          "Cooldown": 1.0,
+          "Growth": 1.0,
+          "Luck": 1.0,
+          "Curse": 1.0,
+          "Greed": 1.0,
+          "Revival": 0
+        },
+        "effective_weapons": {
+          "HorizontalSlash": {
+            "damage": 1.0,
+            "amount": 2,
+            "area": 1.0,
+            "speed": 0.0,
+            "duration": 0.216,
+            "cooldown": 1.35,
+            "cycle": 1.35
+          }
+        }
+      },
+      "minute_samples": [
+        {
+          "time": 0.0,
+          "population": 0,
+          "population_by_type": {},
+          "spawned": 0,
+          "spatial_removals": 0,
+          "kills": 0,
+          "level": 1,
+          "xp_collected": 0,
+          "xp_remaining_in_world": 0,
+          "xp_into_level": 0,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 0.0,
+              "kills": 0,
+              "attacks": 0
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1
+          }
+        },
+        {
+          "time": 59.38333333333331,
+          "population": 19,
+          "population_by_type": {
+            "FlyingEnemy03": 19
+          },
+          "spawned": 82,
+          "spatial_removals": 36,
+          "kills": 27,
+          "level": 2,
+          "xp_collected": 8,
+          "xp_remaining_in_world": 19,
+          "xp_into_level": 3,
+          "weapons": {
+            "HorizontalSlash": {
+              "damage": 13.5,
+              "kills": 27,
+              "attacks": 57
+            }
+          },
+          "xp_growth_bonus": 0.0,
+          "equipment": {
+            "HorizontalSlash": 1,
+            "AmountCharm": 1
+          }
+        }
+      ]
+    }
+  ],
+  "recording": {
+    "session": "20261125-224131-866f3382c979449dad7e960df9a6dff5",
+    "schema_versions": [
+      1,
+      1,
+      1
+    ],
+    "player_states": [
+      {
+        "hp_max": 120,
+        "magnet_radius_raw": 30,
+        "modifiers": {
+          "area_raw": 1,
+          "armor_raw": 1,
+          "cooldown_raw": 1,
+          "duration_raw": 1,
+          "magnet_raw": 0,
+          "move_speed_raw": 1
+        },
+        "power_ups": {
+          "bought": [
+            {
+              "level": 10,
+              "type": 26
+            },
+            {
+              "level": 10,
+              "type": 24
+            },
+            {
+              "level": 10,
+              "type": 28
+            },
+            {
+              "level": 5,
+              "type": 21
+            }
+          ],
+          "disabled": []
+        },
+        "snapshots": 2078
+      },
+      {
+        "hp_max": 120,
+        "magnet_radius_raw": 30,
+        "modifiers": {
+          "area_raw": 1,
+          "armor_raw": 2,
+          "cooldown_raw": 1,
+          "duration_raw": 1,
+          "magnet_raw": 0,
+          "move_speed_raw": 1
+        },
+        "power_ups": {
+          "bought": [
+            {
+              "level": 10,
+              "type": 26
+            },
+            {
+              "level": 10,
+              "type": 24
+            },
+            {
+              "level": 10,
+              "type": 28
+            },
+            {
+              "level": 5,
+              "type": 21
+            }
+          ],
+          "disabled": []
+        },
+        "snapshots": 1330
+      }
+    ],
+    "first_change_in_armor_game_s": 210.9352355003357,
+    "upgrade_and_extra_shots": {
+      "selections": [
+        {
+          "type": 14,
+          "weapon": "OrbitalProjectile",
+          "game_time_s": 14.416789442300797,
+          "level_before": null,
+          "level_after": 1,
+          "lag_to_fire_game_s": 6.000071495771408
+        },
+        {
+          "type": 18,
+          "weapon": "DamageAura",
+          "game_time_s": 47.80044627189636,
+          "level_before": null,
+          "level_after": 1,
+          "lag_to_fire_game_s": 1.3000063300132751
+        },
+        {
+          "type": 11,
+          "weapon": "BouncingProjectile",
+          "game_time_s": 79.1840500831604,
+          "level_before": null,
+          "level_after": 1,
+          "lag_to_fire_game_s": 3.000029593706131
+        },
+        {
+          "type": 3,
+          "weapon": "HorizontalSlash",
+          "game_time_s": 88.10079497843981,
+          "level_before": 1,
+          "level_after": 2,
+          "lag_to_fire_game_s": 0.0
+        },
+        {
+          "type": 14,
+          "weapon": "OrbitalProjectile",
+          "game_time_s": 131.13450895249844,
+          "level_before": 1,
+          "level_after": 2,
+          "lag_to_fire_game_s": 0.0
+        },
+        {
+          "type": 18,
+          "weapon": "DamageAura",
+          "game_time_s": 139.63457518815994,
+          "level_before": 1,
+          "level_after": 2,
+          "lag_to_fire_game_s": 0.0
+        },
+        {
+          "type": 3,
+          "weapon": "HorizontalSlash",
+          "game_time_s": 149.51799726486206,
+          "level_before": 2,
+          "level_after": 3,
+          "lag_to_fire_game_s": 0.0
+        },
+        {
+          "type": 3,
+          "weapon": "HorizontalSlash",
+          "game_time_s": 174.16823509335518,
+          "level_before": 3,
+          "level_after": 4,
+          "lag_to_fire_game_s": 0.0
+        },
+        {
+          "type": 57,
+          "weapon": null,
+          "game_time_s": 210.90190207958221,
+          "level_before": null,
+          "level_after": null,
+          "lag_to_fire_game_s": null
+        },
+        {
+          "type": 11,
+          "weapon": "BouncingProjectile",
+          "game_time_s": 225.7853842973709,
+          "level_before": 1,
+          "level_after": 2,
+          "lag_to_fire_game_s": 0.0
+        },
+        {
+          "type": 3,
+          "weapon": "HorizontalSlash",
+          "game_time_s": 259.90238016843796,
+          "level_before": 4,
+          "level_after": 5,
+          "lag_to_fire_game_s": 0.0
+        },
+        {
+          "type": 55,
+          "weapon": null,
+          "game_time_s": 288.219292268157,
+          "level_before": null,
+          "level_after": null,
+          "lag_to_fire_game_s": null
+        },
+        {
+          "type": 14,
+          "weapon": "OrbitalProjectile",
+          "game_time_s": 290.2193106561899,
+          "level_before": 2,
+          "level_after": 3,
+          "lag_to_fire_game_s": 0.0
+        }
+      ],
+      "shots_around_type_55": [
+        {
+          "weapon": "BouncingProjectile",
+          "level": 1,
+          "phase": "before",
+          "counts": [
+            [
+              1,
+              48
+            ]
+          ]
+        },
+        {
+          "weapon": "BouncingProjectile",
+          "level": 2,
+          "phase": "after",
+          "counts": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              18
+            ]
+          ]
+        },
+        {
+          "weapon": "BouncingProjectile",
+          "level": 2,
+          "phase": "before",
+          "counts": [
+            [
+              1,
+              21
+            ]
+          ]
+        },
+        {
+          "weapon": "DamageAura",
+          "level": 1,
+          "phase": "before",
+          "counts": [
+            [
+              1,
+              70
+            ]
+          ]
+        },
+        {
+          "weapon": "DamageAura",
+          "level": 2,
+          "phase": "after",
+          "counts": [
+            [
+              1,
+              42
+            ]
+          ]
+        },
+        {
+          "weapon": "DamageAura",
+          "level": 2,
+          "phase": "before",
+          "counts": [
+            [
+              1,
+              115
+            ]
+          ]
+        },
+        {
+          "weapon": "HorizontalSlash",
+          "level": 1,
+          "phase": "before",
+          "counts": [
+            [
+              1,
+              65
+            ]
+          ]
+        },
+        {
+          "weapon": "HorizontalSlash",
+          "level": 2,
+          "phase": "before",
+          "counts": [
+            [
+              2,
+              46
+            ]
+          ]
+        },
+        {
+          "weapon": "HorizontalSlash",
+          "level": 3,
+          "phase": "before",
+          "counts": [
+            [
+              2,
+              19
+            ]
+          ]
+        },
+        {
+          "weapon": "HorizontalSlash",
+          "level": 4,
+          "phase": "before",
+          "counts": [
+            [
+              2,
+              64
+            ]
+          ]
+        },
+        {
+          "weapon": "HorizontalSlash",
+          "level": 5,
+          "phase": "after",
+          "counts": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              34
+            ]
+          ]
+        },
+        {
+          "weapon": "HorizontalSlash",
+          "level": 5,
+          "phase": "before",
+          "counts": [
+            [
+              2,
+              21
+            ]
+          ]
+        },
+        {
+          "weapon": "HorizontalSlash",
+          "level": 6,
+          "phase": "after",
+          "counts": [
+            [
+              3,
+              6
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        },
+        {
+          "weapon": "OrbitalProjectile",
+          "level": 1,
+          "phase": "before",
+          "counts": [
+            [
+              1,
+              19
+            ]
+          ]
+        },
+        {
+          "weapon": "OrbitalProjectile",
+          "level": 2,
+          "phase": "before",
+          "counts": [
+            [
+              2,
+              27
+            ]
+          ]
+        },
+        {
+          "weapon": "OrbitalProjectile",
+          "level": 3,
+          "phase": "after",
+          "counts": [
+            [
+              3,
+              9
+            ]
+          ]
+        }
+      ]
+    },
+    "slash_overlap_width_by_age_ticks": {
+      "0": {
+        "n": 56,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.333373
+      },
+      "1": {
+        "n": 78,
+        "min": 0.1665,
+        "median": 0.166671,
+        "max": 0.333505
+      },
+      "2": {
+        "n": 65,
+        "min": 0.333167,
+        "median": 0.333336,
+        "max": 0.500172
+      },
+      "3": {
+        "n": 61,
+        "min": 0.499832,
+        "median": 0.500007,
+        "max": 0.666838
+      },
+      "4": {
+        "n": 72,
+        "min": 0.666502,
+        "median": 0.833172,
+        "max": 1.0
+      },
+      "5": {
+        "n": 63,
+        "min": 0.833167,
+        "median": 0.999833,
+        "max": 1.0
+      },
+      "6": {
+        "n": 38,
+        "min": 0.999833,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "7": {
+        "n": 4,
+        "min": 1.0,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "8": {
+        "n": 7,
+        "min": 1.0,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "9": {
+        "n": 5,
+        "min": 1.0,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "10": {
+        "n": 5,
+        "min": 1.0,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "11": {
+        "n": 4,
+        "min": 1.0,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "12": {
+        "n": 3,
+        "min": 1.0,
+        "median": 1.0,
+        "max": 1.0
+      }
+    },
+    "bounds_observed": false,
+    "bounce_hypotheses": {
+      "spawns_joined_to_removal": 105,
+      "unreflected_paths_that_would_cross": {
+        "emission_rectangle_8_60x5_40": 84,
+        "camera_rectangle_at_emission": 98,
+        "camera_rectangle_following_player": 93
+      },
+      "bounce_overlap_observations": 0,
+      "origin_assumption": "player replay position at emission; velocity and radius from the physical body"
+    }
+  }
+}

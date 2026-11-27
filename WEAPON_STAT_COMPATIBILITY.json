@@ -1,0 +1,45 @@
+{
+  "profile": "config/forest_attributes_315s.json",
+  "classification": "documentado_publicamente",
+  "sources": {
+    "version": "p?gina p?blica sem v?nculo identificado com a build gravada",
+    "HorizontalSlash": "https://vampire.survivors.wiki/w/Whip",
+    "OrbitalProjectile": "https://vampire.survivors.wiki/w/King_Bible",
+    "DamageAura": "https://vampire.survivors.wiki/w/Garlic",
+    "BouncingProjectile": "https://vampire.survivors.wiki/w/Runetracer"
+  },
+  "weapon_stats": {
+    "HorizontalSlash": {
+      "Might": true,
+      "Area": true,
+      "Amount": true,
+      "ProjectileSpeed": false,
+      "Duration": false,
+      "Cooldown": true
+    },
+    "OrbitalProjectile": {
+      "Might": true,
+      "Area": true,
+      "Amount": true,
+      "ProjectileSpeed": true,
+      "Duration": true,
+      "Cooldown": true
+    },
+    "DamageAura": {
+      "Might": true,
+      "Area": true,
+      "Amount": false,
+      "ProjectileSpeed": false,
+      "Duration": false,
+      "Cooldown": true
+    },
+    "BouncingProjectile": {
+      "Might": true,
+      "Area": true,
+      "Amount": true,
+      "ProjectileSpeed": true,
+      "Duration": true,
+      "Cooldown": true
+    }
+  }
+}

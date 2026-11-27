@@ -1,0 +1,4035 @@
+{
+  "session": "20261125-224131-866f3382c979449dad7e960df9a6dff5",
+  "schema_versions": [
+    1,
+    1,
+    1
+  ],
+  "end": [
+    {
+      "type": "end",
+      "frames": 22248,
+      "reason": "game_exit"
+    },
+    {
+      "type": "end",
+      "records": 16215,
+      "reason": "game_exit"
+    },
+    {
+      "type": "end",
+      "records": 3408,
+      "reason": "game_exit"
+    }
+  ],
+  "entity_snapshots": 3408,
+  "game_time_max": 343.0531343445182,
+  "stage_character_ids": [
+    [
+      0,
+      1
+    ]
+  ],
+  "camera": {
+    "orthographic": true,
+    "width_world": 8.1,
+    "height_world": 4.56,
+    "pixel_width": 810,
+    "pixel_height": 456,
+    "sample_plane_z": 0,
+    "origin_screen": {
+      "x": 405,
+      "y": 228
+    },
+    "world_x1_screen": {
+      "x": 505,
+      "y": 228
+    },
+    "world_y1_screen": {
+      "x": 405,
+      "y": 328
+    }
+  },
+  "hard_bounds": null,
+  "coverage": {
+    "unavailable": [
+      "global_rng_state",
+      "global_run_seed",
+      "complete_obstacle_hitboxes",
+      "contact_rules",
+      "unattributed_damage_source",
+      "exact_hitbox_lifetime",
+      "exact_magnet_and_pickup_thresholds",
+      "complete_active_modifiers",
+      "difficulty_label",
+      "full_wave_definition",
+      "limit_break_choices",
+      "all_exact_gem_spawn_times",
+      "actor_specific_static_collision_rules",
+      "deferred_drop_identity",
+      "unconditional_drop_probabilities",
+      "complete_variant_hook_coverage"
+    ]
+  },
+  "read_failures": [
+    {
+      "group": "hard_bounds",
+      "error": "System.NullReferenceException: Object reference not set to an instance of an object."
+    }
+  ],
+  "weapons": [
+    {
+      "type": 11,
+      "level": 1,
+      "fires": 48,
+      "spawns": 48,
+      "hits": 0,
+      "overlaps": 0,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1,
+          "configured_duration_raw": 2250,
+          "configured_power": 1,
+          "interval_raw": 3000,
+          "last_firing_interval_raw": 3000,
+          "level": 1,
+          "type": 11
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 47,
+        "min": 3.0,
+        "median": 3.000029,
+        "max": 3.01672
+      },
+      "projectiles_per_fire": [
+        [
+          1,
+          48
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 48,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 48,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 48,
+            "min": -0.01514,
+            "median": -0.007563,
+            "max": 0.0
+          },
+          "y": {
+            "n": 48,
+            "min": -0.015126,
+            "median": 0.0,
+            "max": 0.01511
+          },
+          "facing_side_counts": {
+            "undetermined": 38,
+            "opposite": 10
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": null,
+      "lifetime_game_s": {
+        "n": 48,
+        "min": 2.350007,
+        "median": 2.350027,
+        "max": 2.38334
+      },
+      "lifetime_wall_s": {
+        "n": 48,
+        "min": 2.34739,
+        "median": 2.350295,
+        "max": 5.650233
+      },
+      "requested_damage": null,
+      "recorded_hp_loss": null,
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": {
+          "n": 149,
+          "min": 1,
+          "median": 1,
+          "max": 1.1
+        },
+        "hp_loss": {
+          "n": 149,
+          "min": 1,
+          "median": 1,
+          "max": 1.1
+        }
+      },
+      "same_target_game_s": null,
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {
+          "true": 48
+        },
+        "radius": {
+          "n": 48,
+          "min": 0.08,
+          "median": 0.08,
+          "max": 0.08
+        },
+        "size_x": {
+          "n": 48,
+          "min": 0.16,
+          "median": 0.16,
+          "max": 0.16
+        },
+        "size_y": {
+          "n": 48,
+          "min": 0.16,
+          "median": 0.16,
+          "max": 0.16
+        },
+        "velocity_x": {
+          "n": 48,
+          "min": -1.810193,
+          "median": 0.741586,
+          "max": 1.80124
+        },
+        "velocity_y": {
+          "n": 48,
+          "min": -1.80943,
+          "median": -0.135388,
+          "max": 1.805224
+        }
+      },
+      "overlap_geometry": {
+        "circle": {},
+        "radius": null,
+        "size_x": null,
+        "size_y": null,
+        "velocity_x": null,
+        "velocity_y": null
+      },
+      "spawn_body_speed_world_s": {
+        "n": 48,
+        "min": 1.815,
+        "median": 1.815,
+        "max": 1.815
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 48,
+          "min": -0.01514,
+          "median": 0.0,
+          "max": 0.015125
+        },
+        "projectile_y": {
+          "n": 48,
+          "min": -0.015126,
+          "median": 0.0,
+          "max": 0.01511
+        },
+        "projectile_distance": {
+          "n": 48,
+          "min": 0.0,
+          "median": 0.015125,
+          "max": 0.015142
+        },
+        "body_center_x": {
+          "n": 48,
+          "min": -3.655951,
+          "median": 0.896648,
+          "max": 3.811005
+        },
+        "body_center_y": {
+          "n": 48,
+          "min": -1.863319,
+          "median": -0.011819,
+          "max": 2.24722
+        },
+        "body_center_distance": {
+          "n": 48,
+          "min": 0.030714,
+          "median": 2.625972,
+          "max": 4.242135
+        },
+        "body_position_x": {
+          "n": 48,
+          "min": -3.735951,
+          "median": 0.816648,
+          "max": 3.731005
+        },
+        "body_position_y": {
+          "n": 48,
+          "min": -1.943319,
+          "median": -0.091819,
+          "max": 2.167221
+        },
+        "body_position_distance": {
+          "n": 48,
+          "min": 0.094569,
+          "median": 2.72287,
+          "max": 4.206766
+        }
+      },
+      "overlap_offsets": {},
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 11,
+      "level": 2,
+      "fires": 40,
+      "spawns": 58,
+      "hits": 0,
+      "overlaps": 0,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1,
+          "configured_duration_raw": 2250,
+          "configured_power": 1.5,
+          "interval_raw": 3000,
+          "last_firing_interval_raw": 3000,
+          "level": 2,
+          "type": 11
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 39,
+        "min": 3.000004,
+        "median": 3.000032,
+        "max": 3.016718
+      },
+      "projectiles_per_fire": [
+        [
+          1,
+          22
+        ],
+        [
+          2,
+          18
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 58,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.216669
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 40,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 40,
+            "min": -0.01514,
+            "median": -0.007562,
+            "max": -0.0
+          },
+          "y": {
+            "n": 40,
+            "min": -0.015125,
+            "median": 0.0,
+            "max": 0.015141
+          },
+          "facing_side_counts": {
+            "undetermined": 28,
+            "opposite": 12
+          }
+        },
+        "2": {
+          "delay_game_s": {
+            "n": 18,
+            "min": 0.2,
+            "median": 0.200002,
+            "max": 0.216669
+          },
+          "signed_facing_x": {
+            "n": 18,
+            "min": -0.01514,
+            "median": -0.007563,
+            "max": 0.010684
+          },
+          "y": {
+            "n": 18,
+            "min": -0.015126,
+            "median": 0.0,
+            "max": 0.010695
+          },
+          "facing_side_counts": {
+            "undetermined": 11,
+            "opposite": 6,
+            "same": 1
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": null,
+      "lifetime_game_s": {
+        "n": 57,
+        "min": 2.350009,
+        "median": 2.350038,
+        "max": 2.38335
+      },
+      "lifetime_wall_s": {
+        "n": 57,
+        "min": 2.347465,
+        "median": 2.350204,
+        "max": 7.43416
+      },
+      "requested_damage": null,
+      "recorded_hp_loss": null,
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": {
+          "n": 163,
+          "min": 1.65,
+          "median": 1.65,
+          "max": 1.65
+        },
+        "hp_loss": {
+          "n": 163,
+          "min": 1.65,
+          "median": 1.65,
+          "max": 1.650001
+        }
+      },
+      "same_target_game_s": null,
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {
+          "true": 58
+        },
+        "radius": {
+          "n": 58,
+          "min": 0.08,
+          "median": 0.08,
+          "max": 0.08
+        },
+        "size_x": {
+          "n": 58,
+          "min": 0.16,
+          "median": 0.16,
+          "max": 0.16
+        },
+        "size_y": {
+          "n": 58,
+          "min": 0.16,
+          "median": 0.16,
+          "max": 0.16
+        },
+        "velocity_x": {
+          "n": 58,
+          "min": -2.177684,
+          "median": 1.313388,
+          "max": 2.177773
+        },
+        "velocity_y": {
+          "n": 58,
+          "min": -2.177997,
+          "median": 0.09318,
+          "max": 2.040214
+        }
+      },
+      "overlap_geometry": {
+        "circle": {},
+        "radius": null,
+        "size_x": null,
+        "size_y": null,
+        "velocity_x": null,
+        "velocity_y": null
+      },
+      "spawn_body_speed_world_s": {
+        "n": 58,
+        "min": 2.178,
+        "median": 2.178,
+        "max": 2.178
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 58,
+          "min": -0.01514,
+          "median": 0.0,
+          "max": 0.01514
+        },
+        "projectile_y": {
+          "n": 58,
+          "min": -0.015126,
+          "median": 0.0,
+          "max": 0.015141
+        },
+        "projectile_distance": {
+          "n": 58,
+          "min": 0.0,
+          "median": 0.015125,
+          "max": 0.015141
+        },
+        "body_center_x": {
+          "n": 58,
+          "min": -4.242274,
+          "median": 0.080905,
+          "max": 3.812617
+        },
+        "body_center_y": {
+          "n": 58,
+          "min": -1.985539,
+          "median": 0.289043,
+          "max": 2.423278
+        },
+        "body_center_distance": {
+          "n": 58,
+          "min": 0.030714,
+          "median": 2.760374,
+          "max": 4.340297
+        },
+        "body_position_x": {
+          "n": 58,
+          "min": -4.322274,
+          "median": 0.000906,
+          "max": 3.732617
+        },
+        "body_position_y": {
+          "n": 58,
+          "min": -2.065538,
+          "median": 0.209043,
+          "max": 2.343278
+        },
+        "body_position_distance": {
+          "n": 58,
+          "min": 0.09457,
+          "median": 2.750513,
+          "max": 4.402611
+        }
+      },
+      "overlap_offsets": {},
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 11,
+      "level": null,
+      "fires": 0,
+      "spawns": 0,
+      "hits": 312,
+      "overlaps": 0,
+      "raw_parameters": [],
+      "fire_interval_game_s": null,
+      "projectiles_per_fire": [],
+      "spawn_delay_game_s": null,
+      "shots_by_order": {},
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": null,
+      "lifetime_game_s": null,
+      "lifetime_wall_s": null,
+      "requested_damage": {
+        "n": 312,
+        "min": 1,
+        "median": 1.65,
+        "max": 1.65
+      },
+      "recorded_hp_loss": {
+        "n": 312,
+        "min": 1,
+        "median": 1.65,
+        "max": 1.650001
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": {
+        "n": 46,
+        "min": 0.016667,
+        "median": 0.383336,
+        "max": 32.666956
+      },
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {},
+        "radius": null,
+        "size_x": null,
+        "size_y": null,
+        "velocity_x": null,
+        "velocity_y": null
+      },
+      "overlap_geometry": {
+        "circle": {},
+        "radius": null,
+        "size_x": null,
+        "size_y": null,
+        "velocity_x": null,
+        "velocity_y": null
+      },
+      "spawn_body_speed_world_s": null,
+      "spawn_offsets": {},
+      "overlap_offsets": {},
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 14,
+      "level": 1,
+      "fires": 19,
+      "spawns": 19,
+      "hits": 27,
+      "overlaps": 27,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1,
+          "configured_duration_raw": 3000,
+          "configured_power": 1,
+          "interval_raw": 3000,
+          "last_firing_interval_raw": 3000,
+          "level": 1,
+          "type": 14
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 18,
+        "min": 6.000033,
+        "median": 6.000058,
+        "max": 6.016717
+      },
+      "projectiles_per_fire": [
+        [
+          1,
+          19
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 19,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 19,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 19,
+            "min": -0.01514,
+            "median": -0.007563,
+            "max": 0.0
+          },
+          "y": {
+            "n": 19,
+            "min": -0.010697,
+            "median": 0.0,
+            "max": 0.015126
+          },
+          "facing_side_counts": {
+            "undetermined": 15,
+            "opposite": 4
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": {
+        "n": 3,
+        "min": -2.187511,
+        "median": -2.187495,
+        "max": -1.929817
+      },
+      "lifetime_game_s": {
+        "n": 19,
+        "min": 3.500018,
+        "median": 3.500036,
+        "max": 3.53336
+      },
+      "lifetime_wall_s": {
+        "n": 19,
+        "min": 3.496694,
+        "median": 3.50005,
+        "max": 5.599336
+      },
+      "requested_damage": {
+        "n": 27,
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "recorded_hp_loss": {
+        "n": 27,
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": {
+        "n": 1,
+        "min": 11.983439,
+        "median": 11.983439,
+        "max": 11.983439
+      },
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {
+          "true": 19
+        },
+        "radius": {
+          "n": 19,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "size_x": {
+          "n": 19,
+          "min": 0.006919,
+          "median": 0.006932,
+          "max": 0.16
+        },
+        "size_y": {
+          "n": 19,
+          "min": 0.006919,
+          "median": 0.006932,
+          "max": 0.16
+        },
+        "velocity_x": {
+          "n": 19,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 19,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "overlap_geometry": {
+        "circle": {
+          "true": 27
+        },
+        "radius": {
+          "n": 27,
+          "min": 0.045067,
+          "median": 0.104,
+          "max": 0.104
+        },
+        "size_x": {
+          "n": 27,
+          "min": 0.090133,
+          "median": 0.208,
+          "max": 0.208
+        },
+        "size_y": {
+          "n": 27,
+          "min": 0.090133,
+          "median": 0.208,
+          "max": 0.208
+        },
+        "velocity_x": {
+          "n": 27,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 27,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "spawn_body_speed_world_s": {
+        "n": 19,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 19,
+          "min": -0.01514,
+          "median": -0.010684,
+          "max": 0.015127
+        },
+        "projectile_y": {
+          "n": 19,
+          "min": -0.010697,
+          "median": 0.0,
+          "max": 0.015126
+        },
+        "projectile_distance": {
+          "n": 19,
+          "min": 0.0,
+          "median": 0.015125,
+          "max": 0.015141
+        },
+        "body_center_x": {
+          "n": 19,
+          "min": -1.71702,
+          "median": 0.030706,
+          "max": 1.588283
+        },
+        "body_center_y": {
+          "n": 19,
+          "min": -2.466443,
+          "median": -0.378346,
+          "max": 1.395173
+        },
+        "body_center_distance": {
+          "n": 19,
+          "min": 0.032519,
+          "median": 1.276463,
+          "max": 2.551468
+        },
+        "body_position_x": {
+          "n": 19,
+          "min": -1.72048,
+          "median": -0.049294,
+          "max": 1.584821
+        },
+        "body_position_y": {
+          "n": 19,
+          "min": -2.46991,
+          "median": -0.381808,
+          "max": 1.391707
+        },
+        "body_position_distance": {
+          "n": 19,
+          "min": 0.085039,
+          "median": 1.273537,
+          "max": 2.555708
+        }
+      },
+      "overlap_offsets": {
+        "projectile_x": {
+          "n": 27,
+          "min": -0.461615,
+          "median": 0.05611,
+          "max": 0.498185
+        },
+        "projectile_y": {
+          "n": 27,
+          "min": -0.496842,
+          "median": 0.158232,
+          "max": 0.510675
+        },
+        "projectile_distance": {
+          "n": 27,
+          "min": 0.485088,
+          "median": 0.5,
+          "max": 0.514028
+        },
+        "body_center_x": {
+          "n": 27,
+          "min": -0.435615,
+          "median": 0.08211,
+          "max": 0.524185
+        },
+        "body_center_y": {
+          "n": 27,
+          "min": -0.496842,
+          "median": 0.158232,
+          "max": 0.510675
+        },
+        "body_center_distance": {
+          "n": 27,
+          "min": 0.461172,
+          "median": 0.503581,
+          "max": 0.535848
+        },
+        "body_position_x": {
+          "n": 27,
+          "min": -0.539616,
+          "median": -0.02189,
+          "max": 0.420184
+        },
+        "body_position_y": {
+          "n": 27,
+          "min": -0.600842,
+          "median": 0.054231,
+          "max": 0.406675
+        },
+        "body_position_distance": {
+          "n": 27,
+          "min": 0.371117,
+          "median": 0.453562,
+          "max": 0.613723
+        }
+      },
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 14,
+      "level": 2,
+      "fires": 27,
+      "spawns": 54,
+      "hits": 156,
+      "overlaps": 156,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1,
+          "configured_duration_raw": 3000,
+          "configured_power": 1,
+          "interval_raw": 3000,
+          "last_firing_interval_raw": 3000,
+          "level": 2,
+          "type": 14
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 26,
+        "min": 6.000031,
+        "median": 6.000058,
+        "max": 6.016742
+      },
+      "projectiles_per_fire": [
+        [
+          2,
+          27
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 54,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 27,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 27,
+            "min": -0.030253,
+            "median": -0.00757,
+            "max": 0.0
+          },
+          "y": {
+            "n": 27,
+            "min": -0.015125,
+            "median": 0.0,
+            "max": 0.015126
+          },
+          "facing_side_counts": {
+            "opposite": 13,
+            "undetermined": 14
+          }
+        },
+        "2": {
+          "delay_game_s": {
+            "n": 27,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 27,
+            "min": -0.030253,
+            "median": -0.00757,
+            "max": 0.0
+          },
+          "y": {
+            "n": 27,
+            "min": -0.015125,
+            "median": 0.0,
+            "max": 0.015126
+          },
+          "facing_side_counts": {
+            "opposite": 13,
+            "undetermined": 14
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": {
+        "n": 62,
+        "min": -2.645164,
+        "median": -2.204873,
+        "max": -1.741977
+      },
+      "lifetime_game_s": {
+        "n": 54,
+        "min": 3.500014,
+        "median": 3.500036,
+        "max": 3.533342
+      },
+      "lifetime_wall_s": {
+        "n": 54,
+        "min": 3.496958,
+        "median": 3.499898,
+        "max": 7.066577
+      },
+      "requested_damage": {
+        "n": 156,
+        "min": 1,
+        "median": 1.0,
+        "max": 1.1
+      },
+      "recorded_hp_loss": {
+        "n": 156,
+        "min": 1,
+        "median": 1.0,
+        "max": 1.1
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": {
+        "n": 8,
+        "min": 0.033333,
+        "median": 1.075013,
+        "max": 12.10013
+      },
+      "same_projectile_target_game_s": {
+        "n": 2,
+        "min": 0.033333,
+        "median": 0.1,
+        "max": 0.166667
+      },
+      "spawn_geometry": {
+        "circle": {
+          "true": 54
+        },
+        "radius": {
+          "n": 54,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "size_x": {
+          "n": 54,
+          "min": 6e-06,
+          "median": 0.006932,
+          "max": 0.16
+        },
+        "size_y": {
+          "n": 54,
+          "min": 6e-06,
+          "median": 0.006932,
+          "max": 0.16
+        },
+        "velocity_x": {
+          "n": 54,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 54,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "overlap_geometry": {
+        "circle": {
+          "true": 156
+        },
+        "radius": {
+          "n": 156,
+          "min": 0.003463,
+          "median": 0.104,
+          "max": 0.104
+        },
+        "size_x": {
+          "n": 156,
+          "min": 0.006926,
+          "median": 0.208,
+          "max": 0.208
+        },
+        "size_y": {
+          "n": 156,
+          "min": 0.006926,
+          "median": 0.208,
+          "max": 0.208
+        },
+        "velocity_x": {
+          "n": 156,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 156,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "spawn_body_speed_world_s": {
+        "n": 54,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 54,
+          "min": -0.030253,
+          "median": 0.0,
+          "max": 0.015125
+        },
+        "projectile_y": {
+          "n": 54,
+          "min": -0.015125,
+          "median": 0.0,
+          "max": 0.015126
+        },
+        "projectile_distance": {
+          "n": 54,
+          "min": 0.0,
+          "median": 0.015125,
+          "max": 0.030253
+        },
+        "body_center_x": {
+          "n": 54,
+          "min": -2.11475,
+          "median": 0.035125,
+          "max": 2.278558
+        },
+        "body_center_y": {
+          "n": 54,
+          "min": -2.405632,
+          "median": 0.069236,
+          "max": 2.484171
+        },
+        "body_center_distance": {
+          "n": 54,
+          "min": 0.035125,
+          "median": 1.275449,
+          "max": 2.558483
+        },
+        "body_position_x": {
+          "n": 54,
+          "min": -2.11822,
+          "median": -0.044875,
+          "max": 2.275092
+        },
+        "body_position_y": {
+          "n": 54,
+          "min": -2.409093,
+          "median": 0.065768,
+          "max": 2.480705
+        },
+        "body_position_distance": {
+          "n": 54,
+          "min": 0.078976,
+          "median": 1.27352,
+          "max": 2.55429
+        }
+      },
+      "overlap_offsets": {
+        "projectile_x": {
+          "n": 156,
+          "min": -0.499668,
+          "median": 0.054584,
+          "max": 0.49999
+        },
+        "projectile_y": {
+          "n": 156,
+          "min": -0.499608,
+          "median": -0.054511,
+          "max": 0.509252
+        },
+        "projectile_distance": {
+          "n": 156,
+          "min": 0.469853,
+          "median": 0.495984,
+          "max": 0.530215
+        },
+        "body_center_x": {
+          "n": 156,
+          "min": -0.498803,
+          "median": 0.080584,
+          "max": 0.525991
+        },
+        "body_center_y": {
+          "n": 156,
+          "min": -0.499608,
+          "median": -0.054511,
+          "max": 0.509252
+        },
+        "body_center_distance": {
+          "n": 156,
+          "min": 0.459434,
+          "median": 0.497198,
+          "max": 0.549725
+        },
+        "body_position_x": {
+          "n": 156,
+          "min": -0.568561,
+          "median": -0.023416,
+          "max": 0.486373
+        },
+        "body_position_y": {
+          "n": 156,
+          "min": -0.603608,
+          "median": -0.137048,
+          "max": 0.47488
+        },
+        "body_position_distance": {
+          "n": 156,
+          "min": 0.358566,
+          "median": 0.492134,
+          "max": 0.644166
+        }
+      },
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 14,
+      "level": 3,
+      "fires": 9,
+      "spawns": 27,
+      "hits": 60,
+      "overlaps": 60,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1.25,
+          "configured_duration_raw": 3000,
+          "configured_power": 1,
+          "interval_raw": 3000,
+          "last_firing_interval_raw": 3000,
+          "level": 3,
+          "type": 14
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 8,
+        "min": 6.000044,
+        "median": 6.000061,
+        "max": 6.016738
+      },
+      "projectiles_per_fire": [
+        [
+          3,
+          9
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 27,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 9,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 9,
+            "min": -0.015127,
+            "median": -0.007563,
+            "max": 0.0
+          },
+          "y": {
+            "n": 9,
+            "min": -0.010695,
+            "median": 0.0,
+            "max": 0.021393
+          },
+          "facing_side_counts": {
+            "undetermined": 7,
+            "opposite": 2
+          }
+        },
+        "2": {
+          "delay_game_s": {
+            "n": 9,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 9,
+            "min": -0.015127,
+            "median": -0.007563,
+            "max": 0.0
+          },
+          "y": {
+            "n": 9,
+            "min": -0.010695,
+            "median": 0.0,
+            "max": 0.021393
+          },
+          "facing_side_counts": {
+            "undetermined": 7,
+            "opposite": 2
+          }
+        },
+        "3": {
+          "delay_game_s": {
+            "n": 9,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 9,
+            "min": -0.015127,
+            "median": -0.007563,
+            "max": 0.0
+          },
+          "y": {
+            "n": 9,
+            "min": -0.010695,
+            "median": 0.0,
+            "max": 0.021393
+          },
+          "facing_side_counts": {
+            "undetermined": 7,
+            "opposite": 2
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": {
+        "n": 8,
+        "min": -2.907764,
+        "median": -2.835791,
+        "max": -2.740809
+      },
+      "lifetime_game_s": {
+        "n": 27,
+        "min": 3.500002,
+        "median": 3.500033,
+        "max": 3.516706
+      },
+      "lifetime_wall_s": {
+        "n": 27,
+        "min": 3.497897,
+        "median": 3.499967,
+        "max": 8.56661
+      },
+      "requested_damage": {
+        "n": 60,
+        "min": 1.1,
+        "median": 1.1,
+        "max": 1.1
+      },
+      "recorded_hp_loss": {
+        "n": 60,
+        "min": 1.099999,
+        "median": 1.1,
+        "max": 1.1
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": {
+        "n": 36,
+        "min": 0.050001,
+        "median": 0.808338,
+        "max": 14.800126
+      },
+      "same_projectile_target_game_s": {
+        "n": 9,
+        "min": 0.050001,
+        "median": 1.950027,
+        "max": 2.233347
+      },
+      "spawn_geometry": {
+        "circle": {
+          "true": 27
+        },
+        "radius": {
+          "n": 27,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "size_x": {
+          "n": 27,
+          "min": 6e-06,
+          "median": 0.007326,
+          "max": 0.16
+        },
+        "size_y": {
+          "n": 27,
+          "min": 6e-06,
+          "median": 0.007326,
+          "max": 0.16
+        },
+        "velocity_x": {
+          "n": 27,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 27,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "overlap_geometry": {
+        "circle": {
+          "true": 60
+        },
+        "radius": {
+          "n": 60,
+          "min": 0.01833,
+          "median": 0.11,
+          "max": 0.11
+        },
+        "size_x": {
+          "n": 60,
+          "min": 0.036659,
+          "median": 0.22,
+          "max": 0.22
+        },
+        "size_y": {
+          "n": 60,
+          "min": 0.036659,
+          "median": 0.22,
+          "max": 0.22
+        },
+        "velocity_x": {
+          "n": 60,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 60,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "spawn_body_speed_world_s": {
+        "n": 27,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 27,
+          "min": -0.021393,
+          "median": 0.0,
+          "max": 0.010706
+        },
+        "projectile_y": {
+          "n": 27,
+          "min": -0.010695,
+          "median": 0.0,
+          "max": 0.021393
+        },
+        "projectile_distance": {
+          "n": 27,
+          "min": 0.0,
+          "median": 0.015125,
+          "max": 0.030254
+        },
+        "body_center_x": {
+          "n": 27,
+          "min": -2.66203,
+          "median": 0.501898,
+          "max": 2.304795
+        },
+        "body_center_y": {
+          "n": 27,
+          "min": -2.107019,
+          "median": 0.254484,
+          "max": 4.481131
+        },
+        "body_center_distance": {
+          "n": 27,
+          "min": 0.032505,
+          "median": 1.475415,
+          "max": 5.212192
+        },
+        "body_position_x": {
+          "n": 27,
+          "min": -2.665496,
+          "median": 0.498236,
+          "max": 2.304792
+        },
+        "body_position_y": {
+          "n": 27,
+          "min": -2.110682,
+          "median": 0.250822,
+          "max": 4.477665
+        },
+        "body_position_distance": {
+          "n": 27,
+          "min": 0.10323,
+          "median": 1.474107,
+          "max": 5.210984
+        }
+      },
+      "overlap_offsets": {
+        "projectile_x": {
+          "n": 60,
+          "min": -0.575274,
+          "median": 0.30133,
+          "max": 0.634599
+        },
+        "projectile_y": {
+          "n": 60,
+          "min": -0.624987,
+          "median": 0.130437,
+          "max": 0.631046
+        },
+        "projectile_distance": {
+          "n": 60,
+          "min": 0.609872,
+          "median": 0.625,
+          "max": 0.640009
+        },
+        "body_center_x": {
+          "n": 60,
+          "min": -0.547775,
+          "median": 0.32883,
+          "max": 0.662099
+        },
+        "body_center_y": {
+          "n": 60,
+          "min": -0.624987,
+          "median": 0.130437,
+          "max": 0.631046
+        },
+        "body_center_distance": {
+          "n": 60,
+          "min": 0.599785,
+          "median": 0.633168,
+          "max": 0.667286
+        },
+        "body_position_x": {
+          "n": 60,
+          "min": -0.657774,
+          "median": 0.21883,
+          "max": 0.593792
+        },
+        "body_position_y": {
+          "n": 60,
+          "min": -0.734987,
+          "median": 0.020436,
+          "max": 0.584664
+        },
+        "body_position_distance": {
+          "n": 60,
+          "min": 0.483721,
+          "median": 0.576557,
+          "max": 0.772071
+        }
+      },
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 18,
+      "level": 1,
+      "fires": 70,
+      "spawns": 70,
+      "hits": 193,
+      "overlaps": 193,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1,
+          "configured_duration_raw": 1300,
+          "configured_power": 0.5,
+          "interval_raw": 1300,
+          "last_firing_interval_raw": 1300,
+          "level": 1,
+          "type": 18
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 69,
+        "min": 1.283332,
+        "median": 1.300012,
+        "max": 1.31668
+      },
+      "projectiles_per_fire": [
+        [
+          1,
+          70
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 70,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 70,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 70,
+            "min": -0.01514,
+            "median": -0.007563,
+            "max": 0.0
+          },
+          "y": {
+            "n": 70,
+            "min": -0.03025,
+            "median": 0.0,
+            "max": 0.03025
+          },
+          "facing_side_counts": {
+            "undetermined": 47,
+            "opposite": 23
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": {
+        "n": 84,
+        "min": -23.561616,
+        "median": 0.0,
+        "max": 15.707959
+      },
+      "lifetime_game_s": {
+        "n": 70,
+        "min": 1.300002,
+        "median": 1.300014,
+        "max": 1.333341
+      },
+      "lifetime_wall_s": {
+        "n": 70,
+        "min": 1.29839,
+        "median": 1.300623,
+        "max": 3.384919
+      },
+      "requested_damage": {
+        "n": 193,
+        "min": 0.5,
+        "median": 0.5,
+        "max": 0.5
+      },
+      "recorded_hp_loss": {
+        "n": 193,
+        "min": 0.5,
+        "median": 0.5,
+        "max": 0.5
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": {
+        "n": 15,
+        "min": 0.116667,
+        "median": 0.783341,
+        "max": 7.983422
+      },
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {
+          "true": 70
+        },
+        "radius": {
+          "n": 70,
+          "min": 0.32,
+          "median": 0.32,
+          "max": 0.32
+        },
+        "size_x": {
+          "n": 70,
+          "min": 0.32,
+          "median": 0.64,
+          "max": 0.64
+        },
+        "size_y": {
+          "n": 70,
+          "min": 0.32,
+          "median": 0.64,
+          "max": 0.64
+        },
+        "velocity_x": {
+          "n": 70,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 70,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "overlap_geometry": {
+        "circle": {
+          "true": 193
+        },
+        "radius": {
+          "n": 193,
+          "min": 0.32,
+          "median": 0.32,
+          "max": 0.32
+        },
+        "size_x": {
+          "n": 193,
+          "min": 0.64,
+          "median": 0.64,
+          "max": 0.64
+        },
+        "size_y": {
+          "n": 193,
+          "min": 0.64,
+          "median": 0.64,
+          "max": 0.64
+        },
+        "velocity_x": {
+          "n": 193,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 193,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "spawn_body_speed_world_s": {
+        "n": 70,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 70,
+          "min": -0.01514,
+          "median": 0.0,
+          "max": 0.021392
+        },
+        "projectile_y": {
+          "n": 70,
+          "min": -0.03025,
+          "median": 0.0,
+          "max": 0.03025
+        },
+        "projectile_distance": {
+          "n": 70,
+          "min": 0.0,
+          "median": 0.015125,
+          "max": 0.030252
+        },
+        "body_center_x": {
+          "n": 70,
+          "min": -1.183439,
+          "median": 0.0,
+          "max": 1.210005
+        },
+        "body_center_y": {
+          "n": 70,
+          "min": -1.143581,
+          "median": -1e-06,
+          "max": 1.094854
+        },
+        "body_center_distance": {
+          "n": 70,
+          "min": 1e-06,
+          "median": 0.815494,
+          "max": 1.210005
+        },
+        "body_position_x": {
+          "n": 70,
+          "min": -1.50344,
+          "median": -0.32,
+          "max": 0.890005
+        },
+        "body_position_y": {
+          "n": 70,
+          "min": -1.463581,
+          "median": -0.32,
+          "max": 0.774854
+        },
+        "body_position_distance": {
+          "n": 70,
+          "min": 0.196021,
+          "median": 0.82131,
+          "max": 1.607531
+        }
+      },
+      "overlap_offsets": {
+        "projectile_x": {
+          "n": 193,
+          "min": -0.01514,
+          "median": 0.0,
+          "max": 0.01514
+        },
+        "projectile_y": {
+          "n": 193,
+          "min": -0.030255,
+          "median": 0.0,
+          "max": 0.03025
+        },
+        "projectile_distance": {
+          "n": 193,
+          "min": 0.0,
+          "median": 0.015125,
+          "max": 0.030255
+        },
+        "body_center_x": {
+          "n": 193,
+          "min": -0.01514,
+          "median": 0.0,
+          "max": 0.01514
+        },
+        "body_center_y": {
+          "n": 193,
+          "min": -0.030255,
+          "median": 0.0,
+          "max": 0.03025
+        },
+        "body_center_distance": {
+          "n": 193,
+          "min": 0.0,
+          "median": 0.015125,
+          "max": 0.030255
+        },
+        "body_position_x": {
+          "n": 193,
+          "min": -0.33514,
+          "median": -0.32,
+          "max": -0.30486
+        },
+        "body_position_y": {
+          "n": 193,
+          "min": -0.350255,
+          "median": -0.32,
+          "max": -0.28975
+        },
+        "body_position_distance": {
+          "n": 193,
+          "min": 0.431689,
+          "median": 0.452548,
+          "max": 0.474424
+        }
+      },
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 18,
+      "level": 2,
+      "fires": 157,
+      "spawns": 157,
+      "hits": 407,
+      "overlaps": 407,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1.4,
+          "configured_duration_raw": 1300,
+          "configured_power": 0.7,
+          "interval_raw": 1300,
+          "last_firing_interval_raw": 1300,
+          "level": 2,
+          "type": 18
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 156,
+        "min": 0.533318,
+        "median": 1.300011,
+        "max": 1.316706
+      },
+      "projectiles_per_fire": [
+        [
+          1,
+          157
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 157,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 157,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 157,
+            "min": -0.015141,
+            "median": -0.007563,
+            "max": 0.0
+          },
+          "y": {
+            "n": 157,
+            "min": -0.015141,
+            "median": 0.0,
+            "max": 0.021393
+          },
+          "facing_side_counts": {
+            "undetermined": 110,
+            "opposite": 47
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": {
+        "n": 142,
+        "min": -94.294828,
+        "median": 0.0,
+        "max": 23.56222
+      },
+      "lifetime_game_s": {
+        "n": 156,
+        "min": 1.299987,
+        "median": 1.300012,
+        "max": 1.316706
+      },
+      "lifetime_wall_s": {
+        "n": 156,
+        "min": 1.299008,
+        "median": 1.300769,
+        "max": 6.366918
+      },
+      "requested_damage": {
+        "n": 407,
+        "min": 0.7,
+        "median": 0.77,
+        "max": 0.77
+      },
+      "recorded_hp_loss": {
+        "n": 407,
+        "min": 0.7,
+        "median": 0.77,
+        "max": 0.77
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": {
+        "n": 91,
+        "min": 0.016684,
+        "median": 0.816679,
+        "max": 13.216795
+      },
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {
+          "true": 157
+        },
+        "radius": {
+          "n": 157,
+          "min": 0.448,
+          "median": 0.448,
+          "max": 0.448
+        },
+        "size_x": {
+          "n": 157,
+          "min": 0.32,
+          "median": 0.896,
+          "max": 0.896
+        },
+        "size_y": {
+          "n": 157,
+          "min": 0.32,
+          "median": 0.896,
+          "max": 0.896
+        },
+        "velocity_x": {
+          "n": 157,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 157,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "overlap_geometry": {
+        "circle": {
+          "true": 407
+        },
+        "radius": {
+          "n": 407,
+          "min": 0.448,
+          "median": 0.448,
+          "max": 0.448
+        },
+        "size_x": {
+          "n": 407,
+          "min": 0.896,
+          "median": 0.896,
+          "max": 0.896
+        },
+        "size_y": {
+          "n": 407,
+          "min": 0.896,
+          "median": 0.896,
+          "max": 0.896
+        },
+        "velocity_x": {
+          "n": 407,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 407,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "spawn_body_speed_world_s": {
+        "n": 157,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 157,
+          "min": -0.021393,
+          "median": 0.0,
+          "max": 0.021394
+        },
+        "projectile_y": {
+          "n": 157,
+          "min": -0.015141,
+          "median": 0.0,
+          "max": 0.021393
+        },
+        "projectile_distance": {
+          "n": 157,
+          "min": 0.0,
+          "median": 0.015125,
+          "max": 0.030255
+        },
+        "body_center_x": {
+          "n": 157,
+          "min": -1.21002,
+          "median": 0.0,
+          "max": 1.21002
+        },
+        "body_center_y": {
+          "n": 157,
+          "min": -1.129217,
+          "median": 0.010684,
+          "max": 1.11257
+        },
+        "body_center_distance": {
+          "n": 157,
+          "min": 0.0,
+          "median": 0.951185,
+          "max": 1.210031
+        },
+        "body_position_x": {
+          "n": 157,
+          "min": -1.65802,
+          "median": -0.448,
+          "max": 0.76202
+        },
+        "body_position_y": {
+          "n": 157,
+          "min": -1.577217,
+          "median": -0.431355,
+          "max": 0.66457
+        },
+        "body_position_distance": {
+          "n": 157,
+          "min": 0.111371,
+          "median": 0.883956,
+          "max": 1.774296
+        }
+      },
+      "overlap_offsets": {
+        "projectile_x": {
+          "n": 407,
+          "min": -0.03025,
+          "median": 0.0,
+          "max": 0.030253
+        },
+        "projectile_y": {
+          "n": 407,
+          "min": -0.015141,
+          "median": 0.0,
+          "max": 0.030254
+        },
+        "projectile_distance": {
+          "n": 407,
+          "min": 0.0,
+          "median": 0.015125,
+          "max": 0.030255
+        },
+        "body_center_x": {
+          "n": 407,
+          "min": -0.03025,
+          "median": 0.0,
+          "max": 0.030253
+        },
+        "body_center_y": {
+          "n": 407,
+          "min": -0.015141,
+          "median": 0.0,
+          "max": 0.030254
+        },
+        "body_center_distance": {
+          "n": 407,
+          "min": 0.0,
+          "median": 0.015125,
+          "max": 0.030255
+        },
+        "body_position_x": {
+          "n": 407,
+          "min": -0.47825,
+          "median": -0.448,
+          "max": -0.417746
+        },
+        "body_position_y": {
+          "n": 407,
+          "min": -0.463141,
+          "median": -0.448,
+          "max": -0.417746
+        },
+        "body_position_distance": {
+          "n": 407,
+          "min": 0.603313,
+          "median": 0.633568,
+          "max": 0.655307
+        }
+      },
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 3,
+      "level": 1,
+      "fires": 65,
+      "spawns": 65,
+      "hits": 66,
+      "overlaps": 66,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1,
+          "configured_duration_raw": 1000,
+          "configured_power": 1,
+          "interval_raw": 1350,
+          "last_firing_interval_raw": 1350,
+          "level": 1,
+          "type": 3
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 64,
+        "min": 1.349995,
+        "median": 1.350017,
+        "max": 1.383325
+      },
+      "projectiles_per_fire": [
+        [
+          1,
+          65
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 65,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 65,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 65,
+            "min": -0.0,
+            "median": 0.62486,
+            "max": 0.64
+          },
+          "y": {
+            "n": 65,
+            "min": 0.149294,
+            "median": 0.16,
+            "max": 0.19025
+          },
+          "facing_side_counts": {
+            "same": 62,
+            "undetermined": 3
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": {
+        "n": 22,
+        "min": -1.276702,
+        "median": 0.374253,
+        "max": 1.303999
+      },
+      "lifetime_game_s": {
+        "n": 65,
+        "min": 0.150003,
+        "median": 0.216667,
+        "max": 0.23335
+      },
+      "lifetime_wall_s": {
+        "n": 65,
+        "min": 0.196757,
+        "median": 0.215076,
+        "max": 0.233052
+      },
+      "requested_damage": {
+        "n": 66,
+        "min": 1,
+        "median": 1.0,
+        "max": 1
+      },
+      "recorded_hp_loss": {
+        "n": 66,
+        "min": 1,
+        "median": 1.0,
+        "max": 1
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": {
+        "n": 9,
+        "min": 1.333332,
+        "median": 1.350016,
+        "max": 2.733347
+      },
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {
+          "false": 65
+        },
+        "radius": null,
+        "size_x": {
+          "n": 65,
+          "min": 1.47,
+          "median": 1.47,
+          "max": 1.47
+        },
+        "size_y": {
+          "n": 65,
+          "min": 0.22,
+          "median": 0.22,
+          "max": 0.22
+        },
+        "velocity_x": {
+          "n": 65,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 65,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "overlap_geometry": {
+        "circle": {
+          "false": 66
+        },
+        "radius": null,
+        "size_x": {
+          "n": 66,
+          "min": 0,
+          "median": 0.734761,
+          "max": 1.47
+        },
+        "size_y": {
+          "n": 66,
+          "min": 0,
+          "median": 0.109964,
+          "max": 0.22
+        },
+        "velocity_x": {
+          "n": 66,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 66,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "spawn_body_speed_world_s": {
+        "n": 65,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 65,
+          "min": -0.64,
+          "median": -0.62486,
+          "max": 0.64
+        },
+        "projectile_y": {
+          "n": 65,
+          "min": 0.149294,
+          "median": 0.16,
+          "max": 0.19025
+        },
+        "projectile_distance": {
+          "n": 65,
+          "min": 0.645019,
+          "median": 0.652036,
+          "max": 0.667679
+        },
+        "body_center_x": {
+          "n": 65,
+          "min": -1.334876,
+          "median": 0.270426,
+          "max": 1.188497
+        },
+        "body_center_y": {
+          "n": 65,
+          "min": -0.722192,
+          "median": 0.16,
+          "max": 1.335652
+        },
+        "body_center_distance": {
+          "n": 65,
+          "min": 0.015126,
+          "median": 0.659697,
+          "max": 1.431558
+        },
+        "body_position_x": {
+          "n": 65,
+          "min": -2.069875,
+          "median": -0.464574,
+          "max": 0.453497
+        },
+        "body_position_y": {
+          "n": 65,
+          "min": -0.832193,
+          "median": 0.05,
+          "max": 1.225651
+        },
+        "body_position_distance": {
+          "n": 65,
+          "min": 0.107355,
+          "median": 0.72823,
+          "max": 2.162805
+        }
+      },
+      "overlap_offsets": {
+        "projectile_x": {
+          "n": 66,
+          "min": -0.64,
+          "median": 0.579508,
+          "max": 0.64
+        },
+        "projectile_y": {
+          "n": 66,
+          "min": 0.085135,
+          "median": 0.16,
+          "max": 0.265875
+        },
+        "projectile_distance": {
+          "n": 66,
+          "min": 0.485614,
+          "median": 0.630407,
+          "max": 0.693029
+        },
+        "body_center_x": {
+          "n": 66,
+          "min": -0.64,
+          "median": 0.579508,
+          "max": 0.64
+        },
+        "body_center_y": {
+          "n": 66,
+          "min": 0.085135,
+          "median": 0.16,
+          "max": 0.265875
+        },
+        "body_center_distance": {
+          "n": 66,
+          "min": 0.485614,
+          "median": 0.630407,
+          "max": 0.693029
+        },
+        "body_position_x": {
+          "n": 66,
+          "min": -1.375,
+          "median": 0.089885,
+          "max": 0.64
+        },
+        "body_position_y": {
+          "n": 66,
+          "min": -0.024865,
+          "median": 0.123333,
+          "max": 0.170695
+        },
+        "body_position_distance": {
+          "n": 66,
+          "min": 0.036911,
+          "median": 0.507494,
+          "max": 1.383807
+        }
+      },
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 3,
+      "level": 2,
+      "fires": 46,
+      "spawns": 92,
+      "hits": 94,
+      "overlaps": 94,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1,
+          "configured_duration_raw": 1000,
+          "configured_power": 1,
+          "interval_raw": 1350,
+          "last_firing_interval_raw": 1350,
+          "level": 2,
+          "type": 3
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 45,
+        "min": 1.349994,
+        "median": 1.350014,
+        "max": 1.366683
+      },
+      "projectiles_per_fire": [
+        [
+          2,
+          46
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 92,
+        "min": 0.0,
+        "median": 0.05,
+        "max": 0.116683
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 46,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 46,
+            "min": 0.0,
+            "median": 0.444986,
+            "max": 0.62489
+          },
+          "y": {
+            "n": 46,
+            "min": 0.144874,
+            "median": 0.16,
+            "max": 0.181392
+          },
+          "facing_side_counts": {
+            "same": 38,
+            "undetermined": 8
+          }
+        },
+        "2": {
+          "delay_game_s": {
+            "n": 46,
+            "min": 0.1,
+            "median": 0.100001,
+            "max": 0.116683
+          },
+          "signed_facing_x": {
+            "n": 46,
+            "min": -0.670255,
+            "median": -0.460118,
+            "max": 0.460111
+          },
+          "y": {
+            "n": 46,
+            "min": 0.289749,
+            "median": 0.32,
+            "max": 0.34139
+          },
+          "facing_side_counts": {
+            "opposite": 37,
+            "undetermined": 8,
+            "same": 1
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": {
+        "n": 43,
+        "min": -1.432602,
+        "median": -0.363653,
+        "max": 1.178329
+      },
+      "lifetime_game_s": {
+        "n": 92,
+        "min": 0.116667,
+        "median": 0.200002,
+        "max": 0.23335
+      },
+      "lifetime_wall_s": {
+        "n": 92,
+        "min": 0.166491,
+        "median": 0.200046,
+        "max": 1.816758
+      },
+      "requested_damage": {
+        "n": 94,
+        "min": 1,
+        "median": 1.0,
+        "max": 1
+      },
+      "recorded_hp_loss": {
+        "n": 94,
+        "min": 1,
+        "median": 1.0,
+        "max": 1
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": null,
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {
+          "false": 92
+        },
+        "radius": null,
+        "size_x": {
+          "n": 92,
+          "min": 1.47,
+          "median": 1.47,
+          "max": 1.47
+        },
+        "size_y": {
+          "n": 92,
+          "min": 0.22,
+          "median": 0.22,
+          "max": 0.22
+        },
+        "velocity_x": {
+          "n": 92,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 92,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "overlap_geometry": {
+        "circle": {
+          "false": 94
+        },
+        "radius": null,
+        "size_x": {
+          "n": 94,
+          "min": 0,
+          "median": 0.857504,
+          "max": 1.47
+        },
+        "size_y": {
+          "n": 94,
+          "min": 0,
+          "median": 0.128334,
+          "max": 0.22
+        },
+        "velocity_x": {
+          "n": 94,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 94,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "spawn_body_speed_world_s": {
+        "n": 92,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 92,
+          "min": -0.65514,
+          "median": 0.614172,
+          "max": 0.670255
+        },
+        "projectile_y": {
+          "n": 92,
+          "min": 0.144874,
+          "median": 0.235571,
+          "max": 0.34139
+        },
+        "projectile_distance": {
+          "n": 92,
+          "min": 0.630377,
+          "median": 0.68278,
+          "max": 0.744301
+        },
+        "body_center_x": {
+          "n": 92,
+          "min": -1.721232,
+          "median": -0.09274,
+          "max": 1.727491
+        },
+        "body_center_y": {
+          "n": 92,
+          "min": -0.99382,
+          "median": 0.281261,
+          "max": 1.151886
+        },
+        "body_center_distance": {
+          "n": 92,
+          "min": 0.015125,
+          "median": 1.004557,
+          "max": 1.847044
+        },
+        "body_position_x": {
+          "n": 92,
+          "min": -2.456232,
+          "median": -0.827739,
+          "max": 0.992491
+        },
+        "body_position_y": {
+          "n": 92,
+          "min": -1.103819,
+          "median": 0.171261,
+          "max": 1.041886
+        },
+        "body_position_distance": {
+          "n": 92,
+          "min": 0.090966,
+          "median": 1.105105,
+          "max": 2.457589
+        }
+      },
+      "overlap_offsets": {
+        "projectile_x": {
+          "n": 94,
+          "min": -0.717445,
+          "median": -0.578955,
+          "max": 0.806375
+        },
+        "projectile_y": {
+          "n": 94,
+          "min": 0.043444,
+          "median": 0.197433,
+          "max": 0.384172
+        },
+        "projectile_distance": {
+          "n": 94,
+          "min": 0.557569,
+          "median": 0.644837,
+          "max": 0.867549
+        },
+        "body_center_x": {
+          "n": 94,
+          "min": -0.717445,
+          "median": -0.578955,
+          "max": 0.806375
+        },
+        "body_center_y": {
+          "n": 94,
+          "min": 0.043444,
+          "median": 0.197433,
+          "max": 0.384172
+        },
+        "body_center_distance": {
+          "n": 94,
+          "min": 0.557569,
+          "median": 0.644837,
+          "max": 0.867549
+        },
+        "body_position_x": {
+          "n": 94,
+          "min": -1.452326,
+          "median": -0.736669,
+          "max": 0.629316
+        },
+        "body_position_y": {
+          "n": 94,
+          "min": -0.066556,
+          "median": 0.156252,
+          "max": 0.312362
+        },
+        "body_position_distance": {
+          "n": 94,
+          "min": 0.036905,
+          "median": 0.748306,
+          "max": 1.465053
+        }
+      },
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 3,
+      "level": 3,
+      "fires": 19,
+      "spawns": 38,
+      "hits": 21,
+      "overlaps": 21,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1,
+          "configured_duration_raw": 1000,
+          "configured_power": 1.5,
+          "interval_raw": 1350,
+          "last_firing_interval_raw": 1350,
+          "level": 3,
+          "type": 3
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 18,
+        "min": 1.349997,
+        "median": 1.35002,
+        "max": 1.366676
+      },
+      "projectiles_per_fire": [
+        [
+          2,
+          19
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 38,
+        "min": 0.0,
+        "median": 0.05,
+        "max": 0.116674
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 19,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 19,
+            "min": -0.0,
+            "median": 0.444993,
+            "max": 0.624875
+          },
+          "y": {
+            "n": 19,
+            "min": 0.144875,
+            "median": 0.16,
+            "max": 0.17514
+          },
+          "facing_side_counts": {
+            "same": 15,
+            "undetermined": 4
+          }
+        },
+        "2": {
+          "delay_game_s": {
+            "n": 19,
+            "min": 0.1,
+            "median": 0.100001,
+            "max": 0.116674
+          },
+          "signed_facing_x": {
+            "n": 19,
+            "min": -0.670253,
+            "median": -0.460118,
+            "max": 0.0
+          },
+          "y": {
+            "n": 19,
+            "min": 0.298607,
+            "median": 0.319999,
+            "max": 0.335141
+          },
+          "facing_side_counts": {
+            "opposite": 15,
+            "undetermined": 4
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": {
+        "n": 8,
+        "min": -1.158194,
+        "median": 0.594173,
+        "max": 1.262991
+      },
+      "lifetime_game_s": {
+        "n": 38,
+        "min": 0.183334,
+        "median": 0.200001,
+        "max": 0.233341
+      },
+      "lifetime_wall_s": {
+        "n": 38,
+        "min": 0.183364,
+        "median": 0.20002,
+        "max": 0.233313
+      },
+      "requested_damage": {
+        "n": 21,
+        "min": 1.5,
+        "median": 1.5,
+        "max": 1.5
+      },
+      "recorded_hp_loss": {
+        "n": 21,
+        "min": 1.5,
+        "median": 1.5,
+        "max": 1.5
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": null,
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {
+          "false": 38
+        },
+        "radius": null,
+        "size_x": {
+          "n": 38,
+          "min": 1.47,
+          "median": 1.47,
+          "max": 1.47
+        },
+        "size_y": {
+          "n": 38,
+          "min": 0.22,
+          "median": 0.22,
+          "max": 0.22
+        },
+        "velocity_x": {
+          "n": 38,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 38,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "overlap_geometry": {
+        "circle": {
+          "false": 21
+        },
+        "radius": null,
+        "size_x": {
+          "n": 21,
+          "min": 0.245001,
+          "median": 1.225007,
+          "max": 1.47
+        },
+        "size_y": {
+          "n": 21,
+          "min": 0.036667,
+          "median": 0.183334,
+          "max": 0.22
+        },
+        "velocity_x": {
+          "n": 21,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 21,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "spawn_body_speed_world_s": {
+        "n": 38,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 38,
+          "min": -0.670253,
+          "median": 0.624867,
+          "max": 0.65514
+        },
+        "projectile_y": {
+          "n": 38,
+          "min": 0.144875,
+          "median": 0.236873,
+          "max": 0.335141
+        },
+        "projectile_distance": {
+          "n": 38,
+          "min": 0.645019,
+          "median": 0.691999,
+          "max": 0.742724
+        },
+        "body_center_x": {
+          "n": 38,
+          "min": -1.669902,
+          "median": -0.029585,
+          "max": 1.674334
+        },
+        "body_center_y": {
+          "n": 38,
+          "min": -1.000072,
+          "median": 0.304166,
+          "max": 1.444123
+        },
+        "body_center_distance": {
+          "n": 38,
+          "min": 0.099762,
+          "median": 1.234548,
+          "max": 1.893374
+        },
+        "body_position_x": {
+          "n": 38,
+          "min": -2.404902,
+          "median": -0.764585,
+          "max": 0.939334
+        },
+        "body_position_y": {
+          "n": 38,
+          "min": -1.110073,
+          "median": 0.194165,
+          "max": 1.334124
+        },
+        "body_position_distance": {
+          "n": 38,
+          "min": 0.358837,
+          "median": 1.18911,
+          "max": 2.45608
+        }
+      },
+      "overlap_offsets": {
+        "projectile_x": {
+          "n": 21,
+          "min": -0.665805,
+          "median": 0.64,
+          "max": 0.730766
+        },
+        "projectile_y": {
+          "n": 21,
+          "min": 0.127925,
+          "median": 0.309305,
+          "max": 0.466827
+        },
+        "projectile_distance": {
+          "n": 21,
+          "min": 0.48641,
+          "median": 0.731356,
+          "max": 0.800823
+        },
+        "body_center_x": {
+          "n": 21,
+          "min": -0.665805,
+          "median": 0.64,
+          "max": 0.730766
+        },
+        "body_center_y": {
+          "n": 21,
+          "min": 0.127925,
+          "median": 0.309305,
+          "max": 0.466827
+        },
+        "body_center_distance": {
+          "n": 21,
+          "min": 0.48641,
+          "median": 0.731356,
+          "max": 0.800823
+        },
+        "body_position_x": {
+          "n": 21,
+          "min": -0.910683,
+          "median": -0.004234,
+          "max": 0.528194
+        },
+        "body_position_y": {
+          "n": 21,
+          "min": 0.039305,
+          "median": 0.21,
+          "max": 0.356827
+        },
+        "body_position_distance": {
+          "n": 21,
+          "min": 0.093118,
+          "median": 0.315414,
+          "max": 0.956977
+        }
+      },
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 3,
+      "level": 4,
+      "fires": 64,
+      "spawns": 128,
+      "hits": 143,
+      "overlaps": 143,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1.1,
+          "configured_duration_raw": 1000,
+          "configured_power": 2,
+          "interval_raw": 1350,
+          "last_firing_interval_raw": 1350,
+          "level": 4,
+          "type": 3
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 63,
+        "min": 1.349986,
+        "median": 1.350019,
+        "max": 1.366692
+      },
+      "projectiles_per_fire": [
+        [
+          2,
+          64
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 128,
+        "min": 0.0,
+        "median": 0.05,
+        "max": 0.116683
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 64,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 64,
+            "min": -0.0,
+            "median": 0.444986,
+            "max": 0.64
+          },
+          "y": {
+            "n": 64,
+            "min": 0.129744,
+            "median": 0.16,
+            "max": 0.190254
+          },
+          "facing_side_counts": {
+            "same": 49,
+            "undetermined": 15
+          }
+        },
+        "2": {
+          "delay_game_s": {
+            "n": 64,
+            "min": 0.1,
+            "median": 0.100014,
+            "max": 0.116683
+          },
+          "signed_facing_x": {
+            "n": 64,
+            "min": -0.65514,
+            "median": -0.460118,
+            "max": 0.0
+          },
+          "y": {
+            "n": 64,
+            "min": 0.289744,
+            "median": 0.32,
+            "max": 0.335141
+          },
+          "facing_side_counts": {
+            "opposite": 49,
+            "undetermined": 15
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": {
+        "n": 57,
+        "min": -1.454681,
+        "median": 0.0,
+        "max": 1.290452
+      },
+      "lifetime_game_s": {
+        "n": 128,
+        "min": 0.116667,
+        "median": 0.200002,
+        "max": 0.233335
+      },
+      "lifetime_wall_s": {
+        "n": 128,
+        "min": 0.166472,
+        "median": 0.200285,
+        "max": 2.450554
+      },
+      "requested_damage": {
+        "n": 143,
+        "min": 2,
+        "median": 2.2,
+        "max": 2.2
+      },
+      "recorded_hp_loss": {
+        "n": 143,
+        "min": 2,
+        "median": 2.2,
+        "max": 2.2
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": {
+        "n": 13,
+        "min": 0.06665,
+        "median": 1.366688,
+        "max": 12.083435
+      },
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {
+          "false": 128
+        },
+        "radius": null,
+        "size_x": {
+          "n": 128,
+          "min": 1.47,
+          "median": 1.617,
+          "max": 1.617
+        },
+        "size_y": {
+          "n": 128,
+          "min": 0.22,
+          "median": 0.242,
+          "max": 0.242
+        },
+        "velocity_x": {
+          "n": 128,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 128,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "overlap_geometry": {
+        "circle": {
+          "false": 143
+        },
+        "radius": null,
+        "size_x": {
+          "n": 143,
+          "min": 0,
+          "median": 1.078002,
+          "max": 1.617
+        },
+        "size_y": {
+          "n": 143,
+          "min": 0,
+          "median": 0.161334,
+          "max": 0.242
+        },
+        "velocity_x": {
+          "n": 143,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 143,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "spawn_body_speed_world_s": {
+        "n": 128,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 128,
+          "min": -0.65514,
+          "median": 0.62486,
+          "max": 0.65514
+        },
+        "projectile_y": {
+          "n": 128,
+          "min": 0.129744,
+          "median": 0.239999,
+          "max": 0.335141
+        },
+        "projectile_distance": {
+          "n": 128,
+          "min": 0.644654,
+          "median": 0.685106,
+          "max": 0.729921
+        },
+        "body_center_x": {
+          "n": 128,
+          "min": -1.78952,
+          "median": 0.02011,
+          "max": 1.641488
+        },
+        "body_center_y": {
+          "n": 128,
+          "min": -1.039962,
+          "median": 0.258492,
+          "max": 1.297936
+        },
+        "body_center_distance": {
+          "n": 128,
+          "min": 0.026111,
+          "median": 0.888112,
+          "max": 1.817905
+        },
+        "body_position_x": {
+          "n": 128,
+          "min": -2.59802,
+          "median": -0.78839,
+          "max": 0.832988
+        },
+        "body_position_y": {
+          "n": 128,
+          "min": -1.160962,
+          "median": 0.137492,
+          "max": 1.176936
+        },
+        "body_position_distance": {
+          "n": 128,
+          "min": 0.072597,
+          "median": 1.114455,
+          "max": 2.60563
+        }
+      },
+      "overlap_offsets": {
+        "projectile_x": {
+          "n": 143,
+          "min": -0.749556,
+          "median": 0.534139,
+          "max": 0.71564
+        },
+        "projectile_y": {
+          "n": 143,
+          "min": 0.095816,
+          "median": 0.213486,
+          "max": 0.410766
+        },
+        "projectile_distance": {
+          "n": 143,
+          "min": 0.514272,
+          "median": 0.659697,
+          "max": 0.802135
+        },
+        "body_center_x": {
+          "n": 143,
+          "min": -0.749556,
+          "median": 0.534139,
+          "max": 0.71564
+        },
+        "body_center_y": {
+          "n": 143,
+          "min": 0.095816,
+          "median": 0.213486,
+          "max": 0.410766
+        },
+        "body_center_distance": {
+          "n": 143,
+          "min": 0.514272,
+          "median": 0.659697,
+          "max": 0.802135
+        },
+        "body_position_x": {
+          "n": 143,
+          "min": -1.558056,
+          "median": -0.274227,
+          "max": 0.64
+        },
+        "body_position_y": {
+          "n": 143,
+          "min": -0.025141,
+          "median": 0.151753,
+          "max": 0.299853
+        },
+        "body_position_distance": {
+          "n": 143,
+          "min": 0.05651,
+          "median": 0.646761,
+          "max": 1.563878
+        }
+      },
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 3,
+      "level": 5,
+      "fires": 56,
+      "spawns": 145,
+      "hits": 111,
+      "overlaps": 111,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1.1,
+          "configured_duration_raw": 1000,
+          "configured_power": 2.5,
+          "interval_raw": 1350,
+          "last_firing_interval_raw": 1350,
+          "level": 5,
+          "type": 3
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 55,
+        "min": 1.34999,
+        "median": 1.350014,
+        "max": 1.366675
+      },
+      "projectiles_per_fire": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          21
+        ],
+        [
+          3,
+          34
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 145,
+        "min": 0.0,
+        "median": 0.100001,
+        "max": 0.216668
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 56,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 56,
+            "min": 0.0,
+            "median": 0.444986,
+            "max": 0.64
+          },
+          "y": {
+            "n": 56,
+            "min": 0.144875,
+            "median": 0.16,
+            "max": 0.175125
+          },
+          "facing_side_counts": {
+            "same": 50,
+            "undetermined": 6
+          }
+        },
+        "2": {
+          "delay_game_s": {
+            "n": 55,
+            "min": 0.1,
+            "median": 0.100017,
+            "max": 0.116694
+          },
+          "signed_facing_x": {
+            "n": 55,
+            "min": -0.655141,
+            "median": -0.460118,
+            "max": -0.0
+          },
+          "y": {
+            "n": 55,
+            "min": 0.289745,
+            "median": 0.32,
+            "max": 0.330706
+          },
+          "facing_side_counts": {
+            "opposite": 49,
+            "undetermined": 6
+          }
+        },
+        "3": {
+          "delay_game_s": {
+            "n": 34,
+            "min": 0.2,
+            "median": 0.200002,
+            "max": 0.216668
+          },
+          "signed_facing_x": {
+            "n": 34,
+            "min": 0.0,
+            "median": 0.44499,
+            "max": 0.64
+          },
+          "y": {
+            "n": 34,
+            "min": 0.46486,
+            "median": 0.48,
+            "max": 0.490706
+          },
+          "facing_side_counts": {
+            "same": 29,
+            "undetermined": 5
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": {
+        "n": 49,
+        "min": -1.357394,
+        "median": 0.0,
+        "max": 1.357018
+      },
+      "lifetime_game_s": {
+        "n": 145,
+        "min": 0.166675,
+        "median": 0.200001,
+        "max": 0.233352
+      },
+      "lifetime_wall_s": {
+        "n": 145,
+        "min": 0.16677,
+        "median": 0.19996,
+        "max": 5.283359
+      },
+      "requested_damage": {
+        "n": 111,
+        "min": 2.75,
+        "median": 2.75,
+        "max": 2.75
+      },
+      "recorded_hp_loss": {
+        "n": 111,
+        "min": 2.75,
+        "median": 2.75,
+        "max": 2.75
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": {
+        "n": 47,
+        "min": 0.083349,
+        "median": 1.183337,
+        "max": 10.500109
+      },
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {
+          "false": 145
+        },
+        "radius": null,
+        "size_x": {
+          "n": 145,
+          "min": 1.47,
+          "median": 1.617,
+          "max": 1.617
+        },
+        "size_y": {
+          "n": 145,
+          "min": 0.22,
+          "median": 0.242,
+          "max": 0.242
+        },
+        "velocity_x": {
+          "n": 145,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 145,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "overlap_geometry": {
+        "circle": {
+          "false": 111
+        },
+        "radius": null,
+        "size_x": {
+          "n": 111,
+          "min": 0,
+          "median": 0.808759,
+          "max": 1.617
+        },
+        "size_y": {
+          "n": 111,
+          "min": 0,
+          "median": 0.121039,
+          "max": 0.242
+        },
+        "velocity_x": {
+          "n": 111,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 111,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "spawn_body_speed_world_s": {
+        "n": 145,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 145,
+          "min": -0.65514,
+          "median": 0.62486,
+          "max": 0.655141
+        },
+        "projectile_y": {
+          "n": 145,
+          "min": 0.144875,
+          "median": 0.32,
+          "max": 0.490706
+        },
+        "projectile_distance": {
+          "n": 145,
+          "min": 0.645019,
+          "median": 0.720467,
+          "max": 0.8
+        },
+        "body_center_x": {
+          "n": 145,
+          "min": -1.765403,
+          "median": 0.241568,
+          "max": 1.947036
+        },
+        "body_center_y": {
+          "n": 145,
+          "min": -1.226349,
+          "median": 0.373474,
+          "max": 1.281818
+        },
+        "body_center_distance": {
+          "n": 145,
+          "min": 0.015124,
+          "median": 0.896719,
+          "max": 1.955468
+        },
+        "body_position_x": {
+          "n": 145,
+          "min": -2.573903,
+          "median": -0.566932,
+          "max": 1.138536
+        },
+        "body_position_y": {
+          "n": 145,
+          "min": -1.347349,
+          "median": 0.252474,
+          "max": 1.160818
+        },
+        "body_position_distance": {
+          "n": 145,
+          "min": 0.085965,
+          "median": 1.076599,
+          "max": 2.583449
+        }
+      },
+      "overlap_offsets": {
+        "projectile_x": {
+          "n": 111,
+          "min": -0.70418,
+          "median": 0.64,
+          "max": 0.70417
+        },
+        "projectile_y": {
+          "n": 111,
+          "min": 0.042366,
+          "median": 0.255841,
+          "max": 0.505815
+        },
+        "projectile_distance": {
+          "n": 111,
+          "min": 0.52408,
+          "median": 0.665506,
+          "max": 0.824387
+        },
+        "body_center_x": {
+          "n": 111,
+          "min": -0.70418,
+          "median": 0.64,
+          "max": 0.70417
+        },
+        "body_center_y": {
+          "n": 111,
+          "min": 0.042366,
+          "median": 0.255841,
+          "max": 0.505815
+        },
+        "body_center_distance": {
+          "n": 111,
+          "min": 0.52408,
+          "median": 0.665506,
+          "max": 0.824387
+        },
+        "body_position_x": {
+          "n": 111,
+          "min": -1.51268,
+          "median": 0.034099,
+          "max": 0.64
+        },
+        "body_position_y": {
+          "n": 111,
+          "min": -0.078634,
+          "median": 0.161223,
+          "max": 0.459834
+        },
+        "body_position_distance": {
+          "n": 111,
+          "min": 0.05409,
+          "median": 0.481203,
+          "max": 1.535394
+        }
+      },
+      "missing_clock_joins": 0
+    },
+    {
+      "type": 3,
+      "level": 6,
+      "fires": 7,
+      "spawns": 23,
+      "hits": 26,
+      "overlaps": 26,
+      "raw_parameters": [
+        {
+          "configured_area_raw": 1.2,
+          "configured_duration_raw": 1000,
+          "configured_power": 3,
+          "interval_raw": 1350,
+          "last_firing_interval_raw": 1350,
+          "level": 6,
+          "type": 3
+        }
+      ],
+      "fire_interval_game_s": {
+        "n": 6,
+        "min": 1.350002,
+        "median": 1.350015,
+        "max": 1.350025
+      },
+      "projectiles_per_fire": [
+        [
+          3,
+          6
+        ],
+        [
+          5,
+          1
+        ]
+      ],
+      "spawn_delay_game_s": {
+        "n": 23,
+        "min": 0.0,
+        "median": 0.116667,
+        "max": 0.216669
+      },
+      "shots_by_order": {
+        "1": {
+          "delay_game_s": {
+            "n": 7,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "signed_facing_x": {
+            "n": 7,
+            "min": 0.0,
+            "median": 0.444986,
+            "max": 0.64
+          },
+          "y": {
+            "n": 7,
+            "min": 0.149305,
+            "median": 0.16,
+            "max": 0.17511
+          },
+          "facing_side_counts": {
+            "same": 5,
+            "undetermined": 2
+          }
+        },
+        "2": {
+          "delay_game_s": {
+            "n": 7,
+            "min": 0.100001,
+            "median": 0.100017,
+            "max": 0.116668
+          },
+          "signed_facing_x": {
+            "n": 7,
+            "min": -0.655141,
+            "median": -0.460118,
+            "max": 0.0
+          },
+          "y": {
+            "n": 7,
+            "min": 0.309294,
+            "median": 0.32,
+            "max": 0.330702
+          },
+          "facing_side_counts": {
+            "opposite": 5,
+            "undetermined": 2
+          }
+        },
+        "3": {
+          "delay_game_s": {
+            "n": 7,
+            "min": 0.116668,
+            "median": 0.200002,
+            "max": 0.216667
+          },
+          "signed_facing_x": {
+            "n": 7,
+            "min": -0.655141,
+            "median": 0.444978,
+            "max": 0.629305
+          },
+          "y": {
+            "n": 7,
+            "min": 0.32,
+            "median": 0.479999,
+            "max": 0.495125
+          },
+          "facing_side_counts": {
+            "opposite": 1,
+            "undetermined": 2,
+            "same": 4
+          }
+        },
+        "4": {
+          "delay_game_s": {
+            "n": 1,
+            "min": 0.216669,
+            "median": 0.216669,
+            "max": 0.216669
+          },
+          "signed_facing_x": {
+            "n": 1,
+            "min": 0.62486,
+            "median": 0.62486,
+            "max": 0.62486
+          },
+          "y": {
+            "n": 1,
+            "min": 0.479999,
+            "median": 0.479999,
+            "max": 0.479999
+          },
+          "facing_side_counts": {
+            "same": 1
+          }
+        },
+        "5": {
+          "delay_game_s": {
+            "n": 1,
+            "min": 0.216669,
+            "median": 0.216669,
+            "max": 0.216669
+          },
+          "signed_facing_x": {
+            "n": 1,
+            "min": 0.62486,
+            "median": 0.62486,
+            "max": 0.62486
+          },
+          "y": {
+            "n": 1,
+            "min": 0.479999,
+            "median": 0.479999,
+            "max": 0.479999
+          },
+          "facing_side_counts": {
+            "same": 1
+          }
+        }
+      },
+      "apparent_angular_speed_at_overlap_rad_s_up_axis": {
+        "n": 10,
+        "min": -0.867023,
+        "median": -0.3919,
+        "max": 0.979233
+      },
+      "lifetime_game_s": {
+        "n": 23,
+        "min": 0.0,
+        "median": 0.183336,
+        "max": 0.216679
+      },
+      "lifetime_wall_s": {
+        "n": 23,
+        "min": 0.182338,
+        "median": 0.18378,
+        "max": 0.21672
+      },
+      "requested_damage": {
+        "n": 26,
+        "min": 3.3,
+        "median": 3.3,
+        "max": 3.3
+      },
+      "recorded_hp_loss": {
+        "n": 26,
+        "min": 3.3,
+        "median": 3.3,
+        "max": 3.3
+      },
+      "damage_inferred_by_unique_observed_active_level": {
+        "requested_damage": null,
+        "hp_loss": null
+      },
+      "same_target_game_s": {
+        "n": 15,
+        "min": 0.0,
+        "median": 1.300017,
+        "max": 6.900074
+      },
+      "same_projectile_target_game_s": null,
+      "spawn_geometry": {
+        "circle": {
+          "false": 23
+        },
+        "radius": null,
+        "size_x": {
+          "n": 23,
+          "min": 1.47,
+          "median": 1.764,
+          "max": 1.764
+        },
+        "size_y": {
+          "n": 23,
+          "min": 0.22,
+          "median": 0.264,
+          "max": 0.264
+        },
+        "velocity_x": {
+          "n": 23,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 23,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        }
+      },
+      "overlap_geometry": {
+        "circle": {
+          "false": 26
+        },
+        "radius": null,
+        "size_x": {
+          "n": 26,
+          "min": 0,
+          "median": 0.882155,
+          "max": 1.764
+        },
+        "size_y": {
+          "n": 26,
+          "min": 0,
+          "median": 0.132023,
+          "max": 0.264
+        },
+        "velocity_x": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        },
+        "velocity_y": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "max": 0
+        }
+      },
+      "spawn_body_speed_world_s": {
+        "n": 23,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "spawn_offsets": {
+        "projectile_x": {
+          "n": 23,
+          "min": -0.655141,
+          "median": 0.62486,
+          "max": 0.65514
+        },
+        "projectile_y": {
+          "n": 23,
+          "min": 0.149305,
+          "median": 0.32,
+          "max": 0.495125
+        },
+        "projectile_distance": {
+          "n": 23,
+          "min": 0.645019,
+          "median": 0.729115,
+          "max": 0.809165
+        },
+        "body_center_x": {
+          "n": 23,
+          "min": -1.329055,
+          "median": -0.01514,
+          "max": 1.720029
+        },
+        "body_center_y": {
+          "n": 23,
+          "min": -0.319442,
+          "median": 0.32,
+          "max": 1.087473
+        },
+        "body_center_distance": {
+          "n": 23,
+          "min": 0.01514,
+          "median": 0.857013,
+          "max": 1.884975
+        },
+        "body_position_x": {
+          "n": 23,
+          "min": -2.211055,
+          "median": -0.75014,
+          "max": 0.83803
+        },
+        "body_position_y": {
+          "n": 23,
+          "min": -0.451442,
+          "median": 0.198999,
+          "max": 0.955473
+        },
+        "body_position_distance": {
+          "n": 23,
+          "min": 0.308861,
+          "median": 1.032381,
+          "max": 2.377135
+        }
+      },
+      "overlap_offsets": {
+        "projectile_x": {
+          "n": 26,
+          "min": -0.670266,
+          "median": 0.623952,
+          "max": 0.730751
+        },
+        "projectile_y": {
+          "n": 26,
+          "min": 0.095831,
+          "median": 0.330694,
+          "max": 0.570736
+        },
+        "projectile_distance": {
+          "n": 26,
+          "min": 0.583749,
+          "median": 0.763232,
+          "max": 0.857519
+        },
+        "body_center_x": {
+          "n": 26,
+          "min": -0.670266,
+          "median": 0.623952,
+          "max": 0.730751
+        },
+        "body_center_y": {
+          "n": 26,
+          "min": 0.095831,
+          "median": 0.330694,
+          "max": 0.570736
+        },
+        "body_center_distance": {
+          "n": 26,
+          "min": 0.583749,
+          "median": 0.763232,
+          "max": 0.857519
+        },
+        "body_position_x": {
+          "n": 26,
+          "min": -1.521853,
+          "median": -0.035705,
+          "max": 0.64
+        },
+        "body_position_y": {
+          "n": 26,
+          "min": -0.014169,
+          "median": 0.279903,
+          "max": 0.473125
+        },
+        "body_position_distance": {
+          "n": 26,
+          "min": 0.159809,
+          "median": 0.479239,
+          "max": 1.583838
+        }
+      },
+      "missing_clock_joins": 0
+    }
+  ]
+}

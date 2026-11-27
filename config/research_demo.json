@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "map": "Research demo",
+    "window_seconds": 12,
+    "fidelity": "Cenário sintético",
+    "notes": "Parâmetros de demonstração escolhidos para exercitar área, movimento e transição de onda. Unidades espaciais próprias do simulador."
+  },
+  "player": {
+    "max_hp": 60,
+    "move_speed": 25,
+    "radius": 2,
+    "collect_radius": 5
+  },
+  "weapon": {
+    "mode": "directional_area",
+    "damage": 3,
+    "cooldown": 0.8,
+    "range": 38,
+    "amount": 2,
+    "area_width": 24
+  },
+  "enemy_types": {
+    "pursuer": {"hp": 8, "speed": 18, "contact_damage": 2, "radius": 2, "xp": 1, "behavior": "chase"},
+    "anchor": {"hp": 6, "speed": 0, "contact_damage": 2, "radius": 2, "xp": 1, "behavior": "stationary"},
+    "drifter": {"hp": 10, "speed": 12, "contact_damage": 3, "radius": 2, "xp": 2, "behavior": "linear", "heading_degrees": 150}
+  },
+  "waves": [
+    {"start": 0, "end": 4, "spawn_rate": 2, "max_alive": 10, "mix": {"pursuer": 3, "anchor": 1}},
+    {"start": 4, "end": 12, "spawn_rate": 4, "max_alive": 20, "mix": {"pursuer": 2, "drifter": 3}}
+  ],
+  "spawn": {"min_radius": 30, "max_radius": 45},
+  "combat": {"contact_cooldown": 0.4},
+  "xp": {"base_to_next": 3, "growth_per_level": 2}
+}

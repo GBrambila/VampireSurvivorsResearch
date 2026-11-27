@@ -1,0 +1,473 @@
+{
+  "meta": {
+    "map": "Forest",
+    "window_seconds": 315,
+    "fidelity": "Escala e combate calibrados com aproximacoes de ondas, geracao e formacoes e progressao experimental",
+    "notes": "Distancias em unidades de mundo e eixo do nucleo com +Y para baixo. Os offsets de MerchantMarker usam o eixo experimental."
+  },
+  "viewport": {
+    "width": 8.1,
+    "height": 4.56,
+    "reference_pixels_per_unit": 100
+  },
+  "player": {
+    "name": "Character01",
+    "max_hp": 120,
+    "armor": 1,
+    "move_speed": 0.9075,
+    "radius": 0.09,
+    "magnetic_radius": 0.3,
+    "visual_radius": 0.13,
+    "collect_radius": 0.28,
+    "might_per_10_levels": 0.1,
+    "might_bonus_cap": 0.5
+  },
+  "separation": {
+    "iterations": 6,
+    "relaxation": 0.85,
+    "allowed_overlap": 0.01
+  },
+  "merchant_marker": {
+    "offset_x": 3.93,
+    "offset_y": -0.37,
+    "radius": 0.16
+  },
+  "weapon": {
+    "name": "HorizontalSlash",
+    "mode": "horizontal_slash",
+    "damage": 1.0,
+    "cooldown": 1.35,
+    "amount": 1,
+    "cycle_when_empty": true,
+    "attack": {
+      "level": 1,
+      "lifetime": 0.216,
+      "follow_player": false,
+      "hit_policy": "once_per_attack",
+      "geometry": [
+        {
+          "progress": 0,
+          "width": 1.47,
+          "height": 0.22,
+          "offset_x": 0.64,
+          "offset_y_up": 0.16
+        }
+      ]
+    }
+  },
+  "enemy_types": {
+    "FlyingEnemy01": {
+      "experimental_id": 0,
+      "hp": 0.1,
+      "speed": 0.35574,
+      "contact_damage": 5,
+      "radius": 0.06,
+      "radius_max": 0.076,
+      "xp": 1
+    },
+    "FlyingEnemy02": {
+      "experimental_id": 1,
+      "hp": 0.5,
+      "speed": 0.35574,
+      "contact_damage": 5,
+      "radius": 0.076,
+      "radius_max": 0.1,
+      "xp": 1
+    },
+    "FlyingEnemy03": {
+      "experimental_id": 2,
+      "hp": 0.5,
+      "speed": 0.35574,
+      "contact_damage": 5,
+      "radius": 0.096,
+      "radius_max": 0.12,
+      "xp": 1
+    },
+    "EliteEnemy01": {
+      "experimental_id": 3,
+      "hp": 15,
+      "hp_max": 45,
+      "speed": 0.35574,
+      "contact_damage": 10,
+      "radius": 0.084,
+      "radius_max": 0.092,
+      "xp": 1
+    },
+    "SwarmEnemy01": {
+      "experimental_id": 6,
+      "hp": 0.1,
+      "speed": 1.7787,
+      "contact_damage": 1,
+      "radius": 0.06,
+      "radius_max": 0.12,
+      "xp": 1
+    },
+    "GroundEnemy01": {
+      "experimental_id": 7,
+      "hp": 1,
+      "speed": 0.2541,
+      "contact_damage": 10,
+      "radius": 0.124,
+      "radius_max": 0.136,
+      "xp": 1
+    },
+    "GroundEnemy02": {
+      "experimental_id": 8,
+      "hp": 1.5,
+      "speed": 0.2541,
+      "contact_damage": 10,
+      "radius": 0.112,
+      "radius_max": 0.14,
+      "xp": 1
+    },
+    "FastEnemy01": {
+      "experimental_id": 13,
+      "hp": 1.0,
+      "speed": 0.5082,
+      "contact_damage": 5,
+      "radius": 0.116,
+      "xp": 1
+    },
+    "EncirclementEnemy01": {
+      "experimental_id": 16,
+      "hp": 42,
+      "speed": 0.05082,
+      "contact_damage": 1,
+      "radius": 0.1,
+      "radius_max": 0.128,
+      "xp": 1
+    },
+    "HeavyEnemy01": {
+      "experimental_id": 18,
+      "hp": 15,
+      "speed": 0.2541,
+      "contact_damage": 10,
+      "radius": 0.136,
+      "radius_max": 0.148,
+      "xp": 1
+    },
+    "EliteEnemy02": {
+      "experimental_id": 53,
+      "hp": 50,
+      "speed": 0.20328,
+      "contact_damage": 20,
+      "radius": 0.192,
+      "xp": 1
+    }
+  },
+  "waves": [
+    {
+      "start": 0,
+      "end": 60,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "FlyingEnemy03": 1
+      },
+      "min_alive": 15,
+      "refill_interval": 1.0
+    },
+    {
+      "start": 60,
+      "end": 120,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "FlyingEnemy01": 1,
+        "GroundEnemy01": 1
+      },
+      "min_alive": 30,
+      "refill_interval": 1.0
+    },
+    {
+      "start": 120,
+      "end": 180,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "FlyingEnemy01": 1,
+        "FlyingEnemy02": 1,
+        "FlyingEnemy03": 1
+      },
+      "min_alive": 50,
+      "refill_interval": 0.5
+    },
+    {
+      "start": 180,
+      "end": 240,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "GroundEnemy02": 1
+      },
+      "min_alive": 40,
+      "refill_interval": 0.25
+    },
+    {
+      "start": 240,
+      "end": 300,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "GroundEnemy02": 1,
+        "FastEnemy01": 1
+      },
+      "min_alive": 30,
+      "refill_interval": 0.5
+    },
+    {
+      "start": 300,
+      "end": 315,
+      "spawn_rate": 0,
+      "max_alive": 300,
+      "mix": {
+        "HeavyEnemy01": 1
+      },
+      "min_alive": 10,
+      "refill_interval": 1.0
+    }
+  ],
+  "combat": {
+    "contact_timing": "inclusive",
+    "contact_cooldown": 0.13333333333333333,
+    "minimum_damage": 1,
+    "player_invulnerability": 0
+  },
+  "xp": {
+    "base_to_next": 5,
+    "growth_per_level": 5,
+    "initial_thresholds": [
+      5,
+      15
+    ]
+  },
+  "encounter": {
+    "inner": {
+      "width": 8.046,
+      "height": 5.31
+    },
+    "outer": {
+      "width": 8.796,
+      "height": 6.06
+    },
+    "removal": {
+      "width": 10.2144,
+      "height": 7.296
+    },
+    "starting_spawns": 10,
+    "starting_at": 0.25,
+    "periodic_per_type": 1,
+    "refill_multiplier": 1.0,
+    "swarm": {
+      "columns": 5,
+      "width": 0.96,
+      "height": 2.34,
+      "side_offset": 5.0,
+      "removal_grace": 0.5
+    },
+    "encirclement": {
+      "width": 10.5,
+      "height": 6.6,
+      "removal_grace": 15.0
+    },
+    "events": [
+      {
+        "time": 60,
+        "kind": "EliteEnemy01",
+        "count": 1
+      },
+      {
+        "time": 125,
+        "kind": "SwarmEnemy01",
+        "count": 50,
+        "formation": "swarm"
+      },
+      {
+        "time": 130,
+        "kind": "SwarmEnemy01",
+        "count": 50,
+        "formation": "swarm"
+      },
+      {
+        "time": 135,
+        "kind": "SwarmEnemy01",
+        "count": 50,
+        "formation": "swarm"
+      },
+      {
+        "time": 180,
+        "kind": "EliteEnemy01",
+        "count": 1
+      },
+      {
+        "time": 245,
+        "kind": "SwarmEnemy01",
+        "count": 50,
+        "formation": "swarm"
+      },
+      {
+        "time": 300,
+        "kind": "EncirclementEnemy01",
+        "count": 100,
+        "formation": "encirclement"
+      },
+      {
+        "time": 300,
+        "kind": "EliteEnemy02",
+        "count": 1
+      }
+    ]
+  },
+  "progression": {
+    "gems": {
+      "cap": 400,
+      "blood_cap": 200,
+      "radius": 0.025,
+      "cell_size": 0.3,
+      "magnetic_scale": 1.0,
+      "acceleration": 2.0,
+      "max_speed": 1.8,
+      "consolidation": "nearest",
+      "default_drop": {
+        "xp": 1,
+        "appearance": "BlueGem"
+      },
+      "drops": {
+        "FlyingEnemy01": {
+          "xp": 1,
+          "appearance": "BlueGem"
+        },
+        "FlyingEnemy02": {
+          "xp": 1,
+          "appearance": "BlueGem"
+        },
+        "FlyingEnemy03": {
+          "xp": 1,
+          "appearance": "BlueGem"
+        },
+        "EliteEnemy01": {
+          "xp": 3,
+          "appearance": "GreenGem"
+        },
+        "SwarmEnemy01": {
+          "xp": 1,
+          "appearance": "BlueGem"
+        },
+        "GroundEnemy01": {
+          "xp": 2,
+          "appearance": "BlueGem"
+        },
+        "GroundEnemy02": {
+          "xp": 2,
+          "appearance": "BlueGem"
+        },
+        "FastEnemy01": {
+          "xp": 3,
+          "appearance": "GreenGem"
+        },
+        "EncirclementEnemy01": {
+          "xp": 3,
+          "appearance": "GreenGem"
+        },
+        "HeavyEnemy01": {
+          "xp": 3,
+          "appearance": "GreenGem"
+        },
+        "EliteEnemy02": {
+          "xp": 3,
+          "appearance": "GreenGem"
+        }
+      }
+    },
+    "starting_equipment": [
+      "HorizontalSlash"
+    ],
+    "active_limit": 1,
+    "passive_limit": 2,
+    "offer_count": 3,
+    "equipment": [
+      {
+        "id": "HorizontalSlash",
+        "category": "active",
+        "behavior": "HorizontalSlash",
+        "levels": [
+          {},
+          {
+            "damage_multiplier": 1.15
+          },
+          {
+            "damage_multiplier": 1.3
+          },
+          {
+            "damage_multiplier": 1.45,
+            "cooldown_multiplier": 0.95
+          }
+        ]
+      },
+      {
+        "id": "DamageCharm",
+        "category": "passive",
+        "behavior": "Modifiers",
+        "levels": [
+          {
+            "damage_multiplier": 1.08
+          },
+          {
+            "damage_multiplier": 1.16
+          },
+          {
+            "damage_multiplier": 1.24
+          }
+        ]
+      },
+      {
+        "id": "CooldownCharm",
+        "category": "passive",
+        "behavior": "Modifiers",
+        "levels": [
+          {
+            "cooldown_multiplier": 0.95
+          },
+          {
+            "cooldown_multiplier": 0.9
+          },
+          {
+            "cooldown_multiplier": 0.85
+          }
+        ]
+      },
+      {
+        "id": "HomingProjectile",
+        "category": "active",
+        "behavior": "HomingProjectile",
+        "levels": [
+          {}
+        ]
+      },
+      {
+        "id": "DirectionalProjectile",
+        "category": "active",
+        "behavior": "DirectionalProjectile",
+        "levels": [
+          {}
+        ]
+      },
+      {
+        "id": "DamageAura",
+        "category": "active",
+        "behavior": "DamageAura",
+        "levels": [
+          {}
+        ]
+      },
+      {
+        "id": "PersistentDamageZone",
+        "category": "active",
+        "behavior": "PersistentDamageZone",
+        "levels": [
+          {}
+        ]
+      }
+    ]
+  }
+}

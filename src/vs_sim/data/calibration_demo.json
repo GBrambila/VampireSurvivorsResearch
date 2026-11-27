@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "map": "Arena de calibração independente",
+    "window_seconds": 60,
+    "fidelity": "Cenário de laboratório",
+    "notes": "XP inicial de 5 e 15 documentado em GAME_SPEC.md. Demais valores são controles sintéticos e não estimativas do jogo de referência."
+  },
+  "player": {"max_hp": 75, "move_speed": 30, "radius": 2, "collect_radius": 5, "armor": 2},
+  "weapon": {"mode": "horizontal_area", "damage": 4, "cooldown": 0.75, "range": 22, "amount": 1, "area_width": 12},
+  "enemy_types": {
+    "probe": {"hp": 8, "speed": 12, "contact_damage": 4, "radius": 2, "xp": 2}
+  },
+  "waves": [
+    {"start": 0, "end": 60, "spawn_rate": 0, "max_alive": 8, "mix": {"probe": 1}, "min_alive": 4, "refill_interval": 2}
+  ],
+  "spawn": {"min_radius": 12, "max_radius": 30, "initial_count": 3},
+  "combat": {"contact_cooldown": 0.5, "minimum_damage": 1},
+  "xp": {"base_to_next": 5, "growth_per_level": 4, "initial_thresholds": [5, 15]}
+}

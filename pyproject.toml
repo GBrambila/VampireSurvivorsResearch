@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "vs-mad-forest-sim"
+version = "0.1.0"
+description = "MVP headless dos primeiros 5 minutos de Mad Forest, preparado para validacao e RL futuro"
+requires-python = ">=3.11"
+dependencies = []
+[project.optional-dependencies]
+viewer = [
+    "pygame>=2.5,<3"
+]
+dev = [
+    "pytest>=8,<9",
+    "pygame>=2.5,<3"
+]
+[project.scripts]
+vs-sim = "vs_sim.cli:main"
+vs-view = "vs_sim.viewer:main"
+vs-bench = "vs_sim.benchmark:main"
+[tool.setuptools]
+package-dir = {"" = "src"}
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.setuptools.package-data]
+vs_sim = ["data/*.json"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
