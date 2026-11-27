@@ -9,6 +9,7 @@ from time import perf_counter
 from typing import TYPE_CHECKING
 from zipfile import BadZipFile
 
+from ..config import SimConfig
 from ..rl import ACTION_KEYS, Action
 from ..validation import DT
 from .episode import Episode
@@ -31,10 +32,10 @@ _ACTION_LABELS = ("Par", "L", "SE", "S", "SO", "O", "NO", "N", "NE")
 
 
 class Playback:
-    def __init__(self, policy: "LoadedPolicy", *, seed: int, speed: float = 1.0):
+    def __init__(self, policy: "LoadedPolicy", *, seed: int, speed: float = 1.0, config: SimConfig | None = None):
         self.policy = policy
         self.seed = seed
-        self.episode = Episode(policy.config, policy.experiment.environment, seed=seed)
+        self.episode = Episode(policy.config if config is None else config, policy.experiment.environment, seed=seed)
         self._decision_ms = self.episode.settings.action_ticks * DT * 1000
         self._speed_index = PLAYBACK_SPEEDS.index(speed)
         self.restart()

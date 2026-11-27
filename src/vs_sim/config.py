@@ -6,7 +6,7 @@ import math
 from typing import Mapping
 from .attacks import HORIZONTAL_SLASH, HorizontalSlashSpec, SlashKeyframe, SlashShot
 from .circular_weapons import CIRCULAR_BEHAVIORS, CircularWeaponSpec
-from .encounter import EncirclementFormation, EncounterSpec, SpawnEvent, SpawnRectangle, SwarmFormation
+from .encounter import EncirclementFormation, EncounterSpec, SpawnEvent, SpawnRectangle, SwarmArc, SwarmFormation
 from .gems import GEM_APPEARANCES, GemDrop, GemSpec
 from .player_stats import (
     RESERVED_STATS, STAT_NAMES, PlayerStats, PlayerStatsSpec, StatBounds, StatModifier,
@@ -263,6 +263,11 @@ def parse_config(raw: dict) -> SimConfig:
 
 
 def _read_encounter(raw: dict) -> EncounterSpec:
+    swarm = raw["swarm"]
+    if "arc_degrees" in swarm:
+        formation = SwarmArc(**(swarm | {"centers_degrees": tuple(swarm["centers_degrees"])}))
+    else:
+        formation = SwarmFormation(**swarm)
     return EncounterSpec(
         inner=SpawnRectangle(**raw["inner"]),
         outer=SpawnRectangle(**raw["outer"]),
@@ -271,7 +276,7 @@ def _read_encounter(raw: dict) -> EncounterSpec:
         starting_at=raw["starting_at"],
         periodic_per_type=raw["periodic_per_type"],
         refill_multiplier=raw["refill_multiplier"],
-        swarm=SwarmFormation(**raw["swarm"]),
+        swarm=formation,
         encirclement=EncirclementFormation(**raw["encirclement"]),
         events=tuple(SpawnEvent(**event) for event in raw.get("events", ())),
     )
@@ -715,16 +720,27 @@ def _validate_encounter(config: SimConfig) -> None:
             and spec.inner.height < spec.outer.height < spec.removal.height):
         raise ValueError("encounter exige retângulos de geração e remoção em ordem crescente")
 
-    if not isinstance(spec.swarm, SwarmFormation) or not isinstance(spec.encirclement, EncirclementFormation):
+    if not isinstance(spec.swarm, (SwarmFormation, SwarmArc)) or not isinstance(spec.encirclement, EncirclementFormation):
         raise ValueError("encounter exige as configurações de swarm e encirclement")
-    _validate_int(spec.swarm.columns, "encounter.swarm.columns")
-    if spec.swarm.columns == 0:
-        raise ValueError("encounter.swarm.columns deve ser positivo")
-    _validate_number(spec.swarm.side_offset, "encounter.swarm.side_offset", positive=True)
     for name, formation in (("swarm", spec.swarm), ("encirclement", spec.encirclement)):
         _validate_number(formation.width, f"encounter.{name}.width", positive=True)
         _validate_number(formation.height, f"encounter.{name}.height", positive=True)
-        _validate_number(formation.removal_grace, f"encounter.{name}.removal_grace")
+    _validate_number(spec.encirclement.removal_grace, "encounter.encirclement.removal_grace")
+    if isinstance(spec.swarm, SwarmArc):
+        _validate_number(spec.swarm.arc_degrees, "encounter.swarm.arc_degrees", positive=True)
+        _validate_number(spec.swarm.lifetime_s, "encounter.swarm.lifetime_s", positive=True)
+        if spec.swarm.arc_degrees > 360:
+            raise ValueError("encounter.swarm.arc_degrees deve ser no máximo 360")
+        if not spec.swarm.centers_degrees or any(
+            not _is_finite_number(center) or not -180 <= center <= 180 for center in spec.swarm.centers_degrees
+        ):
+            raise ValueError("encounter.swarm.centers_degrees exige ângulos em [-180, 180]")
+    else:
+        _validate_int(spec.swarm.columns, "encounter.swarm.columns")
+        if spec.swarm.columns == 0:
+            raise ValueError("encounter.swarm.columns deve ser positivo")
+        _validate_number(spec.swarm.side_offset, "encounter.swarm.side_offset", positive=True)
+        _validate_number(spec.swarm.removal_grace, "encounter.swarm.removal_grace")
 
     if not isinstance(spec.events, (list, tuple)):
         raise ValueError("encounter.events deve ser uma sequência de eventos")

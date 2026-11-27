@@ -1,17 +1,18 @@
 from collections import Counter
 from dataclasses import asdict, replace
 from itertools import combinations
-from math import cos, hypot, sin, tau
+from math import atan2, cos, degrees, hypot, sin, tau
 import sys
 from types import SimpleNamespace
 
 import pytest
 
 from vs_sim import Simulation, load_config, viewer
-from vs_sim.config import calibrated_300s_config_path, calibrated_315s_config_path, calibrated_config_path
-from vs_sim.encounter import SpawnEvent
+from vs_sim.config import (attributes_config_path, calibrated_300s_config_path, calibrated_315s_config_path,
+                           calibrated_config_path, experimental_config_path, parse_config, read_config_data)
+from vs_sim.encounter import SpawnEvent, SwarmArc
 from vs_sim.sim import Enemy
-from vs_sim.validation import EXPANDED_CONTROLLED_HP, benchmark_controlled
+from vs_sim.validation import DT, EXPANDED_CONTROLLED_HP, benchmark_controlled
 
 
 @pytest.fixture(scope="module")
@@ -176,6 +177,106 @@ def test_swarm_uses_common_lateral_heading_and_nominal_speed(expanded):
     for enemy, x in zip(sim.enemies, before):
         assert enemy.desired_velocity == pytest.approx((direction * 1.77870, 0), abs=1e-12)
         assert enemy.x - x == pytest.approx(direction * 1.77870 * 0.2)
+
+
+def test_swarm_calibration_is_shared_by_default_viewer_and_rl():
+    attributes = load_config(attributes_config_path()).encounter
+    research = load_config(experimental_config_path()).encounter
+    assert attributes == research
+    assert isinstance(attributes.swarm, SwarmArc)
+    assert [(event.time, event.count) for event in attributes.events if event.formation == "swarm"] == [
+        (125, 50), (130, 50), (135, 50), (245, 50),
+    ]
+
+
+@pytest.mark.parametrize("field, value", [
+    ("arc_degrees", 0), ("arc_degrees", 361), ("centers_degrees", []),
+    ("centers_degrees", [181]), ("lifetime_s", 0),
+])
+def test_swarm_arc_config_rejects_invalid_values(field, value):
+    raw = read_config_data(attributes_config_path())
+    raw["encounter"]["swarm"][field] = value
+    with pytest.raises(ValueError, match=field):
+        parse_config(raw)
+
+
+def isolated_swarm(config, angle, times):
+    arc = replace(load_config(attributes_config_path()).encounter.swarm, centers_degrees=(angle,))
+    config = replace(config, separation=None, encounter=replace(config.encounter, swarm=arc))
+    events = tuple(SpawnEvent(time, "SwarmEnemy01", 50, "swarm") for time in times)
+    return quiet_scenario(config, duration=times[-1] + arc.lifetime_s + 1, events=events)
+
+
+def test_swarm_arc_uses_individual_fixed_bearings_toward_player_at_spawn(expanded):
+    sim = Simulation(isolated_swarm(expanded, -74.3, (0.5,)), seed=19)
+    sim.advance_ticks((1, -1), 30)
+    assert sim.t == 0.5 and len(sim.enemies) == 50
+    px, py = sim.player.x, sim.player.y
+    arc = sim.cfg.encounter.swarm
+    angles = []
+    original = [(enemy.x, enemy.y) for enemy in sim.enemies]
+    for enemy in sim.enemies:
+        x, y = enemy.x - px, enemy.y - py
+        assert (x / (arc.width / 2)) ** 2 + (y / (arc.height / 2)) ** 2 == pytest.approx(1)
+        angles.append(degrees(atan2(y / (arc.height / 2), x / (arc.width / 2))))
+        assert enemy.heading_degrees == pytest.approx(degrees(atan2(-y, -x)))
+    assert angles[-1] - angles[0] == pytest.approx(17.64)
+    assert (angles[-1] + angles[0]) / 2 == pytest.approx(-74.3)
+
+    sim.advance_ticks((-1, 0), 24)
+    for enemy, (x, y) in zip(sim.enemies, original, strict=True):
+        distance = hypot(x - px, y - py)
+        reach = 24 * DT * 1.7787
+        assert (enemy.x, enemy.y) == pytest.approx((x + reach * (px - x) / distance, y + reach * (py - y) / distance))
+
+
+@pytest.mark.parametrize("action, angle, overlaps", [
+    ((0, 0), 65.5, False), ((1, 0), 5.7, False), ((-1, 0), 5.7, True), ((0, -1), 65.5, True),
+])
+def test_swarm_visibility_depends_on_motion_and_waves_follow_schedule(expanded, action, angle, overlaps):
+    starts = 0.5, 5.5, 10.5
+    config = isolated_swarm(expanded, angle, starts)
+
+    def replay(seed):
+        sim = Simulation(config, seed=seed)
+        widths = sim.cfg.viewport.width / 2, sim.cfg.viewport.height / 2
+        windows = [[] for _ in starts]
+        max_visible_groups = 0
+        timed_counts = {}
+        while not sim.done:
+            sim.step(action, DT)
+            visible = {(enemy.id - 1) // 50 for enemy in sim.enemies
+                       if abs(enemy.x - sim.player.x) <= widths[0] and abs(enemy.y - sim.player.y) <= widths[1]}
+            for group in visible:
+                windows[group].append(sim.t)
+            max_visible_groups = max(max_visible_groups, len(visible))
+            if sim.t in (*starts, 15.5, 20.5):
+                timed_counts[sim.t] = len(sim.enemies)
+        return windows, max_visible_groups, timed_counts, sim.encounter.counts(), sim.rng.getstate()
+
+    expected = replay(6)
+    assert expected == replay(6)
+    windows, max_visible_groups, counts, removal, _ = expected
+    assert counts == {0.5: 50, 5.5: 100, 10.5: 100, 15.5: 50, 20.5: 0}
+    assert (max_visible_groups == 2) is overlaps
+    for window, start in zip(windows, starts, strict=True):
+        assert start <= window[0] < window[-1] < start + 10
+    assert removal["special_spawned"] == removal["removed"] == 150
+
+
+def test_swarm_outside_regular_despawn_rectangle_expires_at_step_boundary(expanded):
+    config = isolated_swarm(expanded, 5.7, (0.25,))
+    config = replace(config, waves=(replace(config.waves[0], refill_interval=12),))
+    sim = Simulation(config, seed=7)
+    sim.step(dt=8)
+    assert len(sim.enemies) == 50
+    assert all(abs(enemy.x) > config.encounter.removal.width / 2 for enemy in sim.enemies)
+    assert sim.encounter.boundary(sim.wave_at(), sim.t + 3) == 10.25
+    sim.step(dt=3)
+    assert sim.t == 11 and sim.enemies == []
+    assert sim.encounter.removed == 50 and sim.kills == 0 and sim.orbs == []
+    sim.reset(7)
+    assert sim.encounter.boundary(sim.wave_at(), 11) == 0.25
 
 
 def test_encirclement_has_closed_extent_and_moves_inward(expanded):

@@ -492,7 +492,8 @@ def test_headless_determinism_and_json_report(profile):
 
 def test_profiles_and_packaged_data_remain_independent(profile):
     previous = load_config(multiweapon_config_path())
-    assert replace(profile, progression=None) == replace(previous, progression=None)
+    encounter = replace(profile.encounter, swarm=previous.encounter.swarm)
+    assert replace(profile, progression=None, encounter=encounter) == replace(previous, progression=None)
     assert previous.progression.player_stats is None
     root = Path(__file__).resolve().parents[1]
     name = attributes_config_path().name

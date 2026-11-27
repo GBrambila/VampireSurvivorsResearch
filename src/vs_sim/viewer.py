@@ -414,6 +414,7 @@ def main() -> None:
     source.add_argument("--config", help="Cenário para controle manual")
     source.add_argument("--checkpoint", type=Path, help="Reproduz uma política PPO a partir de um checkpoint local")
     source.add_argument("--follow-best", type=Path, help="Acompanha o melhor PPO publicado na pasta de treino")
+    parser.add_argument("--playback-config", type=Path, help="Testa a política de --checkpoint em outro perfil de RL")
     parser.add_argument(
         "--fps",
         type=int,
@@ -433,6 +434,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.merchant_x is not None and (not isfinite(args.merchant_x) or args.merchant_x <= 0):
         parser.error("--merchant-x deve ser positivo e finito")
+    if args.playback_config is not None and args.checkpoint is None:
+        parser.error("--playback-config exige --checkpoint")
     if ((args.checkpoint is not None or args.follow_best is not None)
             and (args.dev or args.controlled or args.merchant_x is not None)):
         parser.error("A reprodução PPO usa o cenário e as regras do treinamento")
@@ -444,8 +447,9 @@ def main() -> None:
     elif args.checkpoint is not None:
         from .research.checkpoint import load_policy
 
-        playback = Playback(load_policy(args.checkpoint), seed=args.seed, speed=args.playback_speed)
-        config_path = args.checkpoint
+        override = load_config(args.playback_config) if args.playback_config is not None else None
+        playback = Playback(load_policy(args.checkpoint), seed=args.seed, speed=args.playback_speed, config=override)
+        config_path = args.playback_config or args.checkpoint
         sim = playback.episode.sim
         cfg = sim.cfg
     else:
@@ -854,6 +858,8 @@ def main() -> None:
         lines = [f"tempo {sim.t:6.1f}/{duration:.0f}s", f"HP {sim.player.hp:6.1f}/{sim.player.max_hp:.0f}"]
         if playback is not None:
             lines.extend(playback.hud())
+            if args.playback_config is not None:
+                lines.append(f"Perfil de reprodução {args.playback_config.name}")
         if follower is not None:
             lines.extend(follower.hud())
         if dev is not None:

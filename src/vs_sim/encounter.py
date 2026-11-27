@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from math import atan2, ceil, cos, degrees, inf, sin, tau
+from math import atan2, ceil, cos, degrees, inf, nextafter, radians, sin, tau
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -30,6 +30,15 @@ class SwarmFormation:
 
 
 @dataclass(frozen=True)
+class SwarmArc:
+    width: float
+    height: float
+    arc_degrees: float
+    centers_degrees: tuple[float, ...]
+    lifetime_s: float
+
+
+@dataclass(frozen=True)
 class EncirclementFormation:
     width: float
     height: float
@@ -53,7 +62,7 @@ class EncounterSpec:
     starting_at: float
     periodic_per_type: int
     refill_multiplier: float
-    swarm: SwarmFormation
+    swarm: SwarmFormation | SwarmArc
     encirclement: EncirclementFormation
     events: tuple[SpawnEvent, ...] = ()
 
@@ -71,6 +80,7 @@ class Encounter:
         self.special_spawned = 0
         self.removed = 0
         self.peak_alive = 0
+        self._next_swarm_expiry = inf
 
     @property
     def next_event(self) -> SpawnEvent | None:
@@ -84,7 +94,7 @@ class Encounter:
             self._set_pulse()
         event = self.next_event
         return min(
-            limit, self.next_pulse,
+            limit, self.next_pulse, self._next_swarm_expiry,
             self.spec.starting_at if self.starting_pending else inf,
             event.time if event is not None else inf,
         )
@@ -161,6 +171,9 @@ class Encounter:
         px, py = sim.player.x, sim.player.y
         if event.formation == "swarm":
             formation = self.spec.swarm
+            if isinstance(formation, SwarmArc):
+                self._spawn_swarm_arc(sim, event, formation)
+                return
             side = sim.rng.choice((-1, 1))
             heading = 0.0 if side < 0 else 180.0
             columns = min(event.count, formation.columns)
@@ -187,15 +200,41 @@ class Encounter:
             for _ in range(event.count):
                 self._spawn_peripheral(sim, event.kind, special=True)
 
+    def _spawn_swarm_arc(self, sim: Simulation, event: SpawnEvent, formation: SwarmArc) -> None:
+        phase = radians(sim.rng.choice(formation.centers_degrees))
+        spacing = radians(formation.arc_degrees) / event.count
+        start = phase - spacing * (event.count - 1) / 2
+        expires_at = max(sim.t + formation.lifetime_s, nextafter(sim.t, inf))
+        self._next_swarm_expiry = min(self._next_swarm_expiry, expires_at)
+        px, py = sim.player.x, sim.player.y
+        for index in range(event.count):
+            angle = start + index * spacing
+            x = formation.width / 2 * cos(angle)
+            y = formation.height / 2 * sin(angle)
+            sim._add_enemy(
+                event.kind, px + x, py + y, special=True,
+                heading_degrees=degrees(atan2(-y, -x)), expires_at=expires_at,
+            )
+
     def _remove_distant(self, sim: Simulation) -> None:
         px, py = sim.player.x, sim.player.y
         half_x, half_y = self.spec.removal.width / 2, self.spec.removal.height / 2
         left, right = px - half_x, px + half_x
         top, bottom = py - half_y, py + half_y
         kept = []
+        next_expiry = inf
         for enemy in sim.enemies:
-            if (left <= enemy.x <= right and top <= enemy.y <= bottom) or sim.t < enemy.removable_at:
-                kept.append(enemy)
+            expiry = enemy.expires_at
+            if expiry is not None:
+                # A formação atravessa os limites regulares durante sua vida ativa.
+                if sim.t >= expiry:
+                    continue
+                if expiry < next_expiry:
+                    next_expiry = expiry
+            elif sim.t >= enemy.removable_at and not (left <= enemy.x <= right and top <= enemy.y <= bottom):
+                continue
+            kept.append(enemy)
+        self._next_swarm_expiry = next_expiry
         removed = len(sim.enemies) - len(kept)
         if removed:
             sim.enemies[:] = kept

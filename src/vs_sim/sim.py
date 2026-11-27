@@ -96,6 +96,7 @@ class Enemy:
     hp_max: float | None = None
     special: bool = False
     removable_at: float = 0.0
+    expires_at: float | None = None
     desired_velocity: tuple[float, float] | None = field(init=False, default=None)
     applied_velocity: tuple[float, float] | None = field(init=False, default=None)
     _heading: tuple[float, float] = field(init=False, default=(1.0, 0.0), repr=False)
@@ -514,7 +515,7 @@ class Simulation:
 
     def _add_enemy(
         self, kind: str, x: float, y: float, *, special: bool = False,
-        heading_degrees: float | None = None, removable_at: float = 0.0,
+        heading_degrees: float | None = None, removable_at: float = 0.0, expires_at: float | None = None,
     ) -> None:
         spec = self.cfg.enemy_types[kind]
         hp = spec.hp
@@ -539,6 +540,7 @@ class Simulation:
             hp_max=spec.hp_max,
             special=special,
             removable_at=removable_at,
+            expires_at=expires_at,
         )
         if enemy.radius_max is not None and enemy.radius < enemy.radius_max:
             enemy.radius = self.rng.uniform(enemy.radius, enemy.radius_max)

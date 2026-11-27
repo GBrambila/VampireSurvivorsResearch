@@ -1,4 +1,5 @@
 from concurrent.futures import Future
+from dataclasses import replace
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -6,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from vs_sim.config import experimental_config_path, load_config
+from vs_sim.encounter import SwarmFormation
 from vs_sim.rl import Action
 from vs_sim.research import playback as player
 from vs_sim.research.episode import EpisodeSettings
@@ -56,6 +58,19 @@ def test_playback_cadence_speed_pause_and_restart_share_the_episode():
     fast.restart()
     assert fast.episode.sim.t == 0 and fast.total_reward == 0 and fast.last_action is None
     assert fast.speed == 2 and not fast.paused
+
+
+def test_playback_can_evaluate_a_frozen_policy_in_the_calibrated_scenario():
+    new = load_config(experimental_config_path())
+    previous = replace(new, encounter=replace(new.encounter, swarm=SwarmFormation(5, 0.96, 2.34, 5, 0.5)))
+    policy = SimpleNamespace(config=previous, experiment=SimpleNamespace(environment=EpisodeSettings(180)),
+                             action_from_observation=lambda _: Action.EAST)
+    playback = Playback(policy, seed=2001, config=new)
+    playback.advance_frame(100)
+    assert playback.policy is policy and playback.policy.config == previous
+    assert playback.episode.sim.cfg == new and playback.episode.settings.horizon_s == 180
+    assert playback.episode.sim.seed == 2001 and playback.last_action == Action.EAST
+    assert Playback(policy, seed=2001).episode.sim.cfg == previous
 
 
 def publish(journal, step, score):
