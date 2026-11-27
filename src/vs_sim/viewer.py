@@ -8,7 +8,7 @@ from .dev import DevelopmentSession
 from .attacks import Attack
 from .config import attributes_config_path, multiweapon_config_path, load_config
 from .player_stats import RESERVED_STATS, STAT_NAMES
-from .research.playback import PLAYBACK_SPEEDS, Playback
+from .research.playback import PLAYBACK_SPEEDS, BestCheckpointFollower, Playback
 from .circular_weapons import CircularWeapon
 from .sim import Simulation
 from .landmark import MerchantMarker
@@ -410,10 +410,10 @@ def main() -> None:
         type=int,
         default=1,
     )
-    parser.add_argument(
-        "--config",
-        default=None,
-    )
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--config", help="Cenário para controle manual")
+    source.add_argument("--checkpoint", type=Path, help="Reproduz uma política PPO a partir de um checkpoint local")
+    source.add_argument("--follow-best", type=Path, help="Acompanha o melhor PPO publicado na pasta de treino")
     parser.add_argument(
         "--fps",
         type=int,
@@ -426,7 +426,6 @@ def main() -> None:
     parser.add_argument("--magnet", action="store_true", help="Mostra o círculo magnético (M)")
     parser.add_argument("--spawn-bounds", action="store_true", help="Mostra o mapa dos limites de geração (G)")
     parser.add_argument("--controlled", action="store_true", help="Usa o HP da carga de teste para diagnóstico visual")
-    parser.add_argument("--checkpoint", type=Path, help="Reproduz uma política PPO a partir de um checkpoint local")
     parser.add_argument("--playback-speed", type=float, choices=PLAYBACK_SPEEDS, default=1.0,
                         help="Velocidade inicial de reprodução da política")
     parser.add_argument("--dev", action="store_true", help="Ativa os controles de desenvolvimento F1–F10")
@@ -434,10 +433,15 @@ def main() -> None:
     args = parser.parse_args()
     if args.merchant_x is not None and (not isfinite(args.merchant_x) or args.merchant_x <= 0):
         parser.error("--merchant-x deve ser positivo e finito")
+    if ((args.checkpoint is not None or args.follow_best is not None)
+            and (args.dev or args.controlled or args.merchant_x is not None)):
+        parser.error("A reprodução PPO usa o cenário e as regras do treinamento")
     playback = None
-    if args.checkpoint is not None:
-        if args.config is not None or args.dev or args.controlled or args.merchant_x is not None:
-            parser.error("--checkpoint usa o cenário do treinamento e os controles de reprodução")
+    follower = None
+    if args.follow_best is not None:
+        follower = BestCheckpointFollower(args.follow_best, seed=args.seed, speed=args.playback_speed)
+        config_path, cfg, sim = args.follow_best, None, None
+    elif args.checkpoint is not None:
         from .research.checkpoint import load_policy
 
         playback = Playback(load_policy(args.checkpoint), seed=args.seed, speed=args.playback_speed)
@@ -448,14 +452,14 @@ def main() -> None:
         config_path = args.config if args.config is not None else attributes_config_path()
         cfg = load_config(config_path)
         sim = Simulation(cfg, seed=args.seed)
-    reference = "red_eyed_bat" in cfg.enemy_types
+    reference = cfg is not None and "red_eyed_bat" in cfg.enemy_types
     dev = DevelopmentSession(sim, config_path, controlled=args.controlled) if args.dev else None
     if args.controlled and dev is None:
         set_controlled_hp(sim)
-    camera = cfg.viewport
-    marker_spec = cfg.merchant_marker
+    camera = cfg.viewport if cfg is not None else None
+    marker_spec = cfg.merchant_marker if cfg is not None else None
     merchant = None
-    if not args.no_merchant and playback is None:
+    if not args.no_merchant and playback is None and follower is None:
         if marker_spec is not None:
             merchant = MerchantMarker.from_experimental(
                 args.merchant_x if args.merchant_x is not None else marker_spec.offset_x,
@@ -465,7 +469,9 @@ def main() -> None:
             merchant = MerchantMarker() if args.merchant_x is None else MerchantMarker(x=args.merchant_x)
     track_arrival = merchant is not None and marker_spec is None
     pygame.init()
-    if camera is None:
+    if follower is not None:
+        screen = pygame.display.set_mode((810, 456), pygame.RESIZABLE)
+    elif camera is None:
         screen = pygame.display.set_mode((1280, 720))
     else:
         screen = pygame.display.set_mode(
@@ -477,7 +483,9 @@ def main() -> None:
         title = f"{cfg.player_name} - Simulador 2D"
     else:
         title = "Mad Forest - Antonio / Whip" if reference else "Simulador de pesquisa"
-    if playback is None:
+    if follower is not None:
+        pygame.display.set_caption(f"Acompanhar melhor PPO - seed {args.seed}")
+    elif playback is None:
         pygame.display.set_caption(f"{title} - {cfg.duration:g} s")
     else:
         pygame.display.set_caption(f"{title} - Política PPO - seed {args.seed}")
@@ -489,11 +497,24 @@ def main() -> None:
     running = True
     accumulated_time = 0
     render_fps = max(1, args.fps)
-    legacy_scale = 2 if reference else (3 if cfg.weapon_mode == "horizontal_area" else 1)
+    legacy_scale = 2 if reference else (3 if cfg is not None and cfg.weapon_mode == "horizontal_area" else 1)
     quantize = int if camera is None else round
     show_hitboxes = args.hitboxes
     show_magnet = args.magnet
     show_spawn_bounds = args.spawn_bounds
+
+    def sync_followed_playback() -> bool:
+        nonlocal playback, sim, cfg, camera, reference, legacy_scale, quantize
+        if follower.playback is None or follower.playback is playback:
+            return False
+        playback = follower.playback
+        sim = playback.episode.sim
+        cfg = sim.cfg
+        camera = cfg.viewport
+        reference = "red_eyed_bat" in cfg.enemy_types
+        legacy_scale = 2 if reference else (3 if cfg.weapon_mode == "horizontal_area" else 1)
+        quantize = int if camera is None else round
+        return True
 
     def world_to_screen(x: float, y: float) -> tuple[int, int]:
         sx, sy = viewport.world_to_screen(x, y)
@@ -541,7 +562,11 @@ def main() -> None:
 
     upgrade_buttons = []
     while running:
-        choice_was_pending = bool(sim.pending_upgrades)
+        restart_followed = False
+        if follower is not None:
+            follower.poll()
+            restart_followed = sync_followed_playback()
+        choice_was_pending = sim is not None and bool(sim.pending_upgrades)
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
@@ -586,7 +611,9 @@ def main() -> None:
                     playback.change_speed(1)
                 elif playback is not None and event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
                     playback.change_speed(-1)
-                elif (sim.pending_upgrades and pygame.K_1 <= event.key <= pygame.K_9
+                elif follower is not None and event.key == pygame.K_t:
+                    follower.show_progress = not follower.show_progress
+                elif (sim is not None and sim.pending_upgrades and pygame.K_1 <= event.key <= pygame.K_9
                       and (dev is None or not dev.equipment_panel)):
                     index = event.key - pygame.K_1
                     if index < len(sim.pending_upgrades):
@@ -598,7 +625,11 @@ def main() -> None:
                         if track_arrival:
                             merchant.reset()
                 elif event.key == pygame.K_r:
-                    if playback is None:
+                    if follower is not None:
+                        follower.restart()
+                        sync_followed_playback()
+                        restart_followed = True
+                    elif playback is None:
                         sim.reset(args.seed)
                     else:
                         playback.restart()
@@ -613,7 +644,7 @@ def main() -> None:
                     show_magnet = not show_magnet
                 elif event.key == pygame.K_g:
                     show_spawn_bounds = not show_spawn_bounds
-            elif (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and sim.pending_upgrades
+            elif (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and sim is not None and sim.pending_upgrades
                   and (dev is None or not dev.equipment_panel)):
                 for rect, option in upgrade_buttons:
                     if rect.collidepoint(event.pos) and option in sim.pending_upgrades:
@@ -622,11 +653,19 @@ def main() -> None:
                         break
         action = _movement(pygame) if playback is None else (0.0, 0.0)
         frame_ms = clock.tick(render_fps)
+        if sim is None:
+            screen.fill((18, 24, 20))
+            lines = [follower.status(), str(follower.run), "R reler | Esc sair"]
+            for index, line in enumerate(lines):
+                screen.blit(font.render(line, True, (235, 235, 235)), (16, 14 + index * 24))
+            pygame.display.flip()
+            continue
         if dev is None and camera is None:
             # O visualizador legado limita a recuperação após travamentos.
             frame_ms = min(frame_ms, 50)
         if playback is not None:
-            playback.advance_frame(frame_ms)
+            if follower is None or (not follower.loading and not restart_followed):
+                playback.advance_frame(frame_ms)
         elif choice_was_pending or sim.pending_upgrades:
             accumulated_time = 0
             if dev is not None:
@@ -815,6 +854,8 @@ def main() -> None:
         lines = [f"tempo {sim.t:6.1f}/{duration:.0f}s", f"HP {sim.player.hp:6.1f}/{sim.player.max_hp:.0f}"]
         if playback is not None:
             lines.extend(playback.hud())
+        if follower is not None:
+            lines.extend(follower.hud())
         if dev is not None:
             lines.extend(line for line in dev.hud() if line)
         if args.controlled:
@@ -903,6 +944,8 @@ def main() -> None:
         elif sim.progression is not None:
             upgrade_buttons = _draw_upgrade_choices(pygame, screen, font, area_visible, sim)
         pygame.display.flip()
+    if follower is not None:
+        follower.close()
     pygame.quit()
 
 if __name__ == "__main__":

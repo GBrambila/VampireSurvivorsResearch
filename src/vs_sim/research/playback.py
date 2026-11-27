@@ -1,16 +1,33 @@
-"""Relógio de reprodução da política para o visualizador existente."""
+"""Relógio de reprodução e acompanhamento de checkpoints publicados."""
 
+from __future__ import annotations
+
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+from time import perf_counter
 from typing import TYPE_CHECKING
+from zipfile import BadZipFile
 
-from ..rl import ACTION_KEYS
+from ..rl import ACTION_KEYS, Action
 from ..validation import DT
 from .episode import Episode
+from .monitoring import published_checkpoint, read_status
 
 if TYPE_CHECKING:
     from .checkpoint import LoadedPolicy
 
 
 PLAYBACK_SPEEDS = (0.5, 1.0, 2.0, 4.0)
+_STATUS_TEXT = {
+    "starting": "Treino iniciando",
+    "training": "Treino em andamento",
+    "evaluating": "Avaliando nas seeds de desenvolvimento",
+    "completed": "Treino concluído",
+    "interrupted": "Treino interrompido",
+    "failed": "Treino encerrado com erro",
+}
+_ACTION_LABELS = ("Par", "L", "SE", "S", "SO", "O", "NO", "N", "NE")
 
 
 class Playback:
@@ -64,3 +81,134 @@ class Playback:
         if self.last_upgrade is not None:
             messages.append(f"Melhoria {self.last_upgrade['equipment_id']} Nv. {self.last_upgrade['level']}")
         return messages
+
+
+@dataclass(frozen=True)
+class _PolicyLoad:
+    path: Path
+    entry: dict
+    future: Future[LoadedPolicy]
+
+
+class BestCheckpointFollower:
+    """Lê a publicação em disco sem alterar a política do episódio em andamento."""
+
+    def __init__(self, run: Path, *, seed: int, speed: float = 1.0):
+        self.run = run
+        self.seed = seed
+        self.speed = speed
+        self.playback: Playback | None = None
+        self.show_progress = False
+        self._next_poll = 0.0
+        self._state = None
+        self._best = None
+        self._active = None
+        self._active_entry = None
+        self._read_error = None
+        self._load_error = None
+        self._loader = None
+        self._pending: _PolicyLoad | None = None
+
+    @property
+    def loading(self) -> bool:
+        return self._pending is not None
+
+    def close(self) -> None:
+        if self._loader is not None:
+            self._loader.shutdown(wait=False, cancel_futures=True)
+
+    def _refresh(self, *, force: bool = False) -> bool:
+        now = perf_counter()
+        if not force and now < self._next_poll:
+            return False
+        self._next_poll = now + 1.0
+        try:
+            state = read_status(self.run)
+            best = None if state["best"] is None else published_checkpoint(self.run, state, "best")
+        except FileNotFoundError:
+            self._read_error = "Aguardando a primeira publicação do treino"
+        except (OSError, ValueError, KeyError, TypeError):
+            self._read_error = "Monitor temporariamente indisponível"
+        else:
+            if best != self._best:
+                self._load_error = None
+            self._state, self._best = state, best
+            self._read_error = None
+            return True
+        return False
+
+    def _load(self, checkpoint: Path) -> "LoadedPolicy":
+        from .checkpoint import load_policy
+
+        return load_policy(checkpoint)
+
+    def _queue_best(self) -> None:
+        if self._pending is not None or self._best is None or self._best == self._active:
+            return
+        if self._loader is None:
+            self._loader = ThreadPoolExecutor(max_workers=1)
+        self._pending = _PolicyLoad(self._best, self._state["best"], self._loader.submit(self._load, self._best))
+
+    def _finish_load(self) -> None:
+        pending = self._pending
+        if pending is None or not pending.future.done():
+            return
+        self._pending = None
+        if pending.path != self._best:
+            return
+        try:
+            speed = self.playback.speed if self.playback is not None else self.speed
+            self.playback = Playback(pending.future.result(), seed=self.seed, speed=speed)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, EOFError, BadZipFile, ImportError) as exc:
+            self._load_error = f"Checkpoint indisponível ({type(exc).__name__})"
+            return
+        self._active = pending.path
+        self._active_entry = pending.entry
+        self._load_error = None
+
+    def poll(self) -> None:
+        refreshed = self._refresh()
+        between_episodes = self.loading or self.playback is None or self.playback.episode.termination is not None
+        self._finish_load()
+        if self._read_error is None and between_episodes and (refreshed or self._load_error is None):
+            self._queue_best()
+            self._finish_load()
+
+    def restart(self) -> None:
+        if self.playback is not None:
+            self.playback.restart()
+        if self._refresh(force=True):
+            self._queue_best()
+            self._finish_load()
+
+    def status(self) -> str:
+        if self._pending is not None:
+            return f"Carregando {self._pending.path.name}"
+        if self._read_error or self._load_error:
+            return self._read_error or self._load_error
+        text = _STATUS_TEXT.get(self._state["status"], "Treino") if self._state is not None else "Aguardando treino"
+        if self._best is None:
+            return f"{text} | aguardando o primeiro checkpoint"
+        if self._best != self._active:
+            return f"{text} | novo melhor na próxima partida"
+        return text
+
+    def hud(self) -> list[str]:
+        lines = [self.status()]
+        entry = self._active_entry
+        if entry is not None:
+            summary = entry["summary"]
+            lines.extend([
+                f"{self._active.name} | {entry['timesteps']} transições | treino {entry['training_seconds']:.1f} s",
+                f"Desenv. retorno {summary['return']['mean']:+.2f} | sobrevida {summary['time_s']['mean']:.1f} s | T métricas",
+            ])
+        if self.show_progress and self._state is not None and self._state["recent"]:
+            lines.append("Passo   Retorno   Sobrevida   XP")
+            for row in self._state["recent"]:
+                stats = row["summary"]
+                lines.append(f"{row['timesteps']:>5} {stats['return']['mean']:>+9.2f} "
+                             f"{stats['time_s']['mean']:>9.1f}s {stats['xp_collected']['mean']:>5.1f}")
+            shares = self._state["latest"]["summary"]["action_frequencies"]
+            actions = [f"{label} {shares[action.name]:.0%}" for label, action in zip(_ACTION_LABELS, Action)]
+            lines.extend(["Ações (última)  " + " | ".join(actions[:4]), " | ".join(actions[4:])])
+        return lines
