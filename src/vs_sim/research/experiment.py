@@ -45,14 +45,17 @@ class PPOSettings:
     entropy_coefficient: float
     wall_seconds: float
     checkpoint_rollouts: int
+    n_envs: int = 1
 
     def __post_init__(self) -> None:
-        counts = (self.transitions, self.rollout_steps, self.batch_size, self.epochs,
+        counts = (self.transitions, self.rollout_steps, self.batch_size, self.epochs, self.n_envs,
                   self.checkpoint_rollouts, *self.hidden_layers)
         if any(type(count) is not int or count < 1 for count in counts) or not self.hidden_layers:
             raise ValueError("Tamanhos, épocas e camadas do PPO devem ser inteiros positivos")
         if not 2 <= self.batch_size <= self.rollout_steps or self.rollout_steps % self.batch_size:
             raise ValueError("O minibatch deve dividir o rollout e conter ao menos duas transições")
+        if self.rollout_steps % self.n_envs:
+            raise ValueError("O total de transições por rollout deve ser divisível pelo número de ambientes")
         if self.transitions < self.rollout_steps:
             raise ValueError("O orçamento deve comportar ao menos um rollout")
         if type(self.policy_seed) is not int or not 0 <= self.policy_seed < 2**32:
@@ -67,6 +70,10 @@ class PPOSettings:
     def scheduled_transitions(self) -> int:
         return self.transitions // self.rollout_steps * self.rollout_steps
 
+    @property
+    def steps_per_env(self) -> int:
+        return self.rollout_steps // self.n_envs
+
 
 @dataclass(frozen=True)
 class Experiment:
@@ -76,6 +83,8 @@ class Experiment:
     evaluation_interval_seconds: float | None = None
 
     def __post_init__(self) -> None:
+        if self.ppo.n_envs > self.seeds.train_count:
+            raise ValueError("Cada ambiente de treino precisa de pelo menos uma seed exclusiva")
         interval = self.evaluation_interval_seconds
         if interval is not None and (type(interval) not in (float, int) or not isfinite(interval) or interval <= 0):
             raise ValueError("O intervalo de avaliação deve ser positivo e finito")
