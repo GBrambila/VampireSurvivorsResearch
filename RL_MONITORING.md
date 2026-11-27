@@ -6,23 +6,37 @@ O teto padrão é de 500.000 transições. Como a atualização usa rollouts com
 
 Os launchers, os comandos e as referências medidas para o [segundo treino de 180 segundos](RL_180S_V2.md) usam a calibração das hordas e a pasta `runs/rl-180s-v2`.
 
-## Execução
+## Reprodução histórica
 
-Abra dois terminais PowerShell na raiz do projeto, com a `.venv` que já contém as dependências de RL e do visualizador.
-
-```powershell
-# Terminal 1
-$py = '.\.venv\Scripts\python.exe'
-& $py -m vs_sim.research.train --config config/forest_rl_315s.json --experiment config/rl_ppo_180s.json --output runs/rl-180s
-```
+Os comandos abaixo leem o cenário salvo no primeiro treino de 180 s. Use a raiz do projeto e a `.venv` no PowerShell. As configurações permanentes do PyCharm estão no [guia da execução atual](RL_180S_V2.md).
 
 ```powershell
-# Terminal 2
 $py = '.\.venv\Scripts\python.exe'
-& $py -m vs_sim.viewer --follow-best runs/rl-180s --seed 2001
+& $py -m vs_sim.viewer --run runs/rl-180s --seed 2001
+& $py -m vs_sim.research.evaluate --run runs/rl-180s --split development --only-agent
 ```
 
-No PyCharm, use `.venv\Scripts\python.exe` como interpretador e execute **Treinar PPO — experimento de 180 segundos** e **Acompanhar melhor PPO**. Os dois processos podem ser iniciados em qualquer ordem. Para mudar a seed de reprodução, edite `--seed` na segunda configuração. **Espaço** pausa, **+** e **−** ajustam a velocidade, **R** reinicia na mesma seed, **T** exibe as três avaliações mais recentes e a distribuição de ações da última avaliação, e **Esc** fecha a janela.
+Para recriar um treino do zero ou regenerar suas baselines, exporte `scenario` e `experiment` do manifesto. Use o `step-00000000` para a primeira execução de 180 s. Para a execução de 60 s, use `runs/rl-initial/checkpoints/step-00012288/manifest.json`. Escolha diretórios de exportação e de treino novos para cada repetição.
+
+```powershell
+$manifest = 'runs/rl-180s/checkpoints/step-00000000/manifest.json'
+$exportDir = 'reports/rl-180s-repro'
+@'
+import json
+from pathlib import Path
+import sys
+
+manifest = json.loads(Path(sys.argv[1]).read_bytes())
+export_dir = Path(sys.argv[2])
+export_dir.mkdir(parents=True, exist_ok=False)
+for key in ('scenario', 'experiment'):
+    (export_dir / f'{key}.json').write_text(json.dumps(manifest[key], indent=2), encoding='utf-8')
+'@ | & $py - $manifest $exportDir
+& $py -m vs_sim.research.train --config "$exportDir/scenario.json" --experiment "$exportDir/experiment.json" --output runs/rl-180s-repro
+& $py -m vs_sim.research.evaluate --config "$exportDir/scenario.json" --experiment "$exportDir/experiment.json" --split development
+```
+
+`--follow-best runs/rl-180s-repro` acompanha a repetição em outro terminal. **Espaço** pausa, **+** e **−** ajustam a velocidade, **R** reinicia na mesma seed, **T** exibe as três avaliações mais recentes e a distribuição de ações da última avaliação, e **Esc** fecha a janela.
 
 O HUD exibe os dados de desenvolvimento do checkpoint que está jogando junto com a ação atual, o tempo, o HP, o nível e o XP da partida. Quando há um checkpoint melhor, o visualizador sinaliza a mudança pendente. O carregamento acontece em segundo plano ao reiniciar ou ao terminar a partida atual. Se a partida termina e o melhor checkpoint é o mesmo, o resultado continua em tela até **R**. O relógio da nova partida começa em zero depois que o modelo está pronto.
 
@@ -32,12 +46,10 @@ Use **Ctrl+C** no terminal do treino e aguarde o rollout em andamento, a avalia�
 
 ```powershell
 $py = '.\.venv\Scripts\python.exe'
-& $py -m vs_sim.research.train --resume runs/rl-180s
+& $py -m vs_sim.research.train --resume runs/rl-180s-repro
 # Para estender a execução com outro orçamento
-& $py -m vs_sim.research.train --resume runs/rl-180s --transitions 32768
+& $py -m vs_sim.research.train --resume runs/rl-180s-repro --transitions 32768
 
-# Referências nas seeds de desenvolvimento
-& $py -m vs_sim.research.evaluate --config config/forest_rl_315s.json --experiment config/rl_ppo_180s.json --split development --output reports/rl-180s-baselines-repeticao.json
 # Ao encerrar a seleção, avalie o melhor checkpoint nas seeds reservadas
 & $py -m vs_sim.research.evaluate --run runs/rl-180s --split evaluation --only-agent --output reports/rl-180s-final-best.json
 ```

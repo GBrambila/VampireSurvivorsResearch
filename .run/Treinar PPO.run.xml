@@ -8,7 +8,7 @@
     <option name="SCRIPT_NAME" value="vs_sim.research.train" />
     <option name="RUN_AS_SCRIPT" value="false" />
     <option name="MODULE_MODE" value="true" />
-    <option name="PARAMETERS" value="--config config/forest_rl_315s.json --experiment config/rl_ppo.json --output runs/rl-pycharm" />
+    <option name="PARAMETERS" value="--config config/forest_rl_315s.json --experiment config/rl_ppo_180s.json --output runs/rl-180s-v2" />
     <method v="2" />
   </configuration>
 </component>

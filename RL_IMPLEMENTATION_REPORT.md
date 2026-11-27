@@ -134,21 +134,20 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -m vs_sim.viewer
 & $py -m vs_sim.viewer --config config/forest_rl_315s.json --seed 3001
 
-# Treino, retomada, avaliação e reprodução do checkpoint entregue
-& $py -m vs_sim.research.train --config config/forest_rl_315s.json --experiment config/rl_ppo.json --output runs/rl-novo
+# Retomada, avaliação e reprodução com o cenário original salvo no checkpoint
 $checkpoint = 'runs/rl-initial/checkpoints/step-00012288'
 & $py -m vs_sim.research.train --resume $checkpoint --transitions 4096 --output runs/rl-retomada
 & $py -m vs_sim.research.evaluate --checkpoint $checkpoint --split evaluation --output reports/rl-reavaliacao.json
 & $py -m vs_sim.viewer --checkpoint $checkpoint --seed 3001 --playback-speed 1
 
-# Baselines de desenvolvimento e benchmark até a última onda
+# Baselines de desenvolvimento e benchmark com o perfil atual
 & $py -m vs_sim.research.evaluate --config config/forest_rl_315s.json --experiment config/rl_ppo.json --split development
 & $py -m vs_sim.research.bench --config config/forest_rl_315s.json --experiment config/rl_ppo.json --horizon 315 --controlled
 ```
 
 Use `--smoke` para dois rollouts curtos. `--transitions` aceita múltiplos do rollout. `--horizon 120` ajusta um novo treino ou uma avaliação. Em retomadas, o cenário e o horizonte vêm do manifesto. A reprodução conserva o horizonte do checkpoint e oferece Espaço para pausar, +/− para velocidade, R para reiniciar na mesma seed e Esc para sair. O HUD inclui ação, tempo, HP, nível, XP, equipamentos, melhorias e retorno.
 
-No PyCharm, selecione `.venv\Scripts\python.exe` como interpretador do projeto e use **Treinar PPO**, **Avaliar PPO** ou **Ver política PPO**. A configuração **Simulador** continua sendo a entrada manual do usuário. **Treinar PPO** grava em `runs/rl-pycharm`. As outras duas abrem o checkpoint inicial entregue. Para avaliar um novo treino, troque o parâmetro `--checkpoint` pelo diretório desejado. A validação da interface foi feita com SDL dummy, incluindo pausa, velocidade, reinício e comparação da seed 3001 com a avaliação headless.
+As configurações do PyCharm apontam para a [execução atual](RL_180S_V2.md). Para repetir o primeiro treino do zero, [exporte o cenário e o experimento do manifesto](RL_MONITORING.md#reprodução-histórica) de `$checkpoint` e use um diretório de saída novo. A validação desta execução foi feita com SDL dummy, incluindo pausa, velocidade, reinício e comparação da seed 3001 com a avaliação headless.
 
 O checkpoint inicial completo fica em `runs/rl-initial/checkpoints/step-00012288/`, com `model.zip` e `manifest.json`. Os intermediários são `step-00004096` e `step-00008192`. As métricas estão em `runs/rl-initial/training.json`, `reports/rl-evaluation.json`, `reports/rl-evaluation-actions.json`, `reports/rl-baselines-dev.json` e `reports/rl-bench-optimized-315.json`. Os diretórios `runs/` e `reports/` contêm artefatos locais ignorados pelo Git. Use checkpoints locais confiáveis no formato da biblioteca.
 

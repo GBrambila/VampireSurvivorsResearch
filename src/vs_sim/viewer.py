@@ -413,8 +413,9 @@ def main() -> None:
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--config", help="Cenário para controle manual")
     source.add_argument("--checkpoint", type=Path, help="Reproduz uma política PPO a partir de um checkpoint local")
+    source.add_argument("--run", type=Path, help="Abre o melhor checkpoint publicado no início da reprodução")
     source.add_argument("--follow-best", type=Path, help="Acompanha o melhor PPO publicado na pasta de treino")
-    parser.add_argument("--playback-config", type=Path, help="Testa a política de --checkpoint em outro perfil de RL")
+    parser.add_argument("--playback-config", type=Path, help="Testa a política de --checkpoint ou --run em outro perfil de RL")
     parser.add_argument(
         "--fps",
         type=int,
@@ -434,11 +435,18 @@ def main() -> None:
     args = parser.parse_args()
     if args.merchant_x is not None and (not isfinite(args.merchant_x) or args.merchant_x <= 0):
         parser.error("--merchant-x deve ser positivo e finito")
-    if args.playback_config is not None and args.checkpoint is None:
-        parser.error("--playback-config exige --checkpoint")
-    if ((args.checkpoint is not None or args.follow_best is not None)
+    if args.playback_config is not None and args.checkpoint is None and args.run is None:
+        parser.error("--playback-config exige --checkpoint ou --run")
+    if (any(path is not None for path in (args.checkpoint, args.run, args.follow_best))
             and (args.dev or args.controlled or args.merchant_x is not None)):
         parser.error("A reprodução PPO usa o cenário e as regras do treinamento")
+    if args.run is not None:
+        from .research.monitoring import published_checkpoint, read_status
+
+        try:
+            args.checkpoint = published_checkpoint(args.run, read_status(args.run), "best")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.error(f"Melhor checkpoint indisponível: {exc}")
     playback = None
     follower = None
     if args.follow_best is not None:

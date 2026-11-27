@@ -8,7 +8,7 @@
     <option name="SCRIPT_NAME" value="vs_sim.research.evaluate" />
     <option name="RUN_AS_SCRIPT" value="false" />
     <option name="MODULE_MODE" value="true" />
-    <option name="PARAMETERS" value="--checkpoint runs/rl-initial/checkpoints/step-00012288 --split evaluation" />
+    <option name="PARAMETERS" value="--run runs/rl-180s-v2 --split development --only-agent" />
     <method v="2" />
   </configuration>
 </component>

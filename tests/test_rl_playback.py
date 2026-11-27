@@ -154,6 +154,38 @@ def test_viewer_starts_without_a_published_checkpoint(tmp_path, monkeypatch):
     viewer.main()
 
 
+def test_viewer_run_replays_best_from_launch_even_after_restart(tmp_path, monkeypatch):
+    pygame = pytest.importorskip("pygame")
+    pytest.importorskip("stable_baselines3")
+    from vs_sim import viewer
+    from vs_sim.research import checkpoint
+
+    journal = RunJournal(tmp_path)
+    journal.set_status("training")
+    best = publish(journal, 0, 2.0)
+    publish(journal, 512, 1.0)
+    loaded = []
+    policy = SimpleNamespace(config=load_config(experimental_config_path()),
+                             experiment=SimpleNamespace(environment=EpisodeSettings(horizon_s=0.3)),
+                             action_from_observation=lambda _: Action.IDLE)
+
+    def load(directory):
+        loaded.append(directory)
+        return policy
+
+    def frame_events():
+        publish(journal, 1024, 3.0)
+        return [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_r), pygame.event.Event(pygame.QUIT)]
+
+    monkeypatch.setattr(checkpoint, "load_policy", load)
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    monkeypatch.setenv("SDL_AUDIODRIVER", "dummy")
+    monkeypatch.setattr(sys, "argv", ["viewer", "--run", str(tmp_path), "--seed", "2001"])
+    monkeypatch.setattr(pygame.event, "get", frame_events)
+    viewer.main()
+    assert loaded == [tmp_path / "checkpoints" / best]
+
+
 def test_viewer_discards_elapsed_wall_time_on_first_checkpoint_frame(tmp_path, monkeypatch):
     pygame = pytest.importorskip("pygame")
     from vs_sim import viewer
