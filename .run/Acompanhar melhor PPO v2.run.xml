@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Acompanhar melhor PPO v2" type="PythonConfigurationType" factoryName="Python">
+    <module name="vs-mad-forest-sim" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="IS_MODULE_SDK" value="true" />
+    <option name="ADD_CONTENT_ROOTS" value="true" />
+    <option name="ADD_SOURCE_ROOTS" value="true" />
+    <option name="SCRIPT_NAME" value="vs_sim.viewer" />
+    <option name="RUN_AS_SCRIPT" value="false" />
+    <option name="MODULE_MODE" value="true" />
+    <option name="PARAMETERS" value="--follow-best runs/rl-180s-v2 --seed 2001" />
+    <method v="2" />
+  </configuration>
+</component>

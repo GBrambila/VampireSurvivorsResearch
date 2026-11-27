@@ -1,5 +1,8 @@
 from dataclasses import replace
+import json
 from pathlib import Path
+import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -53,6 +56,39 @@ def test_long_experiment_extends_horizon_and_budget_with_same_rules():
     assert second.ppo == replace(first.ppo, transitions=500000, wall_seconds=7200)
     assert second.ppo.scheduled_transitions == 499712
     assert second.evaluation_interval_seconds == 300
+
+
+@pytest.mark.parametrize("override", [False, True])
+def test_checkpoint_evaluation_uses_explicit_profile_with_original_settings(tmp_path, monkeypatch, override):
+    pytest.importorskip("stable_baselines3")
+    from vs_sim.research import checkpoint, evaluate
+
+    profile = experimental_config_path()
+    corrected = load_config(profile)
+    frozen = replace(corrected, player_max_hp=100)
+    experiment = Experiment.read(LONG_EXPERIMENT)
+    saved = SimpleNamespace(config=frozen, experiment=experiment, action=lambda _: 0)
+    monkeypatch.setattr(checkpoint, "load_policy", lambda _: saved)
+
+    def check_evaluation(config, settings, seeds, *, references, agent):
+        assert config == (corrected if override else frozen)
+        assert settings == experiment.environment
+        assert seeds == experiment.seeds.development
+        assert references == () and agent is saved.action
+        return {"seeds": list(seeds)}
+
+    monkeypatch.setattr(evaluate, "evaluate", check_evaluation)
+    output = tmp_path / "result.json"
+    args = ["evaluate", "--checkpoint", str(tmp_path), "--split", "development", "--only-agent",
+            "--output", str(output)]
+    if override:
+        args += ["--evaluation-config", str(profile)]
+    monkeypatch.setattr(sys, "argv", args)
+    evaluate.main()
+    report = json.loads(output.read_bytes())
+    assert report["checkpoint"] == str(tmp_path)
+    assert report["profile"] == (str(profile) if override else None)
+    assert saved.config is frozen
 
 
 def test_audit_validates_a_complete_recorded_observation():

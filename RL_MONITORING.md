@@ -4,6 +4,8 @@ O [experimento de 180 segundos](config/rl_ppo_180s.json) usa o [perfil experimen
 
 O teto padrão é de 500.000 transições. Como a atualização usa rollouts completos de 512, esse teto agenda 499.712 transições. O treino pode encerrar antes, com o limite padrão de 7.200 segundos de treino ou por interrupção. `--transitions` e `--max-wall-seconds` ajustam esses limites.
 
+Os launchers, os comandos e as referências medidas para o [segundo treino de 180 segundos](RL_180S_V2.md) usam a calibração das hordas e a pasta `runs/rl-180s-v2`.
+
 ## Execução
 
 Abra dois terminais PowerShell na raiz do projeto, com a `.venv` que já contém as dependências de RL e do visualizador.

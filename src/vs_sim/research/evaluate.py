@@ -91,11 +91,14 @@ def main() -> None:
     source.add_argument("--checkpoint", type=Path, help="Diretório de checkpoint local do PPO")
     source.add_argument("--run", type=Path, help="Diretório de treino acompanhado com melhor checkpoint publicado")
     parser.add_argument("--experiment", type=Path, help="Configuração dos episódios e das seeds junto com --config")
+    parser.add_argument("--evaluation-config", type=Path, help="Cenário explícito para reavaliar --checkpoint ou --run")
     parser.add_argument("--split", choices=("development", "evaluation"), default="evaluation")
     parser.add_argument("--horizon", type=float, help="Horizonte alternativo comum a todas as políticas")
     parser.add_argument("--only-agent", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.evaluation_config is not None and args.config is not None:
+        parser.error("--evaluation-config exige --checkpoint ou --run")
     agent = None
     if args.run is not None:
         from .monitoring import published_checkpoint, read_status
@@ -111,6 +114,8 @@ def main() -> None:
 
         loaded = load_policy(args.checkpoint)
         config, experiment, agent = loaded.config, loaded.experiment, loaded.action
+        if args.evaluation_config is not None:
+            config = load_config(args.evaluation_config)
     else:
         if args.experiment is None or args.only_agent:
             parser.error("--config exige --experiment e avalia as referências")
@@ -120,8 +125,9 @@ def main() -> None:
         settings = replace(settings, horizon_s=args.horizon)
     seeds = getattr(experiment.seeds, args.split)
     result = evaluate(config, settings, seeds, references=() if args.only_agent else BASELINES, agent=agent)
+    profile = args.evaluation_config or args.config
     emit_report({"split": args.split, "checkpoint": str(args.checkpoint) if args.checkpoint else None,
-                 "profile": str(args.config) if args.config else None, **result}, args.output)
+                 "profile": str(profile) if profile else None, **result}, args.output)
 
 
 if __name__ == "__main__":
