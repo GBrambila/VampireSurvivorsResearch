@@ -16,6 +16,12 @@ dev = [
     "pygame>=2.5,<3",
     "jsonschema==4.25.1"
 ]
+rl = [
+    "numpy==2.2.6",
+    "gymnasium==1.2.3",
+    "torch==2.7.1",
+    "stable-baselines3==2.7.1"
+]
 [project.scripts]
 vs-sim = "vs_sim.cli:main"
 vs-view = "vs_sim.viewer:main"
