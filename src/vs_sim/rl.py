@@ -1,8 +1,9 @@
-"""Observações e ações para integração futura com aprendizado por reforço."""
+"""Ações discretas e adaptador legado de observação para replays."""
 
 from dataclasses import dataclass
 from enum import IntEnum
 import math
+from numbers import Integral
 
 from .config import SimConfig
 from .progression import UpgradeOption
@@ -32,6 +33,19 @@ _DIRECTIONS = {
     Action.NORTH: (0.0, -1.0),
     Action.NORTHEAST: (1.0, -1.0),
 }
+
+ACTION_KEYS = (
+    (), ("D",), ("D", "S"), ("S",), ("S", "A"), ("A",), ("A", "W"), ("W",), ("W", "D"),
+)
+
+
+def discrete_direction(action: Action | int) -> tuple[float, float]:
+    if not isinstance(action, Integral) or isinstance(action, bool):
+        raise ValueError("A ação discreta deve ser um inteiro de 0 a 8")
+    try:
+        return _DIRECTIONS[Action(action)]
+    except ValueError as exc:
+        raise ValueError("A ação discreta deve ser um inteiro de 0 a 8") from exc
 
 
 @dataclass(frozen=True)
@@ -81,6 +95,14 @@ class SimulationEnv:
         return self._dt
 
     @property
+    def simulation(self) -> Simulation:
+        return self._sim
+
+    def advance_ticks(self, movement: tuple[float, float], ticks: int) -> StepResult:
+        """Avança em ticks nominais sem produzir a observação diagnóstica legada."""
+        return self._sim.advance_ticks(movement, ticks)
+
+    @property
     def pending_upgrades(self) -> tuple[UpgradeOption, ...]:
         return self._sim.pending_upgrades
 
@@ -95,13 +117,8 @@ class SimulationEnv:
     def step(self, action: Action | int | tuple[float, float]) -> Observation:
         if self._sim.done:
             return self.observe()
-        if isinstance(action, bool):
-            raise ValueError("A ação discreta deve ser um inteiro de 0 a 8")
         if isinstance(action, int):
-            try:
-                action = _DIRECTIONS[Action(action)]
-            except ValueError as exc:
-                raise ValueError("A ação discreta deve ser um inteiro de 0 a 8") from exc
+            action = discrete_direction(action)
         result = self._sim.step(action, self._dt)
         return self._observe(result)
 
