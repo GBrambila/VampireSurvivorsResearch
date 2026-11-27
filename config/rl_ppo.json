@@ -1,0 +1,37 @@
+{
+  "environment": {
+    "horizon_s": 60,
+    "action_ticks": 4,
+    "upgrades": "prefer_slash",
+    "reward": {
+      "survival_per_second": 0.1,
+      "raw_xp": 0.2,
+      "death_penalty": 2
+    },
+    "observation": {
+      "common_limit": 32,
+      "property_limit": 512,
+      "detail_radius": null
+    }
+  },
+  "seeds": {
+    "train_start": 1000,
+    "train_count": 1000,
+    "development": [2001, 2002, 2003, 2004, 2005],
+    "evaluation": [3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010]
+  },
+  "ppo": {
+    "policy_seed": 7123,
+    "transitions": 12288,
+    "rollout_steps": 512,
+    "batch_size": 128,
+    "epochs": 4,
+    "hidden_layers": [64, 64],
+    "learning_rate": 0.0003,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "entropy_coefficient": 0.01,
+    "wall_seconds": 900,
+    "checkpoint_rollouts": 8
+  }
+}

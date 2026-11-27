@@ -1,0 +1,38 @@
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from vs_sim.config import experimental_config_path, load_config
+from vs_sim.research.experiment import Experiment
+
+
+EXPERIMENT = Path(__file__).resolve().parents[1] / "config" / "rl_ppo.json"
+
+
+def test_seed_plan_is_configured_and_reserves_evaluation_and_development():
+    plan = Experiment.read(EXPERIMENT).seeds
+    assert plan.training_seed(0) == 1000
+    assert plan.training_seed(999) == 1999
+    assert plan.training_seed(1000) == 1000
+    assert set(plan.development).isdisjoint(plan.evaluation)
+    with pytest.raises(ValueError, match="distintas"):
+        replace(plan, development=(1000,))
+    with pytest.raises(ValueError, match="distintas"):
+        replace(plan, evaluation=plan.development)
+
+
+def test_baselines_share_environment_and_have_seeded_replay():
+    pytest.importorskip("gymnasium")
+    from vs_sim.research.evaluate import BASELINES, baseline, evaluate
+
+    a, b = baseline("random", 21), baseline("random", 21)
+    assert [a(0) for _ in range(20)] == [b(1) for _ in range(20)]
+    experiment = Experiment.read(EXPERIMENT)
+    settings = replace(experiment.environment, horizon_s=0.3)
+    result = evaluate(load_config(experimental_config_path()), settings, experiment.seeds.development[:2])
+    assert tuple(result["policies"]) == BASELINES
+    for report in result["policies"].values():
+        assert report["summary"]["horizon_rate"] == 1
+        assert report["summary"]["time_s"]["mean"] == pytest.approx(0.3)
+        assert all(row["termination"] == "horizon" and row["ticks"] == 18 for row in report["episodes"])

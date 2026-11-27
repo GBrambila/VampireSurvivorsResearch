@@ -1,0 +1,95 @@
+"""Configuração reproduzível de um experimento e de seus conjuntos de seeds."""
+
+from dataclasses import dataclass
+import json
+from math import isfinite
+from pathlib import Path
+
+from .episode import EpisodeSettings
+
+
+@dataclass(frozen=True)
+class SeedPlan:
+    train_start: int
+    train_count: int
+    development: tuple[int, ...]
+    evaluation: tuple[int, ...]
+
+    def __post_init__(self) -> None:
+        if (type(self.train_start) is not int or type(self.train_count) is not int
+                or self.train_start < 0 or self.train_count < 1
+                or self.train_start + self.train_count > 2**32):
+            raise ValueError("Intervalo de seeds de treino inválido")
+        reserved = (*self.development, *self.evaluation)
+        training = range(self.train_start, self.train_start + self.train_count)
+        if (not self.development or not self.evaluation
+                or any(type(seed) is not int or not 0 <= seed < 2**32 or seed in training for seed in reserved)
+                or len(set(reserved)) != len(reserved)):
+            raise ValueError("Seeds de desenvolvimento, avaliação e treino devem ser distintas")
+
+    def training_seed(self, cursor: int) -> int:
+        return self.train_start + cursor % self.train_count
+
+
+@dataclass(frozen=True)
+class PPOSettings:
+    policy_seed: int
+    transitions: int
+    rollout_steps: int
+    batch_size: int
+    epochs: int
+    hidden_layers: tuple[int, ...]
+    learning_rate: float
+    gamma: float
+    gae_lambda: float
+    entropy_coefficient: float
+    wall_seconds: float
+    checkpoint_rollouts: int
+
+    def __post_init__(self) -> None:
+        counts = (self.transitions, self.rollout_steps, self.batch_size, self.epochs,
+                  self.checkpoint_rollouts, *self.hidden_layers)
+        if any(type(count) is not int or count < 1 for count in counts) or not self.hidden_layers:
+            raise ValueError("Tamanhos, épocas e camadas do PPO devem ser inteiros positivos")
+        if not 2 <= self.batch_size <= self.rollout_steps or self.rollout_steps % self.batch_size:
+            raise ValueError("O minibatch deve dividir o rollout e conter ao menos duas transições")
+        if self.transitions % self.rollout_steps:
+            raise ValueError("O orçamento de transições deve ser múltiplo de rollout_steps")
+        if type(self.policy_seed) is not int or not 0 <= self.policy_seed < 2**32:
+            raise ValueError("Seed do PPO inválida")
+        values = (self.learning_rate, self.gamma, self.gae_lambda, self.entropy_coefficient, self.wall_seconds)
+        if (any(type(value) not in (int, float) or not isfinite(value) for value in values)
+                or self.learning_rate <= 0 or not 0 < self.gamma <= 1 or not 0 <= self.gae_lambda <= 1
+                or self.entropy_coefficient < 0 or self.wall_seconds <= 0):
+            raise ValueError("Taxa, desconto, entropia ou limite de tempo do PPO inválido")
+
+
+@dataclass(frozen=True)
+class Experiment:
+    environment: EpisodeSettings
+    seeds: SeedPlan
+    ppo: PPOSettings
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Experiment":
+        seeds = dict(data["seeds"])
+        for name in ("development", "evaluation"):
+            seeds[name] = tuple(seeds[name])
+        ppo = dict(data["ppo"])
+        ppo["hidden_layers"] = tuple(ppo["hidden_layers"])
+        return cls(EpisodeSettings.from_dict(data["environment"]), SeedPlan(**seeds), PPOSettings(**ppo))
+
+    @classmethod
+    def read(cls, path: Path) -> "Experiment":
+        return cls.from_dict(json.loads(path.read_text(encoding="utf-8")))
+
+
+def emit_report(data: dict, path: Path | None) -> None:
+    serialized = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False)
+    if path is None:
+        print(serialized)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write(serialized + "\n")
+        print(f"Relatório salvo em {path}")
