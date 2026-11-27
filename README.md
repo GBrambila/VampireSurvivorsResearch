@@ -4,7 +4,9 @@ Este projeto contém um simulador computacional independente para pesquisa.
 Os primeiros cinco minutos de Mad Forest servem como referência externa
 para comparação.
 
-Não há DQN, PPO ou outro algoritmo de aprendizado por reforço nesta versão.
+O experimento opcional de PPO usa `config/forest_rl_315s.json` e a percepção v2. O
+[relatório de RL](RL_IMPLEMENTATION_REPORT.md) reúne comandos de treino, retomada,
+avaliação e reprodução do checkpoint no visualizador.
 
 ## Objetivos
 
