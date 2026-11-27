@@ -181,7 +181,7 @@ def _enemy_census(sim: Simulation, regions: list[_Region], window: SpatialWindow
                     region.add("closing_u_s", ((vx - ex) * x + (vy - ey) * y) / distance)
             region.add("attack_power_raw", _nonnegative(enemy.contact_damage))
             radius = _nonnegative(enemy.radius)
-            if radius is not None:
+            if radius is not None and radius > 0:
                 region.add("footprint_u2", pi * radius ** 2)
 
         if boss is True or in_detail:

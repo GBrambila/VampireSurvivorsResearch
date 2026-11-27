@@ -36,3 +36,14 @@ def test_baselines_share_environment_and_have_seeded_replay():
         assert report["summary"]["horizon_rate"] == 1
         assert report["summary"]["time_s"]["mean"] == pytest.approx(0.3)
         assert all(row["termination"] == "horizon" and row["ticks"] == 18 for row in report["episodes"])
+
+
+def test_audit_validates_a_complete_recorded_observation():
+    pytest.importorskip("numpy")
+    from vs_sim.research.audit import read_observations
+
+    fixtures = Path(__file__).parent / "fixtures" / "observation_contract"
+    report = read_observations(fixtures / "live-0280.json", fixtures)
+    assert report["schema_validated"]
+    assert report["lines"] == report["active_with_perception"] == 1
+    assert report["states"] == {"playing": 1}

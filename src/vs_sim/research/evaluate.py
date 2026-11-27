@@ -63,12 +63,15 @@ def evaluate(config: SimConfig, settings: EpisodeSettings, seeds: tuple[int, ...
             started = perf_counter()
             observation, _ = env.reset(seed=seed)
             select = baseline(name, seed) if name != "ppo" else None
+            action_counts = dict.fromkeys((action.name for action in Action), 0)
             while True:
                 action = agent(observation) if select is None else select(env.episode.sim.t)
+                action_counts[Action(action).name] += 1
                 observation, _, terminated, truncated, info = env.step(action)
                 if terminated or truncated:
                     break
             episode = info["episode_metrics"]
+            episode["actions"] = action_counts
             episode["wall_seconds"] = perf_counter() - started
             episodes.append(episode)
         output[name] = {"summary": _summary(episodes), "episodes": episodes}
