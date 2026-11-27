@@ -1,0 +1,126 @@
+"""Checkpoint PPO com cenário, ações e especificação do encoder."""
+
+from dataclasses import asdict, dataclass
+from hashlib import file_digest, sha256
+from importlib.metadata import version
+import json
+from pathlib import Path
+import platform
+from tempfile import TemporaryDirectory
+
+import numpy as np
+import torch
+from stable_baselines3 import PPO
+
+from .. import __version__
+from ..config import SimConfig, parse_config
+from ..rl import ACTION_KEYS, Action, discrete_direction
+from .encoder import Encoder
+from .experiment import Experiment
+
+
+CHECKPOINT_VERSION = 1
+
+
+def _actions() -> list[dict]:
+    return [{"id": action.value, "name": action.name, "simulation_xy": list(discrete_direction(action)),
+             "keys": list(ACTION_KEYS[action])} for action in Action]
+
+
+def _scenario_digest(scenario: dict) -> str:
+    payload = json.dumps(scenario, sort_keys=True, allow_nan=False, separators=(",", ":"))
+    return sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _file_digest(path: Path) -> str:
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def runtime_versions() -> dict:
+    return {"python": platform.python_version(), "simulator": __version__,
+            **{name: version(name) for name in ("numpy", "gymnasium", "torch", "stable-baselines3")}}
+
+
+def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Experiment,
+                    seed_cursor: int) -> Path:
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".checkpoint-", dir=directory.parent) as temporary:
+        staged = Path(temporary) / directory.name
+        staged.mkdir()
+        model_path = staged / "model.zip"
+        model.save(model_path)
+        manifest = {
+            "format_version": CHECKPOINT_VERSION, "algorithm": "PPO", "timesteps": int(model.num_timesteps),
+            "training_seed_cursor": seed_cursor, "versions": runtime_versions(),
+            "model_sha256": _file_digest(model_path), "scenario_sha256": _scenario_digest(scenario),
+            "scenario": scenario, "experiment": asdict(experiment), "actions": _actions(),
+            "encoder": Encoder(experiment.environment.observation.common_limit).specification(),
+        }
+        (staged / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                                              encoding="utf-8")
+        staged.rename(directory)
+    return directory
+
+
+@dataclass(frozen=True)
+class Checkpoint:
+    directory: Path
+    config: SimConfig
+    experiment: Experiment
+    encoder: Encoder
+    manifest: dict
+
+    @property
+    def model_path(self) -> Path:
+        return self.directory / "model.zip"
+
+
+def read_checkpoint(directory: Path) -> Checkpoint:
+    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("format_version") != CHECKPOINT_VERSION or manifest.get("algorithm") != "PPO":
+        raise ValueError("Formato de checkpoint PPO incompatível")
+    experiment = Experiment.from_dict(manifest["experiment"])
+    encoder = Encoder(experiment.environment.observation.common_limit)
+    if manifest.get("encoder") != encoder.specification() or manifest.get("actions") != _actions():
+        raise ValueError("Layout do encoder ou mapa de ações incompatível com o checkpoint")
+    scenario = manifest["scenario"]
+    if manifest.get("scenario_sha256") != _scenario_digest(scenario):
+        raise ValueError("Hash do cenário diverge do manifesto")
+    if manifest.get("model_sha256") != _file_digest(directory / "model.zip"):
+        raise ValueError("Hash do modelo diverge do manifesto")
+    if type(manifest.get("training_seed_cursor")) is not int or manifest["training_seed_cursor"] < 0:
+        raise ValueError("Cursor de seeds inválido")
+    return Checkpoint(directory, parse_config(scenario), experiment, encoder, manifest)
+
+
+@dataclass(frozen=True)
+class LoadedPolicy:
+    checkpoint: Checkpoint
+    model: PPO
+
+    @property
+    def config(self) -> SimConfig:
+        return self.checkpoint.config
+
+    @property
+    def experiment(self) -> Experiment:
+        return self.checkpoint.experiment
+
+    def action(self, vector: np.ndarray) -> int:
+        result, _ = self.model.predict(vector, deterministic=True)
+        return int(result.item())
+
+    def action_from_observation(self, observation: dict) -> int:
+        return self.action(self.checkpoint.encoder.encode(observation))
+
+
+def load_policy(directory: Path) -> LoadedPolicy:
+    """Abre um checkpoint local confiável no formato nativo da biblioteca."""
+    checkpoint = read_checkpoint(directory)
+    torch.set_num_threads(1)
+    model = PPO.load(checkpoint.model_path, device="cpu")
+    if (model.observation_space.shape != checkpoint.encoder.shape or model.action_space.n != len(Action)
+            or model.num_timesteps != checkpoint.manifest["timesteps"]):
+        raise ValueError("Espaços ou contador do modelo incompatíveis com o manifesto")
+    return LoadedPolicy(checkpoint, model)
