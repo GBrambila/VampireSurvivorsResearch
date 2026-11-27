@@ -1,6 +1,7 @@
 {
   "experimental_rl": {
     "base_profile": "forest_attributes_315s.json",
-    "eligible_passives": ["AmountCharm", "ArmorCharm"]
+    "eligible_passives": ["AmountCharm", "ArmorCharm"],
+    "initial_fire_delay_s": 1.35
   }
 }

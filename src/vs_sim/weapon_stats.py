@@ -45,6 +45,7 @@ class WeaponDefinition:
     slash_shot_interval: float = 0.0
     slash_vertical_step: float = 0.0
     orbital_radius_per_area: float = 0.0
+    initial_fire_delay: float | None = None
 
     def resolve(self, level: int, player: PlayerStats) -> EffectiveWeaponStats:
         own = self.levels[level - 1]

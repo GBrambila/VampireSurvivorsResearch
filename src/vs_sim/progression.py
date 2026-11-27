@@ -107,7 +107,11 @@ class Progression:
         self.selections: list[dict] = []
         self.levels_reached: list[dict] = []
         for id in spec.starting_equipment:
-            self._equip(sim, self.catalog[id])
+            equipment = self.catalog[id]
+            self._equip(sim, equipment)
+            definition = equipment.definition
+            if definition is not None and definition.initial_fire_delay is not None:
+                self.inventory[id].runtime.next_fire_at = definition.initial_fire_delay
         self._refresh_modifiers(sim)
         self._sync_xp(sim)
 

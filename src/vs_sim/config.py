@@ -164,8 +164,9 @@ def read_config_data(path: str | Path | None = None) -> dict:
         return raw
 
     experiment = raw["experimental_rl"]
-    if not isinstance(experiment, dict) or set(experiment) != {"base_profile", "eligible_passives"}:
-        raise ValueError("experimental_rl exige base_profile e eligible_passives")
+    required = {"base_profile", "eligible_passives", "initial_fire_delay_s"}
+    if not isinstance(experiment, dict) or set(experiment) != required:
+        raise ValueError("experimental_rl exige base_profile, eligible_passives e initial_fire_delay_s")
     base_name = experiment["base_profile"]
     passives = experiment["eligible_passives"]
     if (not isinstance(base_name, str) or Path(base_name).name != base_name
@@ -188,9 +189,11 @@ def read_config_data(path: str | Path | None = None) -> dict:
         ]
         progression["starting_equipment"] = ["HorizontalSlash"]
         progression["active_limit"] = 1
+        slash = next(item for item in progression["equipment"] if item["id"] == "HorizontalSlash")
+        slash["weapon_definition"]["initial_fire_delay"] = experiment["initial_fire_delay_s"]
         base["meta"]["fidelity"] += " | experimento com um ativo e passivos selecionados"
         return base
-    except (AttributeError, KeyError, TypeError) as exc:
+    except (AttributeError, KeyError, StopIteration, TypeError) as exc:
         raise ValueError("Estrutura inválida no perfil base do experimento") from exc
 
 
@@ -649,6 +652,8 @@ def _validate_weapon_definition(item: EquipmentSpec) -> None:
     for name in ("base_speed", "lifetime_extension", "minimum_cycle", "slash_shot_interval",
                  "slash_vertical_step", "orbital_radius_per_area"):
         _validate_number(getattr(definition, name), f"weapon_definition.{name}")
+    if definition.initial_fire_delay is not None:
+        _validate_number(definition.initial_fire_delay, "weapon_definition.initial_fire_delay")
     for name in ("continuous", "cooldown_includes_intrinsic_duration", "reset_cooldown_on_upgrade"):
         if type(getattr(definition, name)) is not bool:
             raise ValueError(f"weapon_definition.{name} deve ser booleano")
