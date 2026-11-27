@@ -2,7 +2,14 @@
 
 ## Objetivo
 
-Este é um simulador computacional independente para pesquisa. Os primeiros cinco minutos de Mad Forest, em modo Normal, servem como referência externa para comparação. As prioridades são determinismo, desempenho headless, lógica independente da renderização e código modular e testável. Preserve a API para uma possível integração posterior com aprendizado por reforço. Treinamento e agentes aprendidos ficam para uma etapa futura.
+Este é um simulador computacional independente para pesquisa. Os primeiros cinco minutos de Mad Forest, em modo Normal, servem como referência externa para comparação. As prioridades são fidelidade mecânica, determinismo, desempenho headless e código modular e testável. O objetivo de longo prazo é aprender estratégias no simulador e avaliar a transferência para o jogo por meio da percepção de telemetria e dos comandos normais de teclado.
+
+## Percepção e aprendizado
+
+- O simulador tem implementação, cenários e recursos próprios. O núcleo avança em tempo de simulação e independe da interface gráfica e da pilha neural. A revisão de física exige fonte rastreável ou medição reproduzível. Use hipóteses explicitamente configuradas quando a evidência ainda for insuficiente.
+- O plugin experimental em `C:/Projetos/jev-vampire-survivor-main/jev-vampire-survivor-main` é uma referência de leitura. O handoff `AI_OBSERVATION_HANDOFF.md`, o contrato `contracts/ai-observation-v2.md` e os esquemas `contracts/ai-observation.v2.schema.json` e `contracts/ai-observation.v1.schema.json` definem o objeto decodificado. O simulador e a inferência devem funcionar sem esse checkout, o bridge, DLLs ou o jogo. A abertura do jogo e a instalação de DLLs são ações manuais fora deste fluxo.
+- A plataforma neural recebe somente características observáveis pelos dois produtores, com escala, coordenadas, cobertura e disponibilidade explícitas. Dados de instrumentação, RNG, agendamento futuro, IDs internos e origem da amostra ficam fora da política. A validação compara os objetos aos esquemas e aos recortes registrados, e testa se valores semanticamente equivalentes geram entradas iguais no encoder.
+- Restrinja o conteúdo de cada experimento mediante configuração. Preserve perfis, equipamentos e replays existentes. Compare políticas aprendidas com referências simples, sob as mesmas regras e em seeds reservadas. As referências não supervisionam as ações da rede. Mantenha resultados, lacunas de transferência e os passos para reprodução no relatório experimental.
 
 ## Ambiente e arquitetura
 

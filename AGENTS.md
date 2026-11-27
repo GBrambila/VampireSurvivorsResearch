@@ -4,7 +4,8 @@
 
 - Desenvolva um simulador independente para pesquisa, com código, cenários e recursos próprios. Use os primeiros cinco minutos de Mad Forest como referência externa de comparação.
 - Priorize fidelidade, execução headless rápida, determinismo e código modular, testável e expansível.
-- Mantenha treinamento, agentes aprendidos e dependências de aprendizado por reforço fora do escopo até uma solicitação explícita. As políticas da CLI servem para executar e verificar o simulador.
+- Mantenha aprendizado por reforço e suas dependências opcionais fora do núcleo. As políticas da CLI servem como referências de execução e verificação.
+- Use `PROJECT_CONTEXT.md` para o contrato com a telemetria e os limites de observação da política. Trabalhe com o plugin somente para leitura e não abra o jogo nem instale DLLs automaticamente.
 - Escreva a documentação e responda em português brasileiro.
 
 ## Antes de implementar
@@ -44,4 +45,5 @@ python -m vs_sim.viewer --seed 1
 ## Perfil jogável atual
 
 - O visualizador abre `forest_attributes_315s.json` por padrão. Consulte `ATTRIBUTE_MODEL.md` para esse perfil e `REFERENCE_PROFILE.md` para o cenário legado `mad_forest_reference.json`.
+- Use `config/forest_rl_315s.json` explicitamente no experimento de movimentação. Registre as versões dos contratos e do encoder, o cenário resolvido, as seeds e os resultados fora do contexto permanente.
 - Priorize calibração e implementação concreta das mecânicas de referência. Preserve os perfis legados como regressão. A ausência de medição não impede hipóteses configuráveis claramente rotuladas.

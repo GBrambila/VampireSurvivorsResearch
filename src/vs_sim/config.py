@@ -139,6 +139,10 @@ def attributes_config_path() -> Path:
     return _scenario_path("forest_attributes_315s.json")
 
 
+def experimental_config_path() -> Path:
+    return _scenario_path("forest_rl_315s.json")
+
+
 def _scenario_path(filename: str) -> Path:
     package = Path(__file__).resolve().parent
     checkout = package.parent.parent / "config" / filename
@@ -147,8 +151,50 @@ def _scenario_path(filename: str) -> Path:
     return package / "data" / filename
 
 def load_config(path: str | Path | None = None) -> SimConfig:
+    return parse_config(read_config_data(path))
+
+
+def read_config_data(path: str | Path | None = None) -> dict:
+    """Resolve o cenário para que possa ser registrado e carregado sem o checkout."""
     config_path = Path(path) if path else default_config_path()
     raw = json.loads(config_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("O cenário deve ser um objeto JSON")
+    if "experimental_rl" not in raw:
+        return raw
+
+    experiment = raw["experimental_rl"]
+    if not isinstance(experiment, dict) or set(experiment) != {"base_profile", "eligible_passives"}:
+        raise ValueError("experimental_rl exige base_profile e eligible_passives")
+    base_name = experiment["base_profile"]
+    passives = experiment["eligible_passives"]
+    if (not isinstance(base_name, str) or Path(base_name).name != base_name
+            or Path(base_name).suffix != ".json"):
+        raise ValueError("base_profile deve identificar um JSON na pasta do perfil")
+    if (not isinstance(passives, list) or any(not isinstance(name, str) for name in passives)
+            or len(set(passives)) != len(passives)):
+        raise ValueError("eligible_passives deve listar identificadores distintos")
+
+    base = json.loads(config_path.with_name(base_name).read_text(encoding="utf-8"))
+    try:
+        progression = base["progression"]
+        catalog = progression["equipment"]
+        available = {item["id"] for item in catalog if item["category"] == "passive"
+                     and item["behavior"] == "Attributes"}
+        if not set(passives) <= available:
+            raise ValueError("eligible_passives contém passivo sem implementação no perfil base")
+        progression["equipment"] = [
+            item for item in catalog if item["id"] in passives or item["id"] == "HorizontalSlash"
+        ]
+        progression["starting_equipment"] = ["HorizontalSlash"]
+        progression["active_limit"] = 1
+        base["meta"]["fidelity"] += " | experimento com um ativo e passivos selecionados"
+        return base
+    except (AttributeError, KeyError, TypeError) as exc:
+        raise ValueError("Estrutura inválida no perfil base do experimento") from exc
+
+
+def parse_config(raw: dict) -> SimConfig:
     try:
         player = raw["player"]
         weapon = raw["weapon"]
