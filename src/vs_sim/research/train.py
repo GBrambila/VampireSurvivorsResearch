@@ -183,6 +183,7 @@ class DevelopmentTrainingLog(TrainingLog):
         row = {**result, "split": "development", "seeds": evaluation["seeds"], "settings": evaluation["settings"],
                "phase": phase, "checkpoint": directory.relative_to(self.output).as_posix(), "timesteps": timesteps,
                "training_seconds": total_seconds, "clock_start_step": self.clock_start_step,
+               "target_step": self.initial_step + self.experiment.ppo.transitions,
                "transitions_per_second": rate, "evaluation_seconds": evaluation_seconds, "selected_as_best": selected}
         save_checkpoint(directory, model, self.scenario, self.experiment, self.seed_env.cursor,
                         development_evaluation=row)
@@ -360,6 +361,13 @@ def main() -> None:
                       checkpoint_rollouts=1, wall_seconds=min(ppo.wall_seconds, 60))
     if args.transitions is not None:
         ppo = replace(ppo, transitions=args.transitions)
+    elif resume is not None:
+        target = resume.manifest.get("development_evaluation", {}).get("target_step")
+        if target is not None:
+            remaining = target - resume.manifest["timesteps"]
+            if remaining < ppo.rollout_steps:
+                parser.error("O orçamento restante não comporta outro rollout. Use --transitions para ampliá-lo.")
+            ppo = replace(ppo, transitions=remaining)
     if args.max_wall_seconds is not None:
         ppo = replace(ppo, wall_seconds=args.max_wall_seconds)
     report = train(scenario, replace(experiment, ppo=ppo), args.output, resume=resume)

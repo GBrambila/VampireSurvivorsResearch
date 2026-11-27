@@ -2,6 +2,7 @@ from dataclasses import replace
 import json
 from pathlib import Path
 import signal
+import sys
 
 import pytest
 
@@ -12,7 +13,7 @@ from vs_sim.research.checkpoint import load_policy, read_checkpoint
 from vs_sim.research.evaluate import evaluate
 from vs_sim.research.experiment import Experiment
 from vs_sim.research.monitoring import METRICS_FILE, published_checkpoint, read_status
-from vs_sim.research.train import TimedPPO, train
+from vs_sim.research.train import TimedPPO, main, train
 
 
 SOURCE = Path(__file__).resolve().parents[1] / "config" / "rl_ppo.json"
@@ -122,16 +123,22 @@ def test_interrupt_writes_final_checkpoint_and_continuation_keeps_history(tmp_pa
     initial_log = (run / METRICS_FILE).read_bytes()
     latest = read_checkpoint(published_checkpoint(run, status, "latest"))
     best = read_checkpoint(published_checkpoint(run, status, "best"))
-    continuation = replace(experiment, ppo=replace(experiment.ppo, transitions=8))
     with pytest.raises(ValueError, match="mais recente"):
-        train(raw, continuation, run, resume=best)
-    second = train(raw, continuation, run, resume=latest)
+        train(raw, experiment, run, resume=best)
+    assert latest.manifest["development_evaluation"]["target_step"] == 32
+    monkeypatch.setattr(sys, "argv", ["train", "--resume", str(run)])
+    main()
+    second = json.loads((run / "training.json").read_bytes())
     finished = read_status(run)
     assert finished["status"] == "completed"
-    assert finished["latest"]["timesteps"] == 16
+    assert finished["latest"]["timesteps"] == 32
     assert finished["latest"]["training_seconds"] > status["latest"]["training_seconds"]
     assert finished["best"] == status["best"]
     assert second["policy_sha256_before"] == first["policy_sha256_after"]
     assert second["timesteps_before"] == 8
+    assert second["requested_transitions"] == 24
     assert (run / METRICS_FILE).read_bytes().startswith(initial_log)
     assert len(list((run / "sessions").glob("*.json"))) == 2
+    with pytest.raises(SystemExit) as exhausted:
+        main()
+    assert exhausted.value.code == 2
