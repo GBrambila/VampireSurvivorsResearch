@@ -1,0 +1,88 @@
+# PPO de 180 segundos com acompanhamento
+
+O [experimento de 180 segundos](config/rl_ppo_180s.json) usa o [perfil experimental](config/forest_rl_315s.json), quatro ticks a 60 Hz por decisão e a mesma arquitetura PPO em CPU do primeiro experimento. A rede é inicializada com a seed 7123 em uma execução nova. A recompensa é `0,10 × segundos ativos + 0,20 × XP bruto coletado − 2,00 em caso de morte`. O histórico do experimento de 60 segundos está no [relatório inicial](RL_IMPLEMENTATION_REPORT.md).
+
+O teto padrão é de 500.000 transições. Como a atualização usa rollouts completos de 512, esse teto agenda 499.712 transições. O treino pode encerrar antes, com o limite padrão de 7.200 segundos de treino ou por interrupção. `--transitions` e `--max-wall-seconds` ajustam esses limites.
+
+## Execução
+
+Abra dois terminais PowerShell na raiz do projeto, com a `.venv` que já contém as dependências de RL e do visualizador.
+
+```powershell
+# Terminal 1
+$py = '.\.venv\Scripts\python.exe'
+& $py -m vs_sim.research.train --config config/forest_rl_315s.json --experiment config/rl_ppo_180s.json --output runs/rl-180s
+```
+
+```powershell
+# Terminal 2
+$py = '.\.venv\Scripts\python.exe'
+& $py -m vs_sim.viewer --follow-best runs/rl-180s --seed 2001
+```
+
+No PyCharm, use `.venv\Scripts\python.exe` como interpretador e execute **Treinar PPO — experimento de 180 segundos** e **Acompanhar melhor PPO**. Os dois processos podem ser iniciados em qualquer ordem. Para mudar a seed de reprodução, edite `--seed` na segunda configuração. **Espaço** pausa, **+** e **−** ajustam a velocidade, **R** reinicia na mesma seed, **T** exibe as três avaliações mais recentes e a distribuição de ações da última avaliação, e **Esc** fecha a janela.
+
+O HUD exibe os dados de desenvolvimento do checkpoint que está jogando junto com a ação atual, o tempo, o HP, o nível e o XP da partida. Quando há um checkpoint melhor, o visualizador sinaliza a mudança pendente. O carregamento acontece em segundo plano ao reiniciar ou ao terminar a partida atual. Se a partida termina e o melhor checkpoint é o mesmo, o resultado continua em tela até **R**. O relógio da nova partida começa em zero depois que o modelo está pronto.
+
+### Interromper, retomar e avaliar
+
+Use **Ctrl+C** no terminal do treino e aguarde o rollout em andamento, a avaliação final e a publicação. O visualizador pode continuar aberto. A retomada pela pasta usa o checkpoint mais recente publicado, com o orçamento restante. `--transitions` define um novo teto adicional àquele passo e pode ser usado para ampliar uma execução concluída. A retomada restaura os pesos, o otimizador, o contador de transições e o cursor de seeds. Ela começa em um episódio novo.
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py -m vs_sim.research.train --resume runs/rl-180s
+# Para estender a execução com outro orçamento
+& $py -m vs_sim.research.train --resume runs/rl-180s --transitions 32768
+
+# Referências nas seeds de desenvolvimento
+& $py -m vs_sim.research.evaluate --config config/forest_rl_315s.json --experiment config/rl_ppo_180s.json --split development --output reports/rl-180s-baselines-repeticao.json
+# Ao encerrar a seleção, avalie o melhor checkpoint nas seeds reservadas
+& $py -m vs_sim.research.evaluate --run runs/rl-180s --split evaluation --only-agent --output reports/rl-180s-final-best.json
+```
+
+Cada `--output` de avaliação exige um arquivo novo. Para abrir um checkpoint específico, use `--checkpoint` com a pasta que contém `model.zip` e `manifest.json`. Para retomar um checkpoint compatível em outra execução, combine `--resume <checkpoint>` com `--output <pasta-nova>`. Use arquivos de modelo locais e confiáveis.
+
+## Avaliação e publicação
+
+- O treinador avalia a política deterministicamente no início, ao fim do treino e aproximadamente a cada 300 segundos dedicados à coleta e à otimização. Ele espera uma fronteira de rollout para avaliar. O tempo de avaliação e gravação fica fora do relógio de treino. `--eval-interval-seconds` permite reduzir o intervalo para verificação.
+- Cada avaliação usa episódios independentes nas seeds 2001–2005, com o horizonte e as regras do treino. As seeds de avaliação final, 3001–3010, ficam reservadas para depois da seleção. A política de maior retorno médio de desenvolvimento é publicada como a melhor. Um empate mantém a primeira publicação com aquele retorno.
+- Cada checkpoint tem um `manifest.json` com cenário, versão do encoder, ações, seeds, configuração e avaliação associada. O diretório fica visível por renomeação depois da gravação. Uma substituição atômica de `monitor.json` publica as referências `latest` e `best`, que podem apontar para diretórios diferentes.
+- `development.jsonl` recebe uma linha por avaliação, com agregados, episódios, contagens e proporções das nove ações, tempo decorrido e transições/s. `training.json` é o relatório da sessão mais recente, com as sessões anteriores preservadas em `sessions/`. Um bloqueio de escrita por pasta permite que o visualizador leia enquanto um único treinador publica.
+- Se o sistema encerrar o processo à força, o visualizador usa a última publicação completa. O status pode mostrar a fase anterior até uma retomada. O encerramento por sinal tratado pelo treinador grava a avaliação final e o status de interrupção.
+
+## Resultados nas seeds de desenvolvimento
+
+A avaliação de 180 segundos das referências está em `reports/rl-180s-development-baselines.json`.
+
+| Referência | Retorno médio | Sobrevida média | Mediana | XP médio | Horizonte |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Repouso | −0,36 | 10,84 s | 10,42 s | 2,8 | 0/5 |
+| Aleatória | −0,15 | 11,30 s | 10,68 s | 3,6 | 0/5 |
+| Circular | 2,97 | 36,86 s | 36,03 s | 6,4 | 0/5 |
+| Leste | 18,74 | 154,61 s | 146,43 s | 24,4 | 1/5 |
+| Sudeste | 4,35 | 53,87 s | 50,48 s | 4,8 | 0/5 |
+| Sul | 4,78 | 60,57 s | 61,23 s | 3,6 | 0/5 |
+| Sudoeste | 2,84 | 41,17 s | 38,43 s | 3,6 | 0/5 |
+| Oeste | 15,79 | 142,32 s | 131,10 s | 15,8 | 1/5 |
+| Noroeste | 6,55 | 68,27 s | 70,15 s | 8,6 | 0/5 |
+| Norte | 9,39 | 88,27 s | 93,17 s | 12,8 | 0/5 |
+| Nordeste | 7,71 | 73,14 s | 71,37 s | 12,0 | 0/5 |
+
+O treino curto em `runs/rl-180s-monitor-smoke/` fez 1.536 transições e retomou por mais 512. Com intervalo de 1 s, foram publicadas cinco avaliações. Os pesos mudaram nas duas sessões. O treinador mediu 4,91 s de treino e 28,66 s de parede incluindo avaliações e publicações, com aproximadamente 417 transições/s durante o treino. O custo foi medido com partidas curtas e um visualizador headless em outro processo.
+
+| Transições | Avaliação | Retorno médio | Sobrevida média | Distribuição dominante |
+| ---: | --- | ---: | ---: | --- |
+| 0 | Inicial | 5,37 | 60,92 s | Noroeste (62,1%) |
+| 512 | Periódica, melhor | 7,71 | 73,14 s | Nordeste (100%) |
+| 1.024 | Periódica | −0,36 | 10,84 s | Repouso (100%) |
+| 1.536 | Final da primeira sessão | −0,36 | 10,84 s | Repouso (100%) |
+| 2.048 | Final da retomada | −0,36 | 10,84 s | Repouso (100%) |
+
+O melhor PPO empatou com nordeste fixo. Leste e oeste fixos tiveram retorno e sobrevida maiores. Nenhum checkpoint do treino curto chegou a 180 s nas cinco seeds. Esse orçamento verifica o acompanhamento e a retomada. O experimento prolongado e a avaliação final nas seeds reservadas ficam para a execução manual.
+
+## Artefatos e verificação
+
+- Melhor checkpoint do treino curto em `runs/rl-180s-monitor-smoke/checkpoints/step-00000512`. O mais recente está em `runs/rl-180s-monitor-smoke/checkpoints/step-00002048`. A reavaliação do melhor está em `reports/rl-180s-monitor-smoke-best.json`.
+- Logs de verificação em `reports/rl-180s-monitor-smoke-train.log`, `reports/rl-180s-monitor-smoke-viewer.log` e `reports/rl-180s-monitor-smoke-viewer-async.log`. Com o driver SDL dummy, o visualizador aguardou a primeira publicação, manteve o checkpoint ativo durante a partida e iniciou os novos checkpoints com tempo zero. A renderização continuou enquanto os pesos carregavam.
+- A suíte passou com **484 testes**. Os casos adicionados cobrem avaliação periódica, ordenação pelo retorno médio, leitura durante gravação, seleção na fronteira de episódios, interrupção, retomada e equivalência dos pesos finais com e sem monitoramento. O replay de movimento manteve erro máximo de **0,00008281 u**, dentro do limite de 0,0002 u.
+- Os hashes dos modelos e manifestos dos três checkpoints em `runs/rl-initial/` foram conferidos antes e depois. Os commits locais `c9bc893`, `d9ed517` e `a2678c0` registram o monitoramento, a retomada e a reprodução na branch `research/rl-observation-v2`. A configuração preexistente `.run/Simulador.run.xml` segue no índice com o mesmo conteúdo.

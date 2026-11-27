@@ -7,6 +7,8 @@ para comparação.
 O experimento opcional de PPO usa `config/forest_rl_315s.json` e a percepção v2. O
 [relatório de RL](RL_IMPLEMENTATION_REPORT.md) reúne comandos de treino, retomada,
 avaliação e reprodução do checkpoint no visualizador.
+O [guia do PPO de 180 segundos](RL_MONITORING.md) descreve o treino acompanhado,
+a comparação com direções fixas e a reprodução simultânea do melhor checkpoint.
 
 ## Objetivos
 
