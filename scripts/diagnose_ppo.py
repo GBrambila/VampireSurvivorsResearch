@@ -613,7 +613,7 @@ def check_restore(item, reference, probabilities, values, name, source):
 
 
 @torch.inference_mode()
-def inference_benchmark(item, vectors, poll):
+def inference_benchmark(item, vectors, poll, *, batches=(1, 4), forward_batch=None):
     policy = item.model.policy
     policy.set_training_mode(False)
 
@@ -630,25 +630,35 @@ def inference_benchmark(item, vectors, poll):
         "total": parameter_count(policy),
     }
     repetitions, calls = 24, 64
-    latencies = {}
-    for batch_size in (1, 4):
+
+    def input_batches(batch_size):
         indices = np.linspace(0, len(vectors) - 1, calls * batch_size, dtype=int)
-        arrays = [vectors[index] for index in indices.reshape(calls, batch_size)]
-        latencies[str(batch_size)] = {}
-        for label, call, inputs in (
-            ("predict_deterministic", lambda obs: item.model.predict(obs, deterministic=True), arrays),
-            ("probabilities_and_critic", actor_and_critic, [policy.obs_to_tensor(x)[0] for x in arrays]),
-        ):
+        return [vectors[index] for index in indices.reshape(calls, batch_size)]
+
+    def measure(call, inputs):
+        for values in inputs:
+            call(values)
+        elapsed = []
+        for _ in range(repetitions):
+            poll()
+            start = perf_counter()
             for values in inputs:
                 call(values)
-            elapsed = []
-            for _ in range(repetitions):
-                poll()
-                start = perf_counter()
-                for values in inputs:
-                    call(values)
-                elapsed.append((perf_counter() - start) * 1_000_000 / calls)
-            latencies[str(batch_size)][label] = stats(elapsed)
+            elapsed.append((perf_counter() - start) * 1_000_000 / calls)
+        return stats(elapsed)
+
+    latencies = {}
+    for batch_size in batches:
+        arrays = input_batches(batch_size)
+        latencies[str(batch_size)] = {
+            "predict_deterministic": measure(lambda obs: item.model.predict(obs, deterministic=True), arrays),
+            "probabilities_and_critic": measure(actor_and_critic, [policy.obs_to_tensor(x)[0] for x in arrays]),
+        }
+    if forward_batch is not None:
+        tensors = [policy.obs_to_tensor(x)[0] for x in input_batches(forward_batch)]
+        latencies.setdefault(str(forward_batch), {})["policy_forward"] = measure(
+            lambda obs: policy(obs, deterministic=True), tensors,
+        )
     return {"parameters": parameters, "latency_us_per_batch": latencies, "calls_per_repetition": calls,
             "repetitions": repetitions, "warmup_calls": calls}
 

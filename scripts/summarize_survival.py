@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter, defaultdict
 import gzip
+from itertools import combinations
 import json
 from pathlib import Path
 from statistics import mean, median
@@ -247,8 +248,10 @@ def main():
         overview[label] = {mode: {split: _aggregate(*[[r for r in rows if r["mode"] == mode and r["seed"] in seeds]
                                                         for rows in streams], meta)
                                   for split, seeds in splits.items()} for mode in meta["modes"]}
-    pairs = [("deepsets-xp10-best", "deepsets-xp1-latest"), ("deepsets-xp10-latest", "deepsets-xp1-latest"),
-             ("mlp-xp10-best", "deepsets-xp10-best"), ("deepsets-xp10-best", "deepsets-xp10-latest")]
+    historical_pairs = [("deepsets-xp10-best", "deepsets-xp1-latest"), ("deepsets-xp10-latest", "deepsets-xp1-latest"),
+                        ("mlp-xp10-best", "deepsets-xp10-best"), ("deepsets-xp10-best", "deepsets-xp10-latest")]
+    pairs = (historical_pairs if all_episodes.keys() == {label for pair in historical_pairs for label in pair}
+             else combinations(all_episodes, 2))
     deltas = {f"{b} minus {a}": {mode: {split: _paired(*[{r["seed"]: r for r in all_episodes[label]
                       if r["mode"] == mode and r["seed"] in seeds} for label in (a, b)])
         for split, seeds in splits.items()} for mode in meta["modes"]} for a, b in pairs}

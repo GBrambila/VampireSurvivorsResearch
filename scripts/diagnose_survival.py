@@ -13,6 +13,7 @@ from math import cos, hypot, radians, sin
 from pathlib import Path
 import pickle
 from random import Random
+import re
 from time import perf_counter
 from unittest.mock import patch
 
@@ -26,6 +27,7 @@ import torch
 
 from .diagnose_ppo import file_sha256, optimizer_sha256, outputs
 from vs_sim.research.checkpoint import load_policy, read_checkpoint, runtime_versions
+from vs_sim.research.deep_sets import DeepSetsExtractor
 from vs_sim.research.episode import Episode
 from vs_sim.research.spatial_observation import BOSS_BY_TYPE, region_index, world_vector
 from vs_sim.rl import Action, discrete_direction
@@ -472,9 +474,11 @@ def _sensitivity(ep, loaded, case):
                 for name, p in zip(names, probabilities, strict=True)}
     pooling = None
     extractor = policy.pi_features_extractor
-    if hasattr(extractor, "enemy_encoder"):
+    if isinstance(extractor, DeepSetsExtractor):
         with torch.inference_mode():
-            embedding = extractor.enemy_encoder(torch.from_numpy(detailed_rows[present])).numpy()
+            common, priority = extractor.enemy_embeddings(torch.from_numpy(base[None]))
+            group_embeddings = common if group == "common" else priority
+            embedding = group_embeddings[0].numpy()[present]
         selected = embedding[int(np.count_nonzero(present[:row]))]
         others = np.delete(embedding, int(np.count_nonzero(present[:row])), axis=0)
         pooling = {"n_in_group": len(embedding), "mean_weight": 1 / len(embedding),
@@ -578,25 +582,26 @@ def _preflight(paths):
             path = run / name
             if path.is_file():
                 file_hashes[path] = file_sha256(path)
+        development = cp.manifest.get("development_evaluation")
         metadata[label] = {"directory": cp.directory.as_posix(), "timesteps": cp.manifest["timesteps"],
                            "model_sha256": cp.manifest["model_sha256"], "experiment": asdict(cp.experiment),
                            "reward_stage": cp.manifest.get("reward_stage"), "versions": cp.manifest["versions"],
-                           "historical_development": {name: cp.manifest["development_evaluation"]["summary"][name]["mean"]
-                                                      for name in ("time_s", "xp_collected")}}
-    ranges, inspected = set(), 0
-    for run in sorted(runs):
-        for manifest in (run / "checkpoints").glob("step-*/manifest.json"):
-            plan = json.loads(manifest.read_bytes())["experiment"]["seeds"]
-            training = range(plan["train_start"], plan["train_start"] + plan["train_count"])
-            if any(seed in training for seed in (*DEVELOPMENT, *INDEPENDENT, *RESERVED)):
-                raise ValueError(f"Seed reservada sobrepõe a faixa de treino em {manifest}")
-            ranges.add((training.start, training.stop - 1))
-            inspected += 1
+                           "historical_development": None if development is None else {
+                               name: development["summary"][name]["mean"] for name in ("time_s", "xp_collected")}}
+    manifests = {cp.directory.resolve() / "manifest.json" for cp in sources.values()}
+    manifests.update(path.resolve() for run in runs for path in (run / "checkpoints").glob("step-*/manifest.json"))
+    ranges = set()
+    for manifest in sorted(manifests):
+        plan = json.loads(manifest.read_bytes())["experiment"]["seeds"]
+        training = range(plan["train_start"], plan["train_start"] + plan["train_count"])
+        if any(seed in training for seed in (*DEVELOPMENT, *INDEPENDENT, *RESERVED)):
+            raise ValueError(f"Seed reservada sobrepõe a faixa de treino em {manifest}")
+        ranges.add((training.start, training.stop - 1))
     waves = [{"wave": i, "start_s": wave.start, "end_s": wave.end, "mix": dict(wave.mix)}
              for i, wave in enumerate(reference.config.waves, 1)]
     return {"checkpoints": metadata, "scenario_sha256": reference.manifest["scenario_sha256"],
             "encoder": reference.manifest["encoder"], "waves": waves, "physical_conditions_equal": True,
-            "seed_audit": {"manifest_count": inspected, "training_ranges_inclusive": sorted(ranges),
+            "seed_audit": {"manifest_count": len(manifests), "training_ranges_inclusive": sorted(ranges),
                            "development": DEVELOPMENT, "independent": INDEPENDENT, "reserved_unused": RESERVED},
             "historical_hashes": {p.as_posix(): h for p, h in file_hashes.items()}}, file_hashes
 
@@ -606,9 +611,16 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("reports/rl-survival-diagnostics"))
     parser.add_argument("--jobs", type=int, choices=range(1, 5), default=4)
     parser.add_argument("--smoke", action="store_true", help="Usa apenas uma seed independente por checkpoint")
+    parser.add_argument("--checkpoint", nargs=2, metavar=("ROTULO", "DIRETORIO"), action="append",
+                        help="Seleciona um checkpoint local. Repita para comparar modelos")
     args = parser.parse_args()
     started = perf_counter()
-    paths = {label: Path(path) for label, path in CHECKPOINTS.items()}
+    selections = args.checkpoint or CHECKPOINTS.items()
+    paths = {}
+    for label, path in selections:
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", label) or label in paths:
+            parser.error(f"Rótulo de checkpoint inválido ou duplicado: {label!r}")
+        paths[label] = Path(path)
     metadata, hashes = _preflight(paths)
     args.output.mkdir(parents=True, exist_ok=False)
     seeds = INDEPENDENT[:1] if args.smoke else (*DEVELOPMENT, *INDEPENDENT)

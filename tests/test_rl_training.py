@@ -249,10 +249,15 @@ def test_learning_rate_override_keeps_resume_state_and_reaches_the_first_optimiz
     assert (parent_run / METRICS_FILE).read_bytes() == history
 
 
-@pytest.mark.parametrize("architecture", ("mlp", "deep_sets"))
+@pytest.mark.parametrize("architecture", ("mlp", "deep_sets", "deep_sets_contextual"))
 def test_new_reward_stage_transfers_actor_and_resets_critic_and_optimizer(tmp_path, monkeypatch, architecture):
     raw = read_config_data(experimental_config_path())
     experiment = replace(small_experiment(architecture=architecture), evaluation_interval_seconds=120)
+    if architecture == "deep_sets_contextual":
+        # O cenário publica seus primeiros inimigos após um segundo.
+        experiment = replace(experiment, environment=replace(experiment.environment, horizon_s=2),
+                             ppo=replace(experiment.ppo, transitions=32))
+    parent_step = experiment.ppo.transitions
     run = tmp_path / "parent"
     first = train(raw, experiment, run)
     parent_path = Path(first["checkpoint"])
@@ -269,6 +274,10 @@ def test_new_reward_stage_transfers_actor_and_resets_critic_and_optimizer(tmp_pa
         train(raw, changed, run, resume=parent.checkpoint, new_reward_stage=True)
     with pytest.raises(ValueError, match="recompensa diferente"):
         train(raw, experiment, stage, resume=parent.checkpoint, new_reward_stage=True)
+    if architecture == "deep_sets_contextual":
+        other = replace(changed, ppo=replace(changed.ppo, architecture="deep_sets"))
+        with pytest.raises(ValueError, match="arquitetura PPO"):
+            train(raw, other, stage, resume=parent.checkpoint, new_reward_stage=True)
     assert not stage.exists()
 
     stage_config = tmp_path / "stage.json"
@@ -276,7 +285,7 @@ def test_new_reward_stage_transfers_actor_and_resets_critic_and_optimizer(tmp_pa
     monkeypatch.setattr(sys, "argv", ["train", "--resume", str(parent_path), "--output", str(stage),
                                       "--experiment", str(stage_config), "--new-reward-stage"])
     main()
-    transferred = load_policy(stage / "checkpoints" / "step-00000016")
+    transferred = load_policy(stage / "checkpoints" / f"step-{parent_step:08d}")
     state = transferred.model.policy.state_dict()
     parent_state = parent.model.policy.state_dict()
     fresh_state = fresh.model.policy.state_dict()
@@ -290,21 +299,25 @@ def test_new_reward_stage_transfers_actor_and_resets_critic_and_optimizer(tmp_pa
                if key.startswith(critic))
     assert any(not torch.equal(value, fresh_state[key]) for key, value in parent_state.items()
                if key.startswith("mlp_extractor.policy_net."))
-    if architecture == "deep_sets":
+    if architecture != "mlp":
         for prefix in ("pi_features_extractor.", "vf_features_extractor."):
             assert any(not torch.equal(value, fresh_state[key]) for key, value in parent_state.items()
                        if key.startswith(prefix))
+            if architecture == "deep_sets_contextual":
+                contextual_keys = [key for key in parent_state if key.startswith(prefix + "contextual_encoder.")]
+                assert len(contextual_keys) == 4
+                assert all(not torch.equal(parent_state[key], fresh_state[key]) for key in contextual_keys)
     provenance = transferred.checkpoint.manifest["reward_stage"]
     assert provenance["parent_model_sha256"] == parent.checkpoint.manifest["model_sha256"]
     assert provenance["parent_reward"]["raw_xp"] == 0.2 and provenance["reward"]["raw_xp"] == 0.05
-    assert provenance["parent_timesteps"] == 16 and transferred.experiment == changed
+    assert provenance["parent_timesteps"] == parent_step and transferred.experiment == changed
     assert transferred.checkpoint.manifest["training_seed_cursor"] == first["training_seed_cursor"]
     assert transferred.checkpoint.manifest["development_evaluation"]["training_seconds"] == 0
     status = read_status(stage)
-    assert status["latest"]["timesteps"] == 24
+    assert status["latest"]["timesteps"] == parent_step + 8
     latest = read_checkpoint(published_checkpoint(stage, status, "latest"))
     continued = train(raw, changed, stage, resume=latest)
-    assert continued["timesteps_after"] == 32 and continued["weights_changed"]
+    assert continued["timesteps_after"] == parent_step + 16 and continued["weights_changed"]
     assert continued["reward_stage"] == provenance
     assert read_checkpoint(Path(continued["checkpoint"])).manifest["reward_stage"] == provenance
     assert (parent_path / "manifest.json").read_bytes() == parent_manifest

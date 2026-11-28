@@ -1,4 +1,4 @@
-"""Benchmark curto de coleta e otimização PPO, sem avaliações ou checkpoints."""
+"""Benchmark curto de coleta e otimização PPO, sem avaliações periódicas."""
 
 import argparse
 from dataclasses import asdict, replace
@@ -19,7 +19,7 @@ from stable_baselines3.common.vec_env import VecCheckNan, VecEnvWrapper
 from ..config import parse_config, read_config_data
 from ..validation import DT
 from .architecture import ARCHITECTURES
-from .checkpoint import runtime_versions
+from .checkpoint import runtime_versions, save_checkpoint
 from .experiment import Experiment, emit_report
 from .thermal import HWiNFOLog, ThermalMonitor, ThermalStop, add_thermal_arguments, thermal_from_args
 from .train import _graceful_stop, _training_model
@@ -114,7 +114,9 @@ class BenchmarkLog(BaseCallback):
 
 
 def benchmark(scenario: dict, experiment: Experiment, *, thermal_sample: Path | None = None,
-              hwinfo: HWiNFOLog | None = None) -> dict:
+              hwinfo: HWiNFOLog | None = None, checkpoint_output: Path | None = None) -> dict:
+    if checkpoint_output is not None and checkpoint_output.exists():
+        raise ValueError(f"Use uma pasta nova para o checkpoint: {checkpoint_output}")
     ppo = experiment.ppo
     thermal = ThermalMonitor(thermal_sample, hwinfo)
     thermal.poll()
@@ -146,6 +148,11 @@ def benchmark(scenario: dict, experiment: Experiment, *, thermal_sample: Path | 
             vec.close()
     wall_seconds = perf_counter() - started
     transitions = model.num_timesteps
+    checkpoint_bytes = None
+    if checkpoint_output is not None and reason == "transition_budget":
+        seed_cursor = execution["seed_origin_cursor"] + sum(execution["worker_episode_cursors"])
+        save_checkpoint(checkpoint_output, model, scenario, experiment, seed_cursor, training_execution=execution)
+        checkpoint_bytes = (checkpoint_output / "model.zip").stat().st_size
     overhead = max(0.0, measured.step_seconds - measured.critical_worker_seconds)
     return {
         "experiment": asdict(experiment), "versions": runtime_versions(), "training_execution": execution,
@@ -161,11 +168,12 @@ def benchmark(scenario: dict, experiment: Experiment, *, thermal_sample: Path | 
         if transitions else None,
         "resources": callback.resources(training_seconds),
         "thermal": thermal.summary(),
+        "checkpoint_model_bytes": checkpoint_bytes,
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Mede PPO em CPU com orçamento curto e sem gravar modelos")
+    parser = argparse.ArgumentParser(description="Mede PPO em CPU com orçamento curto")
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--experiment", type=Path, required=True)
     parser.add_argument("--n-envs", type=int, choices=(1, 2, 4, 6, 8), required=True)
@@ -177,6 +185,7 @@ def main() -> None:
     add_thermal_arguments(parser)
     parser.add_argument("--check-thermal", action="store_true", help="Verifica a leitura e sai antes de criar ambientes")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--checkpoint-output", type=Path, help="Pasta nova para salvar o modelo final fora da medição")
     args = parser.parse_args()
     if args.output is not None and args.output.exists():
         parser.error(f"Use um arquivo de saída novo: {args.output}")
@@ -195,7 +204,8 @@ def main() -> None:
         ))
         if experiment.ppo.scheduled_transitions != args.transitions:
             raise ValueError("Use um orçamento múltiplo do total por rollout para comparar os mesmos números de transições")
-        report = benchmark(read_config_data(args.config), experiment, thermal_sample=thermal.path, hwinfo=thermal.hwinfo)
+        report = benchmark(read_config_data(args.config), experiment, thermal_sample=thermal.path, hwinfo=thermal.hwinfo,
+                           checkpoint_output=args.checkpoint_output)
     except ValueError as exc:
         parser.error(str(exc))
     except ThermalStop as exc:

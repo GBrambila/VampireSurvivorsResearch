@@ -285,7 +285,15 @@ def test_deep_sets_cli_resumes_in_place_with_eight_then_four_and_preserves_adam(
 def test_serial_benchmark_measures_collection_and_optimization_without_a_sensor(experiment, tmp_path, capsys):
     scenario = read_config_data(experimental_config_path())
     serial = replace(experiment, ppo=replace(experiment.ppo, n_envs=1))
-    report = parallel_bench.benchmark(scenario, serial, thermal_sample=tmp_path / "missing.json")
+    destination = tmp_path / "benchmark-checkpoint"
+    report = parallel_bench.benchmark(scenario, serial, thermal_sample=tmp_path / "missing.json",
+                                      checkpoint_output=destination)
+    checkpoint = read_checkpoint(destination)
+    assert checkpoint.manifest["timesteps"] == report["transitions"]
+    assert training_env.WorkerSeeds.restore(1, checkpoint.manifest).total > 0
+    assert report["checkpoint_model_bytes"] == checkpoint.model_path.stat().st_size
+    with pytest.raises(ValueError, match="pasta nova"):
+        parallel_bench.benchmark(scenario, serial, checkpoint_output=destination)
     assert report["stop_reason"] == "transition_budget" and report["transitions"] == 16
     assert report["rollouts_completed"] == 2
     assert 0 < report["simulated_ticks"] <= report["transitions"] * serial.environment.action_ticks

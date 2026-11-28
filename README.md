@@ -13,6 +13,8 @@ O [guia de paralelismo em CPU](RL_CPU_PARALLEL.md) reúne a configuração opcio
 o procedimento térmico e a bancada curta de PPO.
 O [relatório da Deep Sets V1](RL_DEEP_SETS.md) descreve a arquitetura, a
 comparação com a MLP e os comandos do experimento de 315 segundos.
+O [relatório da Deep Sets V2 contextualizada](RL_DEEP_SETS_V2.md) registra a
+validação e os comandos para comparar as duas versões em oito ambientes.
 
 ## Objetivos
 

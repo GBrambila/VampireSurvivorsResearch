@@ -20,7 +20,7 @@ from vs_sim.config import experimental_config_path, load_config, read_config_dat
 from vs_sim.research.architecture import policy_options, transfer_actor
 from vs_sim.research.checkpoint import load_policy
 from vs_sim.research.contract import PASSIVE_TYPES, WHIP_TYPE
-from vs_sim.research.deep_sets import DeepSetsExtractor
+from vs_sim.research.deep_sets import ContextualDeepSetsExtractor, DeepSetsExtractor
 from vs_sim.research.encoder import Encoder
 from vs_sim.research.env import ResearchEnv
 from vs_sim.research.experiment import Experiment
@@ -30,6 +30,7 @@ from vs_sim.rl import Action
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENT = Experiment.read(ROOT / "config" / "rl_ppo.json")
+SET_ARCHITECTURES = ("deep_sets", "deep_sets_contextual")
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -97,9 +98,10 @@ def _permute(encoder, observations, groups):
 
 
 @pytest.mark.parametrize("groups", [("common",), ("priority",), ("gems",), ("common", "priority", "gems")])
-def test_entity_permutations_preserve_outputs_and_parameter_gradients(groups):
+@pytest.mark.parametrize("architecture", SET_ARCHITECTURES)
+def test_entity_permutations_preserve_outputs_and_parameter_gradients(groups, architecture):
     encoder = Encoder()
-    policy = _policy(encoder)
+    policy = _policy(encoder, architecture)
     observations = np.stack([_synthetic(encoder), _synthetic(encoder, 32, 16, 25), _synthetic(encoder, 0, 0, 0)])
     permuted = _permute(encoder, observations, groups)
     for group in groups:
@@ -121,7 +123,8 @@ def test_entity_permutations_preserve_outputs_and_parameter_gradients(groups):
     assert all(grad.isfinite().all() and grad.count_nonzero() for grad in original_grads)
 
 
-def test_entity_permutations_on_simulator_observations():
+@pytest.mark.parametrize("architecture", SET_ARCHITECTURES)
+def test_entity_permutations_on_simulator_observations(architecture):
     env = ResearchEnv(load_config(experimental_config_path()), EXPERIMENT.environment)
     initial, _ = env.reset(seed=2001)
     for _ in range(160):
@@ -130,7 +133,7 @@ def test_entity_permutations_on_simulator_observations():
             break
         assert not (terminated or truncated)
     assert env.encoder.view(later, "common")[:, -1].sum() >= 2
-    policy = _policy(env.encoder)
+    policy = _policy(env.encoder, architecture)
     batch = np.stack([initial, later])
     permuted = _permute(env.encoder, batch, ("common", "priority", "gems"))
     assert not np.array_equal(batch[1], permuted[1])
@@ -139,14 +142,21 @@ def test_entity_permutations_on_simulator_observations():
 
 
 @pytest.mark.parametrize("limit", (1, 16, 32, 64, 128))
-def test_masked_pooling_distances_and_padding(limit):
+@pytest.mark.parametrize("architecture", SET_ARCHITECTURES)
+def test_masked_pooling_distances_and_padding(limit, architecture):
     encoder = Encoder(limit)
-    policy = _policy(encoder)
+    policy = _policy(encoder, architecture)
     extractor = policy.pi_features_extractor
+    negative = torch.tanh(torch.tensor(-0.5))
+    negative_enemy = negative
     with torch.no_grad():
         for network in (extractor.enemy_encoder, extractor.gem_encoder):
             network[2].weight.zero_()
             network[2].bias.fill_(-0.5)
+        if architecture == "deep_sets_contextual":
+            extractor.contextual_encoder.output_layer.weight.zero_()
+            extractor.contextual_encoder.output_layer.bias.fill_(-0.25)
+            negative_enemy = negative + torch.tanh(torch.tensor(-0.25))
 
     spec = encoder.specification()["groups"]
     priority_capacity, gem_capacity = spec["priority"]["shape"][0], spec["gems"]["shape"][0]
@@ -166,12 +176,13 @@ def test_masked_pooling_distances_and_padding(limit):
 
     common, priority, gems = extracted[:, :66], extracted[:, 66:132], extracted[:, 132:165]
     distance_column = next(i for i, field in enumerate(spec["common"]["fields"]) if field["name"] == "distance_u")
-    negative = torch.tanh(torch.tensor(-0.5))
+    assert extracted[0, 677:725].count_nonzero()  # Contexto não nulo mesmo sem entidades.
     for summary, width, group, capacity in ((common, 32, "common", limit),
                                            (priority, 32, "priority", priority_capacity),
                                            (gems, 16, "gems", gem_capacity)):
         torch.testing.assert_close(summary[0, :2 * width + 1], torch.zeros(2 * width + 1))
-        torch.testing.assert_close(summary[1:, :2 * width], negative.expand(2, 2 * width))
+        expected = negative if group == "gems" else negative_enemy
+        torch.testing.assert_close(summary[1:, :2 * width], expected.expand(2, 2 * width))
         torch.testing.assert_close(summary[1:, 2 * width], torch.tensor([1 / capacity, 1]))
         if group != "gems":
             rows = encoder.view(batch, group)
@@ -190,37 +201,99 @@ def test_masked_pooling_distances_and_padding(limit):
     assert all(p.grad is not None and p.grad.isfinite().all() for p in extractor.parameters())
 
 
-def test_structure_and_enemy_encoder_sharing():
+@pytest.mark.parametrize("architecture", SET_ARCHITECTURES)
+def test_structure_and_enemy_encoder_sharing(architecture):
     encoder = Encoder()
-    policy = _policy(encoder)
+    policy = _policy(encoder, architecture)
     actor, critic = policy.pi_features_extractor, policy.vf_features_extractor
-    assert isinstance(actor, DeepSetsExtractor) and isinstance(critic, DeepSetsExtractor)
+    contextual = architecture == "deep_sets_contextual"
+    extractor_class = ContextualDeepSetsExtractor if contextual else DeepSetsExtractor
+    assert type(actor) is type(critic) is extractor_class
     actor_modules = (actor, policy.mlp_extractor.policy_net, policy.action_net)
     critic_modules = (critic, policy.mlp_extractor.value_net, policy.value_net)
     actor_params = {p.data_ptr(): p.numel() for module in actor_modules for p in module.parameters()}
     critic_params = {p.data_ptr(): p.numel() for module in critic_modules for p in module.parameters()}
     assert not actor_params.keys() & critic_params.keys()
-    assert sum(actor_params.values()) == 130_961 and sum(critic_params.values()) == 129_929
+    added = 3648 if contextual else 0
+    assert sum(actor_params.values()) == 130_961 + added and sum(critic_params.values()) == 129_929 + added
     assert policy.net_arch == {"pi": [128, 128], "vf": [128, 128]}
     assert policy.activation_fn is nn.Tanh and policy.ortho_init and not policy.share_features_extractor
 
     batch = _synthetic(encoder, 1, 1)[None]
     encoder.view(batch, "priority")[:, 0] = encoder.view(batch, "common")[:, 0]
-    shapes = []
-    hook = actor.enemy_encoder.register_forward_hook(lambda _module, args, output: shapes.append((args[0].shape, output.shape)))
+    modules = (actor.enemy_encoder, actor.global_encoder, actor.weapon_encoder)
+    if contextual:
+        modules += (actor.contextual_encoder,)
+    calls = {module: [] for module in modules}
+
+    def record(module, args, output):
+        calls[module].append((args, output))
+
+    hooks = [module.register_forward_hook(record) for module in modules]
     try:
         features = actor(torch.from_numpy(batch))
     finally:
-        hook.remove()
-    assert shapes == [((1, 48, 53), (1, 48, 32))]
+        for hook in hooks:
+            hook.remove()
+    assert all(len(call) == 1 for call in calls.values())
+    ((enemy_rows,), embeddings), = calls[actor.enemy_encoder]
+    assert enemy_rows.shape == (1, 48, 53) and embeddings.shape == (1, 48, 32)
+    if contextual:
+        ((unconditioned, context), conditioned), = calls[actor.contextual_encoder]
+        assert unconditioned is embeddings and conditioned.shape == embeddings.shape
+        assert context.shape == (1, 48)
+        torch.testing.assert_close(context, torch.cat((calls[actor.global_encoder][0][1], calls[actor.weapon_encoder][0][1]), dim=1))
+        torch.testing.assert_close(conditioned[:, 0], conditioned[:, 32])
+        torch.testing.assert_close(features[:, :32], conditioned[:, 0])
+        embeddings = conditioned
+    common, priority = actor.enemy_embeddings(torch.from_numpy(batch))
+    torch.testing.assert_close(torch.cat((common, priority), dim=1), embeddings)
     torch.testing.assert_close(features[:, :64], features[:, 66:130])
     assert features[0, 64] != features[0, 130]  # Mesma entidade, denominadores distintos.
 
 
-def test_semantic_order_and_known_empty_regions():
+def test_contextual_enemy_encoder_residual_and_entity_specific_interaction():
+    network = _policy(Encoder(), "deep_sets_contextual").pi_features_extractor.contextual_encoder
+    with torch.no_grad():
+        for parameter in network.parameters():
+            parameter.zero_()
+        network.input_layer.weight[0, 0] = network.input_layer.weight[0, 32] = 1
+        network.input_layer.bias[0] = 0.25
+        network.output_layer.weight[0, 0] = 1
+
+    embeddings = torch.zeros(1, 2, 32)
+    embeddings[0, 1, 0] = 1
+    embeddings[..., 1] = 0.75
+    context = torch.zeros(1, 48)
+    stronger = context.clone()
+    stronger[0, 0] = 0.5
+    base, changed = network(embeddings, context), network(embeddings, stronger)
+    delta = changed[0, :, 0] - base[0, :, 0]
+    assert delta[0] > delta[1] > 0
+    torch.testing.assert_close(changed[..., 1:], embeddings[..., 1:], rtol=0, atol=0)
+
+    altered = embeddings.clone()
+    altered[0, 1, 0] += 0.125
+    updated = network(altered, stronger)
+    torch.testing.assert_close(updated[:, 0], changed[:, 0], rtol=0, atol=0)
+    assert updated[0, 1, 0] > changed[0, 1, 0]
+
+    embeddings.requires_grad_()
+    stronger.requires_grad_()
+    dense_input = torch.cat((embeddings, stronger[:, None, :].expand(-1, embeddings.shape[1], -1)), dim=-1)
+    dense = embeddings + network.output_layer(network.input_layer(dense_input).tanh()).tanh()
+    split = network(embeddings, stronger)
+    torch.testing.assert_close(split, dense)
+    differentiable = (embeddings, stronger, *network.parameters())
+    torch.testing.assert_close(torch.autograd.grad(split.sum(), differentiable),
+                               torch.autograd.grad(dense.sum(), differentiable))
+
+
+@pytest.mark.parametrize("architecture", SET_ARCHITECTURES)
+def test_semantic_order_and_known_empty_regions(architecture):
     encoder = Encoder()
-    extractor = _policy(encoder).pi_features_extractor
-    batch = _synthetic(encoder)[None]
+    extractor = _policy(encoder, architecture).pi_features_extractor
+    batch = _synthetic(encoder, common=0, priority=0)[None]
     base = extractor(torch.from_numpy(batch))
     region_features = slice(165, 677)
     for group, pair, affected in (("regions", (0, 7), region_features),
@@ -250,26 +323,56 @@ def test_semantic_order_and_known_empty_regions():
         assert not torch.allclose(extractor(torch.from_numpy(unknown))[:, affected], base[:, affected])
 
 
-def test_training_cli_save_load_new_process_and_adam_resume(tmp_path, monkeypatch):
-    ppo = replace(EXPERIMENT.ppo, transitions=16, rollout_steps=8, batch_size=4, epochs=1, checkpoint_rollouts=1)
-    experiment = replace(EXPERIMENT, environment=replace(EXPERIMENT.environment, horizon_s=0.16), ppo=ppo,
+@pytest.mark.parametrize("architecture", SET_ARCHITECTURES)
+def test_training_cli_save_load_new_process_and_adam_resume(tmp_path, monkeypatch, architecture):
+    ppo = replace(EXPERIMENT.ppo, transitions=64, rollout_steps=32, batch_size=16, epochs=1, checkpoint_rollouts=1)
+    experiment = replace(EXPERIMENT, environment=replace(EXPERIMENT.environment, horizon_s=2.0), ppo=ppo,
                          evaluation_interval_seconds=120)
     profile = tmp_path / "experiment.json"
     profile.write_text(json.dumps(asdict(experiment)), encoding="utf-8")
     scenario = experimental_config_path()
     run = tmp_path / "deep-sets"
     monkeypatch.setattr(sys, "argv", ["train", "--config", str(scenario), "--experiment", str(profile),
-                                      "--output", str(run), "--architecture", "deep_sets", "--learning-rate", "0.0001"])
-    main()
-    parent = load_policy(run / "checkpoints" / "step-00000016")
+                                      "--output", str(run), "--architecture", architecture, "--learning-rate", "0.0001"])
+    branches = ("pi_features_extractor", "vf_features_extractor")
+    original_update = TimedPPO.train
+    active_gradients = set()
+
+    def record_gradient(key, gradient):
+        assert gradient.isfinite().all()
+        if gradient.count_nonzero():
+            active_gradients.add(key)
+
+    def train_with_gradient_checks(model):
+        hooks = []
+        for branch in branches:
+            network = getattr(model.policy, branch).contextual_encoder
+            for name, param in network.named_parameters():
+                hooks.append(param.register_hook(lambda gradient, key=(branch, name): record_gradient(key, gradient)))
+        try:
+            original_update(model)
+        finally:
+            for hook in hooks:
+                hook.remove()
+
+    with monkeypatch.context() as patch:
+        if architecture == "deep_sets_contextual":
+            patch.setattr(TimedPPO, "train", train_with_gradient_checks)
+        main()
+    parent = load_policy(run / "checkpoints" / "step-00000064")
     initial = load_policy(run / "checkpoints" / "step-00000000")
-    assert parent.experiment.ppo.architecture == parent.checkpoint.manifest["architecture"] == "deep_sets"
+    assert parent.experiment.ppo.architecture == parent.checkpoint.manifest["architecture"] == architecture
     assert parent.experiment.ppo.learning_rate == parent.model.lr_schedule(0.0) == 0.0001
     assert parent.model.clip_range(0.5) == 0.2
-    for branch in ("pi_features_extractor", "vf_features_extractor"):
+    for branch in branches:
         trained = getattr(parent.model.policy, branch)
         fresh = getattr(initial.model.policy, branch)
         assert any(not torch.equal(p, q) for p, q in zip(trained.parameters(), fresh.parameters(), strict=True))
+        if architecture == "deep_sets_contextual":
+            before = fresh.contextual_encoder.state_dict()
+            for name, param in trained.contextual_encoder.named_parameters():
+                assert (branch, name) in active_gradients
+                assert not torch.equal(param, before[name])
 
     encoder = parent.checkpoint.encoder
     vectors = np.stack([_synthetic(encoder), _synthetic(encoder, 0, 0, 0)])
@@ -294,31 +397,31 @@ with torch.no_grad():
 
     optimizer = parent.model.policy.optimizer.state_dict()
     assert optimizer["state"] and all(state["step"].item() == 4 for state in optimizer["state"].values())
-    original_update = TimedPPO.train
     seen = []
 
     def first_update(model):
-        assert model.num_timesteps == 24 and model._n_updates == parent.model._n_updates
+        assert model.num_timesteps == 96 and model._n_updates == parent.model._n_updates
         torch.testing.assert_close(model.policy.optimizer.state_dict(), optimizer, rtol=0, atol=0)
         torch.testing.assert_close(_outputs(model.policy, vectors), child_outputs, rtol=0, atol=0)
         seen.append(model.num_timesteps)
         original_update(model)
 
     checkpoint = parent.checkpoint
-    continuation = replace(parent.experiment, ppo=replace(parent.experiment.ppo, transitions=8))
-    wrong = replace(continuation, ppo=replace(continuation.ppo, architecture="mlp"))
-    with pytest.raises(ValueError, match="arquitetura PPO"):
-        train(read_config_data(scenario), wrong, tmp_path / "incompatible", resume=checkpoint)
+    continuation = replace(parent.experiment, ppo=replace(parent.experiment.ppo, transitions=32))
+    for incompatible in {"mlp", *SET_ARCHITECTURES} - {architecture}:
+        wrong = replace(continuation, ppo=replace(continuation.ppo, architecture=incompatible))
+        with pytest.raises(ValueError, match="arquitetura PPO"):
+            train(read_config_data(scenario), wrong, tmp_path / "incompatible", resume=checkpoint)
     observation = replace(continuation.environment.observation, common_limit=16)
     wrong = replace(continuation, environment=replace(continuation.environment, observation=observation))
     with pytest.raises(ValueError, match="compatíveis"):
         train(read_config_data(scenario), wrong, tmp_path / "other-limit", resume=checkpoint)
 
     monkeypatch.setattr(TimedPPO, "train", first_update)
-    monkeypatch.setattr(sys, "argv", ["train", "--resume", str(run), "--transitions", "8"])
+    monkeypatch.setattr(sys, "argv", ["train", "--resume", str(run), "--transitions", "32"])
     main()
-    assert seen == [24]
-    resumed = load_policy(run / "checkpoints" / "step-00000024")
+    assert seen == [96]
+    resumed = load_policy(run / "checkpoints" / "step-00000096")
     assert resumed.checkpoint.manifest["training_seed_cursor"] > checkpoint.manifest["training_seed_cursor"]
     assert all(state["step"].item() == 6 for state in resumed.model.policy.optimizer.state.values())
 
@@ -330,11 +433,12 @@ with torch.no_grad():
         load_policy(resumed.checkpoint.directory)
 
 
-def test_transfer_rejects_other_architectures_and_observation_limits():
-    target = _policy(Encoder())
-    for source in (_policy(Encoder(), "mlp"), _policy(Encoder(16))):
+@pytest.mark.parametrize(("architecture", "other"), (SET_ARCHITECTURES, SET_ARCHITECTURES[::-1]))
+def test_transfer_rejects_other_architectures_and_observation_limits(architecture, other):
+    target = _policy(Encoder(), architecture)
+    for source in (_policy(Encoder(), "mlp"), _policy(Encoder(), other), _policy(Encoder(16), architecture)):
         with pytest.raises(ValueError, match="estruturalmente compatíveis"):
-            transfer_actor("deep_sets", target, source)
+            transfer_actor(architecture, target, source)
 
 
 @pytest.mark.parametrize("step", ("step-06085120", "step-06999040"))

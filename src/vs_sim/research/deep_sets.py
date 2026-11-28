@@ -1,10 +1,11 @@
-"""Extrator Deep Sets V1 para cada ramo independente da política PPO."""
+"""Extratores Deep Sets para os ramos independentes da política PPO."""
 
 from dataclasses import dataclass
 
 import torch
 from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
 from torch import Tensor, nn
+from torch.nn import functional as F
 
 
 _ENEMY_WIDTH = 32
@@ -84,9 +85,24 @@ class DeepSetsExtractor(BaseFeaturesExtractor):
         self.weapon_encoder = _encoder(groups["weapons"].size + groups["whip_geometry"].size, 32, _WEAPON_WIDTH)
         self.passive_encoder = _encoder(groups["passives"].size, 16, _PASSIVE_WIDTH)
 
-    def _enemy_features(self, enemies: Tensor) -> tuple[Tensor, ...]:
+    def _encode_enemies(self, enemies: Tensor, presence: Tensor, _global_state: Tensor, _weapon: Tensor) -> Tensor:
+        return self.enemy_encoder(torch.where(presence, enemies, 0.0))
+
+    def _encode_enemies_and_context(self, observations: Tensor) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor]:
+        global_state = self.global_encoder(observations[..., self._groups["global"].span])
+        weapon = self.weapon_encoder(observations[..., self._weapon_span])
+        enemies = observations[..., self._enemy_span].view(observations.shape[0], *self._enemy_shape)
         presence = enemies[..., -1:] > 0
-        embeddings = self.enemy_encoder(torch.where(presence, enemies, 0.0))
+        embeddings = self._encode_enemies(enemies, presence, global_state, weapon)
+        return enemies, presence, embeddings, global_state, weapon
+
+    def enemy_embeddings(self, observations: Tensor) -> tuple[Tensor, Tensor]:
+        """Devolve os embeddings pré-pooling de comuns e prioritários, com seus slots preservados."""
+        _, _, embeddings, _, _ = self._encode_enemies_and_context(observations)
+        common, priority = embeddings.split(self._enemy_counts, dim=1)
+        return common, priority
+
+    def _enemy_features(self, enemies: Tensor, presence: Tensor, embeddings: Tensor) -> tuple[Tensor, ...]:
         known = presence.squeeze(-1) & (enemies[..., self._distance_valid] > 0)
         distances = torch.where(known, enemies[..., self._distance], torch.inf)
         features = []
@@ -99,8 +115,8 @@ class DeepSetsExtractor(BaseFeaturesExtractor):
 
     def forward(self, observations: Tensor) -> Tensor:
         groups = self._groups
-        enemies = observations[..., self._enemy_span].view(observations.shape[0], *self._enemy_shape)
-        enemy_features = self._enemy_features(enemies)
+        enemies, presence, embeddings, global_state, weapon = self._encode_enemies_and_context(observations)
+        enemy_features = self._enemy_features(enemies, presence, embeddings)
 
         gems = groups["gems"].view(observations)
         gem_presence = gems[..., -1:] > 0
@@ -109,7 +125,36 @@ class DeepSetsExtractor(BaseFeaturesExtractor):
 
         # Regiões ausentes, por exemplo, ainda podem publicar contagens válidas.
         regions = self.region_encoder(groups["regions"].view(observations)).flatten(1)
-        global_state = self.global_encoder(observations[..., groups["global"].span])
-        weapon = self.weapon_encoder(observations[..., self._weapon_span])
         passives = self.passive_encoder(observations[..., groups["passives"].span])
         return torch.cat((*enemy_features, *gem_summary, regions, global_state, weapon, passives), dim=1)
+
+
+class _ContextualEnemyEncoder(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.input_layer = nn.Linear(_ENEMY_WIDTH + _GLOBAL_WIDTH + _WEAPON_WIDTH, _ENEMY_WIDTH)
+        self.output_layer = nn.Linear(_ENEMY_WIDTH, _ENEMY_WIDTH)
+
+    def forward(self, embeddings: Tensor, context: Tensor) -> Tensor:
+        # A primeira Linear sobre [h_i, c] equivale à soma das duas projeções.
+        # A projeção do contexto é calculada uma vez e tem o único viés dessa camada.
+        entity_weights, context_weights = self.input_layer.weight.split(
+            (_ENEMY_WIDTH, _GLOBAL_WIDTH + _WEAPON_WIDTH), dim=1,
+        )
+        entity_term = F.linear(embeddings, entity_weights)
+        context_term = F.linear(context, context_weights, self.input_layer.bias).unsqueeze(1)
+        residual = self.output_layer((entity_term + context_term).tanh()).tanh()
+        return embeddings + residual
+
+
+class ContextualDeepSetsExtractor(DeepSetsExtractor):
+    """Condiciona cada inimigo ao personagem e à arma antes da agregação."""
+
+    def __init__(self, observation_space, encoder_spec: dict):
+        super().__init__(observation_space, encoder_spec)
+        self.contextual_encoder = _ContextualEnemyEncoder()
+
+    def _encode_enemies(self, enemies: Tensor, presence: Tensor, global_state: Tensor, weapon: Tensor) -> Tensor:
+        embeddings = super()._encode_enemies(enemies, presence, global_state, weapon)
+        context = torch.cat((global_state, weapon), dim=1)
+        return self.contextual_encoder(embeddings, context)

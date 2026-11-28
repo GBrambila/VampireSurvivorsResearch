@@ -16,13 +16,15 @@ def _mlp(settings: PPOSettings, _observation_layout: dict) -> tuple[str, dict]:
     return "MlpPolicy", {"net_arch": {"pi": list(settings.hidden_layers), "vf": list(settings.hidden_layers)}}
 
 
-def _deep_sets(_settings: PPOSettings, observation_layout: dict) -> tuple[str, dict]:
+def _deep_sets(settings: PPOSettings, observation_layout: dict) -> tuple[str, dict]:
     from torch import nn
 
-    from .deep_sets import DeepSetsExtractor
+    from .deep_sets import ContextualDeepSetsExtractor, DeepSetsExtractor
+
+    extractor = ContextualDeepSetsExtractor if settings.architecture == "deep_sets_contextual" else DeepSetsExtractor
 
     return "MlpPolicy", {
-        "features_extractor_class": DeepSetsExtractor,
+        "features_extractor_class": extractor,
         "features_extractor_kwargs": {"encoder_spec": observation_layout},
         "share_features_extractor": False,
         "net_arch": {"pi": [128, 128], "vf": [128, 128]},
@@ -31,7 +33,7 @@ def _deep_sets(_settings: PPOSettings, observation_layout: dict) -> tuple[str, d
     }
 
 
-_POLICIES = {DEFAULT_ARCHITECTURE: _mlp, "deep_sets": _deep_sets}
+_POLICIES = {DEFAULT_ARCHITECTURE: _mlp, "deep_sets": _deep_sets, "deep_sets_contextual": _deep_sets}
 ARCHITECTURES = tuple(_POLICIES)
 
 
