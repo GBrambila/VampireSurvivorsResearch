@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from time import perf_counter
 from typing import TYPE_CHECKING
@@ -13,7 +14,7 @@ from ..config import SimConfig
 from ..rl import ACTION_KEYS, Action
 from ..validation import DT
 from .episode import Episode
-from .monitoring import published_checkpoint, read_status
+from .monitoring import checkpoint_files_present, checkpoint_history, published_checkpoint, read_status
 
 if TYPE_CHECKING:
     from .checkpoint import LoadedPolicy
@@ -99,26 +100,38 @@ class Playback:
 
 
 @dataclass(frozen=True)
-class _PolicyLoad:
+class _Selection:
     path: Path
     entry: dict
+
+
+@dataclass(frozen=True)
+class _PolicyLoad:
+    path: Path
     future: Future[LoadedPolicy]
 
 
-class BestCheckpointFollower:
+class FollowMode(StrEnum):
+    LATEST = "LATEST"
+    BEST = "BEST"
+    HISTORICAL = "HISTORICAL"
+
+
+class CheckpointFollower:
     """Lê a publicação em disco sem alterar a política do episódio em andamento."""
 
     def __init__(self, run: Path, *, seed: int, speed: float = 1.0):
         self.run = run
         self.seed = seed
         self.speed = speed
+        self.mode = FollowMode.LATEST
         self.playback: Playback | None = None
         self.show_progress = False
         self._next_poll = 0.0
         self._state = None
-        self._best = None
-        self._active = None
-        self._active_entry = None
+        self._automatic: dict[FollowMode, _Selection] = {}
+        self._historical: _Selection | None = None
+        self._active: _Selection | None = None
         self._read_error = None
         self._load_error = None
         self._loader = None
@@ -127,6 +140,10 @@ class BestCheckpointFollower:
     @property
     def loading(self) -> bool:
         return self._pending is not None
+
+    @property
+    def _target(self) -> _Selection | None:
+        return self._historical if self.mode == FollowMode.HISTORICAL else self._automatic.get(self.mode)
 
     def close(self) -> None:
         if self._loader is not None:
@@ -139,15 +156,19 @@ class BestCheckpointFollower:
         self._next_poll = now + 1.0
         try:
             state = read_status(self.run)
-            best = None if state["best"] is None else published_checkpoint(self.run, state, "best")
+            automatic = {
+                mode: _Selection(published_checkpoint(self.run, state, mode.lower()), state[mode.lower()])
+                for mode in (FollowMode.LATEST, FollowMode.BEST) if state[mode.lower()] is not None
+            }
         except FileNotFoundError:
             self._read_error = "Aguardando a primeira publicação do treino"
         except (OSError, ValueError, KeyError, TypeError):
             self._read_error = "Monitor temporariamente indisponível"
         else:
-            if best != self._best:
+            previous = self._target
+            self._state, self._automatic = state, automatic
+            if self._target != previous:
                 self._load_error = None
-            self._state, self._best = state, best
             self._read_error = None
             return True
         return False
@@ -157,44 +178,74 @@ class BestCheckpointFollower:
 
         return load_policy(checkpoint)
 
-    def _queue_best(self) -> None:
-        if self._pending is not None or self._best is None or self._best == self._active:
+    def _queue_target(self) -> None:
+        target = self._target
+        if self.loading or target is None or (self._active is not None and target.path == self._active.path):
+            return
+        if self.mode != FollowMode.HISTORICAL and self._read_error is not None:
+            return
+        if not checkpoint_files_present(target.path):
+            self._load_error = f"Aguardando arquivos de {target.path.name}"
             return
         if self._loader is None:
             self._loader = ThreadPoolExecutor(max_workers=1)
-        self._pending = _PolicyLoad(self._best, self._state["best"], self._loader.submit(self._load, self._best))
+        self._pending = _PolicyLoad(target.path, self._loader.submit(self._load, target.path))
 
     def _finish_load(self) -> None:
         pending = self._pending
         if pending is None or not pending.future.done():
             return
         self._pending = None
-        if pending.path != self._best:
+        target = self._target
+        if target is None or pending.path != target.path:
             return
         try:
             speed = self.playback.speed if self.playback is not None else self.speed
-            self.playback = Playback(pending.future.result(), seed=self.seed, speed=speed, checkpoint=pending.path)
+            self.playback = Playback(pending.future.result(), seed=self.seed, speed=speed, checkpoint=target.path)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError, EOFError, BadZipFile, ImportError) as exc:
             self._load_error = f"Checkpoint indisponível ({type(exc).__name__})"
             return
-        self._active = pending.path
-        self._active_entry = pending.entry
+        self._active = target
         self._load_error = None
 
     def poll(self) -> None:
         refreshed = self._refresh()
         between_episodes = self.loading or self.playback is None or self.playback.episode.termination is not None
         self._finish_load()
-        if self._read_error is None and between_episodes and (refreshed or self._load_error is None):
-            self._queue_best()
+        if between_episodes and (refreshed or self._load_error is None):
+            self._queue_target()
             self._finish_load()
+
+    def follow(self, mode: FollowMode) -> None:
+        self.mode = mode
+        self._historical = None
+        self._load_error = None
+        self.poll()
+
+    def navigate(self, direction: int) -> None:
+        self._refresh(force=True)
+        anchor = self._historical or self._active or self._target
+        history = checkpoint_history(self.run, self._state)
+        self.mode = FollowMode.HISTORICAL
+        self._historical = anchor
+        self._load_error = None
+        if not history:
+            return
+        paths = [path for path, _ in history]
+        index = paths.index(anchor.path) if anchor is not None and anchor.path in paths else len(paths) - 1
+        index = max(0, min(len(paths) - 1, index + direction))
+        self._historical = _Selection(*history[index])
+        self._finish_load()
+        self._queue_target()
+        self._finish_load()
 
     def restart(self) -> None:
         if self.playback is not None:
             self.playback.restart()
-        if self._refresh(force=True):
-            self._queue_best()
-            self._finish_load()
+        self._refresh(force=True)
+        self._finish_load()
+        self._queue_target()
+        self._finish_load()
 
     def status(self) -> str:
         if self._pending is not None:
@@ -202,22 +253,26 @@ class BestCheckpointFollower:
         if self._read_error or self._load_error:
             return self._read_error or self._load_error
         text = _STATUS_TEXT.get(self._state["status"], "Treino") if self._state is not None else "Aguardando treino"
-        if self._best is None:
+        target = self._target
+        if target is None:
             return f"{text} | aguardando o primeiro checkpoint"
-        if self._best != self._active:
-            return f"{text} | novo melhor na próxima partida"
+        if self._active is None or target.path != self._active.path:
+            label = "novo melhor" if self.mode == FollowMode.BEST else "novo checkpoint"
+            return f"{text} | {label} na próxima partida"
         return text
 
     def hud(self) -> list[str]:
-        lines = [self.status()]
-        entry = self._active_entry
-        if entry is not None:
+        lines = [f"{self.mode} | {self.status()}"]
+        if self._active is not None:
+            entry = self._active.entry
             summary = entry["summary"]
             lines.extend([
-                f"{entry['timesteps']} transições | treino {entry['training_seconds']:.1f} s",
-                f"Desenv. retorno {summary['return']['mean']:+.2f} | sobrevida {summary['time_s']['mean']:.1f} s | T métricas",
+                f"{entry['timesteps']} transições | treino {entry['training_seconds']:.1f} s | "
+                f"sobrevida {summary['time_s']['mean']:.1f} s",
+                f"Desenv. retorno médio {summary['return']['mean']:+.2f} | XP médio {summary['xp_collected']['mean']:.1f}",
             ])
-        if self.show_progress and self._state is not None and self._state["recent"]:
+        lines.append("L último | B melhor | [ ] histórico | T métricas")
+        if self.show_progress and self._state is not None and self._state["recent"] and self._state["latest"] is not None:
             lines.append("Passo   Retorno   Sobrevida   XP")
             for row in self._state["recent"]:
                 stats = row["summary"]

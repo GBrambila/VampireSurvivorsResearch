@@ -1,5 +1,6 @@
 from concurrent.futures import Future
 from dataclasses import replace
+import json
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -11,8 +12,8 @@ from vs_sim.encounter import SwarmFormation
 from vs_sim.rl import Action
 from vs_sim.research import playback as player
 from vs_sim.research.episode import EpisodeSettings, RewardWeights
-from vs_sim.research.monitoring import RunJournal
-from vs_sim.research.playback import BestCheckpointFollower, Playback
+from vs_sim.research.monitoring import METRICS_FILE, RunJournal
+from vs_sim.research.playback import CheckpointFollower, FollowMode, Playback
 
 
 class ImmediateLoader:
@@ -84,10 +85,14 @@ def test_hud_shows_identity_horizon_seed_and_reward_schedule():
         assert field in hud
 
 
-def publish(journal, step, score):
-    checkpoint = f"checkpoints/step-{step:08d}"
-    (journal.run / checkpoint).mkdir(parents=True)
-    summary = {"return": {"mean": score}, "time_s": {"mean": 0.3}, "xp_collected": {"mean": 0},
+def publish(journal, step, score, *, xp=0, suffix="", complete=True):
+    checkpoint = f"checkpoints/step-{step:08d}{suffix}"
+    folder = journal.run / checkpoint
+    folder.mkdir(parents=True)
+    (folder / "model.zip").write_bytes(b"arquivo de teste")
+    if complete:
+        (folder / "manifest.json").write_text("{}", encoding="utf-8")
+    summary = {"return": {"mean": score}, "time_s": {"mean": 0.3}, "xp_collected": {"mean": xp},
                "action_frequencies": {action.name: float(action == Action.IDLE) for action in Action}}
     journal.record({"checkpoint": checkpoint, "timesteps": step, "training_seconds": float(step),
                     "transitions_per_second": 1.0, "phase": "periodic", "summary": summary,
@@ -95,7 +100,7 @@ def publish(journal, step, score):
     return Path(checkpoint).name
 
 
-def test_follow_best_waits_for_boundaries_preserving_seed_speed_and_active_policy(tmp_path, monkeypatch):
+def test_follow_modes_wait_for_boundaries_preserving_seed_speed_and_active_policy(tmp_path, monkeypatch):
     now = [10.0]
     monkeypatch.setattr(player, "perf_counter", lambda: now[0])
     monkeypatch.setattr(player, "ThreadPoolExecutor", ImmediateLoader)
@@ -108,8 +113,9 @@ def test_follow_best_waits_for_boundaries_preserving_seed_speed_and_active_polic
         loaded.append(path.name)
         return policy
 
-    monkeypatch.setattr(BestCheckpointFollower, "_load", load)
-    follower = BestCheckpointFollower(tmp_path, seed=2003)
+    monkeypatch.setattr(CheckpointFollower, "_load", load)
+    follower = CheckpointFollower(tmp_path, seed=2003)
+    assert follower.mode == FollowMode.LATEST
     follower.poll()
     assert follower.playback is None and "Aguardando" in follower.status()
     journal = RunJournal(tmp_path)
@@ -149,9 +155,135 @@ def test_follow_best_waits_for_boundaries_preserving_seed_speed_and_active_polic
     assert any("Ações (última)" in line for line in follower.hud())
 
     active = follower.playback
-    publish(journal, 1536, 1.0)
+    fourth = publish(journal, 1536, 1.0, xp=5.5)
+    follower.follow(FollowMode.BEST)
     follower.restart()
     assert follower.playback is active and loaded == [first, second, third]
+    follower.follow(FollowMode.LATEST)
+    active.advance_frame(40)
+    assert follower.playback is active
+    follower.restart()
+    assert loaded[-1] == fourth
+    assert follower.playback.episode.sim.t == 0
+    assert any("retorno médio +1.00 | XP médio 5.5" in line for line in follower.hud())
+
+
+@pytest.fixture
+def playback_policy():
+    return SimpleNamespace(config=load_config(experimental_config_path()),
+                           experiment=SimpleNamespace(environment=EpisodeSettings(horizon_s=0.3)),
+                           action_from_observation=lambda _: Action.IDLE)
+
+
+def test_history_uses_full_evaluation_log_and_holds_manually_selected_checkpoint(
+    tmp_path, monkeypatch, playback_policy
+):
+    now = [10.0]
+    monkeypatch.setattr(player, "perf_counter", lambda: now[0])
+    monkeypatch.setattr(player, "ThreadPoolExecutor", ImmediateLoader)
+    journal = RunJournal(tmp_path)
+    journal.set_status("training")
+    first = publish(journal, 0, 1.0, xp=3)
+    second = publish(journal, 512, 2.0)
+    retry = publish(journal, 512, 2.0, suffix="-resumed")
+    fourth = publish(journal, 1024, 3.0)
+    latest = publish(journal, 1536, 1.0)
+    follower = CheckpointFollower(tmp_path, seed=2005, speed=2)
+    monkeypatch.setattr(follower, "_load", lambda _: playback_policy)
+    follower.poll()
+    assert follower.playback.checkpoint.name == latest
+    for expected in (fourth, retry, second, first):
+        follower.playback.advance_frame(50)
+        follower.navigate(-1)
+        assert follower.mode == FollowMode.HISTORICAL
+        assert follower.playback.checkpoint.name == expected
+        assert follower.playback.episode.sim.t == 0
+        assert follower.playback.episode.sim.seed == 2005 and follower.playback.speed == 2
+    assert "HISTORICAL" in follower.hud()[0]
+    assert any("retorno médio +1.00 | XP médio 3.0" in line for line in follower.hud())
+
+    manual = follower.playback
+    follower.navigate(-1)
+    assert follower.playback is manual
+    newest = publish(journal, 2048, 4.0)
+    manual.advance_frame(200)
+    now[0] += 1
+    follower.poll()
+    assert follower.playback is manual and manual.episode.termination == "horizon"
+    follower.restart()
+    assert follower.playback is manual and manual.episode.sim.t == 0
+    follower.navigate(1)
+    assert follower.playback.checkpoint.name == second
+    follower.follow(FollowMode.LATEST)
+    assert follower.playback.checkpoint.name == second
+    follower.restart()
+    assert follower.playback.checkpoint.name == newest
+
+
+def test_follower_skips_incomplete_files_and_unfinished_history_line(tmp_path, monkeypatch, playback_policy):
+    monkeypatch.setattr(player, "ThreadPoolExecutor", ImmediateLoader)
+    journal = RunJournal(tmp_path)
+    journal.set_status("evaluating")
+    first = publish(journal, 0, 1.0)
+    follower = CheckpointFollower(tmp_path, seed=2001)
+    loaded = []
+
+    def load(path):
+        loaded.append(path.name)
+        return playback_policy
+
+    monkeypatch.setattr(follower, "_load", load)
+    follower.poll()
+    incomplete = publish(journal, 512, 2.0, complete=False)
+    path = tmp_path / "checkpoints" / incomplete
+    follower.restart()
+    assert loaded == [first]
+    assert "Aguardando arquivos" in follower.status()
+
+    unpublished = tmp_path / "checkpoints" / "step-00001024"
+    unpublished.mkdir()
+    (unpublished / "manifest.json").write_text("{}", encoding="utf-8")
+    (unpublished / "model.zip").touch()
+    with (tmp_path / METRICS_FILE).open("ab") as log:
+        entry = {**journal.state["latest"], "checkpoint": "checkpoints/step-00001024", "timesteps": 1024}
+        log.write(json.dumps(entry).encode("utf-8"))
+    follower.navigate(1)
+    assert follower.mode == FollowMode.HISTORICAL
+    assert loaded == [first]
+    (path / "manifest.json").write_text("{}", encoding="utf-8")
+    follower.navigate(1)
+    assert loaded == [first, incomplete]
+    assert follower.playback.checkpoint.name == incomplete
+
+
+def test_completing_an_obsolete_async_load_keeps_the_requested_target(tmp_path, monkeypatch, playback_policy):
+    loads = []
+
+    class DeferredLoader(ImmediateLoader):
+        def submit(self, load, path):
+            future = Future()
+            loads.append((path.name, future))
+            return future
+
+    monkeypatch.setattr(player, "ThreadPoolExecutor", DeferredLoader)
+    journal = RunJournal(tmp_path)
+    journal.set_status("training")
+    first = publish(journal, 0, 1.0)
+    publish(journal, 512, 2.0)
+    latest = publish(journal, 1024, 3.0)
+    follower = CheckpointFollower(tmp_path, seed=19)
+    follower.poll()
+    follower.navigate(-1)
+    follower.navigate(-1)
+    assert loads[0][0] == latest and len(loads) == 1
+    loads[0][1].set_result(playback_policy)
+    follower.poll()
+    assert follower.playback is None
+    assert loads[1][0] == first
+    loads[1][1].set_result(playback_policy)
+    follower.poll()
+    assert follower.playback.checkpoint.name == first
+    assert follower.playback.episode.sim.seed == 19
 
 
 def test_viewer_starts_without_a_published_checkpoint(tmp_path, monkeypatch):
@@ -197,20 +329,21 @@ def test_viewer_run_replays_best_from_launch_even_after_restart(tmp_path, monkey
     assert loaded == [tmp_path / "checkpoints" / best]
 
 
-def test_viewer_discards_elapsed_wall_time_on_first_checkpoint_frame(tmp_path, monkeypatch):
+def test_existing_follow_launcher_opens_latest_and_starts_with_time_zero(tmp_path, monkeypatch):
     pygame = pytest.importorskip("pygame")
     from vs_sim import viewer
 
     journal = RunJournal(tmp_path)
     journal.set_status("training")
-    publish(journal, 0, 0.0)
-    follower = BestCheckpointFollower(tmp_path, seed=2001, speed=4)
+    publish(journal, 0, 2.0)
+    latest = publish(journal, 512, 1.0)
+    follower = CheckpointFollower(tmp_path, seed=2001, speed=4)
     policy = SimpleNamespace(config=load_config(experimental_config_path()),
                              experiment=SimpleNamespace(environment=EpisodeSettings(horizon_s=0.3)),
                              action_from_observation=lambda _: pytest.fail("A primeira imagem deve ter tempo zero"))
     monkeypatch.setattr(player, "ThreadPoolExecutor", ImmediateLoader)
     monkeypatch.setattr(follower, "_load", lambda _: policy)
-    monkeypatch.setattr(viewer, "BestCheckpointFollower", lambda *args, **kwargs: follower)
+    monkeypatch.setattr(viewer, "CheckpointFollower", lambda *args, **kwargs: follower)
     monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
     monkeypatch.setenv("SDL_AUDIODRIVER", "dummy")
     monkeypatch.setattr(sys, "argv", ["viewer", "--follow-best", str(tmp_path)])
@@ -218,3 +351,41 @@ def test_viewer_discards_elapsed_wall_time_on_first_checkpoint_frame(tmp_path, m
     monkeypatch.setattr(pygame.time, "Clock", lambda: SimpleNamespace(tick=lambda _: 4000))
     viewer.main()
     assert follower.playback.episode.sim.t == 0
+    assert follower.playback.checkpoint.name == latest
+
+
+def test_viewer_follow_keys_select_mode_and_checkpoint(tmp_path, monkeypatch, playback_policy):
+    pygame = pytest.importorskip("pygame")
+    from vs_sim import viewer
+
+    journal = RunJournal(tmp_path)
+    journal.set_status("training")
+    first = publish(journal, 0, 1.0)
+    best = publish(journal, 512, 4.0)
+    latest = publish(journal, 1024, 2.0)
+    follower = CheckpointFollower(tmp_path, seed=2005)
+    monkeypatch.setattr(player, "ThreadPoolExecutor", ImmediateLoader)
+    monkeypatch.setattr(follower, "_load", lambda _: playback_policy)
+    monkeypatch.setattr(viewer, "CheckpointFollower", lambda *args, **kwargs: follower)
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    monkeypatch.setenv("SDL_AUDIODRIVER", "dummy")
+    monkeypatch.setattr(sys, "argv", ["viewer", "--follow", str(tmp_path), "--seed", "2005"])
+    monkeypatch.setattr(pygame.time, "Clock", lambda: SimpleNamespace(tick=lambda _: 20))
+
+    def events():
+        for mode, active, keys in (
+            (FollowMode.LATEST, latest, (pygame.K_b,)),
+            (FollowMode.BEST, latest, (pygame.K_r,)),
+            (FollowMode.BEST, best, (pygame.K_LEFTBRACKET,)),
+            (FollowMode.HISTORICAL, first, (pygame.K_RIGHTBRACKET,)),
+            (FollowMode.HISTORICAL, best, (pygame.K_l, pygame.K_r)),
+        ):
+            assert follower.mode == mode and follower.playback.checkpoint.name == active
+            yield [pygame.event.Event(pygame.KEYDOWN, key=key) for key in keys]
+        assert follower.mode == FollowMode.LATEST and follower.playback.checkpoint.name == latest
+        assert follower.playback.episode.sim.seed == 2005
+        yield [pygame.event.Event(pygame.QUIT)]
+
+    frames = events()
+    monkeypatch.setattr(pygame.event, "get", lambda: next(frames))
+    viewer.main()

@@ -60,10 +60,52 @@ def published_checkpoint(run: Path, status: dict, which: str) -> Path:
     record = status[which]
     if record is None:
         raise ValueError("O treino ainda não publicou um checkpoint")
+    return _checkpoint_path(run, record)
+
+
+def _checkpoint_path(run: Path, record: dict) -> Path:
     relative = Path(record["checkpoint"])
     if relative.parent != Path("checkpoints") or not relative.name.startswith("step-"):
         raise ValueError("Caminho de checkpoint inválido no monitor PPO")
     return run / relative
+
+
+def checkpoint_files_present(path: Path) -> bool:
+    try:
+        return (path / "manifest.json").is_file() and (path / "model.zip").is_file()
+    except OSError:
+        return False
+
+
+def checkpoint_history(run: Path, status: dict | None) -> list[tuple[Path, dict]]:
+    """Lista avaliações publicadas na ordem dos passos, mantendo a ordem dos empates."""
+    entries = {}
+
+    def add(record: dict | None) -> None:
+        if record is None:
+            return
+        try:
+            path = _checkpoint_path(run, record)
+            if type(record["timesteps"]) is int and checkpoint_files_present(path):
+                entries[path] = record
+        except (ValueError, KeyError, TypeError):
+            pass
+
+    try:
+        with (run / METRICS_FILE).open("rb") as log:
+            for line in log:
+                if not line.endswith(b"\n"):
+                    break  # O treinador ainda pode estar escrevendo a última avaliação.
+                try:
+                    add(json.loads(line))
+                except ValueError:
+                    continue
+    except OSError:
+        pass
+    if status is not None:
+        for record in (status["best"], *status["recent"], status["latest"]):
+            add(record)
+    return sorted(entries.items(), key=lambda item: item[1]["timesteps"])
 
 
 class RunJournal:

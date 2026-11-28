@@ -36,9 +36,19 @@ for key in ('scenario', 'experiment'):
 & $py -m vs_sim.research.evaluate --config "$exportDir/scenario.json" --experiment "$exportDir/experiment.json" --split development
 ```
 
-`--follow-best runs/rl-180s-repro` acompanha a repetição em outro terminal. **Espaço** pausa, **+** e **−** ajustam a velocidade, **R** reinicia na mesma seed, **T** exibe as três avaliações mais recentes e a distribuição de ações da última avaliação, e **Esc** fecha a janela.
+`--follow runs/rl-180s-repro` acompanha a repetição em outro terminal e inicia no último checkpoint publicado. O launcher **Acompanhar melhor PPO** continua aceitando o argumento `--follow-best` como alias.
 
-O HUD exibe os dados de desenvolvimento do checkpoint que está jogando junto com a ação atual, o tempo, o HP, o nível e o XP da partida. Quando há um checkpoint melhor, o visualizador sinaliza a mudança pendente. O carregamento acontece em segundo plano ao reiniciar ou ao terminar a partida atual. Se a partida termina e o melhor checkpoint é o mesmo, o resultado continua em tela até **R**. O relógio da nova partida começa em zero depois que o modelo está pronto.
+| Tecla | Controle no acompanhamento |
+| --- | --- |
+| **L** | Seleciona **LATEST**, o último checkpoint publicado |
+| **B** | Seleciona **BEST**, o maior retorno médio de desenvolvimento |
+| **[** e **]** | Selecionam **HISTORICAL** e navegam pelas avaliações do histórico da run |
+| **R** | Reinicia na mesma seed e aplica o checkpoint pendente no modo automático |
+| **Espaço**, **+** e **−** | Pausam e ajustam a velocidade |
+| **T** | Alterna as três avaliações mais recentes e as ações da última avaliação |
+| **Esc** | Fecha a janela |
+
+Em **LATEST** e **BEST**, a troca ocorre em segundo plano ao terminar a partida ou ao pressionar **R**. Em **HISTORICAL**, escolher outro checkpoint reinicia a partida na mesma seed e velocidade. O histórico usa o `development.jsonl` e a publicação do `monitor.json`. O HUD mostra o modo, o checkpoint em reprodução, seu retorno e XP médios de desenvolvimento, além do estado da partida. A primeira imagem de cada troca tem tempo zero.
 
 ### Interromper, retomar e avaliar
 

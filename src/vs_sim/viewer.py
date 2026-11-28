@@ -8,7 +8,7 @@ from .dev import DevelopmentSession
 from .attacks import Attack
 from .config import attributes_config_path, multiweapon_config_path, load_config
 from .player_stats import RESERVED_STATS, STAT_NAMES
-from .research.playback import PLAYBACK_SPEEDS, BestCheckpointFollower, Playback
+from .research.playback import PLAYBACK_SPEEDS, CheckpointFollower, FollowMode, Playback
 from .circular_weapons import CircularWeapon
 from .sim import Simulation
 from .landmark import MerchantMarker
@@ -414,7 +414,8 @@ def main() -> None:
     source.add_argument("--config", help="Cenário para controle manual")
     source.add_argument("--checkpoint", type=Path, help="Reproduz uma política PPO a partir de um checkpoint local")
     source.add_argument("--run", type=Path, help="Abre o melhor checkpoint publicado no início da reprodução")
-    source.add_argument("--follow-best", type=Path, help="Acompanha o melhor PPO publicado na pasta de treino")
+    source.add_argument("--follow", "--follow-best", type=Path,
+                        help="Acompanha os checkpoints publicados, começando pelo mais recente")
     parser.add_argument("--playback-config", type=Path, help="Testa a política de --checkpoint ou --run em outro perfil de RL")
     parser.add_argument(
         "--fps",
@@ -437,7 +438,7 @@ def main() -> None:
         parser.error("--merchant-x deve ser positivo e finito")
     if args.playback_config is not None and args.checkpoint is None and args.run is None:
         parser.error("--playback-config exige --checkpoint ou --run")
-    if (any(path is not None for path in (args.checkpoint, args.run, args.follow_best))
+    if (any(path is not None for path in (args.checkpoint, args.run, args.follow))
             and (args.dev or args.controlled or args.merchant_x is not None)):
         parser.error("A reprodução PPO usa o cenário e as regras do treinamento")
     if args.run is not None:
@@ -449,9 +450,9 @@ def main() -> None:
             parser.error(f"Melhor checkpoint indisponível: {exc}")
     playback = None
     follower = None
-    if args.follow_best is not None:
-        follower = BestCheckpointFollower(args.follow_best, seed=args.seed, speed=args.playback_speed)
-        config_path, cfg, sim = args.follow_best, None, None
+    if args.follow is not None:
+        follower = CheckpointFollower(args.follow, seed=args.seed, speed=args.playback_speed)
+        config_path, cfg, sim = args.follow, None, None
     elif args.checkpoint is not None:
         from .research.checkpoint import load_policy
 
@@ -497,7 +498,7 @@ def main() -> None:
     else:
         title = "Mad Forest - Antonio / Whip" if reference else "Simulador de pesquisa"
     if follower is not None:
-        pygame.display.set_caption(f"Acompanhar melhor PPO - seed {args.seed}")
+        pygame.display.set_caption(f"Acompanhar PPO - seed {args.seed}")
     elif playback is None:
         pygame.display.set_caption(f"{title} - {cfg.duration:g} s")
     else:
@@ -626,6 +627,12 @@ def main() -> None:
                     playback.change_speed(-1)
                 elif follower is not None and event.key == pygame.K_t:
                     follower.show_progress = not follower.show_progress
+                elif follower is not None and event.key in (pygame.K_l, pygame.K_b):
+                    follower.follow(FollowMode.LATEST if event.key == pygame.K_l else FollowMode.BEST)
+                    restart_followed = sync_followed_playback() or restart_followed
+                elif follower is not None and event.key in (pygame.K_LEFTBRACKET, pygame.K_RIGHTBRACKET):
+                    follower.navigate(-1 if event.key == pygame.K_LEFTBRACKET else 1)
+                    restart_followed = sync_followed_playback() or restart_followed
                 elif (sim is not None and sim.pending_upgrades and pygame.K_1 <= event.key <= pygame.K_9
                       and (dev is None or not dev.equipment_panel)):
                     index = event.key - pygame.K_1
@@ -668,7 +675,7 @@ def main() -> None:
         frame_ms = clock.tick(render_fps)
         if sim is None:
             screen.fill((18, 24, 20))
-            lines = [follower.status(), str(follower.run), "R reler | Esc sair"]
+            lines = [str(follower.run), *follower.hud(), "R reler | Esc sair"]
             for index, line in enumerate(lines):
                 screen.blit(font.render(line, True, (235, 235, 235)), (16, 14 + index * 24))
             pygame.display.flip()
