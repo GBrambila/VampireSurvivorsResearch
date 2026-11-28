@@ -1,14 +1,10 @@
 """Benchmark curto de coleta e otimização PPO, sem avaliações ou checkpoints."""
 
 import argparse
-import csv
 from dataclasses import asdict, replace
-from datetime import datetime
-import json
-from math import isfinite
 import os
 from pathlib import Path
-from time import perf_counter, time
+from time import perf_counter
 
 from .performance import limit_numeric_threads, process_resource_sampler
 
@@ -23,98 +19,13 @@ from stable_baselines3.common.vec_env import VecCheckNan, VecEnvWrapper
 from ..config import parse_config, read_config_data
 from .checkpoint import runtime_versions
 from .experiment import Experiment, emit_report
+from .thermal import HWiNFOLog, POLL_SECONDS, ThermalMonitor, ThermalStop, add_thermal_arguments, thermal_from_args
 from .train import _graceful_stop, _training_model
 from .training_env import WorkerSeeds, execution_settings, training_env
 
 
-THERMAL_LIMIT_C = 85.0
-MAX_SAMPLE_AGE_S = 3.0
-POLL_SECONDS = 0.25
-
-
 class BenchmarkStop(Exception):
     pass
-
-
-class HWiNFOLog:
-    def __init__(self, path: Path, separator: str, column: str, time_format: str):
-        if not column.endswith("[°C]"):
-            raise ValueError("A coluna de temperatura do HWiNFO deve indicar a unidade [°C]")
-        self.path = path
-        self.separator = separator
-        self.column = column
-        self.time_format = time_format
-        self.offset = 0
-        self.header = None
-        self.latest = None
-        self.peak = 0.0
-
-    def read(self) -> dict:
-        with self.path.open("rb") as stream:
-            if stream.seek(0, os.SEEK_END) < self.offset:
-                raise ValueError("O CSV do HWiNFO foi truncado")
-            stream.seek(self.offset)
-            for line in stream:
-                if not line.endswith(b"\n"):
-                    break  # A última linha ainda pode estar sendo escrita.
-                try:
-                    text = line.decode("utf-8-sig")
-                except UnicodeDecodeError:
-                    text = line.decode("cp1252")
-                row = next(csv.reader([text], delimiter=self.separator, strict=True))
-                if self.header is None:
-                    self.header = [field.strip() for field in row]
-                    if self.header.count(self.column) != 1 or self.header.index(self.column) < 2:
-                        raise ValueError(f"O CSV precisa conter uma coluna de CPU com o nome {self.column}")
-                    self.index = self.header.index(self.column)
-                else:
-                    self._read_row(row)
-                self.offset += len(line)
-        if self.latest is None:
-            raise ValueError("O CSV ainda não contém uma leitura completa do HWiNFO")
-        return self.latest
-
-    def _read_row(self, row: list[str]) -> None:
-        if len(row) != len(self.header):
-            raise ValueError("Confira o separador do CSV do HWiNFO e o separador decimal")
-        date, clock = row[0].strip(), row[1].strip().replace(",", ".")
-        measured_at = datetime.strptime(f"{date} {clock}", self.time_format).timestamp()
-        temperature = float(row[self.index].strip().replace(",", "."))
-        if not isfinite(temperature) or not 0 < temperature <= 150:
-            raise ValueError("Valor de temperatura inválido no CSV do HWiNFO")
-        self.peak = max(self.peak, temperature)
-        self.latest = {"sensor": f"HWiNFO {self.column}", "temperature_c": temperature,
-                       "measured_at_unix": measured_at, "peak_c": self.peak}
-
-
-class ThermalMonitor:
-    def __init__(self, path: Path | None, hwinfo: HWiNFOLog | None = None):
-        self.path = path
-        self.hwinfo = hwinfo
-        self.sensor = None
-        self.initial_c = None
-        self.peak_c = None
-
-    def check(self) -> None:
-        if self.path is None and self.hwinfo is None:
-            return
-        try:
-            sample = self.hwinfo.read() if self.hwinfo is not None else json.loads(self.path.read_bytes())
-            sensor, current, measured_at = (sample[name] for name in ("sensor", "temperature_c", "measured_at_unix"))
-            peak = sample.get("peak_c", current)
-            valid = (isinstance(sensor, str) and bool(sensor.strip()) and self.sensor in (None, sensor)
-                     and all(type(v) in (int, float) and isfinite(v) for v in (current, peak, measured_at))
-                     and 0 < current <= peak <= 150 and 0 <= time() - measured_at <= MAX_SAMPLE_AGE_S)
-        except (OSError, ValueError, TypeError, KeyError, OverflowError, csv.Error) as exc:
-            raise BenchmarkStop("thermal_sensor_unavailable") from exc
-        if not valid:
-            raise BenchmarkStop("thermal_sensor_unavailable")
-        self.sensor = sensor
-        if self.initial_c is None:
-            self.initial_c = current
-        self.peak_c = peak if self.peak_c is None else max(peak, self.peak_c)
-        if self.peak_c >= THERMAL_LIMIT_C:
-            raise BenchmarkStop("thermal_limit")
 
 
 class MeasuredVecEnv(VecEnvWrapper):
@@ -157,8 +68,8 @@ class BenchmarkLog(BaseCallback):
         now = perf_counter()
         if now >= self.deadline:
             raise BenchmarkStop("wall_limit")
+        self.thermal.poll()
         if now >= self.next_poll:
-            self.thermal.check()
             if self.sample is not None:
                 self.samples.append(self.sample())
             self.next_poll = now + POLL_SECONDS
@@ -213,7 +124,7 @@ def benchmark(scenario: dict, experiment: Experiment, *, thermal_sample: Path | 
                     callback.poll()
                     model.learn(total_timesteps=ppo.scheduled_transitions, callback=callback)
                     thermal.check()
-                except BenchmarkStop as exc:
+                except (BenchmarkStop, ThermalStop) as exc:
                     reason = str(exc)
                 training_seconds = perf_counter() - training_started
                 if sample is not None:
@@ -235,8 +146,7 @@ def benchmark(scenario: dict, experiment: Experiment, *, thermal_sample: Path | 
         "vector_overhead_seconds": overhead, "vector_overhead_seconds_per_step": overhead * ppo.n_envs / transitions
         if transitions else None,
         "resources": callback.resources(training_seconds),
-        "thermal": {"sensor": thermal.sensor, "initial_c": thermal.initial_c, "peak_c": thermal.peak_c,
-                    "limit_c": THERMAL_LIMIT_C},
+        "thermal": thermal.summary(),
     }
 
 
@@ -249,13 +159,7 @@ def main() -> None:
     parser.add_argument("--rollout-transitions", type=int, default=504)
     parser.add_argument("--batch-size", type=int, default=126)
     parser.add_argument("--max-wall-seconds", type=float, default=30)
-    source = parser.add_mutually_exclusive_group()
-    source.add_argument("--thermal-sample", type=Path, help="JSON atualizado pelo leitor do sensor da CPU")
-    source.add_argument("--hwinfo-csv", type=Path, help="CSV local com o log de sensores ativo no HWiNFO")
-    parser.add_argument("--hwinfo-column", default="CPU (Tctl/Tdie) [°C]", help="Nome exato da coluna da CPU em °C")
-    parser.add_argument("--hwinfo-separator", choices=(",", ";"), default=";", help="Separador do CSV do HWiNFO")
-    parser.add_argument("--hwinfo-time-format", default="%d.%m.%Y %H:%M:%S.%f",
-                        help="Formato strptime das colunas de data e hora do CSV do HWiNFO")
+    add_thermal_arguments(parser)
     parser.add_argument("--check-thermal", action="store_true", help="Verifica a leitura e sai antes de criar ambientes")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -263,12 +167,10 @@ def main() -> None:
         parser.error(f"Use um arquivo de saída novo: {args.output}")
     experiment = Experiment.read(args.experiment)
     try:
-        hwinfo = (HWiNFOLog(args.hwinfo_csv, args.hwinfo_separator, args.hwinfo_column, args.hwinfo_time_format)
-                  if args.hwinfo_csv is not None else None)
+        thermal = thermal_from_args(args)
         if args.check_thermal:
-            if hwinfo is None and args.thermal_sample is None:
+            if thermal.source is None:
                 raise ValueError("--check-thermal exige --hwinfo-csv ou --thermal-sample")
-            thermal = ThermalMonitor(args.thermal_sample, hwinfo)
             thermal.check()
             print(f"{thermal.sensor} | leitura {thermal.initial_c:.1f} °C | pico {thermal.peak_c:.1f} °C")
             return
@@ -278,10 +180,10 @@ def main() -> None:
         ))
         if experiment.ppo.scheduled_transitions != args.transitions:
             raise ValueError("Use um orçamento múltiplo do total por rollout para comparar os mesmos números de transições")
-        report = benchmark(read_config_data(args.config), experiment, thermal_sample=args.thermal_sample, hwinfo=hwinfo)
+        report = benchmark(read_config_data(args.config), experiment, thermal_sample=thermal.path, hwinfo=thermal.hwinfo)
     except ValueError as exc:
         parser.error(str(exc))
-    except BenchmarkStop as exc:
+    except ThermalStop as exc:
         details = f"\n{exc.__cause__}" if exc.__cause__ is not None else ""
         parser.exit(2, f"Benchmark sem início de carga ({exc}). Confira a leitura do sensor da CPU.{details}\n")
     report.update(config=str(args.config), experiment_file=str(args.experiment))

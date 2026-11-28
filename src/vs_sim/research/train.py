@@ -26,7 +26,8 @@ from .checkpoint import Checkpoint, load_policy, read_checkpoint, runtime_versio
 from .evaluate import evaluate
 from .experiment import Experiment, PPOSettings, emit_report
 from .monitoring import STATUS_FILE, RunJournal, atomic_json, published_checkpoint, read_status, writer_lock
-from .training_env import WorkerSeeds, execution_settings, training_env
+from .thermal import ThermalMonitor, ThermalStop, add_thermal_arguments, thermal_from_args
+from .training_env import TrainingSubprocVecEnv, WorkerSeeds, execution_settings, training_env
 
 
 class TimedPPO(PPO):
@@ -42,8 +43,10 @@ class TimedPPO(PPO):
 
     def train(self) -> None:
         started = perf_counter()
-        super().train()
-        self.optimization_seconds += perf_counter() - started
+        try:
+            super().train()
+        finally:
+            self.optimization_seconds += perf_counter() - started
 
 
 def _weights_sha256(model: PPO) -> str:
@@ -82,7 +85,7 @@ class _RolloutStop(Exception):
 
 class TrainingLog(BaseCallback):
     def __init__(self, output: Path, scenario: dict, experiment: Experiment, seed_origin: int,
-                 initial_step: int, started: float, reward_stage: dict | None):
+                 initial_step: int, started: float, reward_stage: dict | None, thermal: ThermalMonitor | None):
         super().__init__()
         self.output = output
         self.scenario = scenario
@@ -91,19 +94,31 @@ class TrainingLog(BaseCallback):
         self.initial_step = initial_step
         self.started = started
         self.reward_stage = reward_stage
+        self.thermal = thermal
         self.deadline = started + experiment.ppo.wall_seconds
         self.episodes = []
         self.checkpoints = []
+        self.checkpoint_step = None
+
+    def _poll_thermal(self) -> None:
+        if self.thermal is not None:
+            self.thermal.poll()
 
     def execution(self, model: PPO) -> dict:
-        return execution_settings(self.experiment, model.get_env(), self.seed_origin)
+        execution = execution_settings(self.experiment, model.get_env(), self.seed_origin)
+        if self.thermal is not None:
+            execution["thermal"] = {**self.thermal.summary(), "source": str(self.thermal.source)}
+        return execution
 
     def _save(self, path: Path, model: PPO, **metadata) -> None:
+        if self.thermal is not None:
+            self.thermal.check()
         execution = self.execution(model)
         seed_cursor = self.seed_origin + sum(execution["worker_episode_cursors"])
         save_checkpoint(path, model, self.scenario, self.experiment, seed_cursor,
                         reward_stage=self.reward_stage, training_execution=execution, **metadata)
         self.checkpoints.append(str(path))
+        self.checkpoint_step = model.num_timesteps
 
     def save(self) -> Path:
         path = self.output / "checkpoints" / f"step-{self.model.num_timesteps:08d}"
@@ -112,12 +127,14 @@ class TrainingLog(BaseCallback):
         return path
 
     def _on_rollout_start(self) -> None:
+        self._poll_thermal()
         steps = self.model.num_timesteps - self.initial_step
         ppo = self.experiment.ppo
         if steps and steps % (ppo.rollout_steps * ppo.checkpoint_rollouts) == 0:
             self.save()
 
     def _on_step(self) -> bool:
+        self._poll_thermal()
         for info in self.locals["infos"]:
             if "episode_metrics" in info:
                 row = info["episode_metrics"]
@@ -126,6 +143,9 @@ class TrainingLog(BaseCallback):
                       f"{row['time_s']:.2f} s | XP {row['xp_collected']} | "
                       f"retorno {row['return']:.3f} | {row['termination']}", flush=True)
         return self._continue_rollout()
+
+    def _on_rollout_end(self) -> None:
+        self._poll_thermal()
 
     def _continue_rollout(self) -> bool:
         return perf_counter() < self.deadline
@@ -152,6 +172,7 @@ class DevelopmentTrainingLog(TrainingLog):
         return perf_counter() - self.started - self.overhead_seconds
 
     def _on_rollout_start(self) -> None:
+        self._poll_thermal()
         seconds = self.training_seconds
         if self.stop_requested():
             raise _RolloutStop("interrupt")
@@ -170,6 +191,7 @@ class DevelopmentTrainingLog(TrainingLog):
         self.journal.set_status("evaluating")
 
         def action(observation) -> int:
+            self._poll_thermal()
             value, _ = model.predict(observation, deterministic=True)
             return int(value.item())
 
@@ -227,14 +249,16 @@ def _resume_stage(scenario: dict, experiment: Experiment, resume: Checkpoint, ne
 
 
 def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Checkpoint | None = None,
-          new_reward_stage: bool = False) -> dict:
+          new_reward_stage: bool = False, thermal: ThermalMonitor | None = None) -> dict:
     if new_reward_stage and (resume is None or output.exists()):
         raise ValueError("Uma nova etapa de recompensa exige um checkpoint e uma pasta de saída nova")
     reward_stage = _resume_stage(scenario, experiment, resume, new_reward_stage) if resume is not None else None
+    if thermal is not None:
+        thermal.check()
     if experiment.evaluation_interval_seconds is None:
         output.mkdir(parents=True, exist_ok=False)
         return _train(scenario, experiment, output, resume,
-                      reward_stage=reward_stage, new_reward_stage=new_reward_stage)
+                      reward_stage=reward_stage, new_reward_stage=new_reward_stage, thermal=thermal)
     continuing = not new_reward_stage and output.exists() and resume is not None
     if not continuing:
         output.mkdir(parents=True, exist_ok=False)
@@ -247,12 +271,13 @@ def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Check
         journal.set_status("starting")
         try:
             report = _train(scenario, experiment, output, resume, journal=journal, stop_requested=stop_requested,
-                            reward_stage=reward_stage, new_reward_stage=new_reward_stage)
+                            reward_stage=reward_stage, new_reward_stage=new_reward_stage, thermal=thermal)
         except (Exception, KeyboardInterrupt) as exc:
             journal.set_status("interrupted" if isinstance(exc, KeyboardInterrupt) else "failed")
             raise
         reason = report["stop_reason"]
-        journal.set_status("interrupted" if reason == "interrupt" else "completed", reason)
+        interrupted = reason == "interrupt" or reason.startswith("thermal_")
+        journal.set_status("interrupted" if interrupted else "completed", reason)
         return report
 
 
@@ -281,16 +306,36 @@ def _training_model(wrapped: VecCheckNan, ppo: PPOSettings, resume: Checkpoint |
     return model
 
 
+def _write_training_report(output: Path, report: dict, journal: RunJournal | None) -> dict:
+    if journal is None:
+        emit_report(report, output / "training.json")
+        return report
+    session = output / "sessions" / f"{report['timesteps_before']:08d}-{report['timesteps_after']:08d}-{uuid4().hex[:8]}.json"
+    session.parent.mkdir(exist_ok=True)
+    report["session_report"] = str(session)
+    if journal.state["best"] is not None:
+        report["best_checkpoint"] = str(published_checkpoint(output, journal.state, "best"))
+    atomic_json(session, report)
+    atomic_json(output / "training.json", report)
+    print(f"Treino encerrado ({report['stop_reason']}) | relatório salvo em {session}", flush=True)
+    return report
+
+
 def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpoint | None,
-           *, reward_stage: dict | None, new_reward_stage: bool,
+           *, reward_stage: dict | None, new_reward_stage: bool, thermal: ThermalMonitor | None,
            journal: RunJournal | None = None, stop_requested=None) -> dict:
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     config = parse_config(scenario)
     ppo = experiment.ppo
     seeds = WorkerSeeds.restore(ppo.n_envs, resume.manifest if resume is not None else None)
-    vec = training_env(config, experiment, seeds)
+    initial_step = resume.manifest["timesteps"] if resume is not None else 0
+    session_started = perf_counter()
+    vec = model = callback = interruption = None
     try:
+        vec = training_env(config, experiment, seeds, poll=thermal.poll if thermal is not None else None)
+        if thermal is not None:
+            thermal.check()
         wrapped = VecCheckNan(vec, raise_exception=True, warn_once=False)
         model = _training_model(wrapped, ppo, resume, new_reward_stage)
         model.collection_seconds = 0.0
@@ -298,7 +343,7 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         weights_before = _weights_sha256(model)
         initial_step = model.num_timesteps
         started = perf_counter()
-        log_args = (output, scenario, experiment, seeds.origin, initial_step, started, reward_stage)
+        log_args = (output, scenario, experiment, seeds.origin, initial_step, started, reward_stage, thermal)
         if journal is None:
             callback = TrainingLog(*log_args)
         else:
@@ -311,13 +356,19 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         stop_reason = "transition_budget"
         ran_learn = journal is None or not stop_requested()
         if ran_learn:
+            hook = model.policy.optimizer.register_step_pre_hook(lambda *_: thermal.poll()) if thermal is not None else None
             try:
                 model.learn(total_timesteps=ppo.scheduled_transitions, callback=callback,
                             reset_num_timesteps=resume is None)
             except _RolloutStop as exc:
                 stop_reason = str(exc)
+            finally:
+                if hook is not None:
+                    hook.remove()
         else:
             stop_reason = "interrupt"
+        if thermal is not None:
+            thermal.check()
         training_seconds = callback.training_seconds if journal is not None else perf_counter() - started
         transitions = model.num_timesteps - initial_step
         if journal is None and transitions < ppo.scheduled_transitions:
@@ -347,19 +398,39 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         }
         if reward_stage is not None:
             report["reward_stage"] = reward_stage
-        if journal is None:
-            emit_report(report, output / "training.json")
-        else:
-            session = output / "sessions" / f"{initial_step:08d}-{model.num_timesteps:08d}-{uuid4().hex[:8]}.json"
-            session.parent.mkdir(exist_ok=True)
-            report["session_report"] = str(session)
-            report["best_checkpoint"] = str(published_checkpoint(output, journal.state, "best"))
-            atomic_json(session, report)
-            atomic_json(output / "training.json", report)
-            print(f"Treino encerrado ({stop_reason}) | relatório salvo em {session}", flush=True)
-        return report
+        return _write_training_report(output, report, journal)
+    except ThermalStop as exc:
+        interruption = exc
     finally:
-        vec.close()
+        if isinstance(vec, TrainingSubprocVecEnv) and interruption is not None:
+            vec.close(abort=True)
+        elif vec is not None:
+            vec.close()
+
+    # Os processos já foram fechados. Só referenciamos checkpoints completos.
+    checkpoint = resume.directory if resume is not None else None
+    checkpoint_step = resume.manifest["timesteps"] if resume is not None else None
+    checkpoints = callback.checkpoints if callback is not None else []
+    if journal is not None and journal.state["latest"] is not None:
+        checkpoint = published_checkpoint(output, journal.state, "latest")
+        checkpoint_step = journal.state["latest"]["timesteps"]
+    elif checkpoints:
+        checkpoint = Path(checkpoints[-1])
+        checkpoint_step = callback.checkpoint_step
+    stopped_at = model.num_timesteps if model is not None else initial_step
+    report = {
+        "experiment": asdict(experiment), "versions": runtime_versions(), "stop_reason": str(interruption),
+        "timesteps_before": initial_step, "timesteps_after": stopped_at, "transitions": stopped_at - initial_step,
+        "wall_seconds": perf_counter() - session_started,
+        "optimization_seconds": model.optimization_seconds if model is not None else 0.0,
+        "resume": str(resume.directory) if resume is not None else None,
+        "checkpoint": str(checkpoint) if checkpoint is not None else None, "checkpoint_timesteps": checkpoint_step,
+        "uncheckpointed_transitions": stopped_at - (checkpoint_step if checkpoint_step is not None else initial_step),
+        "checkpoints": checkpoints, "thermal": {**thermal.summary(), "source": str(thermal.source)},
+    }
+    if interruption.__cause__ is not None:
+        report["thermal_error"] = str(interruption.__cause__)
+    return _write_training_report(output, report, journal)
 
 
 def main() -> None:
@@ -372,13 +443,15 @@ def main() -> None:
     parser.add_argument("--new-reward-stage", action="store_true",
                         help="Transfere só o ator de --resume para uma saída nova com outra recompensa")
     parser.add_argument("--transitions", type=int, help="Teto adicional de transições, arredondado para rollouts completos")
-    parser.add_argument("--n-envs", type=int, help="Ambientes de coleta. O total por rollout deve ser divisível por esse valor")
+    parser.add_argument("--n-envs", type=int, choices=(1, 2, 4, 8),
+                        help="Ambientes de coleta. Quatro são recomendados para o Ryzen 5 5600")
     parser.add_argument("--rollout-transitions", type=int, help="Transições totais por rollout em um treino novo")
     parser.add_argument("--batch-size", type=int, help="Tamanho do minibatch em um treino novo")
     parser.add_argument("--max-wall-seconds", type=float, help="Limite de tempo real desta execução")
     parser.add_argument("--eval-interval-seconds", type=float, help="Tempo de treino entre avaliações de desenvolvimento")
     parser.add_argument("--horizon", type=float, help="Horizonte ativo ao iniciar um treino")
     parser.add_argument("--smoke", action="store_true", help="Executa dois rollouts curtos e verifica atualização")
+    add_thermal_arguments(parser)
     args = parser.parse_args()
 
     if args.new_reward_stage and (args.resume is None or args.experiment is None or args.output is None):
@@ -425,9 +498,18 @@ def main() -> None:
             overrides[name] = value
     try:
         experiment = replace(experiment, ppo=replace(ppo, **overrides))
+        thermal = thermal_from_args(args)
     except ValueError as exc:
         parser.error(str(exc))
-    report = train(scenario, experiment, args.output, resume=resume, new_reward_stage=args.new_reward_stage)
+    try:
+        report = train(scenario, experiment, args.output, resume=resume, new_reward_stage=args.new_reward_stage,
+                       thermal=thermal if thermal.source is not None else None)
+    except ThermalStop as exc:
+        details = f"\n{exc.__cause__}" if exc.__cause__ is not None else ""
+        parser.exit(2, f"Treino sem início de carga ({exc}). Confira a leitura do sensor da CPU.{details}\n")
+    if report["stop_reason"].startswith("thermal_"):
+        checkpoint = report["checkpoint"] or "interrupção antes do primeiro checkpoint"
+        parser.exit(2, f"Parada térmica ({report['stop_reason']}) | {checkpoint}\n")
     if args.smoke and not report["weights_changed"]:
         raise SystemExit("O smoke test não executou atualização dos parâmetros")
 

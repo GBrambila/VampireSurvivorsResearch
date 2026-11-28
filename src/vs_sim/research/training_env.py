@@ -90,7 +90,8 @@ def _make_env(config: SimConfig, experiment: Experiment, seeds: WorkerSeeds, ran
 
 
 class TrainingSubprocVecEnv(SubprocVecEnv):
-    def __init__(self, factories):
+    def __init__(self, factories, *, poll=None):
+        self.poll = poll
         try:
             with numeric_thread_limits():
                 super().__init__(factories, start_method="spawn")
@@ -98,12 +99,25 @@ class TrainingSubprocVecEnv(SubprocVecEnv):
             self.close()
             raise
 
-    def close(self) -> None:
+    def step_wait(self):
+        if self.poll is not None:
+            for remote in self.remotes:
+                while not remote.poll(0.05):
+                    self.poll()
+        return super().step_wait()
+
+    def close(self, *, abort: bool = False) -> None:
         if getattr(self, "closed", False):
             return
         self.closed = True
         remotes = getattr(self, "remotes", ())
-        if not getattr(self, "waiting", False):
+        workers = getattr(self, "processes", ())
+        if abort:
+            # A carga térmica tem precedência sobre terminar a decisão em curso.
+            for worker in workers:
+                if worker.is_alive():
+                    worker.terminate()
+        elif not getattr(self, "waiting", False):
             for remote in remotes:
                 try:
                     remote.send(("close", None))
@@ -112,7 +126,6 @@ class TrainingSubprocVecEnv(SubprocVecEnv):
         for remote in (*remotes, *getattr(self, "work_remotes", ())):
             remote.close()
         # O EOF libera os filhos sem bloquear em respostas pendentes.
-        workers = getattr(self, "processes", ())
         deadline = perf_counter() + 3.0
         for worker in workers:
             worker.join(timeout=max(0.0, deadline - perf_counter()))
@@ -127,12 +140,13 @@ class TrainingSubprocVecEnv(SubprocVecEnv):
             worker.close()
 
 
-def training_env(config: SimConfig, experiment: Experiment, seeds: WorkerSeeds, *, measure: bool = False) -> VecEnv:
+def training_env(config: SimConfig, experiment: Experiment, seeds: WorkerSeeds, *,
+                 measure: bool = False, poll=None) -> VecEnv:
     factories = [partial(_make_env, config, experiment, seeds, rank, measure)
                  for rank in range(experiment.ppo.n_envs)]
     if len(factories) == 1:
         return DummyVecEnv(factories)
-    return TrainingSubprocVecEnv(factories)
+    return TrainingSubprocVecEnv(factories, poll=poll)
 
 
 def execution_settings(experiment: Experiment, env: VecEnv, origin: int) -> dict:

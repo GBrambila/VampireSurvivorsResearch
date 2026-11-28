@@ -1,3 +1,4 @@
+import argparse
 from dataclasses import replace
 from datetime import datetime
 import json
@@ -6,6 +7,7 @@ import os
 from pathlib import Path
 import signal
 import sys
+from time import sleep
 
 import pytest
 
@@ -17,7 +19,7 @@ import torch
 
 from vs_sim.config import experimental_config_path, load_config, read_config_data
 from vs_sim.gems import GemDrop
-from vs_sim.research import parallel_bench, training_env
+from vs_sim.research import parallel_bench, thermal, train as trainer, training_env
 from vs_sim.research.checkpoint import load_policy, read_checkpoint
 from vs_sim.research.env import ResearchEnv
 from vs_sim.research.experiment import Experiment
@@ -35,6 +37,9 @@ def experiment():
 
 
 def test_layouts_keep_experiment_rollouts_and_reject_incompatible_counts(experiment):
+    for n_envs in (1, 2, 4, 8):
+        ppo = replace(experiment.ppo, rollout_steps=512, batch_size=128, transitions=512, n_envs=n_envs)
+        assert ppo.n_envs * ppo.steps_per_env == ppo.scheduled_transitions == 512
     for n_envs in (1, 2, 4, 6, 8):
         ppo = replace(experiment.ppo, rollout_steps=504, batch_size=126, transitions=2016, n_envs=n_envs)
         assert ppo.n_envs * ppo.steps_per_env == 504
@@ -168,7 +173,7 @@ def test_benchmark_requires_fresh_temperature_before_spawning(experiment, tmp_pa
         pytest.fail("O benchmark iniciou carga sem um sensor válido")
 
     monkeypatch.setattr(parallel_bench, "training_env", forbidden)
-    monkeypatch.setattr(parallel_bench, "time", lambda: 50)
+    monkeypatch.setattr(thermal, "time", lambda: 50)
     with pytest.raises(ValueError, match="thermal-sample"):
         parallel_bench.benchmark({}, experiment)
     path = tmp_path / "sensor.json"
@@ -177,7 +182,7 @@ def test_benchmark_requires_fresh_temperature_before_spawning(experiment, tmp_pa
                                                  (49, 65, 85, "thermal_limit")):
         path.write_text(json.dumps({"sensor": "CPU (Tctl/Tdie)", "temperature_c": temperature,
                                     "peak_c": peak, "measured_at_unix": measured_at}))
-        with pytest.raises(parallel_bench.BenchmarkStop, match=error):
+        with pytest.raises(thermal.ThermalStop, match=error):
             parallel_bench.benchmark({}, experiment, thermal_sample=path)
 
 
@@ -197,8 +202,8 @@ def test_serial_benchmark_measures_collection_and_optimization(experiment):
 
 def test_benchmark_stops_collection_at_85_degrees(experiment, tmp_path, monkeypatch):
     sample = tmp_path / "sensor.json"
-    monkeypatch.setattr(parallel_bench, "time", lambda: 50)
-    monkeypatch.setattr(parallel_bench, "POLL_SECONDS", 0)
+    monkeypatch.setattr(thermal, "time", lambda: 50)
+    monkeypatch.setattr(thermal, "POLL_SECONDS", 0)
     sample.write_text(json.dumps({"sensor": "CPU (Tctl/Tdie)", "temperature_c": 65, "measured_at_unix": 49}))
     original = parallel_bench.MeasuredVecEnv.step_wait
 
@@ -219,20 +224,20 @@ def test_hwinfo_requires_live_celsius_rows_and_preserves_peak(tmp_path, monkeypa
     path = tmp_path / "hwinfo.csv"
     column = "CPU (Tctl/Tdie) [°C]"
     date = datetime(2026, 11, 27, 18)
-    monkeypatch.setattr(parallel_bench, "time", lambda: date.timestamp() + 2.5)
+    monkeypatch.setattr(thermal, "time", lambda: date.timestamp() + 2.5)
     path.write_bytes(f"Date;Time;{column};Other\r\n27.11.2026;18:00:01.000;54,0;0\r\n"
                      "27.11.2026;18:00:02.000;85,2;0".encode("cp1252"))
-    reader = parallel_bench.HWiNFOLog(path, ";", column, "%d.%m.%Y %H:%M:%S.%f")
-    monitor = parallel_bench.ThermalMonitor(None, reader)
+    reader = thermal.HWiNFOLog(path, ";", column, "%d.%m.%Y %H:%M:%S.%f")
+    monitor = thermal.ThermalMonitor(None, reader)
     monitor.check()
     assert monitor.initial_c == monitor.peak_c == 54
     with path.open("ab") as log:
         log.write(b"\r\n27.11.2026;18:00:02.400;60,0;0\r\n")
-    with pytest.raises(parallel_bench.BenchmarkStop, match="thermal_limit"):
+    with pytest.raises(thermal.ThermalStop, match="thermal_limit"):
         monitor.check()
     assert monitor.peak_c == 85.2
-    monkeypatch.setattr(parallel_bench, "time", lambda: date.timestamp() + 7)
-    with pytest.raises(parallel_bench.BenchmarkStop, match="thermal_sensor_unavailable"):
+    monkeypatch.setattr(thermal, "time", lambda: date.timestamp() + 7)
+    with pytest.raises(thermal.ThermalStop, match="thermal_sensor_unavailable"):
         monitor.check()
 
 
@@ -243,6 +248,147 @@ def test_hwinfo_rejects_unidentifiable_sensor_and_malformed_csv(tmp_path):
     for header, row in ((f'Date,Time,"{column}","{column}"', "27.11.2026,18:00:01.000,50,60"),
                         (f'Date,Time,"{column}"', "27.11.2026,18:00:01.000,63,8")):
         path.write_text(f"{header}\n{row}\n", encoding="utf-8")
-        monitor = parallel_bench.ThermalMonitor(None, parallel_bench.HWiNFOLog(path, ",", column, time_format))
-        with pytest.raises(parallel_bench.BenchmarkStop, match="thermal_sensor_unavailable"):
+        monitor = thermal.ThermalMonitor(None, thermal.HWiNFOLog(path, ",", column, time_format))
+        with pytest.raises(thermal.ThermalStop, match="thermal_sensor_unavailable"):
             monitor.check()
+
+
+@pytest.fixture
+def hwinfo_source(tmp_path, monkeypatch):
+    clock = [datetime(2026, 11, 27, 21).timestamp()]
+    monkeypatch.setattr(thermal, "time", lambda: clock[0])
+    monkeypatch.setattr(thermal, "POLL_SECONDS", 0)
+    path = tmp_path / "hwinfo-live.csv"
+    path.write_text("Date,Time,CPU (Tctl/Tdie) [°C]\n", encoding="utf-8")
+
+    def record(temperature):
+        timestamp = datetime.fromtimestamp(clock[0]).strftime("%d.%m.%Y,%H:%M:%S.%f")
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write(f"{timestamp},{temperature}\n")
+
+    record(54)
+    parser = argparse.ArgumentParser()
+    thermal.add_thermal_arguments(parser)
+    return thermal.thermal_from_args(parser.parse_args(["--hwinfo-csv", str(path)])), record, clock
+
+
+@pytest.mark.parametrize("reason", ("thermal_limit", "thermal_sensor_unavailable"))
+def test_thermal_stop_preserves_serial_checkpoint_during_parallel_resume(
+    experiment, tmp_path, monkeypatch, hwinfo_source, reason
+):
+    monitor, record, clock = hwinfo_source
+    scenario = read_config_data(experimental_config_path())
+    serial = replace(experiment, ppo=replace(experiment.ppo, n_envs=1), evaluation_interval_seconds=120)
+    run = tmp_path / "run"
+    first = train(scenario, serial, run)
+    previous_status = read_status(run)
+    previous_history = (run / "development.jsonl").read_bytes()
+    directory = Path(first["checkpoint"])
+    manifest_path = directory / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    del manifest["training_execution"]
+    del manifest["experiment"]["ppo"]["n_envs"]
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    previous_manifest = manifest_path.read_bytes()
+    legacy = read_checkpoint(directory)
+    continuation = replace(serial, ppo=replace(serial.ppo, n_envs=4))
+    original_wait = training_env.TrainingSubprocVecEnv.step_wait
+    processes_before = {worker.pid for worker in mp.active_children()}
+
+    if reason == "thermal_sensor_unavailable":
+        original_make_env = training_env._make_env
+
+        class SlowDecision(gym.Wrapper):
+            def step(self, action):
+                sleep(2)
+                return self.env.step(action)
+
+        def make_slow_env(*args):
+            return SlowDecision(original_make_env(*args))
+
+        monkeypatch.setattr(training_env, "_make_env", make_slow_env)
+
+    def step_and_cut(vec):
+        if reason == "thermal_sensor_unavailable":
+            clock[0] += 4
+            return original_wait(vec)
+        batch = original_wait(vec)
+        record(85)
+        return batch
+
+    def check_closed_before_writing(*args, **kwargs):
+        assert {worker.pid for worker in mp.active_children()} == processes_before
+        return write_report(*args, **kwargs)
+
+    write_report = trainer._write_training_report
+    monkeypatch.setattr(training_env.TrainingSubprocVecEnv, "step_wait", step_and_cut)
+    monkeypatch.setattr(trainer, "_write_training_report", check_closed_before_writing)
+    report = train(scenario, continuation, run, resume=legacy, thermal=monitor)
+    processed = 4 if reason == "thermal_limit" else 0
+    assert report["stop_reason"] == reason
+    assert report["transitions"] == processed < continuation.ppo.rollout_steps
+    assert report["optimization_seconds"] == 0
+    assert report["checkpoint"] == str(directory)
+    assert report["checkpoint_timesteps"] == first["timesteps_after"]
+    assert report["uncheckpointed_transitions"] == processed and report["checkpoints"] == []
+    state = read_status(run)
+    assert state["status"] == "interrupted" and state["stop_reason"] == reason
+    for field in ("latest", "best", "recent"):
+        assert state[field] == previous_status[field]
+    assert (run / "development.jsonl").read_bytes() == previous_history
+    assert manifest_path.read_bytes() == previous_manifest
+    assert read_checkpoint(directory).manifest["model_sha256"] == manifest["model_sha256"]
+
+
+def test_stale_thermal_sensor_prevents_startup(experiment, tmp_path, hwinfo_source):
+    monitor, _, clock = hwinfo_source
+    clock[0] += 4
+    output = tmp_path / "not-started"
+    with pytest.raises(thermal.ThermalStop, match="thermal_sensor_unavailable"):
+        train({}, experiment, output, thermal=monitor)
+    assert not output.exists()
+
+
+def test_thermal_cut_during_first_development_evaluation(experiment, tmp_path, monkeypatch, hwinfo_source):
+    monitor, record, _ = hwinfo_source
+    serial = replace(experiment, ppo=replace(experiment.ppo, n_envs=1), evaluation_interval_seconds=120)
+    run = tmp_path / "interrupted_evaluation"
+
+    def hot_evaluation(*args, agent, **kwargs):
+        record(86)
+        agent(np.zeros(5816, dtype=np.float32))
+        pytest.fail("A avaliação continuou depois do limite térmico")
+
+    monkeypatch.setattr(trainer, "evaluate", hot_evaluation)
+    report = train(read_config_data(experimental_config_path()), serial, run, thermal=monitor)
+    assert report["stop_reason"] == "thermal_limit"
+    assert report["checkpoint"] is None and report["transitions"] == 0
+    assert read_status(run)["status"] == "interrupted"
+    assert read_status(run)["latest"] is None
+
+
+def test_thermal_cut_stops_minibatch_optimization_without_publishing(experiment, tmp_path, monkeypatch, hwinfo_source):
+    monitor, record, _ = hwinfo_source
+    serial = replace(experiment, ppo=replace(experiment.ppo, n_envs=1), evaluation_interval_seconds=120)
+    run = tmp_path / "interrupted_optimization"
+    optimize = TimedPPO.train
+    updates = []
+
+    def heat_after_update(model):
+        def heat(*args):
+            updates.append(1)
+            record(85)
+
+        hook = model.policy.optimizer.register_step_post_hook(heat)
+        try:
+            optimize(model)
+        finally:
+            hook.remove()
+
+    monkeypatch.setattr(TimedPPO, "train", heat_after_update)
+    report = train(read_config_data(experimental_config_path()), serial, run, thermal=monitor)
+    assert updates == [1]
+    assert report["stop_reason"] == "thermal_limit"
+    assert report["transitions"] == serial.ppo.rollout_steps
+    assert report["checkpoint_timesteps"] == 0
+    assert len(report["checkpoints"]) == 1 and read_status(run)["latest"]["timesteps"] == 0
