@@ -1,6 +1,8 @@
 import argparse
-from dataclasses import replace
+from collections import Counter
+from dataclasses import asdict, replace
 from datetime import datetime
+from itertools import chain, cycle, islice, zip_longest
 import json
 import multiprocessing as mp
 import os
@@ -49,6 +51,35 @@ def test_layouts_keep_experiment_rollouts_and_reject_incompatible_counts(experim
     with pytest.raises(ValueError, match="seed exclusiva"):
         replace(experiment, seeds=replace(experiment.seeds, train_count=1))
     assert training_env.WorkerSeeds.restore(2, {"training_seed_cursor": 3}).cursors == (0, 0)
+
+
+def _seed_manifest(seeds):
+    return {"training_seed_cursor": seeds.total, "training_execution": {
+        "n_envs": len(seeds.cursors), "seed_origin_cursor": seeds.origin,
+        "worker_episode_cursors": list(seeds.cursors), "seed_partition_history": [list(row) for row in seeds.history],
+    }}
+
+
+def test_seed_repartition_preserves_usage_across_uneven_wraps_and_multiple_resumes():
+    count = 23
+    previous = training_env.WorkerSeeds(0, (8, 2, 1, 14))
+    visits = Counter()
+    for rank, cursor in enumerate(previous.cursors):
+        visits.update(islice(cycle(range(rank, count, 4)), cursor))
+
+    for cursors in ((2, 1, 2, 0, 1, 1, 2, 1), (0, 3, 1, 7), (1, 1, 1, 1, 1, 1, 1, 1)):
+        n_envs = len(cursors)
+        restored = training_env.WorkerSeeds.restore(n_envs, _seed_manifest(previous))
+        assert restored.total == previous.total
+        assert restored.cursors == (0,) * n_envs and restored.history == (*previous.history, previous.cursors)
+        partitions = [tuple(chain.from_iterable(partition)) for partition in restored.partitions(count)]
+        assert sorted(chain.from_iterable(partitions)) == list(range(count))
+        ordered_visits = [visits[index] for row in zip_longest(*partitions) for index in row if index is not None]
+        assert ordered_visits == sorted(ordered_visits)
+        for partition, cursor in zip(partitions, cursors, strict=True):
+            visits.update(islice(cycle(partition), cursor))
+        previous = replace(restored, cursors=cursors)
+        assert training_env.WorkerSeeds.restore(n_envs, _seed_manifest(previous)) == previous
 
 
 class _ControlledReset(gym.Wrapper):
@@ -166,6 +197,89 @@ def test_parallel_interrupt_checkpoint_playback_and_resume(experiment, tmp_path,
     assert third["episodes"][0]["seed"] == 1000 + second["training_seed_cursor"]
     assert third["training_execution"]["n_steps"] == 8
     assert {worker.pid for worker in mp.active_children()} == before_pids
+
+
+def test_deep_sets_cli_resumes_in_place_with_eight_then_four_and_preserves_adam(experiment, tmp_path, monkeypatch):
+    experiment = replace(experiment, evaluation_interval_seconds=120, ppo=replace(
+        experiment.ppo, n_envs=4, architecture="deep_sets", transitions=512, rollout_steps=512,
+        batch_size=128, epochs=4, learning_rate=0.0001,
+    ))
+    scenario = read_config_data(experimental_config_path())
+    run = tmp_path / "run"
+    before_pids = {worker.pid for worker in mp.active_children()}
+    report = train(scenario, experiment, run)
+    original_collect = TimedPPO.collect_rollouts
+    original_train = TimedPPO.train
+
+    for n_envs, override in ((8, True), (4, True), (4, False)):
+        parent = load_policy(Path(report["checkpoint"]))
+        checkpoint = parent.checkpoint
+        manifest_path = checkpoint.directory / "manifest.json"
+        manifest_bytes = manifest_path.read_bytes()
+        initial = checkpoint.manifest["timesteps"]
+        optimizer = parent.model.policy.optimizer.state_dict()
+        assert optimizer["state"]
+        restored = training_env.WorkerSeeds.restore(n_envs, checkpoint.manifest)
+        plan = experiment.seeds
+        expected_seeds = []
+        for partition, cursor in zip(restored.partitions(plan.train_count), restored.cursors, strict=True):
+            indices = tuple(chain.from_iterable(partition))
+            expected_seeds.append(plan.training_seed(indices[cursor % len(indices)]))
+        assert len(set(expected_seeds)) == n_envs
+        updates = []
+
+        def check_collection(model, env, callback, rollout_buffer, n_rollout_steps):
+            assert model.num_timesteps == initial
+            assert n_rollout_steps == rollout_buffer.buffer_size == 512 // n_envs
+            assert model.n_envs == rollout_buffer.n_envs == n_envs
+            assert [info["seed"] for info in env.venv.reset_infos] == expected_seeds
+            assert env.get_attr("cursor") == [cursor + 1 for cursor in restored.cursors]
+            return original_collect(model, env, callback, rollout_buffer, n_rollout_steps)
+
+        def check_optimizer(model):
+            assert model.num_timesteps == initial + 512 and model._n_updates == parent.model._n_updates
+            torch.testing.assert_close(model.policy.state_dict(), parent.model.policy.state_dict(), rtol=0, atol=0)
+            torch.testing.assert_close(model.policy.optimizer.state_dict(), optimizer, rtol=0, atol=0)
+            assert model.learning_rate == model.lr_schedule(0.5) == 0.0001
+            updates.append(model.num_timesteps)
+            original_train(model)
+
+        argv = ["train", "--resume", str(run), "--transitions", "512", "--no-thermal-monitor"]
+        if override:
+            argv.extend(("--n-envs", str(n_envs)))
+        else:
+            profile = tmp_path / "profile.json"
+            profile.write_text(json.dumps(asdict(replace(experiment, ppo=replace(experiment.ppo, n_envs=8)))),
+                               encoding="utf-8")
+            argv.extend(("--experiment", str(profile)))
+        with monkeypatch.context() as patches:
+            patches.setattr(sys, "argv", argv)
+            patches.setattr(TimedPPO, "collect_rollouts", check_collection)
+            patches.setattr(TimedPPO, "train", check_optimizer)
+            trainer.main()
+
+        final = load_policy(published_checkpoint(run, read_status(run), "latest"))
+        report = json.loads((run / "training.json").read_bytes())
+        assert json.loads(Path(report["session_report"]).read_bytes()) == report
+        assert updates == [initial + 512] and report["timesteps_after"] == initial + 512
+        assert report["training_execution"] == final.checkpoint.manifest["training_execution"]
+        assert final.checkpoint.experiment == replace(experiment, ppo=replace(experiment.ppo, n_envs=n_envs))
+        assert final.model._n_updates == parent.model._n_updates + 4 and report["weights_changed"]
+        assert all(state["step"] == optimizer["state"][key]["step"] + 16
+                   for key, state in final.model.policy.optimizer.state_dict()["state"].items())
+        if override:
+            change = {"timesteps": initial, "from_n_envs": checkpoint.experiment.ppo.n_envs, "to_n_envs": n_envs,
+                      "from_n_steps": checkpoint.experiment.ppo.steps_per_env, "to_n_steps": 512 // n_envs,
+                      "rollout_transitions": 512}
+            assert report["parallelism_change"] == final.checkpoint.manifest["parallelism_change"] == change
+        else:
+            assert "parallelism_change" not in report and "parallelism_change" not in final.checkpoint.manifest
+        assert (report["training_execution"]["seed_partition_history"] ==
+                [list(stage) for stage in restored.history])
+        assert report["training_seed_cursor"] > checkpoint.manifest["training_seed_cursor"]
+        assert manifest_path.read_bytes() == manifest_bytes
+        assert read_checkpoint(checkpoint.directory).manifest == checkpoint.manifest
+        assert {worker.pid for worker in mp.active_children()} == before_pids
 
 
 def test_serial_benchmark_measures_collection_and_optimization_without_a_sensor(experiment, tmp_path, capsys):

@@ -131,6 +131,21 @@ No viewer, `L` seleciona latest, `B` seleciona best, `[` e `]` navegam pelo hist
     --n-envs 4 --rollout-transitions 512 --batch-size 128
 ```
 
+### Retomar a Deep Sets com oito ambientes
+
+No benchmark de CPU com 16.384 transições, a Deep Sets passou de 448,69 transições/s com quatro ambientes para 630,00 com oito, ganho de 40,4% no tempo de aprendizado ativo. O rollout total de 512, o minibatch de 128 e as quatro épocas foram mantidos. [Benchmark com oito ambientes](reports/rl-deep-sets-input/parallel-deepsets-8.json)
+
+Para levar a run de 99.840 a 999.936 transições acumuladas, execute na raiz do projeto.
+
+```powershell
+.\.venv\Scripts\python.exe -m vs_sim.research.train `
+    --resume runs/rl-315s-deepsets-xp1000-lr0001 --n-envs 8 --transitions 900160
+```
+
+O treinador usa o checkpoint mais recente, na mesma pasta, e arredonda o orçamento adicional para 900.096 transições em rollouts completos. São 64 passos por ambiente em cada rollout. Pesos, Adam e taxa `0.0001` continuam a partir do checkpoint. A redistribuição das seeds e os trechos mais curtos mudam a trajetória de aprendizado. [Retomada e seeds](RL_CPU_PARALLEL.md#rollout-e-retomada)
+
+O smoke da CLI usou uma cópia temporária da run de 99.840 passos. Cada retomada 4→8, 8→4 e 4→4 executou um rollout. A cópia terminou com 101.376 passos e os hashes dos 11 arquivos da origem permaneceram iguais. Os testes automatizados comparam todos os tensores da política e o estado do Adam antes da primeira atualização de cada retomada e exercitam a redistribuição após voltas desiguais das partições. [Testes de paralelismo](tests/test_rl_parallel.py)
+
 ## Reproduzir as verificações
 
 Os dados brutos desta sessão ficaram em `reports/rl-deep-sets-v1`, incluindo `parallel-deep_sets.json`, `parallel-mlp.json`, `measurements.json` e `viewer.json`. Use os mesmos JSON exportados acima para repetir a bancada com caminhos novos. O manifesto registra a arquitetura em `architecture` e `experiment.ppo.architecture`. O carregador valida a classe do extrator e as opções neurais salvas pelo SB3 contra o manifesto. `deep_sets` identifica exatamente esta estrutura e uma arquitetura com formatos diferentes deve ter um novo identificador.

@@ -20,6 +20,7 @@ from .performance import numeric_thread_limits
 class WorkerSeeds:
     origin: int
     cursors: tuple[int, ...]
+    history: tuple[tuple[int, ...], ...] = ()
 
     @property
     def total(self) -> int:
@@ -31,34 +32,82 @@ class WorkerSeeds:
             return cls(0, (0,) * n_envs)
         total = manifest["training_seed_cursor"]
         execution = manifest.get("training_execution")
-        if execution is not None:
-            origin = execution["seed_origin_cursor"]
-            cursors = tuple(execution["worker_episode_cursors"])
-            if (type(origin) is not int or origin < 0 or len(cursors) != execution["n_envs"]
-                    or any(type(cursor) is not int or cursor < 0 for cursor in cursors)
-                    or origin + sum(cursors) != total):
-                raise ValueError("Cursores de seeds dos ambientes incompatíveis com o manifesto")
-            if len(cursors) == n_envs:
-                return cls(origin, cursors)
-        # Checkpoint legado ou repartição após uma mudança na quantidade de ambientes.
-        return cls(total, (0,) * n_envs)
+        if execution is None:
+            # Checkpoints legados registram apenas o avanço serial.
+            return cls(total, (0,) * n_envs)
+        origin = execution["seed_origin_cursor"]
+        cursors = tuple(execution["worker_episode_cursors"])
+        history = tuple(tuple(stage) for stage in execution.get("seed_partition_history", ()))
+        if (type(origin) is not int or origin < 0 or len(cursors) != execution["n_envs"]
+                or any(not stage or any(type(cursor) is not int or cursor < 0 for cursor in stage)
+                       for stage in (*history, cursors))
+                or sum(map(sum, history)) > origin):
+            raise ValueError("Cursores de seeds dos ambientes incompatíveis com o manifesto")
+        previous = cls(origin, cursors, history)
+        if previous.total != total:
+            raise ValueError("Cursores de seeds dos ambientes incompatíveis com o manifesto")
+        if len(cursors) == n_envs:
+            return previous
+        return cls(total, (0,) * n_envs, (*history, cursors))
+
+    def partitions(self, train_count: int) -> tuple[tuple[range, ...], ...]:
+        """Reconstrói a ordem das seeds em faixas sem materializar o intervalo de treino."""
+        if any(len(stage) > train_count for stage in (*self.history, self.cursors)):
+            raise ValueError("Cada ambiente de treino precisa de pelo menos uma seed exclusiva")
+        base = self.origin - sum(map(sum, self.history))
+        cycles, offset = divmod(base, train_count)
+        # Antes do primeiro histórico, a origem representa um prefixo serial legado.
+        order = [(range(offset, train_count), cycles)]
+        if offset:
+            order.append((range(offset), cycles + 1))
+        for stage in self.history:
+            advanced = []
+            partitions = _partition_seed_order(order, len(stage))
+            for cursor, partition in zip(stage, partitions, strict=True):
+                cycles, remaining = divmod(cursor, sum(len(indices) for indices, _ in partition))
+                for indices, visits in partition:
+                    # Além das voltas completas, só o prefixo da partição recebeu outro reset.
+                    used, pending = indices[:remaining], indices[remaining:]
+                    if used:
+                        advanced.append((used, visits + cycles + 1))
+                    if pending:
+                        advanced.append((pending, visits + cycles))
+                    remaining -= len(used)
+            order = sorted(advanced, key=lambda item: (item[1], item[0].start))
+        return tuple(tuple(indices for indices, _ in partition)
+                     for partition in _partition_seed_order(order, len(self.cursors)))
+
+
+def _partition_seed_order(order: list[tuple[range, int]], n_envs: int) -> list[list[tuple[range, int]]]:
+    partitions = [[] for _ in range(n_envs)]
+    offset = 0
+    for indices, visits in order:
+        for rank, partition in enumerate(partitions):
+            assigned = indices[(rank - offset) % n_envs::n_envs]
+            if assigned:
+                partition.append((assigned, visits))
+        offset += len(indices)
+    return partitions
 
 
 class TrainingSeeds(gym.Wrapper):
     """A posição de um ambiente na partição independe da duração dos vizinhos."""
 
-    def __init__(self, env: ResearchEnv, plan: SeedPlan, origin: int, rank: int, stride: int, cursor: int):
+    def __init__(self, env: ResearchEnv, plan: SeedPlan, partition: tuple[range, ...], cursor: int):
         super().__init__(env)
         self.plan = plan
-        self.start = origin + rank
-        self.stride = stride
-        self.seed_count = len(range(rank, plan.train_count, stride))
+        self.partition = partition
+        self.seed_count = sum(map(len, partition))
         self.cursor = cursor
 
     def reset(self, *, seed=None, options=None):
-        seed = self.plan.training_seed(self.start + self.stride * (self.cursor % self.seed_count))
-        self.cursor += 1
-        return self.env.reset(seed=seed, options=options)
+        offset = self.cursor % self.seed_count
+        for indices in self.partition:
+            if offset < len(indices):
+                self.cursor += 1
+                return self.env.reset(seed=self.plan.training_seed(indices[offset]), options=options)
+            offset -= len(indices)
+        raise RuntimeError("Cursor fora da partição de seeds do ambiente")
 
 
 class _MeasuredEnv(gym.Wrapper):
@@ -75,7 +124,8 @@ class _MeasuredEnv(gym.Wrapper):
         return obs, reward, terminated, truncated, info
 
 
-def _make_env(config: SimConfig, experiment: Experiment, seeds: WorkerSeeds, rank: int, measure: bool) -> gym.Env:
+def _make_env(config: SimConfig, experiment: Experiment, partition: tuple[range, ...], cursor: int,
+              measure: bool) -> gym.Env:
     n_envs = experiment.ppo.n_envs
     if n_envs > 1:
         # O pai cuida da parada e da publicação de checkpoints.
@@ -85,7 +135,7 @@ def _make_env(config: SimConfig, experiment: Experiment, seeds: WorkerSeeds, ran
         torch.set_num_threads(1)
         torch.set_num_interop_threads(1)
     simulation = ResearchEnv(config, experiment.environment)
-    wrapper = Monitor(TrainingSeeds(simulation, experiment.seeds, seeds.origin, rank, n_envs, seeds.cursors[rank]))
+    wrapper = Monitor(TrainingSeeds(simulation, experiment.seeds, partition, cursor))
     return _MeasuredEnv(wrapper) if measure else wrapper
 
 
@@ -142,8 +192,11 @@ class TrainingSubprocVecEnv(SubprocVecEnv):
 
 def training_env(config: SimConfig, experiment: Experiment, seeds: WorkerSeeds, *,
                  measure: bool = False, poll=None) -> VecEnv:
-    factories = [partial(_make_env, config, experiment, seeds, rank, measure)
-                 for rank in range(experiment.ppo.n_envs)]
+    if len(seeds.cursors) != experiment.ppo.n_envs:
+        raise ValueError("Quantidade de cursores de seeds incompatível com os ambientes de treino")
+    partitions = seeds.partitions(experiment.seeds.train_count)
+    factories = [partial(_make_env, config, experiment, partition, cursor, measure)
+                 for partition, cursor in zip(partitions, seeds.cursors, strict=True)]
     if len(factories) == 1:
         return DummyVecEnv(factories)
     return TrainingSubprocVecEnv(factories, poll=poll)

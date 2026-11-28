@@ -87,16 +87,18 @@ class _RolloutStop(Exception):
 
 
 class TrainingLog(BaseCallback):
-    def __init__(self, output: Path, scenario: dict, experiment: Experiment, seed_origin: int,
-                 initial_step: int, started: float, reward_stage: dict | None, thermal: ThermalMonitor | None):
+    def __init__(self, output: Path, scenario: dict, experiment: Experiment, seeds: WorkerSeeds,
+                 initial_step: int, started: float, reward_stage: dict | None, thermal: ThermalMonitor | None,
+                 parallelism_change: dict | None):
         super().__init__()
         self.output = output
         self.scenario = scenario
         self.experiment = experiment
-        self.seed_origin = seed_origin
+        self.seeds = seeds
         self.initial_step = initial_step
         self.started = started
         self.reward_stage = reward_stage
+        self.parallelism_change = parallelism_change
         self.thermal = thermal
         self.deadline = started + experiment.ppo.wall_seconds
         self.episodes = []
@@ -108,16 +110,19 @@ class TrainingLog(BaseCallback):
             self.thermal.poll()
 
     def execution(self, model: PPO) -> dict:
-        execution = execution_settings(self.experiment, model.get_env(), self.seed_origin)
+        execution = execution_settings(self.experiment, model.get_env(), self.seeds.origin)
+        if self.seeds.history:
+            execution["seed_partition_history"] = [list(stage) for stage in self.seeds.history]
         execution["optimizer_learning_rates"] = [float(group["lr"]) for group in model.policy.optimizer.param_groups]
         return execution
 
     def _save(self, path: Path, model: PPO, **metadata) -> None:
         self._poll_thermal()
         execution = self.execution(model)
-        seed_cursor = self.seed_origin + sum(execution["worker_episode_cursors"])
+        seed_cursor = self.seeds.origin + sum(execution["worker_episode_cursors"])
         save_checkpoint(path, model, self.scenario, self.experiment, seed_cursor,
-                        reward_stage=self.reward_stage, training_execution=execution, **metadata)
+                        reward_stage=self.reward_stage, training_execution=execution,
+                        parallelism_change=self.parallelism_change, **metadata)
         self.checkpoints.append(str(path))
         self.checkpoint_step = model.num_timesteps
 
@@ -299,8 +304,9 @@ def _training_model(wrapped: VecCheckNan, experiment: Experiment, resume: Checkp
     if resume is not None and not new_reward_stage:
         model = load_checkpoint_model(resume, TimedPPO, env=wrapped, force_reset=True,
                                       n_steps=ppo.steps_per_env, learning_rate=ppo.learning_rate)
-        # A carga do state_dict do Adam restaura o lr antigo após a criação do schedule.
-        update_learning_rate(model.policy.optimizer, ppo.learning_rate)
+        if ppo.learning_rate != resume.experiment.ppo.learning_rate:
+            # A carga do state_dict do Adam restaura o lr antigo após a criação do schedule.
+            update_learning_rate(model.policy.optimizer, ppo.learning_rate)
         return model
 
     source = load_policy(resume.directory) if resume is not None else None
@@ -341,6 +347,16 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
     ppo = experiment.ppo
     seeds = WorkerSeeds.restore(ppo.n_envs, resume.manifest if resume is not None else None)
     initial_step = resume.manifest["timesteps"] if resume is not None else 0
+    previous = resume.experiment.ppo if resume is not None else ppo
+    parallelism_change = None
+    if previous.n_envs != ppo.n_envs:
+        parallelism_change = {
+            "timesteps": initial_step, "from_n_envs": previous.n_envs, "to_n_envs": ppo.n_envs,
+            "from_n_steps": previous.steps_per_env, "to_n_steps": ppo.steps_per_env,
+            "rollout_transitions": ppo.rollout_steps,
+        }
+        print(f"Retomada em {initial_step} transições | ambientes {previous.n_envs} → {ppo.n_envs} | "
+              f"{ppo.steps_per_env} passos por ambiente, {ppo.rollout_steps} por rollout", flush=True)
     session_started = perf_counter()
     vec = model = callback = interruption = None
     try:
@@ -354,7 +370,7 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         weights_before = _weights_sha256(model)
         initial_step = model.num_timesteps
         started = perf_counter()
-        log_args = (output, scenario, experiment, seeds.origin, initial_step, started, reward_stage, thermal)
+        log_args = (output, scenario, experiment, seeds, initial_step, started, reward_stage, thermal, parallelism_change)
         if journal is None:
             callback = TrainingLog(*log_args)
         else:
@@ -409,6 +425,8 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         }
         if reward_stage is not None:
             report["reward_stage"] = reward_stage
+        if parallelism_change is not None:
+            report["parallelism_change"] = parallelism_change
         return _write_training_report(output, report, journal)
     except ThermalStop as exc:
         interruption = exc
@@ -439,6 +457,8 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         "uncheckpointed_transitions": stopped_at - (checkpoint_step if checkpoint_step is not None else initial_step),
         "checkpoints": checkpoints, "thermal": {**thermal.summary(), "source": str(thermal.source)},
     }
+    if parallelism_change is not None:
+        report["parallelism_change"] = parallelism_change
     return _write_training_report(output, report, journal)
 
 
@@ -456,7 +476,7 @@ def main() -> None:
     parser.add_argument("--learning-rate", type=float,
                         help="Taxa constante em treino novo ou ao retomar em uma pasta de saída nova")
     parser.add_argument("--n-envs", type=int, choices=(1, 2, 4, 8),
-                        help="Ambientes de coleta. Quatro são recomendados para o Ryzen 5 5600")
+                        help="Ambientes de coleta em treino novo ou na retomada. Mantém o rollout total")
     parser.add_argument("--rollout-transitions", type=int, help="Transições totais por rollout em um treino novo")
     parser.add_argument("--batch-size", type=int, help="Tamanho do minibatch em um treino novo")
     parser.add_argument("--max-wall-seconds", type=float, help="Limite de tempo real desta execução")
@@ -513,6 +533,8 @@ def main() -> None:
                         ("learning_rate", args.learning_rate), ("architecture", args.architecture)):
         if value is not None:
             overrides[name] = value
+    if resume is not None:
+        overrides.setdefault("n_envs", resume.experiment.ppo.n_envs)
     try:
         experiment = replace(experiment, ppo=replace(ppo, **overrides))
         thermal = thermal_from_args(args)

@@ -49,7 +49,8 @@ def runtime_versions() -> dict:
 
 def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Experiment,
                     seed_cursor: int, *, development_evaluation: dict | None = None,
-                    reward_stage: dict | None = None, training_execution: dict | None = None) -> Path:
+                    reward_stage: dict | None = None, training_execution: dict | None = None,
+                    parallelism_change: dict | None = None) -> Path:
     directory.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".checkpoint-", dir=directory.parent) as temporary:
         staged = Path(temporary) / directory.name
@@ -70,6 +71,8 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
             manifest["reward_stage"] = reward_stage
         if training_execution is not None:
             manifest["training_execution"] = training_execution
+        if parallelism_change is not None:
+            manifest["parallelism_change"] = parallelism_change
         (staged / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
                                               encoding="utf-8")
         staged.rename(directory)
