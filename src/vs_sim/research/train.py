@@ -105,14 +105,10 @@ class TrainingLog(BaseCallback):
             self.thermal.poll()
 
     def execution(self, model: PPO) -> dict:
-        execution = execution_settings(self.experiment, model.get_env(), self.seed_origin)
-        if self.thermal is not None:
-            execution["thermal"] = {**self.thermal.summary(), "source": str(self.thermal.source)}
-        return execution
+        return execution_settings(self.experiment, model.get_env(), self.seed_origin)
 
     def _save(self, path: Path, model: PPO, **metadata) -> None:
-        if self.thermal is not None:
-            self.thermal.check()
+        self._poll_thermal()
         execution = self.execution(model)
         seed_cursor = self.seed_origin + sum(execution["worker_episode_cursors"])
         save_checkpoint(path, model, self.scenario, self.experiment, seed_cursor,
@@ -254,7 +250,7 @@ def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Check
         raise ValueError("Uma nova etapa de recompensa exige um checkpoint e uma pasta de saída nova")
     reward_stage = _resume_stage(scenario, experiment, resume, new_reward_stage) if resume is not None else None
     if thermal is not None:
-        thermal.check()
+        thermal.poll()
     if experiment.evaluation_interval_seconds is None:
         output.mkdir(parents=True, exist_ok=False)
         return _train(scenario, experiment, output, resume,
@@ -276,7 +272,7 @@ def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Check
             journal.set_status("interrupted" if isinstance(exc, KeyboardInterrupt) else "failed")
             raise
         reason = report["stop_reason"]
-        interrupted = reason == "interrupt" or reason.startswith("thermal_")
+        interrupted = reason in ("interrupt", "thermal_limit")
         journal.set_status("interrupted" if interrupted else "completed", reason)
         return report
 
@@ -335,7 +331,7 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
     try:
         vec = training_env(config, experiment, seeds, poll=thermal.poll if thermal is not None else None)
         if thermal is not None:
-            thermal.check()
+            thermal.poll()
         wrapped = VecCheckNan(vec, raise_exception=True, warn_once=False)
         model = _training_model(wrapped, ppo, resume, new_reward_stage)
         model.collection_seconds = 0.0
@@ -368,7 +364,7 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         else:
             stop_reason = "interrupt"
         if thermal is not None:
-            thermal.check()
+            thermal.poll()
         training_seconds = callback.training_seconds if journal is not None else perf_counter() - started
         transitions = model.num_timesteps - initial_step
         if journal is None and transitions < ppo.scheduled_transitions:
@@ -428,8 +424,6 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         "uncheckpointed_transitions": stopped_at - (checkpoint_step if checkpoint_step is not None else initial_step),
         "checkpoints": checkpoints, "thermal": {**thermal.summary(), "source": str(thermal.source)},
     }
-    if interruption.__cause__ is not None:
-        report["thermal_error"] = str(interruption.__cause__)
     return _write_training_report(output, report, journal)
 
 
@@ -505,9 +499,8 @@ def main() -> None:
         report = train(scenario, experiment, args.output, resume=resume, new_reward_stage=args.new_reward_stage,
                        thermal=thermal if thermal.source is not None else None)
     except ThermalStop as exc:
-        details = f"\n{exc.__cause__}" if exc.__cause__ is not None else ""
-        parser.exit(2, f"Treino sem início de carga ({exc}). Confira a leitura do sensor da CPU.{details}\n")
-    if report["stop_reason"].startswith("thermal_"):
+        parser.exit(2, f"Parada térmica antes do treino ({exc.current_c:g} °C).\n")
+    if report["stop_reason"] == "thermal_limit":
         checkpoint = report["checkpoint"] or "interrupção antes do primeiro checkpoint"
         parser.exit(2, f"Parada térmica ({report['stop_reason']}) | {checkpoint}\n")
     if args.smoke and not report["weights_changed"]:

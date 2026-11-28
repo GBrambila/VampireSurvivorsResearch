@@ -19,9 +19,12 @@ from stable_baselines3.common.vec_env import VecCheckNan, VecEnvWrapper
 from ..config import parse_config, read_config_data
 from .checkpoint import runtime_versions
 from .experiment import Experiment, emit_report
-from .thermal import HWiNFOLog, POLL_SECONDS, ThermalMonitor, ThermalStop, add_thermal_arguments, thermal_from_args
+from .thermal import HWiNFOLog, ThermalMonitor, ThermalStop, add_thermal_arguments, thermal_from_args
 from .train import _graceful_stop, _training_model
 from .training_env import WorkerSeeds, execution_settings, training_env
+
+
+RESOURCE_POLL_SECONDS = 0.25
 
 
 class BenchmarkStop(Exception):
@@ -72,7 +75,7 @@ class BenchmarkLog(BaseCallback):
         if now >= self.next_poll:
             if self.sample is not None:
                 self.samples.append(self.sample())
-            self.next_poll = now + POLL_SECONDS
+            self.next_poll = now + RESOURCE_POLL_SECONDS
 
     def _on_rollout_start(self) -> None:
         self.poll()
@@ -102,10 +105,8 @@ class BenchmarkLog(BaseCallback):
 def benchmark(scenario: dict, experiment: Experiment, *, thermal_sample: Path | None = None,
               hwinfo: HWiNFOLog | None = None) -> dict:
     ppo = experiment.ppo
-    if ppo.n_envs > 1 and thermal_sample is None and hwinfo is None:
-        raise ValueError("A comparação paralela exige uma amostra atual em --hwinfo-csv ou --thermal-sample")
     thermal = ThermalMonitor(thermal_sample, hwinfo)
-    thermal.check()
+    thermal.poll()
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     config = parse_config(scenario)
@@ -123,7 +124,7 @@ def benchmark(scenario: dict, experiment: Experiment, *, thermal_sample: Path | 
                 try:
                     callback.poll()
                     model.learn(total_timesteps=ppo.scheduled_transitions, callback=callback)
-                    thermal.check()
+                    thermal.poll()
                 except (BenchmarkStop, ThermalStop) as exc:
                     reason = str(exc)
                 training_seconds = perf_counter() - training_started
@@ -169,10 +170,9 @@ def main() -> None:
     try:
         thermal = thermal_from_args(args)
         if args.check_thermal:
-            if thermal.source is None:
-                raise ValueError("--check-thermal exige --hwinfo-csv ou --thermal-sample")
-            thermal.check()
-            print(f"{thermal.sensor} | leitura {thermal.initial_c:.1f} °C | pico {thermal.peak_c:.1f} °C")
+            thermal.poll()
+            if thermal.current_c is not None:
+                print(f"{thermal.sensor} | leitura {thermal.current_c:.1f} °C")
             return
         experiment = replace(experiment, ppo=replace(
             experiment.ppo, n_envs=args.n_envs, transitions=args.transitions,
@@ -184,8 +184,7 @@ def main() -> None:
     except ValueError as exc:
         parser.error(str(exc))
     except ThermalStop as exc:
-        details = f"\n{exc.__cause__}" if exc.__cause__ is not None else ""
-        parser.exit(2, f"Benchmark sem início de carga ({exc}). Confira a leitura do sensor da CPU.{details}\n")
+        parser.exit(2, f"Parada térmica antes do benchmark ({exc.current_c:g} °C).\n")
     report.update(config=str(args.config), experiment_file=str(args.experiment))
     if __name__ == "__main__":
         command_seconds = perf_counter() - _command_started

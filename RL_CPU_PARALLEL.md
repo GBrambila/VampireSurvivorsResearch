@@ -23,19 +23,17 @@ O comando limita NumPy e bibliotecas numéricas a uma thread via variáveis loca
 
 ## Monitoramento térmico
 
-1. Abra manualmente a janela de sensores do HWiNFO 8.40. Identifique **CPU (Tctl/Tdie)** no grupo do Ryzen e inicie um CSV de sensores novo, com amostragem de até 1 s. Os logs desta máquina usam **vírgula** entre campos e ponto decimal. [Registro de sensores no HWiNFO](https://hwinfo.com/forum/threads/is-it-possible-to-log-the-values-of-a-given-item-over-a-period-of-time-and-then-export-them-into-a-graph.7693/)
-2. Passe `--hwinfo-csv CAMINHO` no treino, na retomada ou no benchmark. O processo valida a leitura antes de começar a carga. Mantenha a gravação ativa até o final. A bancada exige uma fonte para medições paralelas. No treinador, a opção ativa a proteção inclusive no modo serial.
-3. O treinador consulta a fonte em intervalos de cerca de 250 ms entre decisões, durante a espera pelos subprocessos, em avaliações e entre minibatches. A inicialização tem checagens antes e depois da criação dos ambientes. **85 °C** ou um pico no CSV nesse limite encerra a sessão com `thermal_limit`. Arquivo indisponível, leitura inválida ou com mais de 3 s encerra com `thermal_sensor_unavailable`.
+O treino, a retomada e a bancada procuram automaticamente `reports/rl-parallel/thermal-training.csv`. Para usar o monitor, aponte o registro de sensores do HWiNFO para esse caminho e inclua **CPU (Tctl/Tdie)** em °C. Os logs desta máquina usam **vírgula** entre campos e ponto decimal. Outra fonte pode ser indicada com `--hwinfo-csv CAMINHO` ou `--thermal-sample CAMINHO`. A opção `--no-thermal-monitor` desativa a consulta. [Registro de sensores no HWiNFO](https://hwinfo.com/forum/threads/is-it-possible-to-log-the-values-of-a-given-item-over-a-period-of-time-and-then-export-them-into-a-graph.7693/)
 
-A parada térmica interrompe a coleta ou a avaliação na próxima checagem e a otimização na próxima fronteira de minibatch. Os subprocessos da sessão são encerrados imediatamente após a detecção. O treinador preserva o último checkpoint publicado e a referência do melhor checkpoint. O trabalho desde a última publicação pode ser perdido, mesmo se um rollout completo já tiver sido otimizado. `training.json` registra a causa, a temperatura, o contador do último checkpoint e as transições ainda sem checkpoint. O monitor do visualizador registra a sessão como interrompida. Se o corte ocorrer antes da primeira publicação de um treino novo, inicie o próximo treino em outra pasta. Use um CSV novo após uma parada térmica, pois o leitor conserva o pico desde o início do arquivo.
+O monitor consulta o sensor **a cada 5 s**. A primeira consulta busca a última linha completa perto do fim do CSV. As demais reaproveitam a posição de leitura. A sessão para se a leitura atual atingir **90 °C**, ou se a sequência a **85 °C ou mais** alcançar **30 s consecutivos**. Uma leitura abaixo de 85 °C ou uma lacuna superior a 10 s reinicia a contagem. As linhas novas entre consultas permitem detectar quedas de temperatura nesse intervalo. Arquivo ausente, leitura inválida ou desatualizada há mais de 10 s gera um único aviso por sessão e o treino segue.
 
-A leitura padrão procura a coluna `CPU (Tctl/Tdie) [°C]`. As duas primeiras colunas são data e hora locais, por exemplo `27.11.2026` e `18:00:01.000`. Para outro formato, use `--hwinfo-separator`, `--hwinfo-column` ou `--hwinfo-time-format`. O formato de data segue `strptime`. [Formato de data e hora no CSV](https://hwinfo.com/forum/threads/what-is-the-time-column-in-the-csv-log-it-doesnt-match-my-system-time.7059/)
+A parada térmica encerra os subprocessos da sessão e preserva o último checkpoint válido, inclusive no meio do rollout. `training.json` registra a leitura no corte, o último checkpoint e as transições processadas desde sua publicação. O modo regular só grava detalhes térmicos em caso de parada. As proteções nativas do hardware continuam operando normalmente.
 
-O leitor preserva o pico registrado desde o início do CSV, inclusive durante a inicialização. Uma fonte alternativa pode alimentar `--thermal-sample` com um JSON atualizado de forma atômica. Forneça `sensor`, `temperature_c`, `measured_at_unix` (segundos Unix) e, se disponível, o maior valor desde o início da amostra em `peak_c`. Valide a fonte e registre o pico desde antes da criação dos subprocessos.
+A coluna padrão é `CPU (Tctl/Tdie) [°C]`, precedida pelas colunas locais de data e hora. Para outro formato, use `--hwinfo-separator`, `--hwinfo-column` ou `--hwinfo-time-format`. A alternativa JSON usa `sensor`, `temperature_c` e `measured_at_unix` (segundos Unix). [Formato de data e hora no CSV](https://hwinfo.com/forum/threads/what-is-the-time-column-in-the-csv-log-it-doesnt-match-my-system-time.7059/)
 
 ## Comandos de benchmark
 
-Execute da raiz no PowerShell. Depois da aprovação térmica, faça as medições uma a uma, verificando os resultados antes de subir a quantidade. Use pela primeira vez um limite de 2.016 transições, quatro rollouts e até 30 s de coleta e otimização por execução. Repita as medidas com nomes novos para estimar a variabilidade, mantendo cenário, seeds, rollout, minibatch e orçamento iguais. A bancada descarta modelos e executa sem avaliações periódicas.
+Execute da raiz no PowerShell. Faça as medições uma a uma para comparar as configurações. O ensaio curto usa 2.016 transições, quatro rollouts e até 30 s de coleta e otimização por execução. A bancada descarta modelos e executa sem avaliações periódicas.
 
 ```powershell
 $py = '.\.venv\Scripts\python.exe'
@@ -45,20 +43,20 @@ $bench = @('-m', 'vs_sim.research.parallel_bench', '--config', $sim, '--experime
     '--transitions', '2016', '--rollout-transitions', '504', '--batch-size', '126', '--max-wall-seconds', '30')
 ```
 
-Valide primeiro o CSV ativo. `--check-thermal` retorna a leitura atual e o pico e sai antes de criar ambientes.
+Para consultar o sensor separadamente, `--check-thermal` mostra a leitura atual e sai antes de criar ambientes.
 
 ```powershell
-& $py @bench --n-envs 1 --check-thermal --hwinfo-csv reports/rl-parallel/thermal-1.csv
+& $py @bench --n-envs 1 --check-thermal
 ```
 
-Com identidade, frescor e valor confirmados, execute uma linha de cada vez após a aprovação.
+As linhas abaixo usam arquivos de saída distintos.
 
 ```powershell
-& $py @bench --n-envs 1 --hwinfo-csv reports/rl-parallel/thermal-1-r2.csv --output reports/rl-parallel/comparativo-1-r2.json
-& $py @bench --n-envs 2 --hwinfo-csv reports/rl-parallel/thermal-2-r2.csv --output reports/rl-parallel/comparativo-2-r2.json
-& $py @bench --n-envs 4 --hwinfo-csv reports/rl-parallel/thermal-4-r2.csv --output reports/rl-parallel/comparativo-4-r2.json
-& $py @bench --n-envs 6 --hwinfo-csv reports/rl-parallel/thermal-6-r2.csv --output reports/rl-parallel/comparativo-6-r2.json
-& $py @bench --n-envs 8 --hwinfo-csv reports/rl-parallel/thermal-8-r2.csv --output reports/rl-parallel/comparativo-8-r2.json
+& $py @bench --n-envs 1 --output reports/rl-parallel/comparativo-1-r2.json
+& $py @bench --n-envs 2 --output reports/rl-parallel/comparativo-2-r2.json
+& $py @bench --n-envs 4 --output reports/rl-parallel/comparativo-4-r2.json
+& $py @bench --n-envs 6 --output reports/rl-parallel/comparativo-6-r2.json
+& $py @bench --n-envs 8 --output reports/rl-parallel/comparativo-8-r2.json
 ```
 
 Use apenas medições com `stop_reason=transition_budget` e o mesmo total de transições. Calcule o fator global dividindo `transitions_per_command_second` pela taxa da execução de um ambiente. `wall_seconds` cobre a criação e o fechamento dos ambientes, o modelo e o aprendizado. `command_seconds` inclui também os imports da pilha neural. `training_seconds` mede o aprendizado ativo, incluindo a inferência, a coleta, o buffer e a otimização. A avaliação de desenvolvimento do treino normal roda em série, por isso o ganho observado na bancada tende a ser maior que o ganho com avaliações frequentes.
@@ -83,7 +81,7 @@ Os dois benchmarks longos completaram 131.072 transições e 256 atualizações 
 | CPU média dos processos | 8,29% | 18,44% |
 | Temperatura inicial / pico | 52,0 / 64,9 °C | 53,0 / 67,0 °C |
 
-Quatro ambientes deram **1,92× no comando** (48,0% menos tempo), **1,98× no aprendizado** e **2,28× na coleta**. O custo da otimização ficou em cerca de 38 s com os dois arranjos. O pico de 67 °C ficou 18 °C abaixo do limite preventivo na execução medida. As fontes são [comparativo-1-long.json](reports/rl-parallel/comparativo-1-long.json) e [comparativo-4-long.json](reports/rl-parallel/comparativo-4-long.json).
+Quatro ambientes deram **1,92× no comando** (48,0% menos tempo), **1,98× no aprendizado** e **2,28× na coleta**. O custo da otimização ficou em cerca de 38 s com os dois arranjos. O pico medido com quatro ambientes foi de 67 °C. As fontes são [comparativo-1-long.json](reports/rl-parallel/comparativo-1-long.json) e [comparativo-4-long.json](reports/rl-parallel/comparativo-4-long.json).
 
 A matriz curta usou 2.016 transições, 504 por rollout e minibatch de 126 em todos os casos, incluindo seis ambientes. O custo de inicialização teve peso maior nessas execuções.
 
@@ -99,24 +97,23 @@ Os cinco relatórios estão em `reports/rl-parallel/comparativo-*.json`. Quatro 
 
 ## Operação manual e PyCharm
 
-No PowerShell, use `$py`, `$sim` e `$exp` do exemplo da bancada. Inicie um CSV ativo como `reports/rl-parallel/thermal-training.csv`. O comando abaixo verifica quatro ambientes com um único rollout de 512 transições e episódios de 0,40 s em uma nova pasta. Para retomar, aponte para um CSV ativo e indique o orçamento adicional.
+No PowerShell, use `$py`, `$sim` e `$exp` do exemplo da bancada. O comando abaixo verifica quatro ambientes com um único rollout de 512 transições e episódios de 0,40 s em uma nova pasta.
 
 ```powershell
-$cpuLog = 'reports/rl-parallel/thermal-training.csv'
-& $py -m vs_sim.research.train --config $sim --experiment $exp --n-envs 4 --hwinfo-csv $cpuLog --horizon 0.40 --transitions 512 --output runs/rl-thermal-smoke-local
-& $py -m vs_sim.research.train --resume runs/rl-thermal-smoke-local --hwinfo-csv $cpuLog --transitions 512
+& $py -m vs_sim.research.train --config $sim --experiment $exp --n-envs 4 --horizon 0.40 --transitions 512 --output runs/rl-thermal-smoke-local
+& $py -m vs_sim.research.train --resume runs/rl-thermal-smoke-local --transitions 512
 ```
 
 Para continuar um treino originalmente serial usando o cenário, os hiperparâmetros e os pesos de seu checkpoint mais recente, informe quatro ambientes explicitamente.
 
 ```powershell
-& $py -m vs_sim.research.train --resume runs/rl-315s-xp050 --n-envs 4 --hwinfo-csv $cpuLog --transitions 4096
+& $py -m vs_sim.research.train --resume runs/rl-315s-xp050 --n-envs 4 --transitions 4096
 ```
 
-As cinco configurações do PyCharm permanecem disponíveis. Em **Treinar PPO**, use o campo **Parameters** da configuração existente para os argumentos após `-m vs_sim.research.train`. Para uma retomada, substitua `--config`, `--experiment` e `--output` pelo trecho `--resume … --n-envs 4 --hwinfo-csv …` e pelo orçamento adicional desejado. O caminho do CSV é selecionado em cada execução e a raiz do projeto continua sendo o diretório de trabalho. **Acompanhar melhor PPO** usa a mesma pasta de treino para ler o último modelo publicado como melhor.
+As cinco configurações do PyCharm permanecem disponíveis. Em **Treinar PPO**, use o campo **Parameters** da configuração existente para os argumentos após `-m vs_sim.research.train`. Para uma retomada, substitua `--config`, `--experiment` e `--output` por `--resume … --n-envs 4` e pelo orçamento adicional. O caminho padrão do CSV também funciona nos launchers.
 
 ## Validação da integração
 
-A suíte passou com **528 testes**. Os casos térmicos cobriram leitura desatualizada antes do início, 85 °C no meio do rollout, perda de leitura durante espera por um subprocesso, corte em avaliação de desenvolvimento e interrupção entre minibatches. Os casos de retomada conferiram que o manifesto e o modelo do checkpoint serial permaneceram íntegros e que os processos do treino fecharam antes da gravação do relatório de interrupção.
+A suíte passou com **533 testes**. Os casos térmicos usam relógio e leituras sintéticos para verificar cinco segundos entre consultas, histórico ignorado no início, 30 s consecutivos a 85 °C ou mais, interrupção a 90 °C e continuidade do treino com sensor indisponível. Os casos de retomada verificam a integridade do checkpoint serial e o encerramento dos processos antes da gravação do relatório de interrupção.
 
-O smoke real da CLI usou uma fonte térmica **sintética** em CSV com vírgulas. Executou 512 transições em um ambiente e retomou até 1.024 com quatro, mantendo o rollout total de 512 e o hash dos pesos na fronteira da retomada. Checkpoints e relatórios do smoke estão em `runs/rl-thermal-smoke-synthetic`. As temperaturas de hardware são as dos benchmarks existentes.
+O smoke da CLI executou 512 transições em série com CSV ausente e retomou até 1.024 com quatro ambientes e o monitor desativado. A primeira sessão emitiu um aviso e a retomada preservou o hash de pesos na fronteira entre as sessões. Os artefatos estão em `runs/rl-thermal-optional-smoke`. As temperaturas de hardware da tabela vêm dos benchmarks existentes.
