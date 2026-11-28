@@ -155,6 +155,82 @@ def test_interrupt_writes_final_checkpoint_and_continuation_keeps_history(tmp_pa
     assert exhausted.value.code == 2
 
 
+def test_learning_rate_override_keeps_resume_state_and_reaches_the_first_optimizer_step(tmp_path, monkeypatch, capsys):
+    raw = read_config_data(experimental_config_path())
+    experiment = replace(small_experiment(), evaluation_interval_seconds=120)
+    parent_run = tmp_path / "parent"
+    first = train(raw, experiment, parent_run)
+    parent = load_policy(Path(first["checkpoint"]))
+    source = parent.checkpoint
+    history = (parent_run / METRICS_FILE).read_bytes()
+    rate = 0.0001
+    resumed = replace(experiment, ppo=replace(experiment.ppo, transitions=8, learning_rate=rate))
+    target = tmp_path / "new-rate"
+
+    with pytest.raises(ValueError, match="compatíveis"):
+        train(raw, resumed, target, resume=source)
+    with pytest.raises(ValueError, match="pasta de saída nova"):
+        train(raw, resumed, parent_run, resume=source, allow_learning_rate_change=True)
+    for ppo in (replace(resumed.ppo, gamma=0.9), replace(resumed.ppo, n_envs=2)):
+        with pytest.raises(ValueError, match="compatíveis"):
+            train(raw, replace(resumed, ppo=ppo), target, resume=source, allow_learning_rate_change=True)
+    assert not target.exists()
+
+    parent_optimizer = parent.model.policy.optimizer.state_dict()
+    assert parent_optimizer["state"]
+    rates_used = []
+    original_update = TimedPPO.train
+
+    def observe_first_update(model):
+        torch.testing.assert_close(model.policy.state_dict(), parent.model.policy.state_dict(), rtol=0, atol=0)
+        assert model._n_updates == parent.model._n_updates
+        assert model.learning_rate == rate
+        assert [model.lr_schedule(progress) for progress in (1.0, 0.5, 0.0)] == [rate] * 3
+        optimizer = model.policy.optimizer
+        assert optimizer.defaults["lr"] == rate
+        state = optimizer.state_dict()
+        torch.testing.assert_close(state["state"], parent_optimizer["state"], rtol=0, atol=0)
+        assert state["param_groups"] == [{**group, "lr": rate} for group in parent_optimizer["param_groups"]]
+        hook = optimizer.register_step_pre_hook(
+            lambda *_: rates_used.append(tuple(group["lr"] for group in optimizer.param_groups))
+        )
+        try:
+            original_update(model)
+        finally:
+            hook.remove()
+
+    monkeypatch.setattr(TimedPPO, "train", observe_first_update)
+    args = ["train", "--resume", str(source.directory), "--output", str(target), "--transitions", "8",
+            "--no-thermal-monitor", "--learning-rate"]
+    monkeypatch.setattr(sys, "argv", [*args, "0"])
+    with pytest.raises(SystemExit) as invalid_rate:
+        main()
+    assert invalid_rate.value.code == 2
+    assert "Taxa" in capsys.readouterr().err
+    assert not target.exists()
+    monkeypatch.setattr(sys, "argv", [*args, str(rate)])
+    main()
+
+    report = json.loads((target / "training.json").read_bytes())
+    initial = read_checkpoint(target / "checkpoints" / "step-00000016")
+    final = load_policy(Path(report["checkpoint"]))
+    assert rates_used == [(rate,), (rate,)]
+    assert report["last_training_metrics"]["train/learning_rate"] == rate
+    assert report["training_execution"]["optimizer_learning_rates"] == [rate]
+    assert report["timesteps_before"] == 16 and report["timesteps_after"] == 24
+    assert report["policy_sha256_before"] == first["policy_sha256_after"] and report["weights_changed"]
+    assert (report["episodes"][0]["seed"] ==
+            experiment.seeds.training_seed(source.manifest["training_seed_cursor"]))
+    assert initial.manifest["training_seed_cursor"] == source.manifest["training_seed_cursor"]
+    for checkpoint in (initial, final.checkpoint):
+        assert checkpoint.experiment == resumed
+        assert checkpoint.manifest["training_execution"]["optimizer_learning_rates"] == [rate]
+    assert final.model.learning_rate == final.model.lr_schedule(0.0) == rate
+    assert all(group["lr"] == rate for group in final.model.policy.optimizer.param_groups)
+    assert read_checkpoint(source.directory).manifest == source.manifest
+    assert (parent_run / METRICS_FILE).read_bytes() == history
+
+
 def test_new_reward_stage_transfers_actor_and_resets_critic_and_optimizer(tmp_path, monkeypatch):
     raw = read_config_data(experimental_config_path())
     experiment = replace(small_experiment(), evaluation_interval_seconds=120)

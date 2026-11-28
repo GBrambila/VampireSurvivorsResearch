@@ -19,6 +19,7 @@ if __name__ == "__main__":
 import torch
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback
+from stable_baselines3.common.utils import update_learning_rate
 from stable_baselines3.common.vec_env import VecCheckNan
 
 from ..config import SimConfig, parse_config, read_config_data
@@ -105,7 +106,9 @@ class TrainingLog(BaseCallback):
             self.thermal.poll()
 
     def execution(self, model: PPO) -> dict:
-        return execution_settings(self.experiment, model.get_env(), self.seed_origin)
+        execution = execution_settings(self.experiment, model.get_env(), self.seed_origin)
+        execution["optimizer_learning_rates"] = [float(group["lr"]) for group in model.policy.optimizer.param_groups]
+        return execution
 
     def _save(self, path: Path, model: PPO, **metadata) -> None:
         self._poll_thermal()
@@ -223,11 +226,16 @@ class DevelopmentTrainingLog(TrainingLog):
         return directory
 
 
-def _resume_stage(scenario: dict, experiment: Experiment, resume: Checkpoint, new_reward_stage: bool) -> dict | None:
+def _resume_stage(scenario: dict, experiment: Experiment, resume: Checkpoint, new_reward_stage: bool,
+                  allow_learning_rate_change: bool) -> dict | None:
     original = resume.experiment
+    # A mudança de taxa mantém os cursores de seeds de cada ambiente.
+    n_envs = experiment.ppo.n_envs if allow_learning_rate_change else original.ppo.n_envs
+    learning_rate = original.ppo.learning_rate if allow_learning_rate_change else experiment.ppo.learning_rate
     comparable = replace(experiment, evaluation_interval_seconds=original.evaluation_interval_seconds,
                          ppo=replace(experiment.ppo, transitions=original.ppo.transitions,
-                                     wall_seconds=original.ppo.wall_seconds, n_envs=original.ppo.n_envs))
+                                     wall_seconds=original.ppo.wall_seconds, n_envs=n_envs,
+                                     learning_rate=learning_rate))
     if new_reward_stage:
         if experiment.environment.reward == original.environment.reward:
             raise ValueError("Uma nova etapa exige uma configuração de recompensa diferente")
@@ -245,10 +253,14 @@ def _resume_stage(scenario: dict, experiment: Experiment, resume: Checkpoint, ne
 
 
 def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Checkpoint | None = None,
-          new_reward_stage: bool = False, thermal: ThermalMonitor | None = None) -> dict:
+          new_reward_stage: bool = False, allow_learning_rate_change: bool = False,
+          thermal: ThermalMonitor | None = None) -> dict:
     if new_reward_stage and (resume is None or output.exists()):
         raise ValueError("Uma nova etapa de recompensa exige um checkpoint e uma pasta de saída nova")
-    reward_stage = _resume_stage(scenario, experiment, resume, new_reward_stage) if resume is not None else None
+    if allow_learning_rate_change and (resume is None or new_reward_stage or output.exists()):
+        raise ValueError("A alteração da taxa exige retomar um checkpoint em uma pasta de saída nova")
+    reward_stage = (_resume_stage(scenario, experiment, resume, new_reward_stage, allow_learning_rate_change)
+                    if resume is not None else None)
     if thermal is not None:
         thermal.poll()
     if experiment.evaluation_interval_seconds is None:
@@ -281,9 +293,11 @@ def _training_model(wrapped: VecCheckNan, ppo: PPOSettings, resume: Checkpoint |
                     new_reward_stage: bool) -> TimedPPO:
     if resume is not None and not new_reward_stage:
         model = TimedPPO.load(resume.model_path, env=wrapped, device="cpu", force_reset=True,
-                              n_steps=ppo.steps_per_env)
+                              n_steps=ppo.steps_per_env, learning_rate=ppo.learning_rate)
         if model.num_timesteps != resume.manifest["timesteps"]:
             raise ValueError("Contador do modelo incompatível com o manifesto")
+        # A carga do state_dict do Adam restaura o lr antigo após a criação do schedule.
+        update_learning_rate(model.policy.optimizer, ppo.learning_rate)
         return model
 
     source = load_policy(resume.directory) if resume is not None else None
@@ -437,6 +451,8 @@ def main() -> None:
     parser.add_argument("--new-reward-stage", action="store_true",
                         help="Transfere só o ator de --resume para uma saída nova com outra recompensa")
     parser.add_argument("--transitions", type=int, help="Teto adicional de transições, arredondado para rollouts completos")
+    parser.add_argument("--learning-rate", type=float,
+                        help="Nova taxa constante na retomada de um checkpoint em uma pasta de saída nova")
     parser.add_argument("--n-envs", type=int, choices=(1, 2, 4, 8),
                         help="Ambientes de coleta. Quatro são recomendados para o Ryzen 5 5600")
     parser.add_argument("--rollout-transitions", type=int, help="Transições totais por rollout em um treino novo")
@@ -450,6 +466,10 @@ def main() -> None:
 
     if args.new_reward_stage and (args.resume is None or args.experiment is None or args.output is None):
         parser.error("--new-reward-stage exige --resume, --experiment e --output")
+    if args.learning_rate is not None and (
+        args.resume is None or args.output is None or args.output.exists() or args.new_reward_stage
+    ):
+        parser.error("--learning-rate exige --resume e --output com pasta nova em uma retomada normal")
     resume = None
     if args.resume is not None:
         if any(value is not None for value in (args.horizon, args.rollout_transitions, args.batch_size)) or args.smoke:
@@ -487,7 +507,8 @@ def main() -> None:
                 parser.error("O orçamento restante não comporta outro rollout. Use --transitions para ampliá-lo.")
             overrides["transitions"] = remaining
     for name, value in (("n_envs", args.n_envs), ("rollout_steps", args.rollout_transitions),
-                        ("batch_size", args.batch_size), ("wall_seconds", args.max_wall_seconds)):
+                        ("batch_size", args.batch_size), ("wall_seconds", args.max_wall_seconds),
+                        ("learning_rate", args.learning_rate)):
         if value is not None:
             overrides[name] = value
     try:
@@ -497,6 +518,7 @@ def main() -> None:
         parser.error(str(exc))
     try:
         report = train(scenario, experiment, args.output, resume=resume, new_reward_stage=args.new_reward_stage,
+                       allow_learning_rate_change=args.learning_rate is not None,
                        thermal=thermal if thermal.source is not None else None)
     except ThermalStop as exc:
         parser.exit(2, f"Parada térmica antes do treino ({exc.current_c:g} °C).\n")
