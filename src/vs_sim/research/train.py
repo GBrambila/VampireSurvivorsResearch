@@ -23,9 +23,11 @@ from stable_baselines3.common.utils import update_learning_rate
 from stable_baselines3.common.vec_env import VecCheckNan
 
 from ..config import SimConfig, parse_config, read_config_data
-from .checkpoint import Checkpoint, load_policy, read_checkpoint, runtime_versions, save_checkpoint
+from .architecture import policy_options, transfer_actor
+from .checkpoint import Checkpoint, load_checkpoint_model, load_policy, read_checkpoint, runtime_versions, save_checkpoint
+from .encoder import Encoder
 from .evaluate import evaluate
-from .experiment import Experiment, PPOSettings, emit_report
+from .experiment import Experiment, emit_report
 from .monitoring import STATUS_FILE, RunJournal, atomic_json, published_checkpoint, read_status, writer_lock
 from .thermal import ThermalMonitor, ThermalStop, add_thermal_arguments, thermal_from_args
 from .training_env import TrainingSubprocVecEnv, WorkerSeeds, execution_settings, training_env
@@ -289,29 +291,26 @@ def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Check
         return report
 
 
-def _training_model(wrapped: VecCheckNan, ppo: PPOSettings, resume: Checkpoint | None,
+def _training_model(wrapped: VecCheckNan, experiment: Experiment, resume: Checkpoint | None,
                     new_reward_stage: bool) -> TimedPPO:
+    ppo = experiment.ppo
     if resume is not None and not new_reward_stage:
-        model = TimedPPO.load(resume.model_path, env=wrapped, device="cpu", force_reset=True,
-                              n_steps=ppo.steps_per_env, learning_rate=ppo.learning_rate)
-        if model.num_timesteps != resume.manifest["timesteps"]:
-            raise ValueError("Contador do modelo incompatível com o manifesto")
+        model = load_checkpoint_model(resume, TimedPPO, env=wrapped, force_reset=True,
+                                      n_steps=ppo.steps_per_env, learning_rate=ppo.learning_rate)
         # A carga do state_dict do Adam restaura o lr antigo após a criação do schedule.
         update_learning_rate(model.policy.optimizer, ppo.learning_rate)
         return model
 
     source = load_policy(resume.directory) if resume is not None else None
+    layout = Encoder(experiment.environment.observation.common_limit).specification()
+    policy, kwargs = policy_options(ppo, layout)
     model = TimedPPO(
-        "MlpPolicy", wrapped, device="cpu", seed=ppo.policy_seed, learning_rate=ppo.learning_rate,
+        policy, wrapped, device="cpu", seed=ppo.policy_seed, learning_rate=ppo.learning_rate,
         n_steps=ppo.steps_per_env, batch_size=ppo.batch_size, n_epochs=ppo.epochs, gamma=ppo.gamma,
-        gae_lambda=ppo.gae_lambda, ent_coef=ppo.entropy_coefficient,
-        policy_kwargs={"net_arch": {"pi": list(ppo.hidden_layers), "vf": list(ppo.hidden_layers)}},
+        gae_lambda=ppo.gae_lambda, ent_coef=ppo.entropy_coefficient, policy_kwargs=kwargs,
     )
     if source is not None:
-        actor, parent = model.policy, source.model.policy
-        # O extrator atual só achata o vetor. As camadas do crítico são independentes.
-        actor.mlp_extractor.policy_net.load_state_dict(parent.mlp_extractor.policy_net.state_dict())
-        actor.action_net.load_state_dict(parent.action_net.state_dict())
+        transfer_actor(ppo.architecture, model.policy, source.model.policy)
         model.num_timesteps = source.model.num_timesteps
     return model
 
@@ -347,7 +346,7 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         if thermal is not None:
             thermal.poll()
         wrapped = VecCheckNan(vec, raise_exception=True, warn_once=False)
-        model = _training_model(wrapped, ppo, resume, new_reward_stage)
+        model = _training_model(wrapped, experiment, resume, new_reward_stage)
         model.collection_seconds = 0.0
         model.optimization_seconds = 0.0
         weights_before = _weights_sha256(model)

@@ -115,7 +115,7 @@ def benchmark(scenario: dict, experiment: Experiment, *, thermal_sample: Path | 
         vec = training_env(config, experiment, WorkerSeeds.restore(ppo.n_envs), measure=True)
         try:
             measured = MeasuredVecEnv(vec)
-            model = _training_model(VecCheckNan(measured, raise_exception=True, warn_once=False), ppo, None, False)
+            model = _training_model(VecCheckNan(measured, raise_exception=True, warn_once=False), experiment, None, False)
             pids = [os.getpid(), *(worker.pid for worker in getattr(vec, "processes", ()))]
             with process_resource_sampler(pids) as sample:
                 training_started = perf_counter()

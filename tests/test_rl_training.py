@@ -30,7 +30,7 @@ def small_experiment(**ppo_overrides):
 
 
 def test_ppo_updates_saves_evaluates_and_resumes(tmp_path):
-    experiment = small_experiment()
+    experiment = small_experiment(architecture="mlp", hidden_layers=(24, 12))
     raw = read_config_data(experimental_config_path())
     first = train(raw, experiment, tmp_path / "new")
     assert first["timesteps_before"] == 0 and first["transitions"] == 16
@@ -41,6 +41,9 @@ def test_ppo_updates_saves_evaluates_and_resumes(tmp_path):
 
     policy = load_policy(Path(first["checkpoint"]))
     loaded = policy.checkpoint
+    assert loaded.manifest["architecture"] == loaded.manifest["experiment"]["ppo"]["architecture"] == "mlp"
+    assert policy.model.policy.net_arch == {"pi": [24, 12], "vf": [24, 12]}
+    assert policy.model.policy.activation_fn is torch.nn.Tanh and policy.model.policy.ortho_init
     assert loaded.manifest["encoder"] == loaded.encoder.specification()
     assert loaded.manifest["actions"][7]["keys"] == ["W"]
     assert policy.experiment == experiment
@@ -56,15 +59,30 @@ def test_ppo_updates_saves_evaluates_and_resumes(tmp_path):
                       references=(), agent=policy.action)
     assert report["policies"]["ppo"]["summary"]["horizon_rate"] == 1
 
+    manifest = loaded.directory / "manifest.json"
+    legacy = json.loads(manifest.read_bytes())
+    legacy["architecture"] = "incompatível"
+    manifest.write_text(json.dumps(legacy), encoding="utf-8")
+    with pytest.raises(ValueError, match="Arquitetura PPO incompatível"):
+        read_checkpoint(loaded.directory)
+    del legacy["architecture"], legacy["experiment"]["ppo"]["architecture"]
+    manifest.write_text(json.dumps(legacy), encoding="utf-8")
+    restored = load_policy(loaded.directory)
+    assert restored.experiment == experiment
+    torch.testing.assert_close(restored.model.policy.state_dict(), policy.model.policy.state_dict(), rtol=0, atol=0)
+    original_optimizer = policy.model.policy.optimizer.state_dict()
+    restored_optimizer = restored.model.policy.optimizer.state_dict()
+    torch.testing.assert_close(restored_optimizer["state"], original_optimizer["state"], rtol=0, atol=0)
+    assert restored_optimizer["param_groups"] == original_optimizer["param_groups"]
+
     continuation = replace(experiment, ppo=replace(experiment.ppo, transitions=8))
-    second = train(raw, continuation, tmp_path / "resume", resume=loaded)
+    second = train(raw, continuation, tmp_path / "resume", resume=restored.checkpoint)
     assert second["timesteps_before"] == 16 and second["timesteps_after"] == 24
     assert second["weights_changed"]
     assert second["policy_sha256_before"] == first["policy_sha256_after"]
     assert second["episodes"][0]["seed"] == experiment.seeds.training_seed(first["training_seed_cursor"])
     assert load_policy(Path(second["checkpoint"])).model.num_timesteps == 24
 
-    manifest = loaded.directory / "manifest.json"
     corrupted = json.loads(manifest.read_bytes())
     corrupted["encoder"]["version"] = -1
     manifest.write_text(json.dumps(corrupted), encoding="utf-8")

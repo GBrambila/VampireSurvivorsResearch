@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import platform
 from tempfile import TemporaryDirectory
+from typing import TypeVar
 
 import numpy as np
 import torch
@@ -16,11 +17,13 @@ from stable_baselines3 import PPO
 from .. import __version__
 from ..config import SimConfig, parse_config
 from ..rl import ACTION_KEYS, Action, discrete_direction
+from .architecture import DEFAULT_ARCHITECTURE
 from .encoder import Encoder
 from .experiment import Experiment
 
 
 CHECKPOINT_VERSION = 1
+PPOType = TypeVar("PPOType", bound=PPO)
 
 
 def _actions() -> list[dict]:
@@ -54,6 +57,7 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
         model.save(model_path)
         manifest = {
             "format_version": CHECKPOINT_VERSION, "algorithm": "PPO", "timesteps": int(model.num_timesteps),
+            "architecture": experiment.ppo.architecture,
             "training_seed_cursor": seed_cursor, "versions": runtime_versions(),
             "model_sha256": _file_digest(model_path), "scenario_sha256": _scenario_digest(scenario),
             "scenario": scenario, "experiment": asdict(experiment), "actions": _actions(),
@@ -89,6 +93,8 @@ def read_checkpoint(directory: Path) -> Checkpoint:
     if manifest.get("format_version") != CHECKPOINT_VERSION or manifest.get("algorithm") != "PPO":
         raise ValueError("Formato de checkpoint PPO incompatível")
     experiment = Experiment.from_dict(manifest["experiment"])
+    if manifest.get("architecture", DEFAULT_ARCHITECTURE) != experiment.ppo.architecture:
+        raise ValueError("Arquitetura PPO incompatível com o experimento do checkpoint")
     encoder = Encoder(experiment.environment.observation.common_limit)
     if manifest.get("encoder") != encoder.specification() or manifest.get("actions") != _actions():
         raise ValueError("Layout do encoder ou mapa de ações incompatível com o checkpoint")
@@ -136,12 +142,18 @@ class LoadedPolicy:
         return sample
 
 
+def load_checkpoint_model(checkpoint: Checkpoint, algorithm: type[PPOType], **overrides) -> PPOType:
+    """Restaura a política e o otimizador com a classe e opções gravadas pelo SB3."""
+    model = algorithm.load(checkpoint.model_path, device="cpu", **overrides)
+    if (model.observation_space.shape != checkpoint.encoder.shape or model.action_space.n != len(Action)
+            or model.num_timesteps != checkpoint.manifest["timesteps"]):
+        raise ValueError("Espaços ou contador do modelo incompatíveis com o manifesto")
+    return model
+
+
 def load_policy(directory: Path) -> LoadedPolicy:
     """Abre um checkpoint local confiável no formato nativo da biblioteca."""
     checkpoint = read_checkpoint(directory)
     torch.set_num_threads(1)
-    model = PPO.load(checkpoint.model_path, device="cpu")
-    if (model.observation_space.shape != checkpoint.encoder.shape or model.action_space.n != len(Action)
-            or model.num_timesteps != checkpoint.manifest["timesteps"]):
-        raise ValueError("Espaços ou contador do modelo incompatíveis com o manifesto")
+    model = load_checkpoint_model(checkpoint, PPO)
     return LoadedPolicy(checkpoint, model)

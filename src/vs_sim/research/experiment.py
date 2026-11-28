@@ -5,6 +5,7 @@ import json
 from math import isfinite
 from pathlib import Path
 
+from .architecture import DEFAULT_ARCHITECTURE, validate_architecture
 from .episode import EpisodeSettings
 
 
@@ -46,8 +47,10 @@ class PPOSettings:
     wall_seconds: float
     checkpoint_rollouts: int
     n_envs: int = 1
+    architecture: str = DEFAULT_ARCHITECTURE
 
     def __post_init__(self) -> None:
+        validate_architecture(self.architecture)
         counts = (self.transitions, self.rollout_steps, self.batch_size, self.epochs, self.n_envs,
                   self.checkpoint_rollouts, *self.hidden_layers)
         if any(type(count) is not int or count < 1 for count in counts) or not self.hidden_layers:
