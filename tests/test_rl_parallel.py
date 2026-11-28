@@ -174,6 +174,9 @@ def test_serial_benchmark_measures_collection_and_optimization_without_a_sensor(
     report = parallel_bench.benchmark(scenario, serial, thermal_sample=tmp_path / "missing.json")
     assert report["stop_reason"] == "transition_budget" and report["transitions"] == 16
     assert report["rollouts_completed"] == 2
+    assert 0 < report["simulated_ticks"] <= report["transitions"] * serial.environment.action_ticks
+    assert 0 < report["simulated_seconds"] <= report["simulated_ticks"] * report["dt"] + 1e-9
+    assert report["longest_episode_simulated_seconds"] == pytest.approx(serial.environment.horizon_s)
     assert 0 < report["vector_step_seconds"] <= report["collection_seconds"] < report["wall_seconds"]
     assert 0 < report["optimization_seconds"] < report["wall_seconds"]
     assert report["thermal"]["peak_c"] is None

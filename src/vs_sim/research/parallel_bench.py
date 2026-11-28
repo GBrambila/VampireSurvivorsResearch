@@ -17,6 +17,8 @@ from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.vec_env import VecCheckNan, VecEnvWrapper
 
 from ..config import parse_config, read_config_data
+from ..validation import DT
+from .architecture import ARCHITECTURES
 from .checkpoint import runtime_versions
 from .experiment import Experiment, emit_report
 from .thermal import HWiNFOLog, ThermalMonitor, ThermalStop, add_thermal_arguments, thermal_from_args
@@ -36,6 +38,9 @@ class MeasuredVecEnv(VecEnvWrapper):
         super().__init__(venv)
         self.step_seconds = 0.0
         self.critical_worker_seconds = 0.0
+        self.simulated_ticks = 0
+        self.simulated_seconds = 0.0
+        self.longest_episode_simulated_seconds = 0.0
 
     def reset(self):
         return self.venv.reset()
@@ -47,10 +52,16 @@ class MeasuredVecEnv(VecEnvWrapper):
     def step_wait(self):
         obs, rewards, dones, infos = self.venv.step_wait()
         self.step_seconds += perf_counter() - self._step_started
-        self.critical_worker_seconds += max(
-            info.pop("_step_seconds") + (self.venv.reset_infos[i].pop("_reset_seconds") if dones[i] else 0.0)
-            for i, info in enumerate(infos)
-        )
+        critical = 0.0
+        for i, info in enumerate(infos):
+            worker_seconds = info.pop("_step_seconds")
+            if dones[i]:
+                worker_seconds += self.venv.reset_infos[i].pop("_reset_seconds")
+            critical = max(critical, worker_seconds)
+            self.simulated_ticks += info["ticks"]
+            self.simulated_seconds += info["active_s"]
+            self.longest_episode_simulated_seconds = max(self.longest_episode_simulated_seconds, info["time_s"])
+        self.critical_worker_seconds += critical
         return obs, rewards, dones, infos
 
 
@@ -139,6 +150,8 @@ def benchmark(scenario: dict, experiment: Experiment, *, thermal_sample: Path | 
     return {
         "experiment": asdict(experiment), "versions": runtime_versions(), "training_execution": execution,
         "stop_reason": reason, "transitions": transitions, "rollouts_completed": callback.rollouts,
+        "dt": DT, "simulated_ticks": measured.simulated_ticks, "simulated_seconds": measured.simulated_seconds,
+        "longest_episode_simulated_seconds": measured.longest_episode_simulated_seconds,
         "training_seconds": training_seconds, "wall_seconds": wall_seconds,
         "transitions_per_training_second": transitions / training_seconds,
         "transitions_per_wall_second": transitions / wall_seconds,
@@ -156,6 +169,7 @@ def main() -> None:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--experiment", type=Path, required=True)
     parser.add_argument("--n-envs", type=int, choices=(1, 2, 4, 6, 8), required=True)
+    parser.add_argument("--architecture", choices=ARCHITECTURES, help="Arquitetura PPO para a medição")
     parser.add_argument("--transitions", type=int, default=2016)
     parser.add_argument("--rollout-transitions", type=int, default=504)
     parser.add_argument("--batch-size", type=int, default=126)
@@ -177,6 +191,7 @@ def main() -> None:
         experiment = replace(experiment, ppo=replace(
             experiment.ppo, n_envs=args.n_envs, transitions=args.transitions,
             rollout_steps=args.rollout_transitions, batch_size=args.batch_size, wall_seconds=args.max_wall_seconds,
+            architecture=args.architecture or experiment.ppo.architecture,
         ))
         if experiment.ppo.scheduled_transitions != args.transitions:
             raise ValueError("Use um orçamento múltiplo do total por rollout para comparar os mesmos números de transições")

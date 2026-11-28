@@ -13,11 +13,12 @@ from typing import TypeVar
 import numpy as np
 import torch
 from stable_baselines3 import PPO
+from stable_baselines3.common.torch_layers import FlattenExtractor
 
 from .. import __version__
 from ..config import SimConfig, parse_config
 from ..rl import ACTION_KEYS, Action, discrete_direction
-from .architecture import DEFAULT_ARCHITECTURE
+from .architecture import DEFAULT_ARCHITECTURE, policy_options
 from .encoder import Encoder
 from .experiment import Experiment
 
@@ -148,6 +149,10 @@ def load_checkpoint_model(checkpoint: Checkpoint, algorithm: type[PPOType], **ov
     if (model.observation_space.shape != checkpoint.encoder.shape or model.action_space.n != len(Action)
             or model.num_timesteps != checkpoint.manifest["timesteps"]):
         raise ValueError("Espaços ou contador do modelo incompatíveis com o manifesto")
+    _, options = policy_options(checkpoint.experiment.ppo, checkpoint.manifest["encoder"])
+    if (model.policy.features_extractor_class is not options.get("features_extractor_class", FlattenExtractor)
+            or any(model.policy_kwargs.get(name) != value for name, value in options.items())):
+        raise ValueError("Arquitetura ou opções neurais do modelo incompatíveis com o manifesto")
     return model
 
 

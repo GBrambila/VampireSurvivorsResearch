@@ -16,7 +16,23 @@ def _mlp(settings: PPOSettings, _observation_layout: dict) -> tuple[str, dict]:
     return "MlpPolicy", {"net_arch": {"pi": list(settings.hidden_layers), "vf": list(settings.hidden_layers)}}
 
 
-_POLICIES = {DEFAULT_ARCHITECTURE: _mlp}
+def _deep_sets(_settings: PPOSettings, observation_layout: dict) -> tuple[str, dict]:
+    from torch import nn
+
+    from .deep_sets import DeepSetsExtractor
+
+    return "MlpPolicy", {
+        "features_extractor_class": DeepSetsExtractor,
+        "features_extractor_kwargs": {"encoder_spec": observation_layout},
+        "share_features_extractor": False,
+        "net_arch": {"pi": [128, 128], "vf": [128, 128]},
+        "activation_fn": nn.Tanh,
+        "ortho_init": True,
+    }
+
+
+_POLICIES = {DEFAULT_ARCHITECTURE: _mlp, "deep_sets": _deep_sets}
+ARCHITECTURES = tuple(_POLICIES)
 
 
 def validate_architecture(name: str) -> None:
@@ -31,8 +47,17 @@ def policy_options(settings: PPOSettings, observation_layout: dict) -> tuple[str
 
 def transfer_actor(architecture: str, target, source) -> None:
     """Transfere o ator para uma nova etapa de recompensa."""
-    if architecture != DEFAULT_ARCHITECTURE:
-        raise ValueError(f"Transferência do ator ainda indisponível para {architecture!r}")
-    # O extrator da MLP só achata o vetor e não tem parâmetros.
+    validate_architecture(architecture)
+    if (target.share_features_extractor != (architecture == DEFAULT_ARCHITECTURE)
+            or target.observation_space != source.observation_space or target.action_space != source.action_space
+            or target.features_extractor_class is not source.features_extractor_class
+            or target.features_extractor_kwargs != source.features_extractor_kwargs
+            or target.share_features_extractor != source.share_features_extractor
+            or target.net_arch != source.net_arch or target.activation_fn is not source.activation_fn):
+        raise ValueError("A transferência exige atores estruturalmente compatíveis")
+    if target.share_features_extractor and next(target.pi_features_extractor.parameters(), None) is not None:
+        raise ValueError("A transferência do ator exige um extrator de parâmetros independente do crítico")
+
+    target.pi_features_extractor.load_state_dict(source.pi_features_extractor.state_dict())
     target.mlp_extractor.policy_net.load_state_dict(source.mlp_extractor.policy_net.state_dict())
     target.action_net.load_state_dict(source.action_net.state_dict())

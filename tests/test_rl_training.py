@@ -249,9 +249,10 @@ def test_learning_rate_override_keeps_resume_state_and_reaches_the_first_optimiz
     assert (parent_run / METRICS_FILE).read_bytes() == history
 
 
-def test_new_reward_stage_transfers_actor_and_resets_critic_and_optimizer(tmp_path, monkeypatch):
+@pytest.mark.parametrize("architecture", ("mlp", "deep_sets"))
+def test_new_reward_stage_transfers_actor_and_resets_critic_and_optimizer(tmp_path, monkeypatch, architecture):
     raw = read_config_data(experimental_config_path())
-    experiment = replace(small_experiment(), evaluation_interval_seconds=120)
+    experiment = replace(small_experiment(architecture=architecture), evaluation_interval_seconds=120)
     run = tmp_path / "parent"
     first = train(raw, experiment, run)
     parent_path = Path(first["checkpoint"])
@@ -279,14 +280,20 @@ def test_new_reward_stage_transfers_actor_and_resets_critic_and_optimizer(tmp_pa
     state = transferred.model.policy.state_dict()
     parent_state = parent.model.policy.state_dict()
     fresh_state = fresh.model.policy.state_dict()
+    actor = ("mlp_extractor.policy_net.", "action_net.", "pi_features_extractor.", "features_extractor.")
+    critic = ("mlp_extractor.value_net.", "value_net.", "vf_features_extractor.")
     for key in state:
-        expected = parent_state if key.startswith(("mlp_extractor.policy_net.", "action_net.")) else fresh_state
+        expected = parent_state if key.startswith(actor) else fresh_state
         assert torch.equal(state[key], expected[key]), key
     assert parent.model.policy.optimizer.state and not transferred.model.policy.optimizer.state
     assert any(not torch.equal(value, fresh_state[key]) for key, value in parent_state.items()
-               if key.startswith("mlp_extractor.value_net."))
+               if key.startswith(critic))
     assert any(not torch.equal(value, fresh_state[key]) for key, value in parent_state.items()
                if key.startswith("mlp_extractor.policy_net."))
+    if architecture == "deep_sets":
+        for prefix in ("pi_features_extractor.", "vf_features_extractor."):
+            assert any(not torch.equal(value, fresh_state[key]) for key, value in parent_state.items()
+                       if key.startswith(prefix))
     provenance = transferred.checkpoint.manifest["reward_stage"]
     assert provenance["parent_model_sha256"] == parent.checkpoint.manifest["model_sha256"]
     assert provenance["parent_reward"]["raw_xp"] == 0.2 and provenance["reward"]["raw_xp"] == 0.05

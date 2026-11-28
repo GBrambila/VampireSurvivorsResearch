@@ -23,7 +23,7 @@ from stable_baselines3.common.utils import update_learning_rate
 from stable_baselines3.common.vec_env import VecCheckNan
 
 from ..config import SimConfig, parse_config, read_config_data
-from .architecture import policy_options, transfer_actor
+from .architecture import ARCHITECTURES, policy_options, transfer_actor
 from .checkpoint import Checkpoint, load_checkpoint_model, load_policy, read_checkpoint, runtime_versions, save_checkpoint
 from .encoder import Encoder
 from .evaluate import evaluate
@@ -231,6 +231,8 @@ class DevelopmentTrainingLog(TrainingLog):
 def _resume_stage(scenario: dict, experiment: Experiment, resume: Checkpoint, new_reward_stage: bool,
                   allow_learning_rate_change: bool) -> dict | None:
     original = resume.experiment
+    if experiment.ppo.architecture != original.ppo.architecture:
+        raise ValueError("A arquitetura PPO deve coincidir com a do checkpoint")
     # A mudança de taxa mantém os cursores de seeds de cada ambiente.
     n_envs = experiment.ppo.n_envs if allow_learning_rate_change else original.ppo.n_envs
     learning_rate = original.ppo.learning_rate if allow_learning_rate_change else experiment.ppo.learning_rate
@@ -450,8 +452,9 @@ def main() -> None:
     parser.add_argument("--new-reward-stage", action="store_true",
                         help="Transfere só o ator de --resume para uma saída nova com outra recompensa")
     parser.add_argument("--transitions", type=int, help="Teto adicional de transições, arredondado para rollouts completos")
+    parser.add_argument("--architecture", choices=ARCHITECTURES, help="Arquitetura PPO em um treino novo")
     parser.add_argument("--learning-rate", type=float,
-                        help="Nova taxa constante na retomada de um checkpoint em uma pasta de saída nova")
+                        help="Taxa constante em treino novo ou ao retomar em uma pasta de saída nova")
     parser.add_argument("--n-envs", type=int, choices=(1, 2, 4, 8),
                         help="Ambientes de coleta. Quatro são recomendados para o Ryzen 5 5600")
     parser.add_argument("--rollout-transitions", type=int, help="Transições totais por rollout em um treino novo")
@@ -465,13 +468,13 @@ def main() -> None:
 
     if args.new_reward_stage and (args.resume is None or args.experiment is None or args.output is None):
         parser.error("--new-reward-stage exige --resume, --experiment e --output")
-    if args.learning_rate is not None and (
-        args.resume is None or args.output is None or args.output.exists() or args.new_reward_stage
-    ):
+    retune = args.resume is not None and args.learning_rate is not None
+    if retune and (args.output is None or args.output.exists() or args.new_reward_stage):
         parser.error("--learning-rate exige --resume e --output com pasta nova em uma retomada normal")
     resume = None
     if args.resume is not None:
-        if any(value is not None for value in (args.horizon, args.rollout_transitions, args.batch_size)) or args.smoke:
+        if args.smoke or any(value is not None
+                             for value in (args.horizon, args.rollout_transitions, args.batch_size, args.architecture)):
             parser.error("A retomada reutiliza o cenário, horizonte e hiperparâmetros do checkpoint")
         resume_path = args.resume
         if (resume_path / STATUS_FILE).is_file():
@@ -507,7 +510,7 @@ def main() -> None:
             overrides["transitions"] = remaining
     for name, value in (("n_envs", args.n_envs), ("rollout_steps", args.rollout_transitions),
                         ("batch_size", args.batch_size), ("wall_seconds", args.max_wall_seconds),
-                        ("learning_rate", args.learning_rate)):
+                        ("learning_rate", args.learning_rate), ("architecture", args.architecture)):
         if value is not None:
             overrides[name] = value
     try:
@@ -517,7 +520,7 @@ def main() -> None:
         parser.error(str(exc))
     try:
         report = train(scenario, experiment, args.output, resume=resume, new_reward_stage=args.new_reward_stage,
-                       allow_learning_rate_change=args.learning_rate is not None,
+                       allow_learning_rate_change=retune,
                        thermal=thermal if thermal.source is not None else None)
     except ThermalStop as exc:
         parser.exit(2, f"Parada térmica antes do treino ({exc.current_c:g} °C).\n")
