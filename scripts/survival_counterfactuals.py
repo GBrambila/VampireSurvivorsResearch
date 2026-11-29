@@ -110,7 +110,7 @@ class PhysicalWindow:
         return {str(ticks): self.rows.get(ticks) or self.measure(end, status) for ticks in self.deadlines}
 
 
-def _rollout(source, action, windows, target, *, loaded=None, case=None, trace=None):
+def _rollout(source, action, windows, target, *, loaded=None, case=None, trace=None, verify_follow=True):
     branch = deepcopy(source)
     probe = PhysicalWindow(branch, windows, target)
     sim = branch.sim
@@ -131,7 +131,7 @@ def _rollout(source, action, windows, target, *, loaded=None, case=None, trace=N
                 next_action, _ = diagnostic._infer(loaded.model.policy, vector, rng)
             result = diagnostic._transition(branch, next_action)
             following.append(next_action)
-            if original:
+            if original and verify_follow:
                 valid &= index < len(trace) and _matches(branch, next_action, result, trace[index])
     return {"action": int(action), "first": first, "windows": probe.result(), "following": following}, valid
 
