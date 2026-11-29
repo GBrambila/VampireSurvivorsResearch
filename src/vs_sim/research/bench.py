@@ -12,6 +12,7 @@ import numpy as np
 
 from ..config import SimConfig, load_config
 from ..validation import DT, set_controlled_hp
+from .architecture import observation_encoder
 from .encoder import Encoder
 from .episode import Episode, EpisodeSettings
 from .evaluate import circular_action
@@ -24,9 +25,13 @@ def _density(count: int) -> str:
 
 
 def benchmark(config: SimConfig, settings: EpisodeSettings, seeds: tuple[int, ...], *,
-              controlled: bool, mechanics_only: bool, log=None, buffer_steps: int = 512) -> dict:
+              controlled: bool, mechanics_only: bool, log=None, buffer_steps: int = 512,
+              encoder: Encoder | None = None) -> dict:
     episodes = [Episode(config, settings, seed=seed) for seed in seeds]
-    encoder = Encoder(settings.observation.common_limit) if not mechanics_only else None
+    if mechanics_only:
+        encoder = None
+    elif encoder is None:
+        encoder = Encoder(settings.observation.common_limit)
     buffer = np.empty((buffer_steps, *encoder.shape), dtype=np.float32) if encoder is not None else None
     if controlled:
         for episode in episodes:
@@ -122,7 +127,8 @@ def main() -> None:
     with args.decision_log.open("x", encoding="utf-8") if args.decision_log else nullcontext() as log:
         report = benchmark(config, settings, tuple(range(args.seed, args.seed + args.instances)),
                            controlled=args.controlled, mechanics_only=args.mechanics_only, log=log,
-                           buffer_steps=experiment.ppo.rollout_steps)
+                           buffer_steps=experiment.ppo.rollout_steps,
+                           encoder=observation_encoder(experiment.ppo.architecture, settings.observation.common_limit))
     emit_report(report, args.output)
 
 

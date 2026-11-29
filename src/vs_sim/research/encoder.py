@@ -9,9 +9,11 @@ from .contract import (
     ENEMY_STATS, ENEMY_TYPES, GEM_NEIGHBORS, HP_EDGES, MODIFIER_FIELDS, OBSERVATION_CONTRACT,
     PASSIVE_TYPES, PRIORITY_CAP, REGION_COUNT, WHIP_TYPE,
 )
+from .geometry import ENEMY_GEOMETRY_FIELDS, EnemyGeometry
 
 
 ENCODER_VERSION = 1
+GEOMETRY_ENCODER_VERSION = 2
 SPACE_SCALE = 4.65
 
 # None significa identidade com recorte para [-1, 1], usada para flags e face.
@@ -158,13 +160,17 @@ def _region(region: dict, pop: dict, camera: dict | None, gems: dict) -> tuple:
 class Encoder:
     """Cada linha guarda valores, máscaras escalares alinhadas e presença no último campo."""
 
-    def __init__(self, common_limit: int = 32):
+    def __init__(self, common_limit: int = 32, *, version: int = ENCODER_VERSION):
         if type(common_limit) is not int or not 1 <= common_limit <= 128:
             raise ValueError("common_limit deve estar entre 1 e 128")
+        if type(version) is not int or version not in (ENCODER_VERSION, GEOMETRY_ENCODER_VERSION):
+            raise ValueError(f"Versão do encoder desconhecida: {version}")
+        self.version = version
+        enemy_fields = _ENEMY + ENEMY_GEOMETRY_FIELDS if version == GEOMETRY_ENCODER_VERSION else _ENEMY
         self.groups = {}
         offset = 0
         for name, rows, fields in (
-            ("global", 1, _GLOBAL), ("common", common_limit, _ENEMY), ("priority", PRIORITY_CAP, _ENEMY),
+            ("global", 1, _GLOBAL), ("common", common_limit, enemy_fields), ("priority", PRIORITY_CAP, enemy_fields),
             ("regions", REGION_COUNT, _REGION), ("gems", GEM_NEIGHBORS + 1, _GEM),
             ("weapons", 1, _WEAPON), ("whip_geometry", 3, _RECTANGLE), ("passives", len(PASSIVE_TYPES), _PASSIVE),
         ):
@@ -174,7 +180,7 @@ class Encoder:
 
     def specification(self) -> dict:
         return {
-            "version": ENCODER_VERSION, "observation_contract": OBSERVATION_CONTRACT,
+            "version": self.version, "observation_contract": OBSERVATION_CONTRACT,
             "dtype": "float32", "shape": list(self.shape), "hp_bin_upper_edges": list(HP_EDGES),
             "layout": "values, valid, present", "normalization": "x/(abs(x)+scale); clip(x,-1,1) if scale is null",
             "passive_types": dict(PASSIVE_TYPES),
@@ -198,9 +204,14 @@ class Encoder:
         if pe is None:
             return values
 
+        geometry = EnemyGeometry(context) if self.version == GEOMETRY_ENCODER_VERSION else None
         for group, key in (("common", "enemies"), ("priority", "priority_enemies")):
+            fields = self.groups[group].fields
             for row, enemy in zip(self.view(values, group), pe.get(key) or []):
-                _write(row, _ENEMY, _enemy(enemy))
+                pin = _enemy(enemy)
+                if geometry is not None:
+                    pin += geometry.values(enemy)
+                _write(row, fields, pin)
 
         pop, camera = pe.get("population") or {}, pe.get("camera")
         regions = self.view(values, "regions")

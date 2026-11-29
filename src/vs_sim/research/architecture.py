@@ -9,6 +9,7 @@ if TYPE_CHECKING:
 
 
 DEFAULT_ARCHITECTURE = "mlp"
+GEOMETRY_ARCHITECTURE = "deep_sets_contextual_geometry"
 
 
 def _mlp(settings: PPOSettings, _observation_layout: dict) -> tuple[str, dict]:
@@ -21,7 +22,7 @@ def _deep_sets(settings: PPOSettings, observation_layout: dict) -> tuple[str, di
 
     from .deep_sets import ContextualDeepSetsExtractor, DeepSetsExtractor
 
-    extractor = ContextualDeepSetsExtractor if settings.architecture == "deep_sets_contextual" else DeepSetsExtractor
+    extractor = DeepSetsExtractor if settings.architecture == "deep_sets" else ContextualDeepSetsExtractor
 
     return "MlpPolicy", {
         "features_extractor_class": extractor,
@@ -33,7 +34,8 @@ def _deep_sets(settings: PPOSettings, observation_layout: dict) -> tuple[str, di
     }
 
 
-_POLICIES = {DEFAULT_ARCHITECTURE: _mlp, "deep_sets": _deep_sets, "deep_sets_contextual": _deep_sets}
+_POLICIES = {DEFAULT_ARCHITECTURE: _mlp, "deep_sets": _deep_sets, "deep_sets_contextual": _deep_sets,
+             GEOMETRY_ARCHITECTURE: _deep_sets}
 ARCHITECTURES = tuple(_POLICIES)
 
 
@@ -42,8 +44,23 @@ def validate_architecture(name: str) -> None:
         raise ValueError(f"Arquitetura PPO desconhecida: {name!r}")
 
 
+def _encoder_version(architecture: str) -> int:
+    from .encoder import ENCODER_VERSION, GEOMETRY_ENCODER_VERSION
+
+    return GEOMETRY_ENCODER_VERSION if architecture == GEOMETRY_ARCHITECTURE else ENCODER_VERSION
+
+
+def observation_encoder(architecture: str, common_limit: int):
+    from .encoder import Encoder
+
+    validate_architecture(architecture)
+    return Encoder(common_limit, version=_encoder_version(architecture))
+
+
 def policy_options(settings: PPOSettings, observation_layout: dict) -> tuple[str | type, dict]:
     """Seleciona o alias ou a classe SB3 e seus argumentos com base no encoder."""
+    if observation_layout.get("version") != _encoder_version(settings.architecture):
+        raise ValueError("Versão do encoder incompatível com a arquitetura PPO")
     return _POLICIES[settings.architecture](settings, observation_layout)
 
 

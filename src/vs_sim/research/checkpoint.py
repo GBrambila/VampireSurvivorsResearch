@@ -18,7 +18,7 @@ from stable_baselines3.common.torch_layers import FlattenExtractor
 from .. import __version__
 from ..config import SimConfig, parse_config
 from ..rl import ACTION_KEYS, Action, discrete_direction
-from .architecture import DEFAULT_ARCHITECTURE, policy_options
+from .architecture import DEFAULT_ARCHITECTURE, observation_encoder, policy_options
 from .encoder import Encoder
 from .experiment import Experiment
 
@@ -50,7 +50,10 @@ def runtime_versions() -> dict:
 def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Experiment,
                     seed_cursor: int, *, development_evaluation: dict | None = None,
                     reward_stage: dict | None = None, training_execution: dict | None = None,
-                    parallelism_change: dict | None = None) -> Path:
+                    parallelism_change: dict | None = None, geometry_migration: dict | None = None) -> Path:
+    encoder = observation_encoder(experiment.ppo.architecture, experiment.environment.observation.common_limit)
+    if model.observation_space.shape != encoder.shape:
+        raise ValueError("Espaço do modelo incompatível com o encoder do checkpoint")
     directory.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".checkpoint-", dir=directory.parent) as temporary:
         staged = Path(temporary) / directory.name
@@ -63,7 +66,7 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
             "training_seed_cursor": seed_cursor, "versions": runtime_versions(),
             "model_sha256": _file_digest(model_path), "scenario_sha256": _scenario_digest(scenario),
             "scenario": scenario, "experiment": asdict(experiment), "actions": _actions(),
-            "encoder": Encoder(experiment.environment.observation.common_limit).specification(),
+            "encoder": encoder.specification(),
         }
         if development_evaluation is not None:
             manifest["development_evaluation"] = development_evaluation
@@ -73,6 +76,8 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
             manifest["training_execution"] = training_execution
         if parallelism_change is not None:
             manifest["parallelism_change"] = parallelism_change
+        if geometry_migration is not None:
+            manifest["geometry_migration"] = geometry_migration
         (staged / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
                                               encoding="utf-8")
         staged.rename(directory)
@@ -99,7 +104,7 @@ def read_checkpoint(directory: Path) -> Checkpoint:
     experiment = Experiment.from_dict(manifest["experiment"])
     if manifest.get("architecture", DEFAULT_ARCHITECTURE) != experiment.ppo.architecture:
         raise ValueError("Arquitetura PPO incompatível com o experimento do checkpoint")
-    encoder = Encoder(experiment.environment.observation.common_limit)
+    encoder = observation_encoder(experiment.ppo.architecture, experiment.environment.observation.common_limit)
     if manifest.get("encoder") != encoder.specification() or manifest.get("actions") != _actions():
         raise ValueError("Layout do encoder ou mapa de ações incompatível com o checkpoint")
     scenario = manifest["scenario"]

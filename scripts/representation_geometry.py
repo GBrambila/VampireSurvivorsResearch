@@ -2,11 +2,12 @@
 
 from copy import copy
 from dataclasses import replace
-from math import hypot, isfinite
 
 import numpy as np
 
 from .diagnose_ppo import Fields
+from vs_sim.research.encoder import _write
+from vs_sim.research.geometry import ENEMY_GEOMETRY_FIELDS, EnemyGeometry
 from vs_sim.research.observation import ObservationV2, PHYSICAL_REFERENCE_SPEED
 from vs_sim.research.spatial_observation import BOSS_BY_TYPE
 from vs_sim.rl import Action, discrete_direction
@@ -14,8 +15,7 @@ from vs_sim.validation import DT
 
 
 ENEMIES = {"common": "enemies", "priority": "priority_enemies"}
-GEOMETRY_FIELDS = ("clearance_u", "relative_vx", "relative_vy", "closing_u_s")
-GEOMETRY_SCALES = (0.1, 1.0, 1.0, 1.0)
+GEOMETRY_FIELDS = tuple(name for name, _ in ENEMY_GEOMETRY_FIELDS)
 HP_GROUPS = {"common": ("hp",), "priority": ("hp",),
              "regions": tuple(f"hp_bin_{i}" for i in range(9)) +
              tuple(f"hp.{name}" for name in ("samples", "min", "max", "sum", "mean"))}
@@ -23,52 +23,16 @@ HP_MODES = ("standard", "quantized")
 WEAK_HP = 1.0
 
 
-def _point(point):
-    return (isinstance(point, (tuple, list)) and len(point) == 2
-            and all(type(x) in (float, int) and isfinite(x) for x in point))
-
-
-def _body(body):
-    body = body or {}
-    if body.get("active") is not True:
-        return None
-    radius = body.get("radius_u")
-    if body.get("shape") == "circle" and type(radius) in (int, float) and isfinite(radius) and radius >= 0:
-        return 0.0, 0.0, radius
-    size = body.get("size_u")
-    if body.get("shape") == "box" and _point(size) and min(size) > 0:
-        return size[0] / 2, size[1] / 2, 0.0
-    return None
-
-
-def _clearance(x, y, player, enemy):
-    # Distância assinada à soma de Minkowski: caixa, círculo ou caixa arredondada.
-    dx, dy = abs(x) - player[0] - enemy[0], abs(y) - player[1] - enemy[1]
-    return hypot(max(dx, 0.0), max(dy, 0.0)) + min(max(dx, dy), 0.0) - player[2] - enemy[2]
-
-
 def geometry(observation, encoder):
     """Quatro valores normalizados e quatro máscaras, alinhados aos pins publicados."""
     perception = observation.get("perception") or {}
-    context = perception.get("context") or {}
-    player, player_velocity = _body(context.get("body")), context.get("velocity_u_s")
+    geometry = EnemyGeometry(perception.get("context") or {})
     blocks = []
     for group, key in ENEMIES.items():
-        block = np.zeros((encoder.groups[group].shape[0], 2 * len(GEOMETRY_FIELDS)), dtype=np.float32)
+        block = np.zeros((encoder.groups[group].shape[0], 2 * len(GEOMETRY_FIELDS) + 1), dtype=np.float32)
         for row, pin in zip(block, perception.get(key) or []):
-            xy, enemy = pin.get("xy_u"), _body(pin.get("body"))
-            rel = None
-            velocity = pin.get("velocity_u_s")
-            if _point(velocity) and _point(player_velocity):
-                rel = velocity[0] - player_velocity[0], velocity[1] - player_velocity[1]
-            distance = hypot(*xy) if _point(xy) else 0.0
-            values = (_clearance(*xy, player, enemy) if _point(xy) and player and enemy else None,
-                      *(rel if rel is not None else (None, None)),
-                      -(xy[0] * rel[0] + xy[1] * rel[1]) / distance if rel is not None and distance > 1e-8 else None)
-            for i, (value, scale) in enumerate(zip(values, GEOMETRY_SCALES, strict=True)):
-                if value is not None and isfinite(value):
-                    row[i], row[i + len(GEOMETRY_FIELDS)] = value / (abs(value) + scale), 1.0
-        blocks.append(block)
+            _write(row, ENEMY_GEOMETRY_FIELDS, geometry.values(pin))
+        blocks.append(block[:, :-1])
     return np.concatenate(blocks)
 
 

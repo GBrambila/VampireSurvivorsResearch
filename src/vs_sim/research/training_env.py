@@ -11,6 +11,7 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecEnv
 
 from ..config import SimConfig
+from .architecture import observation_encoder
 from .env import ResearchEnv
 from .experiment import Experiment, SeedPlan
 from .performance import numeric_thread_limits
@@ -134,7 +135,9 @@ def _make_env(config: SimConfig, experiment: Experiment, partition: tuple[range,
             signal.signal(signal.SIGBREAK, signal.SIG_IGN)
         torch.set_num_threads(1)
         torch.set_num_interop_threads(1)
-    simulation = ResearchEnv(config, experiment.environment)
+    settings = experiment.environment
+    simulation = ResearchEnv(config, settings, encoder=observation_encoder(experiment.ppo.architecture,
+                                                                           settings.observation.common_limit))
     wrapper = Monitor(TrainingSeeds(simulation, experiment.seeds, partition, cursor))
     return _MeasuredEnv(wrapper) if measure else wrapper
 

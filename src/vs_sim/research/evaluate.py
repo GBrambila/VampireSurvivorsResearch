@@ -13,6 +13,7 @@ import numpy as np
 
 from ..config import SimConfig, load_config
 from ..rl import Action
+from .architecture import observation_encoder
 from .encoder import Encoder
 from .episode import HORIZON_MARGIN, Episode, EpisodeSettings, RewardWeights
 from .experiment import Experiment, emit_report
@@ -77,14 +78,19 @@ def _summary(rows: list[dict]) -> dict:
 
 def evaluate(config: SimConfig, settings: EpisodeSettings, seeds: tuple[int, ...], *,
              references=BASELINES, agent: Callable[[np.ndarray], int] | None = None,
-             stochastic_agent: Callable[[int], Callable[[np.ndarray], int]] | None = None) -> dict:
+             stochastic_agent: Callable[[int], Callable[[np.ndarray], int]] | None = None,
+             encoder: Encoder | None = None) -> dict:
     episode = Episode(config, settings)
     learned = {}
     if agent is not None:
         learned["ppo"] = lambda _: agent
     if stochastic_agent is not None:
         learned["ppo_stochastic"] = stochastic_agent
-    encoder = Encoder(settings.observation.common_limit) if learned else None
+    if learned:
+        if encoder is None:
+            encoder = Encoder(settings.observation.common_limit)
+        elif encoder.groups["common"].rows != settings.observation.common_limit:
+            raise ValueError("A cota do encoder diverge do cenário de avaliação")
     output = {}
     for name in (*references, *learned):
         policy = learned.get(name)
@@ -170,7 +176,8 @@ def main() -> None:
         settings = replace(settings, horizon_s=args.horizon)
     seeds = getattr(experiment.seeds, args.split)
     result = evaluate(config, settings, seeds, references=() if args.only_agent else BASELINES, agent=agent,
-                      stochastic_agent=stochastic_agent)
+                      stochastic_agent=stochastic_agent,
+                      encoder=observation_encoder(experiment.ppo.architecture, settings.observation.common_limit))
     profile = args.evaluation_config or args.config
     emit_report({"split": args.split, "checkpoint": str(args.checkpoint) if args.checkpoint else None,
                  "profile": str(profile) if profile else None,

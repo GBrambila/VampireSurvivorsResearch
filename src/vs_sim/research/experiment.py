@@ -84,6 +84,7 @@ class Experiment:
     seeds: SeedPlan
     ppo: PPOSettings
     evaluation_interval_seconds: float | None = None
+    evaluation_timesteps: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         if self.ppo.n_envs > self.seeds.train_count:
@@ -91,6 +92,12 @@ class Experiment:
         interval = self.evaluation_interval_seconds
         if interval is not None and (type(interval) not in (float, int) or not isfinite(interval) or interval <= 0):
             raise ValueError("O intervalo de avaliação deve ser positivo e finito")
+        steps = self.evaluation_timesteps
+        if (any(type(step) is not int or step <= 0 for step in steps)
+                or any(left >= right for left, right in zip(steps, steps[1:]))):
+            raise ValueError("Os passos de avaliação devem ser inteiros positivos e crescentes")
+        if steps and interval is None:
+            raise ValueError("Marcos de avaliação exigem um treino acompanhado")
 
     @classmethod
     def from_dict(cls, data: dict) -> "Experiment":
@@ -100,7 +107,7 @@ class Experiment:
         ppo = dict(data["ppo"])
         ppo["hidden_layers"] = tuple(ppo["hidden_layers"])
         return cls(EpisodeSettings.from_dict(data["environment"]), SeedPlan(**seeds), PPOSettings(**ppo),
-                   data.get("evaluation_interval_seconds"))
+                   data.get("evaluation_interval_seconds"), tuple(data.get("evaluation_timesteps", ())))
 
     @classmethod
     def read(cls, path: Path) -> "Experiment":

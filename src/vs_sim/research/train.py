@@ -23,9 +23,8 @@ from stable_baselines3.common.utils import update_learning_rate
 from stable_baselines3.common.vec_env import VecCheckNan
 
 from ..config import SimConfig, parse_config, read_config_data
-from .architecture import ARCHITECTURES, policy_options, transfer_actor
+from .architecture import ARCHITECTURES, observation_encoder, policy_options, transfer_actor
 from .checkpoint import Checkpoint, load_checkpoint_model, load_policy, read_checkpoint, runtime_versions, save_checkpoint
-from .encoder import Encoder
 from .evaluate import evaluate
 from .experiment import Experiment, emit_report
 from .monitoring import STATUS_FILE, RunJournal, atomic_json, published_checkpoint, read_status, writer_lock
@@ -89,7 +88,7 @@ class _RolloutStop(Exception):
 class TrainingLog(BaseCallback):
     def __init__(self, output: Path, scenario: dict, experiment: Experiment, seeds: WorkerSeeds,
                  initial_step: int, started: float, reward_stage: dict | None, thermal: ThermalMonitor | None,
-                 parallelism_change: dict | None):
+                 parallelism_change: dict | None, geometry_migration: dict | None = None):
         super().__init__()
         self.output = output
         self.scenario = scenario
@@ -99,6 +98,7 @@ class TrainingLog(BaseCallback):
         self.started = started
         self.reward_stage = reward_stage
         self.parallelism_change = parallelism_change
+        self.geometry_migration = geometry_migration
         self.thermal = thermal
         self.deadline = started + experiment.ppo.wall_seconds
         self.episodes = []
@@ -122,7 +122,7 @@ class TrainingLog(BaseCallback):
         seed_cursor = self.seeds.origin + sum(execution["worker_episode_cursors"])
         save_checkpoint(path, model, self.scenario, self.experiment, seed_cursor,
                         reward_stage=self.reward_stage, training_execution=execution,
-                        parallelism_change=self.parallelism_change, **metadata)
+                        parallelism_change=self.parallelism_change, geometry_migration=self.geometry_migration, **metadata)
         self.checkpoints.append(str(path))
         self.checkpoint_step = model.num_timesteps
 
@@ -168,6 +168,9 @@ class DevelopmentTrainingLog(TrainingLog):
         self.clock_start_step = previous.get("clock_start_step", self.initial_step)
         self.overhead_seconds = 0.0
         self.last_eval_seconds = 0.0
+        self.last_eval_step = self.initial_step
+        self.encoder = observation_encoder(self.experiment.ppo.architecture,
+                                           self.experiment.environment.observation.common_limit)
 
     def _continue_rollout(self) -> bool:
         # O lote em andamento ainda será usado na otimização após um pedido de parada.
@@ -184,14 +187,19 @@ class DevelopmentTrainingLog(TrainingLog):
             raise _RolloutStop("interrupt")
         if seconds >= self.experiment.ppo.wall_seconds:
             raise _RolloutStop("wall_limit")
-        if (self.model.num_timesteps > self.initial_step
-                and seconds - self.last_eval_seconds >= self.experiment.evaluation_interval_seconds):
+        completed = self.model.num_timesteps
+        milestone = self._milestones(completed)
+        periodic = seconds - self.last_eval_seconds >= self.experiment.evaluation_interval_seconds
+        if completed > self.initial_step and (milestone or periodic):
             started = perf_counter()
             self.save_evaluated(self.model, "periodic", seconds)
             self.journal.set_status("training")
             self.overhead_seconds += perf_counter() - started
             if self.stop_requested():
                 raise _RolloutStop("interrupt")
+
+    def _milestones(self, completed: int) -> list[int]:
+        return [step for step in self.experiment.evaluation_timesteps if self.last_eval_step < step <= completed]
 
     def save_evaluated(self, model: PPO, phase: str, seconds: float) -> Path:
         self.journal.set_status("evaluating")
@@ -203,7 +211,7 @@ class DevelopmentTrainingLog(TrainingLog):
 
         started = perf_counter()
         evaluation = evaluate(self.config, self.experiment.environment, self.experiment.seeds.development,
-                              references=(), agent=action)
+                              references=(), agent=action, encoder=self.encoder)
         evaluation_seconds = perf_counter() - started
         result = evaluation["policies"]["ppo"]
         summary = result["summary"]
@@ -219,9 +227,12 @@ class DevelopmentTrainingLog(TrainingLog):
                "training_seconds": total_seconds, "clock_start_step": self.clock_start_step,
                "target_step": self.initial_step + self.experiment.ppo.transitions,
                "transitions_per_second": rate, "evaluation_seconds": evaluation_seconds, "selected_as_best": selected}
+        if milestones := self._milestones(timesteps):
+            row["milestones"] = milestones
         self._save(directory, model, development_evaluation=row)
         self.journal.record(row)
         self.last_eval_seconds = seconds
+        self.last_eval_step = timesteps
         actions = " ".join(f"{name}={share:.0%}" for name, share in summary["action_frequencies"].items())
         label = {"initial": "inicial", "periodic": "periódica", "final": "final"}[phase]
         print(f"Avaliação {label} | {timesteps} transições | treino {total_seconds:.1f} s | {rate:.1f} trans./s\n"
@@ -242,6 +253,7 @@ def _resume_stage(scenario: dict, experiment: Experiment, resume: Checkpoint, ne
     n_envs = experiment.ppo.n_envs if allow_learning_rate_change else original.ppo.n_envs
     learning_rate = original.ppo.learning_rate if allow_learning_rate_change else experiment.ppo.learning_rate
     comparable = replace(experiment, evaluation_interval_seconds=original.evaluation_interval_seconds,
+                         evaluation_timesteps=original.evaluation_timesteps,
                          ppo=replace(experiment.ppo, transitions=original.ppo.transitions,
                                      wall_seconds=original.ppo.wall_seconds, n_envs=n_envs,
                                      learning_rate=learning_rate))
@@ -310,7 +322,7 @@ def _training_model(wrapped: VecCheckNan, experiment: Experiment, resume: Checkp
         return model
 
     source = load_policy(resume.directory) if resume is not None else None
-    layout = Encoder(experiment.environment.observation.common_limit).specification()
+    layout = observation_encoder(ppo.architecture, experiment.environment.observation.common_limit).specification()
     policy, kwargs = policy_options(ppo, layout)
     model = TimedPPO(
         policy, wrapped, device="cpu", seed=ppo.policy_seed, learning_rate=ppo.learning_rate,
@@ -348,6 +360,7 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
     seeds = WorkerSeeds.restore(ppo.n_envs, resume.manifest if resume is not None else None)
     initial_step = resume.manifest["timesteps"] if resume is not None else 0
     previous = resume.experiment.ppo if resume is not None else ppo
+    geometry_migration = resume.manifest.get("geometry_migration") if resume is not None else None
     parallelism_change = None
     if previous.n_envs != ppo.n_envs:
         parallelism_change = {
@@ -370,7 +383,8 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         weights_before = _weights_sha256(model)
         initial_step = model.num_timesteps
         started = perf_counter()
-        log_args = (output, scenario, experiment, seeds, initial_step, started, reward_stage, thermal, parallelism_change)
+        log_args = (output, scenario, experiment, seeds, initial_step, started, reward_stage, thermal,
+                    parallelism_change, geometry_migration)
         if journal is None:
             callback = TrainingLog(*log_args)
         else:
@@ -427,6 +441,8 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
             report["reward_stage"] = reward_stage
         if parallelism_change is not None:
             report["parallelism_change"] = parallelism_change
+        if geometry_migration is not None:
+            report["geometry_migration"] = geometry_migration
         return _write_training_report(output, report, journal)
     except ThermalStop as exc:
         interruption = exc
@@ -459,6 +475,8 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
     }
     if parallelism_change is not None:
         report["parallelism_change"] = parallelism_change
+    if geometry_migration is not None:
+        report["geometry_migration"] = geometry_migration
     return _write_training_report(output, report, journal)
 
 
@@ -481,6 +499,8 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, help="Tamanho do minibatch em um treino novo")
     parser.add_argument("--max-wall-seconds", type=float, help="Limite de tempo real desta execução")
     parser.add_argument("--eval-interval-seconds", type=float, help="Tempo de treino entre avaliações de desenvolvimento")
+    parser.add_argument("--eval-timesteps", nargs="+", type=int,
+                        help="Passos acumulados para avaliar ao completar o rollout, além da avaliação por tempo")
     parser.add_argument("--horizon", type=float, help="Horizonte ativo ao iniciar um treino")
     parser.add_argument("--smoke", action="store_true", help="Executa dois rollouts curtos e verifica atualização")
     add_thermal_arguments(parser)
@@ -512,8 +532,6 @@ def main() -> None:
             experiment = replace(experiment, environment=replace(experiment.environment, horizon_s=args.horizon))
     if args.output is None:
         parser.error("Informe --output ou retome uma pasta de treino acompanhado")
-    if args.eval_interval_seconds is not None:
-        experiment = replace(experiment, evaluation_interval_seconds=args.eval_interval_seconds)
     ppo = experiment.ppo
     overrides = {}
     if args.smoke:
@@ -536,7 +554,13 @@ def main() -> None:
     if resume is not None:
         overrides.setdefault("n_envs", resume.experiment.ppo.n_envs)
     try:
-        experiment = replace(experiment, ppo=replace(ppo, **overrides))
+        experiment = replace(
+            experiment, ppo=replace(ppo, **overrides),
+            evaluation_interval_seconds=(experiment.evaluation_interval_seconds if args.eval_interval_seconds is None
+                                         else args.eval_interval_seconds),
+            evaluation_timesteps=(experiment.evaluation_timesteps if args.eval_timesteps is None
+                                  else tuple(args.eval_timesteps)),
+        )
         thermal = thermal_from_args(args)
     except ValueError as exc:
         parser.error(str(exc))

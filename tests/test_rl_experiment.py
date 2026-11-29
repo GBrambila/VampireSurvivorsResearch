@@ -87,7 +87,8 @@ def test_checkpoint_evaluation_uses_explicit_profile_with_original_settings(tmp_
     saved = SimpleNamespace(config=frozen, experiment=experiment, action=lambda _: 0)
     monkeypatch.setattr(checkpoint, "load_policy", lambda _: saved)
 
-    def check_evaluation(config, settings, seeds, *, references, agent, stochastic_agent):
+    def check_evaluation(config, settings, seeds, *, references, agent, stochastic_agent, encoder):
+        assert encoder.shape == (5816,) and encoder.version == 1
         assert config == (corrected if override else frozen)
         assert settings == experiment.environment
         assert seeds == experiment.seeds.development
@@ -119,7 +120,8 @@ def test_evaluation_experiment_changes_only_horizon_and_reward(tmp_path, monkeyp
                             action=lambda _: 0, stochastic_action=lambda _: None)
     monkeypatch.setattr(checkpoint, "load_policy", lambda _: saved)
 
-    def check_evaluation(config, settings, seeds, *, references, agent, stochastic_agent):
+    def check_evaluation(config, settings, seeds, *, references, agent, stochastic_agent, encoder):
+        assert encoder.shape == (5816,) and encoder.version == 1
         assert settings == target.environment and seeds == original.seeds.development
         assert config is saved.config and references == ()
         assert agent is saved.action and stochastic_agent is saved.stochastic_action

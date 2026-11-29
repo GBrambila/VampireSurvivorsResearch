@@ -12,10 +12,12 @@ from .episode import Episode, EpisodeSettings
 class ResearchEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, config: SimConfig, settings: EpisodeSettings, *, seed: int = 1):
+    def __init__(self, config: SimConfig, settings: EpisodeSettings, *, seed: int = 1, encoder: Encoder | None = None):
         super().__init__()
         self.episode = Episode(config, settings, seed=seed)
-        self.encoder = Encoder(settings.observation.common_limit)
+        self.encoder = encoder if encoder is not None else Encoder(settings.observation.common_limit)
+        if self.encoder.groups["common"].rows != settings.observation.common_limit:
+            raise ValueError("A cota do encoder diverge da observação do ambiente")
         self.observation_space = gym.spaces.Box(-1.0, 1.0, shape=self.encoder.shape, dtype=np.float32)
         self.action_space = gym.spaces.Discrete(len(Action))
 
