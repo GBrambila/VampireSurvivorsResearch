@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+from time import perf_counter
 
 from vs_sim.research.performance import limit_numeric_threads
 
@@ -10,9 +11,10 @@ if __name__ == "__main__":
 
 import numpy as np
 
-from .diagnose_ppo import file_sha256
+from .diagnose_ppo import file_sha256, stats
 from .diagnose_representation import _effect
 from .diagnose_survival import EPS
+from .diagnose_survival_v2 import _inference_hashes
 from .representation_dataset import check_partitions, read_panel
 from .representation_geometry import GEOMETRY_FIELDS, zero_geometry
 from .verify_geometry_migration import PANEL, expand_vectors, policy_outputs
@@ -35,8 +37,12 @@ def _weights(policy, columns):
 
 def _effects(full, ablated, safe, groups):
     other = full if ablated is None else ablated
-    return {key: _effect(full["probs"], other["probs"], full["value"], other["value"], safe,
-                         np.ones(len(safe), dtype=bool), indices)
+    logits = np.abs(full["logits"] - other["logits"])
+    raw = np.abs(full["raw_logits"] - other["raw_logits"])
+    return {key: {**_effect(full["probs"], other["probs"], full["value"], other["value"], safe,
+                            np.ones(len(safe), dtype=bool), indices),
+                  "absolute_logit_delta": stats(logits[indices].ravel()),
+                  "absolute_raw_logit_delta": stats(raw[indices].ravel())}
             for key, indices in groups.items() if len(indices)}
 
 
@@ -58,7 +64,9 @@ def _recovery(action, safe, parents, groups):
     return results
 
 
-def compare_panel(paths):
+def compare_panel(paths, *, poll=lambda: None):
+    started = perf_counter()
+    poll()
     files = (PANEL / "dataset.npz", PANEL / "dataset-transfer.npz")
     hashes = {str(path): file_sha256(path) for path in files}
     for path in paths.values():
@@ -93,7 +101,9 @@ def compare_panel(paths):
 
     result = {"source_sha256": hashes, "states": len(state_rows), "variants": len(variant_rows), "models": {}}
     for name, path in paths.items():
+        poll()
         loaded = load_policy(path)
+        frozen = _inference_hashes(loaded)
         manifest, policy = loaded.checkpoint.manifest, loaded.model.policy
         shared = {key: manifest[key] for key in ("timesteps", "scenario_sha256", "actions")}
         if shared != result.setdefault("comparison", shared):
@@ -103,12 +113,13 @@ def compare_panel(paths):
         if layout.specification() != loaded.checkpoint.encoder.specification():
             raise ValueError(f"Encoder incompatível com o painel: {path}")
         metrics = {"checkpoint": str(path), "architecture": loaded.experiment.ppo.architecture,
+                   "gamma": loaded.experiment.ppo.gamma, "in_memory": frozen,
                    "reward": manifest["experiment"]["environment"]["reward"],
                    "weights": _weights(policy, columns) if geometric else None, "panels": {}}
         actions = {mode: [] for mode in (("full", "ablated") if geometric else ("full",))}
         for panel, (safe, groups, base, full, ablated) in zip(("states", "transfer"), setup, strict=True):
-            p = policy_outputs(policy, full if geometric else base, lambda: None)
-            q = policy_outputs(policy, ablated, lambda: None) if geometric else None
+            p = policy_outputs(policy, full if geometric else base, poll)
+            q = policy_outputs(policy, ablated, poll) if geometric else None
             if any(not np.isfinite(array).all() for out in (p, q) if out is not None for array in out.values()):
                 raise FloatingPointError(f"Inferência não finita: {path}")
             actions["full"].append(p["probs"].argmax(axis=1))
@@ -116,10 +127,12 @@ def compare_panel(paths):
                 actions["ablated"].append(q["probs"].argmax(axis=1))
             metrics["panels"][panel] = _effects(p, q, safe, groups)
         metrics["recovery"] = _recovery(actions, [row[0] for row in setup], parents, setup[1][1])
+        if _inference_hashes(loaded) != frozen:
+            raise ValueError(f"Pesos ou Adam alterados durante a inferência: {path}")
         result["models"][name] = metrics
     if hashes != {name: file_sha256(Path(name)) for name in hashes}:
         raise ValueError("Um painel ou checkpoint mudou durante a inferência")
-    return result
+    return {**result, "wall_seconds": perf_counter() - started}
 
 
 def main():

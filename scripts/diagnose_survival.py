@@ -212,9 +212,11 @@ def _mark(episode, probe, seconds):
 def _episode_record(episode, probe, contacts, decisions, marks=MARKS):
     sim = episode.sim
     record = episode.metrics()
-    damage_dealt = sum(event.hp_before - event.hp_after for event in sim.combat_events if event.kind == "damage")
+    hits = [event for event in sim.combat_events if event.kind == "damage"]
+    damage_dealt = sum(event.hp_before - event.hp_after for event in hits)
     attacks = sum(event.kind == "attack_created" for event in sim.combat_events)
-    record.update(damage_dealt=damage_dealt, damage_dealt_per_attack=damage_dealt / attacks if attacks else None)
+    record.update(damage_dealt=damage_dealt, damage_dealt_per_attack=damage_dealt / attacks if attacks else None,
+                  attacks=attacks, hits=len(hits), attacks_hitting=len({event.attack_id for event in hits}))
     positive = [row for row in contacts if row["hp_lost"] > 0]
     if abs(sum(row["hp_lost"] for row in contacts) - record["hp_lost"]) > EPS:
         raise ValueError("A perda de HP do episódio e a dos eventos divergem")
@@ -246,7 +248,8 @@ def _episode_record(episode, probe, contacts, decisions, marks=MARKS):
     return record
 
 
-def collect_episode(loaded, seed, mode, *, marks=MARKS, scope=nullcontext, on_decision=None):
+def collect_episode(loaded, seed, mode, *, marks=MARKS, scope=nullcontext, on_decision=None,
+                    before_decision=None, edit_input=None, poll=None, capture_replays=True):
     started = perf_counter()
     ep = Episode(loaded.config, loaded.experiment.environment, seed=seed)
     sim = ep.sim
@@ -256,8 +259,12 @@ def collect_episode(loaded, seed, mode, *, marks=MARKS, scope=nullcontext, on_de
     with (scope(ep), patch.object(sim, "_advance", probe.advance),
           patch.object(sim, "_update_enemies", probe.update_enemies)):
         while ep.termination is None:
+            if poll is not None:
+                poll()
             observation = ep.observe()
             vector = loaded.checkpoint.encoder.encode(observation)
+            if edit_input is not None:
+                vector = edit_input(vector)
             action, probabilities = _infer(loaded.model.policy, vector, generator)
             t, index = sim.t, ep.decisions
             player = sim.player
@@ -280,6 +287,8 @@ def collect_episode(loaded, seed, mode, *, marks=MARKS, scope=nullcontext, on_de
             if gems:
                 nearest_gem = min(gems, key=lambda gem: gem["distance_u"])
                 decision["toward_nearest_gem"] = _approach(action, *nearest_gem["xy_u"])
+            if before_decision is not None:
+                before_decision(ep, decision, previous)
             probe.contacts.clear()
             decision.update(_transition(ep, action))
             if on_decision is not None:
@@ -302,7 +311,7 @@ def collect_episode(loaded, seed, mode, *, marks=MARKS, scope=nullcontext, on_de
                 decision_contacts.append(row)
             contacts.extend(decision_contacts)
             main_hit = max(decision_contacts, key=lambda row: row["hp_lost"])
-            if main_hit["hp_lost"] > 0:
+            if capture_replays and main_hit["hp_lost"] > 0:
                 candidates[index] = {"hit": main_hit, "state_after": _state_hash(ep),
                                      "obs_before": sha256(vector.tobytes()).hexdigest(),
                                      "rng_after_action": None if generator is None else generator.get_state()}

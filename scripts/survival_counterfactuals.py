@@ -56,7 +56,7 @@ def _segment_clearance(sx, sy, ex, ey, radius):
 class PhysicalWindow:
     """Mede folga geométrica varrida e resultados cumulativos nos ticks-alvo."""
 
-    def __init__(self, ep, windows, target_id):
+    def __init__(self, ep, windows, target_id, detailed=False):
         self.ep = ep
         sim = ep.sim
         self.start = sim.t
@@ -67,6 +67,9 @@ class PhysicalWindow:
         self.level = sim.player.level
         self.loss = 0.0
         self.contacts = 0
+        self.detailed = detailed
+        self.damage_dealt = 0.0
+        self.attacks = self.hits = 0
         self.target_id = target_id
         self.closest = self.target_closest = None
         self._advance = sim._advance
@@ -76,6 +79,9 @@ class PhysicalWindow:
         sim = self.ep.sim
         px, py = sim.player.x, sim.player.y
         before = [(e.x - px + motion[0], e.y - py + motion[1]) for e in sim.enemies]
+        if self.detailed:
+            # Inimigos recém-gerados não percorrem o deslocamento anterior do jogador.
+            before[existing:] = [(e.x - px, e.y - py) for e in sim.enemies[existing:]]
         self._update(dt, motion, existing, global_cooldown)
         for (x, y), enemy in zip(before, sim.enemies, strict=True):
             gap = _segment_clearance(x, y, enemy.x - px, enemy.y - py, sim.player.radius + enemy.radius)
@@ -92,6 +98,11 @@ class PhysicalWindow:
             if event.kind == "contact_damage":
                 self.loss += event.hp_before - event.hp_after
                 self.contacts += 1
+            elif self.detailed and event.kind == "damage":
+                self.damage_dealt += event.hp_before - event.hp_after
+                self.hits += 1
+            elif self.detailed and event.kind == "attack_created":
+                self.attacks += 1
         end = sim.t + dt
         for ticks, deadline in self.deadlines.items():
             if ticks not in self.rows and end >= deadline - EPS:
@@ -99,10 +110,13 @@ class PhysicalWindow:
 
     def measure(self, end, status):
         sim = self.ep.sim
-        return {"status": status, "elapsed_s": end - self.start, "hp_lost": self.loss, "hp": sim.player.hp,
-                "xp_collected": sim.progression.collected_xp - self.xp, "kills": sim.kills - self.kills,
-                "level": sim.player.level, "levels_gained": sim.player.level - self.level, "contacts": self.contacts,
-                "min_gap_u": self.closest, "min_target_gap_u": self.target_closest, "death": sim.player.hp <= 0}
+        row = {"status": status, "elapsed_s": end - self.start, "hp_lost": self.loss, "hp": sim.player.hp,
+               "xp_collected": sim.progression.collected_xp - self.xp, "kills": sim.kills - self.kills,
+               "level": sim.player.level, "levels_gained": sim.player.level - self.level, "contacts": self.contacts,
+               "min_gap_u": self.closest, "min_target_gap_u": self.target_closest, "death": sim.player.hp <= 0}
+        if self.detailed:
+            row.update(damage_dealt=self.damage_dealt, attacks=self.attacks, hits=self.hits)
+        return row
 
     def result(self):
         end = self.ep.sim.t
@@ -110,9 +124,9 @@ class PhysicalWindow:
         return {str(ticks): self.rows.get(ticks) or self.measure(end, status) for ticks in self.deadlines}
 
 
-def _rollout(source, action, windows, target, *, loaded=None, case=None, trace=None, verify_follow=True):
+def _rollout(source, action, windows, target, *, loaded=None, case=None, trace=None, verify_follow=True, detailed=False):
     branch = deepcopy(source)
-    probe = PhysicalWindow(branch, windows, target)
+    probe = PhysicalWindow(branch, windows, target, detailed)
     sim = branch.sim
     following = []
     valid = True
@@ -164,7 +178,7 @@ def _classify(alternatives, chosen, ticks, probabilities, valid):
                                          and outcomes[i]["min_gap_u"] <= EPS]}
 
 
-def damage_counterfactual(ep, loaded, trace, case):
+def damage_counterfactual(ep, loaded, trace, case, *, detailed=False):
     hit = case["hit"]
     source = diagnostic._state_hash(ep)
     valid = _verified_before(loaded, ep, case)
@@ -177,7 +191,7 @@ def damage_counterfactual(ep, loaded, trace, case):
     for action in Action:
         original = action == hit["action"]
         result, verified = _rollout(ep, action, windows, hit["enemy_id"], loaded=loaded, case=case,
-                                    trace=trace if original else None)
+                                    trace=trace if original else None, detailed=detailed)
         valid &= verified
         alternatives.append(result)
     if diagnostic._state_hash(ep) != source:
