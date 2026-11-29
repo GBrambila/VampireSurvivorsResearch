@@ -2,12 +2,15 @@
 
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from errno import EEXIST
 from hashlib import file_digest, sha256
 from importlib.metadata import version
 import json
+from logging import getLogger
 from pathlib import Path
 import platform
 from tempfile import TemporaryDirectory
+from time import sleep
 from typing import TypeVar
 
 import numpy as np
@@ -25,6 +28,8 @@ from .experiment import Experiment
 
 CHECKPOINT_VERSION = 1
 PPOType = TypeVar("PPOType", bound=PPO)
+_RENAME_DELAYS = (0.05, 0.10, 0.20, 0.40, 0.80, 1.00)
+_TRANSIENT_WINERRORS = {5, 32, 33}
 
 
 def _actions() -> list[dict]:
@@ -47,6 +52,22 @@ def runtime_versions() -> dict:
             **{name: version(name) for name in ("numpy", "gymnasium", "torch", "stable-baselines3")}}
 
 
+def _publish_directory(staged: Path, directory: Path) -> None:
+    for attempt in range(len(_RENAME_DELAYS) + 1):
+        if directory.exists() or directory.is_symlink():
+            raise FileExistsError(EEXIST, "Checkpoint já existe", directory)
+        try:
+            staged.rename(directory)
+        except OSError as exc:
+            if attempt == len(_RENAME_DELAYS) or getattr(exc, "winerror", None) not in _TRANSIENT_WINERRORS:
+                raise
+            sleep(_RENAME_DELAYS[attempt])
+        else:
+            if attempt:
+                getLogger(__name__).warning("Checkpoint %s publicado após %d retentativa(s).", directory.name, attempt)
+            return
+
+
 def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Experiment,
                     seed_cursor: int, *, development_evaluation: dict | None = None,
                     reward_stage: dict | None = None, training_execution: dict | None = None,
@@ -55,7 +76,8 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
     if model.observation_space.shape != encoder.shape:
         raise ValueError("Espaço do modelo incompatível com o encoder do checkpoint")
     directory.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix=".checkpoint-", dir=directory.parent) as temporary:
+    # Um bloqueio persistente no temporário não deve ocultar a falha de publicação.
+    with TemporaryDirectory(prefix=".checkpoint-", dir=directory.parent, ignore_cleanup_errors=True) as temporary:
         staged = Path(temporary) / directory.name
         staged.mkdir()
         model_path = staged / "model.zip"
@@ -80,7 +102,7 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
             manifest["geometry_migration"] = geometry_migration
         (staged / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
                                               encoding="utf-8")
-        staged.rename(directory)
+        _publish_directory(staged, directory)
     return directory
 
 

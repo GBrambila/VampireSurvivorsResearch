@@ -20,6 +20,7 @@ from vs_sim.config import read_config_data
 from vs_sim.research.checkpoint import load_policy, read_checkpoint
 from vs_sim.research.experiment import Experiment
 from vs_sim.research.monitoring import checkpoint_history, published_checkpoint, read_status, writer_lock
+from vs_sim.research.training_env import WorkerSeeds
 
 
 SCENARIO = Path("config/forest_rl_315s.json")
@@ -58,19 +59,30 @@ def _validate_checkpoint(checkpoint, experiment, scenario):
     return step
 
 
-def inspect_run(run: Path, experiment: Experiment, scenario: dict) -> Progress:
+def inspect_run(run: Path, experiment: Experiment, scenario: dict, *, recover_failed: bool = False) -> Progress:
     if not run.exists():
+        if recover_failed:
+            raise ValueError(f"A recuperação exige um treino existente: {run}")
         return Progress()
     with writer_lock(run):
         status = read_status(run)
         state, reason = status["status"], status.get("stop_reason")
-        if (state, reason) not in STOPPED:
+        recovering = state == "failed" and recover_failed
+        if (state, reason) not in STOPPED and not recovering:
             raise ValueError(f"Treino ativo ou encerramento inesperado em {run}: {state}, {reason}")
         latest = published_checkpoint(run, status, "latest")
         loaded = load_policy(latest)
         step = _validate_checkpoint(loaded.checkpoint, experiment, scenario)
         if status["latest"]["timesteps"] != step or loaded.model.clip_range(1.0) != 0.2:
             raise ValueError(f"Contador do monitor ou clip PPO divergente: {latest}")
+        if recovering:
+            execution = loaded.checkpoint.manifest.get("training_execution", {})
+            if execution.get("n_envs") != experiment.ppo.n_envs:
+                raise ValueError(f"Cursores por ambiente incompatíveis com o checkpoint: {latest}")
+            seeds = WorkerSeeds.restore(experiment.ppo.n_envs, loaded.checkpoint.manifest)
+            seeds.partitions(experiment.seeds.train_count)
+            if step and not loaded.model.policy.optimizer.state:
+                raise ValueError(f"Estado do otimizador ausente no checkpoint: {latest}")
         due = {mark for mark in experiment.evaluation_timesteps if mark <= step}
         if due:
             for path, row in reversed(checkpoint_history(run, status)):
@@ -108,7 +120,9 @@ def _execute(arguments, log):
             raise
 
 
-def run_queue(root, arms, nominal, *, plan_only=False):
+def run_queue(root, arms, nominal, *, plan_only=False, recover_failed=False):
+    if recover_failed and len(arms) != 1:
+        raise ValueError("Use --arm junto com --recover-failed para recuperar um único braço")
     scenario = read_config_data(SCENARIO)
     if not plan_only:
         root.mkdir(parents=True, exist_ok=True)
@@ -121,7 +135,7 @@ def run_queue(root, arms, nominal, *, plan_only=False):
             target = nominal // steps * steps
             if target not in settings.evaluation_timesteps or settings.ppo.n_envs != 8:
                 raise ValueError(f"Alvo ou quantidade de ambientes incompatível com {profile}")
-            before = inspect_run(run, settings, scenario)
+            before = inspect_run(run, settings, scenario, recover_failed=recover_failed)
             remaining = max(0, target - before.step)
             print(f"{name} | XP={settings.environment.reward.raw_xp:g} | "
                   f"publicadas {before.step:,} | alvo {target:,} | restantes {remaining:,}", flush=True)
@@ -148,10 +162,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--until", type=int, choices=(1000000, 2000000, 3000000), default=3000000)
     parser.add_argument("--arm", choices=tuple(ARMS), help="Executa um braço. A fila padrão contém A, B e C.")
+    parser.add_argument("--recover-failed", action="store_true",
+                        help="Autoriza a retomada de um braço failed a partir do checkpoint publicado")
     parser.add_argument("--plan", action="store_true")
     args = parser.parse_args()
     try:
-        run_queue(RUNS, (args.arm,) if args.arm else DEFAULT_ARMS, args.until, plan_only=args.plan)
+        run_queue(RUNS, (args.arm,) if args.arm else DEFAULT_ARMS, args.until,
+                  plan_only=args.plan, recover_failed=args.recover_failed)
     except KeyboardInterrupt:
         parser.exit(130, "Fila interrompida pelo operador.\n")
     except (OSError, RuntimeError, ValueError, KeyError) as exc:

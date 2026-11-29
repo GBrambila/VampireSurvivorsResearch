@@ -3,6 +3,7 @@ param(
     [int]$Until = 3000000,
     [ValidateSet('A', 'B', 'C', 'D')]
     [string]$Arm,
+    [switch]$RecoverFailed,
     [switch]$Plan
 )
 
@@ -11,6 +12,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $root '.venv\Scripts\python.exe'
 $queueArguments = @('-B', '-m', 'scripts.fresh_training_queue', '--until', $Until)
 if ($Arm) { $queueArguments += @('--arm', $Arm) }
+if ($RecoverFailed) { $queueArguments += '--recover-failed' }
 if ($Plan) { $queueArguments += '--plan' }
 
 Push-Location -LiteralPath $root

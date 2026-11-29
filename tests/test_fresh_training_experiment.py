@@ -2,6 +2,7 @@ from dataclasses import replace
 import json
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -127,7 +128,56 @@ def test_gamma999_is_opt_in(options, expected, monkeypatch):
     with patch.object(queue, "run_queue") as run:
         monkeypatch.setattr(sys, "argv", ["queue", "--plan", *options])
         queue.main()
-    run.assert_called_once_with(queue.RUNS, expected, 3000000, plan_only=True)
+    run.assert_called_once_with(queue.RUNS, expected, 3000000, plan_only=True, recover_failed=False)
+
+
+def test_failed_recovery_uses_only_the_published_checkpoint(tmp_path, monkeypatch):
+    pytest.importorskip("stable_baselines3")
+    from scripts import fresh_training_queue as queue
+    from vs_sim.config import read_config_data
+    from vs_sim.research.experiment import Experiment
+
+    name, profile = queue.ARMS["C"]
+    run = tmp_path / name
+    run.mkdir()
+    published = run / "checkpoints" / "step-00050688"
+    monitor = run / "monitor.json"
+    reference = {"checkpoint": "checkpoints/step-00050688", "timesteps": 50688}
+    monitor.write_text(json.dumps({"format_version": 1, "status": "failed", "stop_reason": None,
+                                   "latest": reference, "best": reference, "recent": []}), encoding="utf-8")
+    before = monitor.read_bytes()
+    settings, scenario = Experiment.read(profile), read_config_data(queue.SCENARIO)
+    manifest = {"scenario": scenario, "timesteps": 50688, "training_seed_cursor": 8,
+                "training_execution": {"n_envs": 8, "seed_origin_cursor": 0, "worker_episode_cursors": [1] * 8},
+                "development_evaluation": {"clock_start_step": 0, "timesteps": 50688,
+                                           "seeds": settings.seeds.development}}
+    optimizer = SimpleNamespace(state={0: {"step": 1}})
+    model = SimpleNamespace(clip_range=lambda _: 0.2, policy=SimpleNamespace(optimizer=optimizer))
+
+    def load(path):
+        assert path == published
+        return SimpleNamespace(model=model, checkpoint=SimpleNamespace(directory=path, experiment=settings,
+                                                                    manifest=manifest))
+
+    monkeypatch.setattr(queue, "load_policy", load)
+    with pytest.raises(ValueError, match="failed"):
+        queue.inspect_run(run, settings, scenario)
+    with pytest.raises(ValueError, match="um único braço"):
+        queue.run_queue(tmp_path, queue.DEFAULT_ARMS, 3000000, recover_failed=True)
+    restored = queue.inspect_run(run, settings, scenario, recover_failed=True)
+    assert restored == queue.Progress(50688, published, "failed")
+    queue.run_queue(tmp_path, ("C",), 3000000, plan_only=True, recover_failed=True)
+    assert monitor.read_bytes() == before and not (tmp_path / "logs").exists()
+
+    optimizer.state.clear()
+    with pytest.raises(ValueError, match="otimizador"):
+        queue.inspect_run(run, settings, scenario, recover_failed=True)
+    manifest["training_seed_cursor"] = 9
+    with pytest.raises(ValueError, match="seeds"):
+        queue.inspect_run(run, settings, scenario, recover_failed=True)
+    with pytest.raises(ValueError, match="treino existente"):
+        queue.inspect_run(tmp_path / "other", settings, scenario, recover_failed=True)
+    assert monitor.read_bytes() == before
 
 
 @pytest.mark.parametrize("outcome", ["transition_budget", "thermal_limit", "wall_limit", "invalid"])
@@ -141,7 +191,8 @@ def test_queue_uses_only_remaining_budget_and_stops_on_failure(tmp_path, monkeyp
               names[1]: queue.Progress(halfway, tmp_path / "checkpoint", "interrupted", "interrupt")}
     launches = []
 
-    def inspect(run, _settings, _scenario):
+    def inspect(run, _settings, _scenario, *, recover_failed=False):
+        assert not recover_failed
         if states.get(run.name) == "invalid":
             raise ValueError("Checkpoint inválido")
         return states.get(run.name, queue.Progress())
