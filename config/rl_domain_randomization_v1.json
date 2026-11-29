@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "seed": 41280927,
+  "original_probability": 0.50,
+  "speed_range": [0.80, 1.20],
+  "radius_range": [0.80, 1.20]
+}

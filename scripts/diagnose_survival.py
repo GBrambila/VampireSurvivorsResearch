@@ -30,6 +30,7 @@ from .diagnose_ppo import file_sha256, optimizer_sha256, outputs
 from vs_sim.research.checkpoint import load_policy, read_checkpoint, runtime_versions
 from vs_sim.research.deep_sets import DeepSetsExtractor
 from vs_sim.research.episode import Episode
+from vs_sim.research.domain_randomization import ORIGINAL_PHYSICS
 from vs_sim.research.spatial_observation import BOSS_BY_TYPE, region_index, world_vector
 from vs_sim.rl import Action, discrete_direction
 from vs_sim.validation import DT
@@ -252,9 +253,10 @@ def _episode_record(episode, probe, contacts, decisions, marks=MARKS):
 
 
 def collect_episode(loaded, seed, mode, *, marks=MARKS, scope=nullcontext, on_decision=None,
-                    before_decision=None, edit_input=None, poll=None, capture_replays=True, after_tick=None):
+                    before_decision=None, edit_input=None, poll=None, capture_replays=True, after_tick=None,
+                    physics=ORIGINAL_PHYSICS):
     started = perf_counter()
-    ep = Episode(loaded.config, loaded.experiment.environment, seed=seed)
+    ep = Episode(loaded.config, loaded.experiment.environment, seed=seed, physics=physics)
     sim = ep.sim
     generator = None if mode == "deterministic" else torch.Generator(device="cpu").manual_seed(seed)
     probe = CombatProbe(sim, marks, after_tick)

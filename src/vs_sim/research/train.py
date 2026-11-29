@@ -25,6 +25,7 @@ from stable_baselines3.common.vec_env import VecCheckNan
 from ..config import SimConfig, parse_config, read_config_data
 from .architecture import ARCHITECTURES, observation_encoder, policy_options, transfer_actor
 from .checkpoint import Checkpoint, load_checkpoint_model, load_policy, read_checkpoint, runtime_versions, save_checkpoint
+from .domain_randomization import DomainRandomization
 from .evaluate import evaluate
 from .experiment import Experiment, emit_report
 from .monitoring import STATUS_FILE, RunJournal, atomic_json, published_checkpoint, read_status, writer_lock
@@ -88,7 +89,8 @@ class _RolloutStop(Exception):
 class TrainingLog(BaseCallback):
     def __init__(self, output: Path, scenario: dict, experiment: Experiment, seeds: WorkerSeeds,
                  initial_step: int, started: float, reward_stage: dict | None, thermal: ThermalMonitor | None,
-                 parallelism_change: dict | None, geometry_migration: dict | None = None):
+                 parallelism_change: dict | None, geometry_migration: dict | None = None, *,
+                 previous_domain_counts: dict | None = None):
         super().__init__()
         self.output = output
         self.scenario = scenario
@@ -99,6 +101,7 @@ class TrainingLog(BaseCallback):
         self.reward_stage = reward_stage
         self.parallelism_change = parallelism_change
         self.geometry_migration = geometry_migration
+        self.previous_domain_counts = previous_domain_counts
         self.thermal = thermal
         self.deadline = started + experiment.ppo.wall_seconds
         self.episodes = []
@@ -110,7 +113,8 @@ class TrainingLog(BaseCallback):
             self.thermal.poll()
 
     def execution(self, model: PPO) -> dict:
-        execution = execution_settings(self.experiment, model.get_env(), self.seeds.origin)
+        execution = execution_settings(self.experiment, model.get_env(), self.seeds.origin,
+                                       previous_domain_counts=self.previous_domain_counts)
         if self.seeds.history:
             execution["seed_partition_history"] = [list(stage) for stage in self.seeds.history]
         execution["optimizer_learning_rates"] = [float(group["lr"]) for group in model.policy.optimizer.param_groups]
@@ -119,6 +123,8 @@ class TrainingLog(BaseCallback):
     def _save(self, path: Path, model: PPO, **metadata) -> None:
         self._poll_thermal()
         execution = self.execution(model)
+        if "domain_randomization" in execution and "development_evaluation" in metadata:
+            metadata["development_evaluation"]["domain_randomization"] = execution["domain_randomization"]
         seed_cursor = self.seeds.origin + sum(execution["worker_episode_cursors"])
         save_checkpoint(path, model, self.scenario, self.experiment, seed_cursor,
                         reward_stage=self.reward_stage, training_execution=execution,
@@ -145,9 +151,16 @@ class TrainingLog(BaseCallback):
             if "episode_metrics" in info:
                 row = info["episode_metrics"]
                 self.episodes.append(row)
+                domain = ""
+                if sample := row.get("domain_episode"):
+                    physics = sample["physics"]
+                    condition = "original" if sample["original"] else "variado"
+                    domain = (f" | DR {condition} {sample['seed_origin_cursor']}/{sample['worker']}/"
+                              f"{sample['episode_cursor']} velocidade x{physics['speed_multiplier']:.4f} "
+                              f"raio x{physics['radius_multiplier']:.4f}")
                 print(f"Passo {self.model.num_timesteps:>5} | seed {row['seed']} | "
                       f"{row['time_s']:.2f} s | XP {row['xp_collected']} | "
-                      f"retorno {row['return']:.3f} | {row['termination']}", flush=True)
+                      f"retorno {row['return']:.3f} | {row['termination']}{domain}", flush=True)
         return self._continue_rollout()
 
     def _on_rollout_end(self) -> None:
@@ -158,8 +171,9 @@ class TrainingLog(BaseCallback):
 
 
 class DevelopmentTrainingLog(TrainingLog):
-    def __init__(self, *args, config: SimConfig, journal: RunJournal, resume: Checkpoint | None, stop_requested):
-        super().__init__(*args)
+    def __init__(self, *args, config: SimConfig, journal: RunJournal, resume: Checkpoint | None, stop_requested,
+                 previous_domain_counts: dict | None = None):
+        super().__init__(*args, previous_domain_counts=previous_domain_counts)
         self.config = config
         self.journal = journal
         self.stop_requested = stop_requested
@@ -241,6 +255,11 @@ class DevelopmentTrainingLog(TrainingLog):
               f"  XP {summary['xp_collected']['mean']:.1f} | abates {summary['kills']['mean']:.1f} | "
               f"nível {summary['level']['mean']:.1f} | HP {summary['hp_remaining']['mean']:.1f} | {actions}\n"
               f"  {directory}{' (melhor)' if selected else ''}", flush=True)
+        if progress := row.get("domain_randomization"):
+            varied, original = (progress["counts"][kind] for kind in ("varied", "original"))
+            print(f"  DR variado/original | episódios iniciados {varied['episodes_started']}/{original['episodes_started']} "
+                  f"| concluídos {varied['episodes_completed']}/{original['episodes_completed']} "
+                  f"| transições {varied['transitions']}/{original['transitions']}", flush=True)
         return directory
 
 
@@ -358,6 +377,9 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
     config = parse_config(scenario)
     ppo = experiment.ppo
     seeds = WorkerSeeds.restore(ppo.n_envs, resume.manifest if resume is not None else None)
+    previous_domain_counts = None
+    if resume is not None and experiment.domain_randomization is not None:
+        previous_domain_counts = resume.manifest["training_execution"]["domain_randomization"]["counts"]
     initial_step = resume.manifest["timesteps"] if resume is not None else 0
     previous = resume.experiment.ppo if resume is not None else ppo
     geometry_migration = resume.manifest.get("geometry_migration") if resume is not None else None
@@ -386,10 +408,11 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         log_args = (output, scenario, experiment, seeds, initial_step, started, reward_stage, thermal,
                     parallelism_change, geometry_migration)
         if journal is None:
-            callback = TrainingLog(*log_args)
+            callback = TrainingLog(*log_args, previous_domain_counts=previous_domain_counts)
         else:
             callback = DevelopmentTrainingLog(*log_args, config=config, journal=journal,
-                                              resume=None if new_reward_stage else resume, stop_requested=stop_requested)
+                                              resume=None if new_reward_stage else resume, stop_requested=stop_requested,
+                                              previous_domain_counts=previous_domain_counts)
             if journal.state["latest"] is None:
                 callback.save_evaluated(model, "initial", 0.0)
             journal.set_status("training")
@@ -486,6 +509,7 @@ def main() -> None:
     source.add_argument("--config", type=Path, help="Cenário explícito para iniciar um treino")
     source.add_argument("--resume", type=Path, help="Checkpoint local para continuar o treinamento")
     parser.add_argument("--experiment", type=Path, help="JSON do experimento junto com --config")
+    parser.add_argument("--domain-randomization", type=Path, help="JSON opcional de variação física para treino novo")
     parser.add_argument("--output", type=Path, help="Diretório da execução. Opcional ao retomar um treino acompanhado")
     parser.add_argument("--new-reward-stage", action="store_true",
                         help="Transfere só o ator de --resume para uma saída nova com outra recompensa")
@@ -514,7 +538,8 @@ def main() -> None:
     resume = None
     if args.resume is not None:
         if args.smoke or any(value is not None
-                             for value in (args.horizon, args.rollout_transitions, args.batch_size, args.architecture)):
+                             for value in (args.horizon, args.rollout_transitions, args.batch_size, args.architecture,
+                                           args.domain_randomization)):
             parser.error("A retomada reutiliza o cenário, horizonte e hiperparâmetros do checkpoint")
         resume_path = args.resume
         if (resume_path / STATUS_FILE).is_file():
@@ -528,6 +553,8 @@ def main() -> None:
         if args.experiment is None:
             parser.error("--config exige --experiment")
         scenario, experiment = read_config_data(args.config), Experiment.read(args.experiment)
+        if args.domain_randomization is not None:
+            experiment = replace(experiment, domain_randomization=DomainRandomization.read(args.domain_randomization))
         if args.horizon is not None:
             experiment = replace(experiment, environment=replace(experiment.environment, horizon_s=args.horizon))
     if args.output is None:

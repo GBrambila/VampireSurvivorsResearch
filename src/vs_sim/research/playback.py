@@ -13,6 +13,7 @@ from zipfile import BadZipFile
 from ..config import SimConfig
 from ..rl import ACTION_KEYS, Action
 from ..validation import DT
+from .domain_randomization import EnemyPhysics, ORIGINAL_PHYSICS
 from .episode import Episode
 from .monitoring import checkpoint_files_present, checkpoint_history, published_checkpoint, read_status
 
@@ -34,11 +35,12 @@ _ACTION_LABELS = ("Par", "L", "SE", "S", "SO", "O", "NO", "N", "NE")
 
 class Playback:
     def __init__(self, policy: "LoadedPolicy", *, seed: int, speed: float = 1.0, config: SimConfig | None = None,
-                 checkpoint: Path | None = None):
+                 checkpoint: Path | None = None, physics: EnemyPhysics = ORIGINAL_PHYSICS):
         self.policy = policy
         self.seed = seed
         self.checkpoint = checkpoint.resolve() if checkpoint is not None else None
-        self.episode = Episode(policy.config if config is None else config, policy.experiment.environment, seed=seed)
+        self.episode = Episode(policy.config if config is None else config, policy.experiment.environment,
+                               seed=seed, physics=physics)
         self._decision_ms = self.episode.settings.action_ticks * DT * 1000
         self._speed_index = PLAYBACK_SPEEDS.index(speed)
         self.restart()
@@ -94,6 +96,8 @@ class Playback:
         if weights.xp_by_level:
             overrides = " | ".join(f"nível {level}+ → {weight:g}/XP" for level, weight in weights.xp_by_level)
             messages.append(f"XP por nível | {overrides}")
+        if (physics := self.episode.physics) != ORIGINAL_PHYSICS:
+            messages.append(f"Inimigos | velocidade ×{physics.speed_multiplier:g} | raio ×{physics.radius_multiplier:g}")
         if self.last_upgrade is not None:
             messages.append(f"Melhoria {self.last_upgrade['equipment_id']} Nv. {self.last_upgrade['level']}")
         return messages
@@ -120,10 +124,11 @@ class FollowMode(StrEnum):
 class CheckpointFollower:
     """Lê a publicação em disco sem alterar a política do episódio em andamento."""
 
-    def __init__(self, run: Path, *, seed: int, speed: float = 1.0):
+    def __init__(self, run: Path, *, seed: int, speed: float = 1.0, physics: EnemyPhysics = ORIGINAL_PHYSICS):
         self.run = run
         self.seed = seed
         self.speed = speed
+        self.physics = physics
         self.mode = FollowMode.LATEST
         self.playback: Playback | None = None
         self.show_progress = False
@@ -201,7 +206,8 @@ class CheckpointFollower:
             return
         try:
             speed = self.playback.speed if self.playback is not None else self.speed
-            self.playback = Playback(pending.future.result(), seed=self.seed, speed=speed, checkpoint=target.path)
+            self.playback = Playback(pending.future.result(), seed=self.seed, speed=speed, checkpoint=target.path,
+                                     physics=self.physics)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError, EOFError, BadZipFile, ImportError) as exc:
             self._load_error = f"Checkpoint indisponível ({type(exc).__name__})"
             return

@@ -6,6 +6,7 @@ from math import isfinite
 from pathlib import Path
 
 from .architecture import DEFAULT_ARCHITECTURE, validate_architecture
+from .domain_randomization import DomainRandomization
 from .episode import EpisodeSettings
 
 
@@ -85,6 +86,7 @@ class Experiment:
     ppo: PPOSettings
     evaluation_interval_seconds: float | None = None
     evaluation_timesteps: tuple[int, ...] = ()
+    domain_randomization: DomainRandomization | None = None
 
     def __post_init__(self) -> None:
         if self.ppo.n_envs > self.seeds.train_count:
@@ -106,8 +108,10 @@ class Experiment:
             seeds[name] = tuple(seeds[name])
         ppo = dict(data["ppo"])
         ppo["hidden_layers"] = tuple(ppo["hidden_layers"])
+        domain = data.get("domain_randomization")
         return cls(EpisodeSettings.from_dict(data["environment"]), SeedPlan(**seeds), PPOSettings(**ppo),
-                   data.get("evaluation_interval_seconds"), tuple(data.get("evaluation_timesteps", ())))
+                   data.get("evaluation_interval_seconds"), tuple(data.get("evaluation_timesteps", ())),
+                   None if domain is None else DomainRandomization(**domain))
 
     @classmethod
     def read(cls, path: Path) -> "Experiment":

@@ -5,6 +5,7 @@ import numpy as np
 
 from ..config import SimConfig
 from ..rl import Action
+from .domain_randomization import ORIGINAL_PHYSICS
 from .encoder import Encoder
 from .episode import Episode, EpisodeSettings
 
@@ -24,7 +25,8 @@ class ResearchEnv(gym.Env):
     def reset(self, *, seed: int | None = None, options: dict | None = None) -> tuple[np.ndarray, dict]:
         super().reset(seed=seed)
         actual_seed = seed if seed is not None else int(self.np_random.integers(2**32))
-        self.episode.reset(actual_seed)
+        physics = (options or {}).get("enemy_physics", ORIGINAL_PHYSICS)
+        self.episode.reset(actual_seed, physics=physics)
         return self.encoder.encode(self.episode.observe()), {"seed": actual_seed}
 
     def step(self, action: int) -> tuple[np.ndarray, float, bool, bool, dict]:

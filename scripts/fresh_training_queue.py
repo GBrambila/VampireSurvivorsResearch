@@ -18,6 +18,7 @@ if __name__ == "__main__":
 
 from vs_sim.config import read_config_data
 from vs_sim.research.checkpoint import load_policy, read_checkpoint
+from vs_sim.research.domain_randomization import DomainRandomization
 from vs_sim.research.experiment import Experiment
 from vs_sim.research.monitoring import checkpoint_history, published_checkpoint, read_status, writer_lock
 from vs_sim.research.training_env import WorkerSeeds
@@ -33,6 +34,9 @@ ARMS = {
     "E": ("E-v2g-xp050-gamma999", Path("config/rl_ppo_fresh_v2g_xp050_gamma999.json")),
 }
 DEFAULT_ARMS = ("A", "B", "C")
+F_RUN = "F-v2g-dr-v1"
+F_CONTROLS = ("B", "C", "D", "E")
+F_DOMAIN = Path("config/rl_domain_randomization_v1.json")
 STOPPED = {("completed", "transition_budget"), ("completed", "wall_limit"),
            ("interrupted", "interrupt"), ("interrupted", "thermal_limit")}
 
@@ -121,17 +125,29 @@ def _execute(arguments, log):
             raise
 
 
-def run_queue(root, arms, nominal, *, plan_only=False, recover_failed=False):
+def run_queue(root, arms, nominal, *, plan_only=False, recover_failed=False, control=None, hwinfo_csv=None):
     if recover_failed and len(arms) != 1:
         raise ValueError("Use --arm junto com --recover-failed para recuperar um único braço")
+    if "F" in arms:
+        if tuple(arms) != ("F",) or control not in F_CONTROLS:
+            raise ValueError("Execute F exclusivamente com --arm F --control B, C, D ou E")
+    elif control is not None:
+        raise ValueError("--control exige --arm F")
     scenario = read_config_data(SCENARIO)
     if not plan_only:
         root.mkdir(parents=True, exist_ok=True)
     with nullcontext() if plan_only else writer_lock(root):
         for arm in arms:
-            name, profile = ARMS[arm]
+            name, profile = (F_RUN, ARMS[control][1]) if arm == "F" else ARMS[arm]
             run = root / name
             settings = Experiment.read(profile)
+            if arm == "F":
+                control_run = root / ARMS[control][0]
+                original = read_checkpoint(control_run / "checkpoints" / "step-00000000")
+                if _validate_checkpoint(original, settings, scenario) != 0:
+                    raise ValueError(f"A inicialização do controle {control} não corresponde ao perfil {profile}")
+                settings = replace(settings, domain_randomization=DomainRandomization.read(F_DOMAIN))
+                print(f"Controle {control} | gamma={settings.ppo.gamma:g} | domínio {F_DOMAIN}", flush=True)
             steps = settings.ppo.rollout_steps
             target = nominal // steps * steps
             if target not in settings.evaluation_timesteps or settings.ppo.n_envs != 8:
@@ -147,8 +163,12 @@ def run_queue(root, arms, nominal, *, plan_only=False, recover_failed=False):
             log = log_dir / f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{uuid4().hex[:8]}.log"
             source = (["--resume", str(before.checkpoint)] if before.checkpoint is not None
                       else ["--config", str(SCENARIO), "--experiment", str(profile)])
+            if arm == "F" and before.checkpoint is None:
+                source += ["--domain-randomization", str(F_DOMAIN)]
             arguments = [sys.executable, "-B", "-m", "vs_sim.research.train", *source,
                          "--output", str(run), "--n-envs", "8", "--transitions", str(remaining)]
+            if hwinfo_csv is not None:
+                arguments += ["--hwinfo-csv", str(hwinfo_csv)]
             print(f"Log em {log}", flush=True)
             code = _execute(arguments, log)
             if code != 0:
@@ -162,14 +182,18 @@ def run_queue(root, arms, nominal, *, plan_only=False, recover_failed=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--until", type=int, choices=(1000000, 2000000, 3000000), default=3000000)
-    parser.add_argument("--arm", choices=tuple(ARMS), help="Executa um braço. A fila padrão contém A, B e C.")
+    parser.add_argument("--arm", choices=(*ARMS, "F"), help="Executa um braço. A fila padrão contém A, B e C.")
+    parser.add_argument("--control", choices=F_CONTROLS, help="Perfil de referência obrigatório para F")
+    parser.add_argument("--root", type=Path, default=RUNS, help="Diretório compartilhado dos braços e do bloqueio da fila")
+    parser.add_argument("--hwinfo-csv", type=Path, help="Localização do CSV se a fila for iniciada em outro worktree")
     parser.add_argument("--recover-failed", action="store_true",
                         help="Autoriza a retomada de um braço failed a partir do checkpoint publicado")
     parser.add_argument("--plan", action="store_true")
     args = parser.parse_args()
+    overrides = {name: getattr(args, name) for name in ("control", "hwinfo_csv") if getattr(args, name) is not None}
     try:
-        run_queue(RUNS, (args.arm,) if args.arm else DEFAULT_ARMS, args.until,
-                  plan_only=args.plan, recover_failed=args.recover_failed)
+        run_queue(args.root, (args.arm,) if args.arm else DEFAULT_ARMS, args.until,
+                  plan_only=args.plan, recover_failed=args.recover_failed, **overrides)
     except KeyboardInterrupt:
         parser.exit(130, "Fila interrompida pelo operador.\n")
     except (OSError, RuntimeError, ValueError, KeyError) as exc:

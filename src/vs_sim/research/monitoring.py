@@ -136,5 +136,7 @@ class RunJournal:
         reference = {name: evaluation[name] for name in (
             "checkpoint", "timesteps", "training_seconds", "transitions_per_second", "phase", "summary",
         )}
+        if "domain_randomization" in evaluation:
+            reference["domain_randomization"] = evaluation["domain_randomization"]
         best = reference if evaluation["selected_as_best"] else self.state["best"]
         self._publish(latest=reference, best=best, recent=[*self.state["recent"][-2:], reference])

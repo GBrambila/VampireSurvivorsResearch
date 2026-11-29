@@ -9,6 +9,7 @@ from .attacks import Attack
 from .config import attributes_config_path, multiweapon_config_path, load_config
 from .player_stats import RESERVED_STATS, STAT_NAMES
 from .research.playback import PLAYBACK_SPEEDS, CheckpointFollower, FollowMode, Playback
+from .research.domain_randomization import EnemyPhysics, ORIGINAL_PHYSICS
 from .circular_weapons import CircularWeapon
 from .sim import Simulation
 from .landmark import MerchantMarker
@@ -417,6 +418,8 @@ def main() -> None:
     source.add_argument("--follow", "--follow-best", type=Path,
                         help="Acompanha os checkpoints publicados, começando pelo mais recente")
     parser.add_argument("--playback-config", type=Path, help="Testa a política de --checkpoint ou --run em outro perfil de RL")
+    parser.add_argument("--enemy-physics", type=float, nargs=2, metavar=("VELOCIDADE", "RAIO"),
+                        help="Reproduz PPO sob multiplicadores fixos dos inimigos")
     parser.add_argument(
         "--fps",
         type=int,
@@ -438,6 +441,14 @@ def main() -> None:
         parser.error("--merchant-x deve ser positivo e finito")
     if args.playback_config is not None and args.checkpoint is None and args.run is None:
         parser.error("--playback-config exige --checkpoint ou --run")
+    physics = ORIGINAL_PHYSICS
+    if args.enemy_physics is not None:
+        if args.checkpoint is None and args.run is None and args.follow is None:
+            parser.error("--enemy-physics exige reprodução ou acompanhamento PPO")
+        try:
+            physics = EnemyPhysics(*args.enemy_physics)
+        except ValueError as exc:
+            parser.error(str(exc))
     if (any(path is not None for path in (args.checkpoint, args.run, args.follow))
             and (args.dev or args.controlled or args.merchant_x is not None)):
         parser.error("A reprodução PPO usa o cenário e as regras do treinamento")
@@ -451,14 +462,14 @@ def main() -> None:
     playback = None
     follower = None
     if args.follow is not None:
-        follower = CheckpointFollower(args.follow, seed=args.seed, speed=args.playback_speed)
+        follower = CheckpointFollower(args.follow, seed=args.seed, speed=args.playback_speed, physics=physics)
         config_path, cfg, sim = args.follow, None, None
     elif args.checkpoint is not None:
         from .research.checkpoint import load_policy
 
         override = load_config(args.playback_config) if args.playback_config is not None else None
         playback = Playback(load_policy(args.checkpoint), seed=args.seed, speed=args.playback_speed, config=override,
-                            checkpoint=args.checkpoint)
+                            checkpoint=args.checkpoint, physics=physics)
         config_path = args.playback_config or args.checkpoint
         sim = playback.episode.sim
         cfg = sim.cfg

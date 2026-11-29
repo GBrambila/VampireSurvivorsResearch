@@ -22,6 +22,7 @@ from .. import __version__
 from ..config import SimConfig, parse_config
 from ..rl import ACTION_KEYS, Action, discrete_direction
 from .architecture import DEFAULT_ARCHITECTURE, observation_encoder, policy_options
+from .domain_randomization import validate_domain_progress
 from .encoder import Encoder
 from .experiment import Experiment
 
@@ -75,6 +76,8 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
     encoder = observation_encoder(experiment.ppo.architecture, experiment.environment.observation.common_limit)
     if model.observation_space.shape != encoder.shape:
         raise ValueError("Espaço do modelo incompatível com o encoder do checkpoint")
+    if experiment.domain_randomization is not None:
+        validate_domain_progress(experiment.domain_randomization, training_execution, seed_cursor, model.num_timesteps)
     directory.parent.mkdir(parents=True, exist_ok=True)
     # Um bloqueio persistente no temporário não deve ocultar a falha de publicação.
     with TemporaryDirectory(prefix=".checkpoint-", dir=directory.parent, ignore_cleanup_errors=True) as temporary:
@@ -136,6 +139,9 @@ def read_checkpoint(directory: Path) -> Checkpoint:
         raise ValueError("Hash do modelo diverge do manifesto")
     if type(manifest.get("training_seed_cursor")) is not int or manifest["training_seed_cursor"] < 0:
         raise ValueError("Cursor de seeds inválido")
+    if experiment.domain_randomization is not None:
+        validate_domain_progress(experiment.domain_randomization, manifest.get("training_execution"),
+                                 manifest["training_seed_cursor"], manifest["timesteps"])
     return Checkpoint(directory, parse_config(scenario), experiment, encoder, manifest)
 
 

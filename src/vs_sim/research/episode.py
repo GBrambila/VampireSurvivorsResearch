@@ -10,6 +10,7 @@ from ..progression import UpgradeOption, xp_threshold
 from ..rl import Action, SimulationEnv, discrete_direction
 from ..validation import DT
 from .defense import DefenseMetrics
+from .domain_randomization import EnemyPhysics, ORIGINAL_PHYSICS
 from .observation import ObservationOptions, ObservationV2
 
 
@@ -103,14 +104,17 @@ def _prefer_slash(offers: tuple[UpgradeOption, ...]) -> str:
 
 class Episode:
     def __init__(self, config: SimConfig, settings: EpisodeSettings, *, seed: int = 1,
-                 upgrade_selector: Callable[[tuple[UpgradeOption, ...]], str] | None = None):
+                 upgrade_selector: Callable[[tuple[UpgradeOption, ...]], str] | None = None,
+                 physics: EnemyPhysics = ORIGINAL_PHYSICS):
         progression = config.progression
         if (progression is None or progression.player_stats is None or config.viewport is None
                 or config.contact_timing != "inclusive" or progression.starting_equipment != ("HorizontalSlash",)
                 or progression.active_limit != 1):
             raise ValueError("O experimento exige um perfil calibrado com HorizontalSlash e um único ativo")
         self.settings = settings
-        self._adapter = SimulationEnv(config, seed=seed, dt=DT)
+        self._base_config = config
+        self.physics = physics
+        self._adapter = SimulationEnv(physics.apply(config), seed=seed, dt=DT)
         self.sim = self._adapter.simulation
         self._observer = ObservationV2(self.sim, settings.observation)
         self._upgrade = upgrade_selector or (_prefer_slash if settings.upgrades == "prefer_slash" else _first_offer)
@@ -123,7 +127,10 @@ class Episode:
         self.reward_components = {"survival": 0.0, "xp": 0.0, "death": 0.0}
         self._defense = DefenseMetrics(self.sim) if self.settings.defense_metrics else None
 
-    def reset(self, seed: int | None = None) -> None:
+    def reset(self, seed: int | None = None, *, physics: EnemyPhysics | None = None) -> None:
+        if physics is not None and physics != self.physics:
+            self.sim.cfg = physics.apply(self._base_config)
+            self.physics = physics
         self.sim.reset(seed)
         self._clear_metrics()
 

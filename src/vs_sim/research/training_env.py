@@ -1,6 +1,6 @@
 """Ambientes de coleta PPO e partições determinísticas das seeds de treino."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from functools import partial
 import signal
 from time import perf_counter
@@ -12,6 +12,7 @@ from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecEnv
 
 from ..config import SimConfig
 from .architecture import observation_encoder
+from .domain_randomization import DomainRandomization, EnemyPhysics, domain_progress, empty_counts
 from .env import ResearchEnv
 from .experiment import Experiment, SeedPlan
 from .performance import numeric_thread_limits
@@ -94,21 +95,47 @@ def _partition_seed_order(order: list[tuple[range, int]], n_envs: int) -> list[l
 class TrainingSeeds(gym.Wrapper):
     """A posição de um ambiente na partição independe da duração dos vizinhos."""
 
-    def __init__(self, env: ResearchEnv, plan: SeedPlan, partition: tuple[range, ...], cursor: int):
+    def __init__(self, env: ResearchEnv, plan: SeedPlan, partition: tuple[range, ...], cursor: int, *,
+                 domain: DomainRandomization | None = None, origin: int = 0, rank: int = 0):
         super().__init__(env)
         self.plan = plan
         self.partition = partition
         self.seed_count = sum(map(len, partition))
         self.cursor = cursor
+        self.domain = domain
+        self.origin = origin
+        self.rank = rank
+        self.domain_episode = None
+        self.domain_counts = empty_counts() if domain is not None else None
+        self._episode_counts = None
 
     def reset(self, *, seed=None, options=None):
         offset = self.cursor % self.seed_count
         for indices in self.partition:
             if offset < len(indices):
+                scenario_seed = self.plan.training_seed(indices[offset])
+                sampled = self.domain.sample(scenario_seed, self.origin, self.rank, self.cursor) if self.domain else None
+                if sampled is not None:
+                    options = {**(options or {}), "enemy_physics": sampled.physics}
+                observation, info = self.env.reset(seed=scenario_seed, options=options)
                 self.cursor += 1
-                return self.env.reset(seed=self.plan.training_seed(indices[offset]), options=options)
+                if sampled is not None:
+                    self._episode_counts = self.domain_counts["original" if sampled.original else "varied"]
+                    self._episode_counts["episodes_started"] += 1
+                    self.domain_episode = asdict(sampled)
+                    info["domain_episode"] = self.domain_episode
+                return observation, info
             offset -= len(indices)
         raise RuntimeError("Cursor fora da partição de seeds do ambiente")
+
+    def step(self, action):
+        observation, reward, terminated, truncated, info = self.env.step(action)
+        if self._episode_counts is not None:
+            self._episode_counts["transitions"] += 1
+            if terminated or truncated:
+                self._episode_counts["episodes_completed"] += 1
+                info["episode_metrics"]["domain_episode"] = self.domain_episode
+        return observation, reward, terminated, truncated, info
 
 
 class _MeasuredEnv(gym.Wrapper):
@@ -126,7 +153,7 @@ class _MeasuredEnv(gym.Wrapper):
 
 
 def _make_env(config: SimConfig, experiment: Experiment, partition: tuple[range, ...], cursor: int,
-              measure: bool) -> gym.Env:
+              measure: bool, origin: int, rank: int) -> gym.Env:
     n_envs = experiment.ppo.n_envs
     if n_envs > 1:
         # O pai cuida da parada e da publicação de checkpoints.
@@ -138,7 +165,8 @@ def _make_env(config: SimConfig, experiment: Experiment, partition: tuple[range,
     settings = experiment.environment
     simulation = ResearchEnv(config, settings, encoder=observation_encoder(experiment.ppo.architecture,
                                                                            settings.observation.common_limit))
-    wrapper = Monitor(TrainingSeeds(simulation, experiment.seeds, partition, cursor))
+    wrapper = Monitor(TrainingSeeds(simulation, experiment.seeds, partition, cursor,
+                                   domain=experiment.domain_randomization, origin=origin, rank=rank))
     return _MeasuredEnv(wrapper) if measure else wrapper
 
 
@@ -197,17 +225,19 @@ def training_env(config: SimConfig, experiment: Experiment, seeds: WorkerSeeds, 
                  measure: bool = False, poll=None) -> VecEnv:
     if len(seeds.cursors) != experiment.ppo.n_envs:
         raise ValueError("Quantidade de cursores de seeds incompatível com os ambientes de treino")
+    if (domain := experiment.domain_randomization) is not None and domain.original_probability < 1.0:
+        EnemyPhysics(domain.speed_range[1], domain.radius_range[1]).apply(config)
     partitions = seeds.partitions(experiment.seeds.train_count)
-    factories = [partial(_make_env, config, experiment, partition, cursor, measure)
-                 for partition, cursor in zip(partitions, seeds.cursors, strict=True)]
+    factories = [partial(_make_env, config, experiment, partition, cursor, measure, seeds.origin, rank)
+                 for rank, (partition, cursor) in enumerate(zip(partitions, seeds.cursors, strict=True))]
     if len(factories) == 1:
         return DummyVecEnv(factories)
     return TrainingSubprocVecEnv(factories, poll=poll)
 
 
-def execution_settings(experiment: Experiment, env: VecEnv, origin: int) -> dict:
+def execution_settings(experiment: Experiment, env: VecEnv, origin: int, *, previous_domain_counts=None) -> dict:
     ppo = experiment.ppo
-    return {
+    result = {
         "device": "cpu", "n_envs": ppo.n_envs, "start_method": "spawn" if ppo.n_envs > 1 else None,
         "rollout_transitions": ppo.rollout_steps, "n_steps": ppo.steps_per_env,
         "batch_size": ppo.batch_size, "epochs": ppo.epochs,
@@ -215,3 +245,11 @@ def execution_settings(experiment: Experiment, env: VecEnv, origin: int) -> dict
         "worker_numeric_threads": 1 if ppo.n_envs > 1 else None,
         "seed_origin_cursor": origin, "worker_episode_cursors": env.get_attr("cursor"),
     }
+    if experiment.domain_randomization is not None:
+        totals = empty_counts()
+        for counts in (previous_domain_counts or empty_counts(), *env.get_attr("domain_counts")):
+            for kind, row in totals.items():
+                for key in row:
+                    row[key] += counts[kind][key]
+        result["domain_randomization"] = domain_progress(totals, env.get_attr("domain_episode"))
+    return result

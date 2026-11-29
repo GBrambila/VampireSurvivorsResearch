@@ -64,10 +64,10 @@ def _recovery(action, safe, parents, groups):
     return results
 
 
-def compare_panel(paths, *, poll=lambda: None):
+def compare_panel(paths, *, poll=lambda: None, panel_dir=PANEL):
     started = perf_counter()
     poll()
-    files = (PANEL / "dataset.npz", PANEL / "dataset-transfer.npz")
+    files = (panel_dir / "dataset.npz", panel_dir / "dataset-transfer.npz")
     hashes = {str(path): file_sha256(path) for path in files}
     for path in paths.values():
         for filename in ("manifest.json", "model.zip"):
