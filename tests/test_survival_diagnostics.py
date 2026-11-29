@@ -11,6 +11,7 @@ import torch
 
 from scripts import diagnose_survival as diagnostic
 from scripts.summarize_survival import _hp
+from vs_sim.attacks import CombatEvent
 from vs_sim.config import experimental_config_path, load_config
 from vs_sim.research.checkpoint import LoadedPolicy
 from vs_sim.research.encoder import Encoder
@@ -22,6 +23,19 @@ from vs_sim.rl import Action
 @pytest.fixture
 def config():
     return load_config(experimental_config_path())
+
+
+def test_episode_record_reports_effective_weapon_damage(config):
+    ep = Episode(config, EpisodeSettings())
+    ep.sim.combat_events.extend((
+        CombatEvent("attack_created", 1.0, attack_id=1),
+        CombatEvent("damage", 1.1, attack_id=1, enemy_id=1, requested_damage=5.0, hp_before=2.0, hp_after=0.0),
+        CombatEvent("damage", 1.1, attack_id=1, enemy_id=2, requested_damage=5.0, hp_before=7.0, hp_after=2.0),
+        CombatEvent("attack_created", 2.0, attack_id=2),
+    ))
+    row = diagnostic._episode_record(ep, diagnostic.CombatProbe(ep.sim), [], [], marks=())
+    assert row["damage_dealt"] == 7.0
+    assert row["damage_dealt_per_attack"] == 3.5
 
 
 def test_probe_captures_effective_contact_without_changing_simulation(config):

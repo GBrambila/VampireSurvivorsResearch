@@ -212,6 +212,9 @@ def _mark(episode, probe, seconds):
 def _episode_record(episode, probe, contacts, decisions, marks=MARKS):
     sim = episode.sim
     record = episode.metrics()
+    damage_dealt = sum(event.hp_before - event.hp_after for event in sim.combat_events if event.kind == "damage")
+    attacks = sum(event.kind == "attack_created" for event in sim.combat_events)
+    record.update(damage_dealt=damage_dealt, damage_dealt_per_attack=damage_dealt / attacks if attacks else None)
     positive = [row for row in contacts if row["hp_lost"] > 0]
     if abs(sum(row["hp_lost"] for row in contacts) - record["hp_lost"]) > EPS:
         raise ValueError("A perda de HP do episódio e a dos eventos divergem")

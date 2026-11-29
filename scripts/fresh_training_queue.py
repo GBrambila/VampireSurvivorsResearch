@@ -28,7 +28,9 @@ ARMS = {
     "A": ("A-v2-xp10", Path("config/rl_ppo_fresh_v2_xp10.json")),
     "B": ("B-v2g-xp10", Path("config/rl_ppo_fresh_v2g_xp10.json")),
     "C": ("C-v2g-xp050", Path("config/rl_ppo_fresh_v2g_xp050.json")),
+    "D": ("D-v2g-xp10-gamma999", Path("config/rl_ppo_fresh_v2g_xp10_gamma999.json")),
 }
+DEFAULT_ARMS = ("A", "B", "C")
 STOPPED = {("completed", "transition_budget"), ("completed", "wall_limit"),
            ("interrupted", "interrupt"), ("interrupted", "thermal_limit")}
 
@@ -145,11 +147,11 @@ def run_queue(root, arms, nominal, *, plan_only=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--until", type=int, choices=(1000000, 2000000, 3000000), default=3000000)
-    parser.add_argument("--arm", choices=tuple(ARMS))
+    parser.add_argument("--arm", choices=tuple(ARMS), help="Executa um braço. A fila padrão contém A, B e C.")
     parser.add_argument("--plan", action="store_true")
     args = parser.parse_args()
     try:
-        run_queue(RUNS, (args.arm,) if args.arm else tuple(ARMS), args.until, plan_only=args.plan)
+        run_queue(RUNS, (args.arm,) if args.arm else DEFAULT_ARMS, args.until, plan_only=args.plan)
     except KeyboardInterrupt:
         parser.exit(130, "Fila interrompida pelo operador.\n")
     except (OSError, RuntimeError, ValueError, KeyError) as exc:

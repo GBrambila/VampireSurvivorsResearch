@@ -1,6 +1,7 @@
 from dataclasses import replace
 import json
 from pathlib import Path
+import sys
 from unittest.mock import patch
 
 import pytest
@@ -48,10 +49,10 @@ def test_defense_metrics_preserve_trajectory_and_hp_samples():
 
 def test_fresh_profiles_differ_only_in_the_requested_factors():
     pytest.importorskip("stable_baselines3")
-    from scripts.fresh_training_queue import ARMS
+    from scripts.fresh_training_queue import ARMS, DEFAULT_ARMS
     from vs_sim.research.experiment import Experiment
 
-    a, b, c = (Experiment.read(path) for _, path in ARMS.values())
+    a, b, c = (Experiment.read(ARMS[arm][1]) for arm in DEFAULT_ARMS)
     assert replace(a, ppo=replace(a.ppo, architecture="deep_sets_contextual_geometry")) == b
     assert a.ppo.architecture == "deep_sets_contextual"
     assert c == replace(b, environment=replace(b.environment, reward=replace(b.environment.reward, raw_xp=0.5)))
@@ -69,13 +70,73 @@ def test_fresh_profiles_differ_only_in_the_requested_factors():
     assert a.evaluation_timesteps == tuple(t // 512 * 512 for t in (100000, 250000, 500000, 1000000, 2000000, 3000000))
 
 
+def test_gamma999_profile_differs_from_b_only_in_gamma():
+    pytest.importorskip("stable_baselines3")
+    from scripts.fresh_training_queue import ARMS
+    from vs_sim.research.experiment import Experiment
+
+    base = json.loads(ARMS["B"][1].read_bytes())
+    variant = json.loads(ARMS["D"][1].read_bytes())
+    assert base["ppo"]["gamma"] == 0.995
+    assert variant == {**base, "ppo": {**base["ppo"], "gamma": 0.999}}
+    assert Experiment.from_dict(variant).ppo.gamma == 0.999
+
+
+def test_gamma999_reaches_ppo_with_equal_initial_weights():
+    pytest.importorskip("stable_baselines3")
+    import torch
+    from stable_baselines3.common.vec_env import DummyVecEnv, VecCheckNan
+
+    from scripts.fresh_training_queue import ARMS, SCENARIO
+    from vs_sim.research.architecture import observation_encoder
+    from vs_sim.research.env import ResearchEnv
+    from vs_sim.research.experiment import Experiment
+    from vs_sim.research.train import _training_model, _weights_sha256
+
+    b, d = (Experiment.read(ARMS[arm][1]) for arm in ("B", "D"))
+    config = load_config(SCENARIO)
+    encoder = observation_encoder(b.ppo.architecture, b.environment.observation.common_limit)
+
+    def make_env():
+        return ResearchEnv(config, b.environment, encoder=encoder)
+
+    threads = torch.get_num_threads()
+    torch.set_num_threads(1)
+    wrapped = VecCheckNan(DummyVecEnv([make_env] * b.ppo.n_envs), raise_exception=True)
+    try:
+        weights = []
+        for experiment in (b, d):
+            model = _training_model(wrapped, experiment, resume=None, new_reward_stage=False)
+            assert model.gamma == model.rollout_buffer.gamma == experiment.ppo.gamma
+            assert model.gae_lambda == model.rollout_buffer.gae_lambda == 0.95
+            assert model.n_envs == 8 and model.n_steps == 64 and model.clip_range(1.0) == 0.2
+            assert model.num_timesteps == 0 and not model.policy.optimizer.state
+            assert all(env.episode.decisions == 0 for env in wrapped.venv.envs)
+            weights.append(_weights_sha256(model))
+        assert weights[0] == weights[1]
+    finally:
+        wrapped.close()
+        torch.set_num_threads(threads)
+
+
+@pytest.mark.parametrize(("options", "expected"), [((), ("A", "B", "C")), (("--arm", "D"), ("D",))])
+def test_gamma999_is_opt_in(options, expected, monkeypatch):
+    pytest.importorskip("stable_baselines3")
+    from scripts import fresh_training_queue as queue
+
+    with patch.object(queue, "run_queue") as run:
+        monkeypatch.setattr(sys, "argv", ["queue", "--plan", *options])
+        queue.main()
+    run.assert_called_once_with(queue.RUNS, expected, 3000000, plan_only=True)
+
+
 @pytest.mark.parametrize("outcome", ["transition_budget", "thermal_limit", "wall_limit", "invalid"])
 def test_queue_uses_only_remaining_budget_and_stops_on_failure(tmp_path, monkeypatch, outcome):
     pytest.importorskip("stable_baselines3")
     from scripts import fresh_training_queue as queue
 
     target, halfway = 999936, 499712
-    names = [spec[0] for spec in queue.ARMS.values()]
+    names = [queue.ARMS[arm][0] for arm in queue.DEFAULT_ARMS]
     states = {names[0]: queue.Progress(target),
               names[1]: queue.Progress(halfway, tmp_path / "checkpoint", "interrupted", "interrupt")}
     launches = []
@@ -109,9 +170,9 @@ def test_queue_uses_only_remaining_budget_and_stops_on_failure(tmp_path, monkeyp
     monkeypatch.setattr(queue, "inspect_run", inspect)
     monkeypatch.setattr(queue, "_execute", execute)
     if outcome == "transition_budget":
-        queue.run_queue(tmp_path / "runs", queue.ARMS, 1000000)
+        queue.run_queue(tmp_path / "runs", queue.DEFAULT_ARMS, 1000000)
         assert launches == [(names[1], target - halfway, True), (names[2], target, False)]
     else:
         with pytest.raises((RuntimeError, ValueError), match=outcome if outcome != "invalid" else "inválido"):
-            queue.run_queue(tmp_path / "runs", queue.ARMS, 1000000)
+            queue.run_queue(tmp_path / "runs", queue.DEFAULT_ARMS, 1000000)
         assert launches == [(names[1], target - halfway, True)]
