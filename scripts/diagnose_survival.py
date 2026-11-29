@@ -3,6 +3,7 @@
 import argparse
 from bisect import bisect_right
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import nullcontext
 from copy import copy, deepcopy
 from dataclasses import asdict, replace
 import gzip
@@ -105,11 +106,11 @@ def _whip(sim):
 class CombatProbe:
     """Lê a geometria no tick do contato antes de o ataque ou despawn remover o inimigo."""
 
-    def __init__(self, sim):
+    def __init__(self, sim, marks=MARKS):
         self.sim = sim
         self._advance = sim._advance
         self._contacts = sim._update_enemies
-        self.pending_marks = iter(sorted(set(MARKS) | {wave.start for wave in sim.cfg.waves if wave.start > 0}))
+        self.pending_marks = iter(sorted(set(marks) | {wave.start for wave in sim.cfg.waves if wave.start > 0}))
         self.next_mark = next(self.pending_marks, None)
         self.health = {0: (0, sim.player.hp, sim.player.max_hp)}
         self.contacts = []
@@ -208,7 +209,7 @@ def _mark(episode, probe, seconds):
             "unconditional_hp": 0 if status == "earlier_death" else None}
 
 
-def _episode_record(episode, probe, contacts, decisions):
+def _episode_record(episode, probe, contacts, decisions, marks=MARKS):
     sim = episode.sim
     record = episode.metrics()
     positive = [row for row in contacts if row["hp_lost"] > 0]
@@ -218,7 +219,7 @@ def _episode_record(episode, probe, contacts, decisions):
     record["hp_loss_thresholds_s"] = {str(percentage): next((row["time_s"] for row in positive
         if row["hp_after"] <= row["hp_max"] * (1 - percentage / 100) + EPS), None)
         for percentage in (25, 50, 75)}
-    record["hp_marks"] = {str(seconds): _mark(episode, probe, seconds) for seconds in MARKS}
+    record["hp_marks"] = {str(seconds): _mark(episode, probe, seconds) for seconds in marks}
     record["actions"] = {item.name: sum(row["action"] == item for row in decisions) for item in Action}
     record["action_changes"] = sum(a["action"] != b["action"] for a, b in zip(decisions, decisions[1:]))
     record["waves"] = []
@@ -242,14 +243,15 @@ def _episode_record(episode, probe, contacts, decisions):
     return record
 
 
-def collect_episode(loaded, seed, mode):
+def collect_episode(loaded, seed, mode, *, marks=MARKS, scope=nullcontext, on_decision=None):
     started = perf_counter()
     ep = Episode(loaded.config, loaded.experiment.environment, seed=seed)
     sim = ep.sim
     generator = None if mode == "deterministic" else torch.Generator(device="cpu").manual_seed(seed)
-    probe = CombatProbe(sim)
+    probe = CombatProbe(sim, marks)
     contacts, decisions, candidates = [], [], {}
-    with patch.object(sim, "_advance", probe.advance), patch.object(sim, "_update_enemies", probe.update_enemies):
+    with (scope(ep), patch.object(sim, "_advance", probe.advance),
+          patch.object(sim, "_update_enemies", probe.update_enemies)):
         while ep.termination is None:
             observation = ep.observe()
             vector = loaded.checkpoint.encoder.encode(observation)
@@ -277,6 +279,9 @@ def collect_episode(loaded, seed, mode):
                 decision["toward_nearest_gem"] = _approach(action, *nearest_gem["xy_u"])
             probe.contacts.clear()
             decision.update(_transition(ep, action))
+            if on_decision is not None:
+                decision["level_after"] = player.level
+                on_decision(ep, decision, nearest, vector, probabilities, generator)
             decisions.append(decision)
             if not probe.contacts:
                 continue
@@ -299,13 +304,13 @@ def collect_episode(loaded, seed, mode):
                                      "obs_before": sha256(vector.tobytes()).hexdigest(),
                                      "rng_after_action": None if generator is None else generator.get_state()}
     _nearby_xp(contacts, decisions)
-    record = _episode_record(ep, probe, contacts, decisions)
+    record = _episode_record(ep, probe, contacts, decisions, marks)
     record.update(mode=mode, wall_seconds=perf_counter() - started,
                   _state_hash=_state_hash(ep))
     return record, contacts, decisions, candidates
 
 
-def _select_cases(episodes, mode):
+def _select_cases(episodes, mode, wave_limits=None):
     rng = Random(741083)
     for wave in range(1, 7):
         entries = [(seed, index, case) for (current, seed), (_, candidates) in episodes.items()
@@ -313,7 +318,9 @@ def _select_cases(episodes, mode):
         rng.shuffle(entries)
         counts = {}
         selected = 0
-        limit = SAMPLES_W2 if wave == 2 else SAMPLES_OTHER
+        limit = (SAMPLES_W2 if wave == 2 else SAMPLES_OTHER) if wave_limits is None else wave_limits.get(wave, 0)
+        if not limit:
+            continue
         for per_seed in (1, 2):
             for seed, index, case in entries:
                 if counts.get(seed, 0) >= per_seed or case.get("selected"):
