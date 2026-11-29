@@ -32,11 +32,12 @@ TRACE_FIELDS = ("action", "time_s", "xp_collected", "kills", "hp_lost", "hp", "u
 
 
 class TrajectoryProbe:
-    def __init__(self, seed, mode):
+    def __init__(self, seed, mode, *, sample_replays=True):
         self.rng = Random(f"gamma999/general/{seed}/{mode}")
         self.reservoirs = {}
         self.general = {}
         self.departures = {}
+        self.sample_replays = sample_replays
 
     def before(self, episode, row, enemies):
         sim, action = episode.sim, row["action"]
@@ -76,7 +77,7 @@ class TrajectoryProbe:
         row["attack_hits"] = sum(e.kind == "damage" for e in sim.combat_events[self.event_cursor:])
 
         wave = row["wave"]
-        if wave not in (1, 2):
+        if not self.sample_replays or wave not in (1, 2):
             return
         band = "other" if row["gap_band"] == "other" else "near"
         key = wave, band

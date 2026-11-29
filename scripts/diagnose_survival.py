@@ -106,7 +106,7 @@ def _whip(sim):
 class CombatProbe:
     """Lê a geometria no tick do contato antes de o ataque ou despawn remover o inimigo."""
 
-    def __init__(self, sim, marks=MARKS):
+    def __init__(self, sim, marks=MARKS, after_tick=None):
         self.sim = sim
         self._advance = sim._advance
         self._contacts = sim._update_enemies
@@ -114,9 +114,12 @@ class CombatProbe:
         self.next_mark = next(self.pending_marks, None)
         self.health = {0: (0, sim.player.hp, sim.player.max_hp)}
         self.contacts = []
+        self.after_tick = after_tick
 
     def advance(self, ax, ay, dt, wave):
         self._advance(ax, ay, dt, wave)
+        if self.after_tick is not None:
+            self.after_tick(self.sim, dt, wave)
         end = self.sim.t + dt
         while self.next_mark is not None and end >= self.next_mark - EPS:
             self.health[self.next_mark] = (end, self.sim.player.hp, self.sim.player.max_hp)
@@ -249,12 +252,12 @@ def _episode_record(episode, probe, contacts, decisions, marks=MARKS):
 
 
 def collect_episode(loaded, seed, mode, *, marks=MARKS, scope=nullcontext, on_decision=None,
-                    before_decision=None, edit_input=None, poll=None, capture_replays=True):
+                    before_decision=None, edit_input=None, poll=None, capture_replays=True, after_tick=None):
     started = perf_counter()
     ep = Episode(loaded.config, loaded.experiment.environment, seed=seed)
     sim = ep.sim
     generator = None if mode == "deterministic" else torch.Generator(device="cpu").manual_seed(seed)
-    probe = CombatProbe(sim, marks)
+    probe = CombatProbe(sim, marks, after_tick)
     contacts, decisions, candidates = [], [], {}
     with (scope(ep), patch.object(sim, "_advance", probe.advance),
           patch.object(sim, "_update_enemies", probe.update_enemies)):
