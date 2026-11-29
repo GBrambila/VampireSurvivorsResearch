@@ -83,6 +83,17 @@ def test_gamma999_profile_differs_from_b_only_in_gamma():
     assert Experiment.from_dict(variant).ppo.gamma == 0.999
 
 
+def test_arm_e_completes_factorial_without_changing_other_settings():
+    pytest.importorskip("stable_baselines3")
+    from scripts.fresh_training_queue import ARMS
+
+    c, d, e = (json.loads(ARMS[arm][1].read_bytes()) for arm in ("C", "D", "E"))
+    assert ARMS["E"][0] == "E-v2g-xp050-gamma999"
+    assert c["ppo"]["gamma"] == 0.995 and d["environment"]["reward"]["raw_xp"] == 10
+    assert e == {**c, "ppo": {**c["ppo"], "gamma": 0.999}}
+    assert e == {**d, "environment": {**d["environment"], "reward": {**d["environment"]["reward"], "raw_xp": 0.5}}}
+
+
 def test_gamma999_reaches_ppo_with_equal_initial_weights():
     pytest.importorskip("stable_baselines3")
     import torch
@@ -94,7 +105,7 @@ def test_gamma999_reaches_ppo_with_equal_initial_weights():
     from vs_sim.research.experiment import Experiment
     from vs_sim.research.train import _training_model, _weights_sha256
 
-    b, d = (Experiment.read(ARMS[arm][1]) for arm in ("B", "D"))
+    b, c, d, e = (Experiment.read(ARMS[arm][1]) for arm in ("B", "C", "D", "E"))
     config = load_config(SCENARIO)
     encoder = observation_encoder(b.ppo.architecture, b.environment.observation.common_limit)
 
@@ -106,7 +117,7 @@ def test_gamma999_reaches_ppo_with_equal_initial_weights():
     wrapped = VecCheckNan(DummyVecEnv([make_env] * b.ppo.n_envs), raise_exception=True)
     try:
         weights = []
-        for experiment in (b, d):
+        for experiment in (b, c, d, e):
             model = _training_model(wrapped, experiment, resume=None, new_reward_stage=False)
             assert model.gamma == model.rollout_buffer.gamma == experiment.ppo.gamma
             assert model.gae_lambda == model.rollout_buffer.gae_lambda == 0.95
@@ -114,13 +125,15 @@ def test_gamma999_reaches_ppo_with_equal_initial_weights():
             assert model.num_timesteps == 0 and not model.policy.optimizer.state
             assert all(env.episode.decisions == 0 for env in wrapped.venv.envs)
             weights.append(_weights_sha256(model))
-        assert weights[0] == weights[1]
+        assert len(set(weights)) == 1
     finally:
         wrapped.close()
         torch.set_num_threads(threads)
 
 
-@pytest.mark.parametrize(("options", "expected"), [((), ("A", "B", "C")), (("--arm", "D"), ("D",))])
+@pytest.mark.parametrize(("options", "expected"), [
+    ((), ("A", "B", "C")), (("--arm", "D"), ("D",)), (("--arm", "E"), ("E",)),
+])
 def test_gamma999_is_opt_in(options, expected, monkeypatch):
     pytest.importorskip("stable_baselines3")
     from scripts import fresh_training_queue as queue

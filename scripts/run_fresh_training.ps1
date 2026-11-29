@@ -1,7 +1,7 @@
 param(
     [ValidateSet(1000000, 2000000, 3000000)]
     [int]$Until = 3000000,
-    [ValidateSet('A', 'B', 'C', 'D')]
+    [ValidateSet('A', 'B', 'C', 'D', 'E')]
     [string]$Arm,
     [switch]$RecoverFailed,
     [switch]$Plan

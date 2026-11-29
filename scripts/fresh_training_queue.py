@@ -30,6 +30,7 @@ ARMS = {
     "B": ("B-v2g-xp10", Path("config/rl_ppo_fresh_v2g_xp10.json")),
     "C": ("C-v2g-xp050", Path("config/rl_ppo_fresh_v2g_xp050.json")),
     "D": ("D-v2g-xp10-gamma999", Path("config/rl_ppo_fresh_v2g_xp10_gamma999.json")),
+    "E": ("E-v2g-xp050-gamma999", Path("config/rl_ppo_fresh_v2g_xp050_gamma999.json")),
 }
 DEFAULT_ARMS = ("A", "B", "C")
 STOPPED = {("completed", "transition_budget"), ("completed", "wall_limit"),
