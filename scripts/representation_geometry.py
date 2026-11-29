@@ -23,6 +23,12 @@ HP_MODES = ("standard", "quantized")
 WEAK_HP = 1.0
 
 
+def zero_geometry(vector, encoder, columns):
+    for group in ENEMIES:
+        encoder.view(vector, group)[..., columns] = 0
+    return vector
+
+
 def geometry(observation, encoder):
     """Quatro valores normalizados e quatro máscaras, alinhados aos pins publicados."""
     perception = observation.get("perception") or {}

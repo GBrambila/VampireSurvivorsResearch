@@ -14,6 +14,7 @@ import numpy as np
 from ..config import SimConfig, load_config
 from ..rl import Action
 from .architecture import observation_encoder
+from .defense import HP_MARKS_S, TIME_EPS
 from .encoder import Encoder
 from .episode import HORIZON_MARGIN, Episode, EpisodeSettings, RewardWeights
 from .experiment import Experiment, emit_report
@@ -48,6 +49,40 @@ def _stats(values: list[float]) -> dict:
             "minimum": min(values), "maximum": max(values)}
 
 
+def _defense_summary(rows: list[dict]) -> dict:
+    def available(values):
+        observed = [value for value in values if value is not None]
+        return {"n": len(observed), **(_stats(observed) if observed else {"mean": None, "median": None})}
+
+    defense = [row["defense"] for row in rows]
+    marks = {}
+    for mark in map(str, HP_MARKS_S):
+        samples = [row["hp_marks"][mark] for row in defense]
+        marks[mark] = {
+            "unconditional": available(sample["unconditional_hp"] for sample in samples),
+            "survivors": available(sample["hp"] for sample in samples if sample["status"] == "observed_alive"),
+        }
+    waves = {}
+    for wave_rows in zip(*(row["waves"] for row in defense), strict=True):
+        exposure = sum(row["exposure_s"] for row in wave_rows)
+        damage = sum(row["hp_lost"] for row in wave_rows)
+        contacts = sum(row["contacts"] for row in wave_rows)
+        waves[str(wave_rows[0]["wave"])] = {
+            "reached": sum(row["exposure_s"] > TIME_EPS for row in wave_rows), "exposure_s": exposure,
+            "hp_lost": damage, "hp_lost_per_minute": 60 * damage / exposure if exposure else None,
+            "contacts": contacts, "contacts_per_minute": 60 * contacts / exposure if exposure else None,
+        }
+    lower_tail = {}
+    for key in ("time_s", "xp_collected"):
+        p05, p10 = np.quantile([row[key] for row in rows], (0.05, 0.10))
+        lower_tail[key] = {"p05": float(p05), "p10": float(p10)}
+    damage = sum(row["hp_lost"] for row in rows)
+    return {"hp_marks": marks, "waves": waves, "lower_tail": lower_tail,
+            "xp_per_hp_lost": available(row["xp_per_hp_lost"] for row in defense),
+            "xp_per_hp_lost_pooled": sum(row["xp_collected"] for row in rows) / damage if damage else None,
+            **{key: _stats([row[key] for row in defense]) for key in ("contacts", "distance_u", "displacement_u")}}
+
+
 def _summary(rows: list[dict]) -> dict:
     report = {key: _stats([row[key] for row in rows]) for key in (
         "time_s", "xp_collected", "xp_total", "xp_per_minute", "kills", "hp_lost", "hp_remaining", "level",
@@ -60,6 +95,8 @@ def _summary(rows: list[dict]) -> dict:
     counts = {action.name: sum(row["actions"][action.name] for row in rows) for action in Action}
     total = sum(counts.values())
     change_opportunities = sum(max(row["decisions"] - 1, 0) for row in rows)
+    if "defense" in rows[0]:
+        report["defense"] = _defense_summary(rows)
     return {
         **report,
         "actions": counts,
@@ -104,11 +141,14 @@ def evaluate(config: SimConfig, settings: EpisodeSettings, seeds: tuple[int, ...
             changes = 0
             while episode.termination is None:
                 action = select(episode.sim.t) if policy is None else select(encoder.encode(episode.observe()))
-                action_counts[Action(action).name] += 1
-                changes += previous_action is not None and action != previous_action
-                previous_action = action
+                if not settings.defense_metrics:
+                    action_counts[Action(action).name] += 1
+                    changes += previous_action is not None and action != previous_action
+                    previous_action = action
                 _, _, _, info = episode.step(action)
             row = info["episode_metrics"]
+            if settings.defense_metrics:
+                action_counts, changes = row["defense"]["actions"], row["defense"]["action_changes"]
             minutes = row["time_s"] / 60
             survival = PREVIOUS_REWARD.survival_per_second * row["time_s"]
             survival_with_death = survival - PREVIOUS_REWARD.death_penalty * (row["termination"] == "death")

@@ -9,6 +9,7 @@ from ..config import SimConfig
 from ..progression import UpgradeOption, xp_threshold
 from ..rl import Action, SimulationEnv, discrete_direction
 from ..validation import DT
+from .defense import DefenseMetrics
 from .observation import ObservationOptions, ObservationV2
 
 
@@ -70,6 +71,7 @@ class EpisodeSettings:
     upgrades: str = "prefer_slash"
     reward: RewardWeights = RewardWeights()
     observation: ObservationOptions = ObservationOptions()
+    defense_metrics: bool = False
 
     def __post_init__(self) -> None:
         if (type(self.horizon_s) not in (int, float) or not isfinite(self.horizon_s)
@@ -79,6 +81,8 @@ class EpisodeSettings:
             raise ValueError("action_ticks precisa ser um inteiro positivo")
         if self.upgrades not in ("prefer_slash", "first"):
             raise ValueError("Política de melhorias desconhecida")
+        if type(self.defense_metrics) is not bool:
+            raise ValueError("defense_metrics precisa ser booleano")
 
     @classmethod
     def from_dict(cls, values: dict) -> "EpisodeSettings":
@@ -117,6 +121,7 @@ class Episode:
         self.termination = None
         self.hp_lost = 0.0
         self.reward_components = {"survival": 0.0, "xp": 0.0, "death": 0.0}
+        self._defense = DefenseMetrics(self.sim) if self.settings.defense_metrics else None
 
     def reset(self, seed: int | None = None) -> None:
         self.sim.reset(seed)
@@ -124,6 +129,18 @@ class Episode:
 
     def observe(self) -> dict:
         return self._observer.observe(self.decisions)
+
+    def _advance_action(self, movement, ticks: int) -> None:
+        probe = self._defense
+        if probe is None or not probe.needs_sample(self.sim.t + ticks * DT):
+            self._adapter.advance_ticks(movement, ticks)
+            return
+        # Amostre HP no fim do tick do marco, antes de resolver melhorias.
+        for _ in range(ticks):
+            self._adapter.advance_ticks(movement, 1)
+            probe.sample_hp(self.sim)
+            if self.sim.done or self.sim.pending_upgrades:
+                break
 
     def step(self, action: Action | int) -> tuple[float, bool, bool, dict]:
         if self.termination is not None:
@@ -139,10 +156,12 @@ class Episode:
 
         remaining = settings.horizon_s - start
         full_ticks = floor(min(settings.action_ticks, (remaining + HORIZON_MARGIN) / DT))
-        self._adapter.advance_ticks(movement, full_ticks)
+        self._advance_action(movement, full_ticks)
         remaining = settings.horizon_s - sim.t
         if full_ticks < settings.action_ticks and remaining > HORIZON_MARGIN and not sim.done and not sim.pending_upgrades:
             sim.step(movement, min(DT, remaining))
+            if self._defense is not None:
+                self._defense.sample_hp(sim)
 
         xp = progression.collected_xp - previous_xp
         weights = settings.reward
@@ -163,9 +182,11 @@ class Episode:
         elif truncated:
             self.termination = "horizon"
 
-        hp_lost = sum(event.hp_before - event.hp_after for event in sim.combat_events[first_event:]
-                      if event.kind == "contact_damage")
+        events = sim.combat_events[first_event:]
+        hp_lost = sum(event.hp_before - event.hp_after for event in events if event.kind == "contact_damage")
         self.hp_lost += hp_lost
+        if self._defense is not None:
+            self._defense.record(sim, int(action), events)
         terms = {"survival": weights.survival_per_second * active, "xp": xp_reward,
                  "death": -weights.death_penalty if self.termination == "death" else 0.0}
         for name, value in terms.items():
@@ -186,7 +207,7 @@ class Episode:
         level_times = {"1": 0.0}
         for gain in progression.levels_reached:
             level_times.update((str(level), gain["time"]) for level in range(gain["first"], gain["last"] + 1))
-        return {
+        result = {
             "seed": sim.seed, "time_s": sim.t, "ticks": self.ticks, "decisions": self.decisions,
             "reached_horizon": self.termination in ("horizon", "scenario_end")
             and sim.t >= self.settings.horizon_s - HORIZON_MARGIN,
@@ -197,3 +218,7 @@ class Episode:
             "termination": self.termination, "reward_components": self.reward_components.copy(),
             "return": sum(self.reward_components.values()),
         }
+        if self._defense is not None:
+            result["defense"] = self._defense.metrics(sim, self.termination)
+            result["defense"]["xp_per_hp_lost"] = progression.collected_xp / self.hp_lost if self.hp_lost else None
+        return result
