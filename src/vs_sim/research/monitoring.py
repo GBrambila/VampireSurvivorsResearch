@@ -12,6 +12,9 @@ STATUS_FILE = "monitor.json"
 METRICS_FILE = "development.jsonl"
 CHECKPOINT_FILE = "checkpoint-publications.jsonl"
 STATUS_VERSION = 1
+EXPERIMENT_PROGRESS = ("new_transitions", "inherited_transitions", "percent", "wall_seconds",
+                       "wall_transitions_per_second", "collection_seconds", "optimization_seconds",
+                       "development_seconds", "updates", "thermal")
 
 
 def atomic_json(path: Path, payload: dict) -> None:
@@ -140,8 +143,15 @@ class RunJournal:
         )}
         if "domain_randomization" in evaluation:
             reference["domain_randomization"] = evaluation["domain_randomization"]
+        reference.update((key, evaluation[key]) for key in EXPERIMENT_PROGRESS if key in evaluation)
         best = reference if evaluation["selected_as_best"] else self.state["best"]
-        self._publish(latest=reference, best=best, recent=[*self.state["recent"][-2:], reference])
+        summaries = {}
+        if "updates" in evaluation:
+            survivor = self.state.get("best_survival")
+            if survivor is None or reference["summary"]["time_s"]["mean"] > survivor["summary"]["time_s"]["mean"]:
+                survivor = reference
+            summaries["best_survival"] = survivor
+        self._publish(latest=reference, best=best, recent=[*self.state["recent"][-2:], reference], **summaries)
 
     def record_checkpoint(self, reference: dict) -> None:
         """Avança latest após a publicação atômica de um ponto sem avaliação."""

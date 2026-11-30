@@ -91,6 +91,8 @@ class Experiment:
     evaluation_workers: int = 1
     save_interval_seconds: float | None = None
     stability_every_rollouts: int = 0
+    training_window_transitions: int = 0
+    panel_timesteps: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         if self.ppo.n_envs > self.seeds.train_count:
@@ -113,6 +115,14 @@ class Experiment:
             raise ValueError("O intervalo de salvamento exige um treino acompanhado e um valor positivo e finito")
         if type(self.stability_every_rollouts) is not int or self.stability_every_rollouts < 0:
             raise ValueError("A cadência de métricas PPO deve ser um inteiro não negativo")
+        window = self.training_window_transitions
+        if type(window) is not int or window < 0 or window % self.ppo.rollout_steps or (window and interval is None):
+            raise ValueError("A janela de coleta exige treino acompanhado e rollouts completos")
+        panel = self.panel_timesteps
+        if panel and (not window or tuple(sorted(set(panel))) != panel
+                      or any(type(step) is not int or step < 0 for step in panel)
+                      or any((step - panel[0]) % self.ppo.rollout_steps for step in panel)):
+            raise ValueError("Os marcos do painel precisam ser crescentes e coincidir com rollouts completos")
 
     def encoder(self):
         return observation_encoder(self.ppo.architecture, self.environment.observation.common_limit,
@@ -130,7 +140,8 @@ class Experiment:
                    data.get("evaluation_interval_seconds"), tuple(data.get("evaluation_timesteps", ())),
                    None if domain is None else DomainRandomization(**domain),
                    data.get("encoder_version"), data.get("evaluation_workers", 1),
-                   data.get("save_interval_seconds"), data.get("stability_every_rollouts", 0))
+                   data.get("save_interval_seconds"), data.get("stability_every_rollouts", 0),
+                   data.get("training_window_transitions", 0), tuple(data.get("panel_timesteps", ())))
 
     @classmethod
     def read(cls, path: Path) -> "Experiment":

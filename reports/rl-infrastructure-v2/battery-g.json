@@ -1,0 +1,34 @@
+{
+  "format_version": 1,
+  "source": "F-v2g-dr-v1/checkpoints/step-02789888",
+  "source_manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+  "source_model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+  "keep_domain_randomization": true,
+  "optimizer": "preserve",
+  "output_directory": "rl-battery-g",
+  "initial_evaluation": "runs/rl-infrastructure-v2/contact-v3-rollout2048-lr005/checkpoints/step-02789888",
+  "initial_evaluation_manifest_sha256": "77670b406ddce6ad304803d2a7d89cfa7a5ad0bedb14ae0e6bedfc463130cddd",
+  "policy_panel": "reports/rl-representation-diagnostics",
+  "policy_panel_manifest_sha256": "a53369acb1713bd4775313aadfdada890a750e8145d838783c5631ca4922dbbd",
+  "training_window_transitions": 32768,
+  "panel_new_transitions": [0, 8192, 32768, 98304],
+  "operation": {
+    "wall_seconds": 64800,
+    "evaluation_interval_seconds": 600,
+    "evaluation_workers": 4,
+    "save_interval_seconds": 300,
+    "stability_every_transitions": 16384
+  },
+  "new_transition_milestones": [98304, 245760, 499712, 753664, 1007616],
+  "new_transitions": 1007616,
+  "arms": {
+    "G1-lr005-b512": {"learning_rate": 0.00005, "rollout_transitions": 2048, "batch_size": 512, "epochs": 4, "gae_lambda": 0.95},
+    "G2-lr001-b512": {"learning_rate": 0.00001, "rollout_transitions": 2048, "batch_size": 512, "epochs": 4, "gae_lambda": 0.95},
+    "G3-lr010-b512": {"learning_rate": 0.00010, "rollout_transitions": 2048, "batch_size": 512, "epochs": 4, "gae_lambda": 0.95},
+    "G4-lr001-b128": {"learning_rate": 0.00001, "rollout_transitions": 2048, "batch_size": 128, "epochs": 4, "gae_lambda": 0.95},
+    "G5-lr005-b256": {"learning_rate": 0.00005, "rollout_transitions": 2048, "batch_size": 256, "epochs": 4, "gae_lambda": 0.95},
+    "G6-lr005-b512-e2": {"learning_rate": 0.00005, "rollout_transitions": 2048, "batch_size": 512, "epochs": 2, "gae_lambda": 0.95},
+    "G7-lr005-b512-r8192": {"learning_rate": 0.00005, "rollout_transitions": 8192, "batch_size": 512, "epochs": 4, "gae_lambda": 0.95},
+    "G8-lr005-b512-gae098": {"learning_rate": 0.00005, "rollout_transitions": 2048, "batch_size": 512, "epochs": 4, "gae_lambda": 0.98}
+  }
+}

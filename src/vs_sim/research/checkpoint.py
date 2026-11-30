@@ -48,7 +48,7 @@ def _file_digest(path: Path) -> str:
         return file_digest(stream, "sha256").hexdigest()
 
 
-def optimizer_sha256(model: PPO) -> str:
+def optimizer_sha256(model: PPO, *, ignore_lr: bool = False) -> str:
     """Hash estável dos grupos, opções, passos e momentos do otimizador."""
     digest = sha256()
 
@@ -66,7 +66,11 @@ def optimizer_sha256(model: PPO) -> str:
         else:
             digest.update(json.dumps(value).encode() + b"\n")
 
-    update(model.policy.optimizer.state_dict())
+    state = model.policy.optimizer.state_dict()
+    if ignore_lr:
+        for group in state["param_groups"]:
+            group.pop("lr")
+    update(state)
     return digest.hexdigest()
 
 
@@ -205,17 +209,20 @@ class LoadedPolicy:
         return self.action(self.checkpoint.encoder.encode(observation))
 
     def stochastic_action(self, seed: int) -> Callable[[np.ndarray], int]:
-        generator = torch.Generator(device="cpu").manual_seed(seed)
-        policy = self.model.policy
-        policy.set_training_mode(False)
+        return stochastic_policy_action(self.model.policy, seed)
 
-        def sample(vector: np.ndarray) -> int:
-            with torch.inference_mode():
-                tensor, _ = policy.obs_to_tensor(vector)
-                probabilities = policy.get_distribution(tensor).distribution.probs
-                return int(torch.multinomial(probabilities, 1, generator=generator).item())
 
-        return sample
+def stochastic_policy_action(policy, seed: int) -> Callable[[np.ndarray], int]:
+    generator = torch.Generator(device="cpu").manual_seed(seed)
+    policy.set_training_mode(False)
+
+    def sample(vector: np.ndarray) -> int:
+        with torch.inference_mode():
+            tensor, _ = policy.obs_to_tensor(vector)
+            probabilities = policy.get_distribution(tensor).distribution.probs
+            return int(torch.multinomial(probabilities, 1, generator=generator).item())
+
+    return sample
 
 
 def load_checkpoint_model(checkpoint: Checkpoint, algorithm: type[PPOType], **overrides) -> PPOType:

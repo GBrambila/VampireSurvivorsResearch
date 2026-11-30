@@ -113,6 +113,19 @@ def _summary(rows: list[dict]) -> dict:
     }
 
 
+def add_episode_quantiles(result: dict) -> None:
+    """Estende o relatório de avaliação com quantis e taxas por episódio."""
+    for name in ("time_s", "return", "xp_collected", "xp_total", "hp_remaining"):
+        values = np.quantile([row[name] for row in result["episodes"]], (.05, .10, .25, .75, .90, .95))
+        result["summary"][name]["quantiles"] = dict(zip(("p05", "p10", "p25", "p75", "p90", "p95"),
+                                                       values.tolist(), strict=True))
+    for row in result["episodes"]:
+        for wave in row.get("defense", {}).get("waves", ()):
+            minutes = wave["exposure_s"] / 60
+            wave["hp_lost_per_minute"] = wave["hp_lost"] / minutes if minutes else None
+            wave["contacts_per_minute"] = wave["contacts"] / minutes if minutes else None
+
+
 def evaluate(config: SimConfig, settings: EpisodeSettings, seeds: tuple[int, ...], *,
              references=BASELINES, agent: Callable[[np.ndarray], int] | None = None,
              stochastic_agent: Callable[[int], Callable[[np.ndarray], int]] | None = None,

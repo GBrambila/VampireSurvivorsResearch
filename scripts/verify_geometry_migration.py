@@ -20,7 +20,8 @@ from vs_sim.research.architecture import GEOMETRY_ARCHITECTURE
 from vs_sim.research.checkpoint import load_policy
 from vs_sim.research.episode import Episode
 from vs_sim.research.experiment import emit_report
-from vs_sim.research.geometry_migration import ENEMY_GROUPS, enemy_columns, expanded_adam_state, expanded_policy_state
+from vs_sim.research.geometry_migration import enemy_columns, expanded_adam_state, expanded_policy_state
+from vs_sim.research.policy_panel import expand_vectors, policy_outputs
 from vs_sim.research.thermal import add_thermal_arguments, thermal_from_args
 
 
@@ -28,42 +29,6 @@ PANEL = Path("reports/rl-representation-diagnostics")
 LEGACY = Path("reports/rl-deep-sets-v2-validation")
 ATOL = {"probs": 1e-6, "raw_logits": 8e-6, "logits": 8e-6, "value": 2e-4, "entropy": 3e-6}
 RTOL = 2e-6
-
-
-def expand_vectors(source, geometry, old, new):
-    """Recoloca os canais da captura histórica no novo layout, sem reconstruir a física."""
-    legacy, added = enemy_columns(old, new)
-    slots = sum(old.groups[group].rows for group in ENEMY_GROUPS)
-    if source.shape != (len(source), *old.shape) or geometry.shape != (len(source), slots, len(added)):
-        raise ValueError("Forma do dataset incompatível com a migração")
-    encoded = np.zeros((len(source), *new.shape), dtype=np.float32)
-    first = 0
-    for group in old.groups:
-        left, right = old.view(source, group), new.view(encoded, group)
-        if group in ENEMY_GROUPS:
-            last = first + left.shape[1]
-            right[..., legacy] = left
-            right[..., added] = geometry[:, first:last]
-            first = last
-        else:
-            right[:] = left
-    if not np.isfinite(encoded).all():
-        raise ValueError("Valores não finitos no painel arquivado")
-    return encoded
-
-
-@torch.inference_mode()
-def policy_outputs(policy, vectors, poll):
-    policy.set_training_mode(False)
-    batches = []
-    for batch in np.array_split(vectors, 1 + len(vectors) // 128):
-        poll()
-        actor, critic = policy.extract_features(torch.from_numpy(batch))
-        raw = policy.action_net(policy.mlp_extractor.forward_actor(actor))
-        dist = torch.distributions.Categorical(logits=raw)
-        value = policy.value_net(policy.mlp_extractor.forward_critic(critic)).squeeze(1)
-        batches.append((dist.probs, raw, dist.logits, value, dist.entropy()))
-    return {name: torch.cat(items).numpy() for name, items in zip(ATOL, zip(*batches, strict=True), strict=True)}
 
 
 def compare(original, migrated, *, same_actions=True):

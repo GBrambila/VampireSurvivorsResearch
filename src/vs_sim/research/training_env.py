@@ -95,7 +95,7 @@ class TrainingSeeds(gym.Wrapper):
     """A posição de um ambiente na partição independe da duração dos vizinhos."""
 
     def __init__(self, env: ResearchEnv, plan: SeedPlan, partition: tuple[range, ...], cursor: int, *,
-                 domain: DomainRandomization | None = None, origin: int = 0, rank: int = 0):
+                 domain: DomainRandomization | None = None, origin: int = 0, rank: int = 0, track_episodes=False):
         super().__init__(env)
         self.plan = plan
         self.partition = partition
@@ -104,6 +104,7 @@ class TrainingSeeds(gym.Wrapper):
         self.domain = domain
         self.origin = origin
         self.rank = rank
+        self.track_episodes = track_episodes
         self.domain_episode = None
         self.domain_counts = empty_counts() if domain is not None else None
         self._episode_counts = None
@@ -129,6 +130,8 @@ class TrainingSeeds(gym.Wrapper):
 
     def step(self, action):
         observation, reward, terminated, truncated, info = self.env.step(action)
+        if self.track_episodes:
+            info["training_episode"] = (self.cursor - 1, self.domain_episode is None or self.domain_episode["original"])
         if self._episode_counts is not None:
             self._episode_counts["transitions"] += 1
             if terminated or truncated:
@@ -164,7 +167,8 @@ def _make_env(config: SimConfig, experiment: Experiment, partition: tuple[range,
     settings = experiment.environment
     simulation = ResearchEnv(config, settings, encoder=experiment.encoder())
     wrapper = Monitor(TrainingSeeds(simulation, experiment.seeds, partition, cursor,
-                                   domain=experiment.domain_randomization, origin=origin, rank=rank))
+                                   domain=experiment.domain_randomization, origin=origin, rank=rank,
+                                   track_episodes=bool(experiment.training_window_transitions)))
     return _MeasuredEnv(wrapper) if measure else wrapper
 
 
