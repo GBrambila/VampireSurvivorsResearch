@@ -162,15 +162,19 @@ class ThermalMonitor:
         self.current_c = current
         if self.initial_c is None:
             self.initial_c = current
+        if not self.required and measured_at != self.last_sample_at:
+            self.samples += 1
+            self.total_c += current
+            self.peak_c = current if self.peak_c is None else max(current, self.peak_c)
         emergency = None
         for reading in readings:
             timestamp = reading["measured_at_unix"]
             temperature = reading["temperature_c"]
-            if timestamp != self.last_sample_at:
+            if self.required and timestamp != self.last_sample_at:
                 self.samples += 1
                 self.total_c += temperature
                 self.peak_c = temperature if self.peak_c is None else max(temperature, self.peak_c)
-            if 0 <= wall_time - timestamp <= MAX_SAMPLE_AGE_S and temperature >= THERMAL_LIMIT_C:
+            if self.required and 0 <= wall_time - timestamp <= MAX_SAMPLE_AGE_S and temperature >= THERMAL_LIMIT_C:
                 emergency = temperature
             if (self.last_sample_at is not None and not 0 <= timestamp - self.last_sample_at <= MAX_SAMPLE_AGE_S):
                 self.hot_since = None
@@ -182,7 +186,7 @@ class ThermalMonitor:
 
         if emergency is not None:
             raise ThermalStop(emergency)
-        if self.hot_since is not None and measured_at - self.hot_since >= SUSTAINED_SECONDS:
+        if current >= THERMAL_LIMIT_C or (self.hot_since is not None and measured_at - self.hot_since >= SUSTAINED_SECONDS):
             raise ThermalStop(current)
 
 

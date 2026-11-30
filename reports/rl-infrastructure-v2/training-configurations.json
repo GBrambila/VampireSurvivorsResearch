@@ -1,0 +1,37 @@
+{
+  "format_version": 1,
+  "source": "F-v2g-dr-v1/checkpoints/step-02789888",
+  "source_manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+  "source_model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+  "keep_domain_randomization": true,
+  "optimizer": "preserve",
+  "operation": {
+    "wall_seconds": 64800,
+    "evaluation_interval_seconds": 600,
+    "evaluation_workers": 4,
+    "save_interval_seconds": 300,
+    "stability_every_transitions": 16384
+  },
+  "new_transition_milestones": [
+    100352,
+    249856,
+    499712,
+    999424,
+    1998848,
+    2998272,
+    3997696,
+    4999168
+  ],
+  "arms": {
+    "long": {
+      "directory": "contact-v3-performance",
+      "new_transitions": 6000000,
+      "rollout_transitions": 512
+    },
+    "rollout": {
+      "directory": "contact-v3-rollout2048",
+      "new_transitions": 2000000,
+      "rollout_transitions": 2048
+    }
+  }
+}

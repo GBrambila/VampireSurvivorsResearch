@@ -83,7 +83,7 @@ def development_costs(run: Path, through_step: int | None = None) -> dict:
     }
 
 
-def calibrated_states(config, settings, seed: int) -> Iterator[tuple[str, Episode]]:
+def calibrated_states(config, settings, seed: int, stress_populations=()) -> Iterator[tuple[str, Episode]]:
     """Cargas construídas com espécies, corpos, ondas e drops do cenário."""
     cases = [(str(t), t, n, g, spacing, strike) for t, n, g, spacing, strike in zip(
         MARKS, (16, 48, 80, 120, 156, 200), (8, 20, 40, 70, 110, 160),
@@ -95,6 +95,8 @@ def calibrated_states(config, settings, seed: int) -> Iterator[tuple[str, Episod
         ("120-high-gems", 120, 80, 160, 0.22, True),
         ("120-idle-whip", 120, 80, 40, 0.22, False),
     ))
+    cases.extend((f"120-stress-{count}", 120, count, 40, 0.22 * 80 / count, True)
+                 for count in stress_populations)
     for label, time_s, count, gems, spacing, strike in cases:
         episode = Episode(config, settings, seed=seed)
         sim = episode.sim
@@ -122,13 +124,15 @@ def calibrated_states(config, settings, seed: int) -> Iterator[tuple[str, Episod
         yield label, episode
 
 
-def trajectory_states(config, settings, seed: int, poll) -> Iterator[tuple[str, Episode]]:
-    episode = Episode(config, settings, seed=seed)
+def trajectory_states(config, settings, seed: int, poll, policy=None) -> Iterator[tuple[str, Episode]]:
+    defensive = policy is not None and policy.checkpoint.encoder.defensive_geometry
+    episode = Episode(config, settings, seed=seed, defensive_geometry=defensive)
     set_controlled_hp(episode.sim)
     for mark in MARKS:
         while episode.sim.t + 1e-9 < mark and episode.termination is None:
             poll()
-            episode.step(circular_action(episode.sim.t))
+            action = circular_action(episode.sim.t) if policy is None else policy.action_from_observation(episode.observe())
+            episode.step(action)
         if episode.termination is not None:
             raise RuntimeError(f"O replay controlado encerrou antes de {mark} s")
         yield str(mark), episode
@@ -156,12 +160,14 @@ def _fingerprint(episode: Episode, observation: dict, vector, transition, digest
     digest.update(vector.tobytes())
 
 
-def _timed_window(episode, encoder, decisions: int, *, digest=None) -> dict:
+def _timed_window(episode, encoder, decisions: int, *, digest=None, poll=None) -> dict:
     physics = observation = encoding = 0.0
     start_ticks, time_s, first_decision = episode.ticks, episode.sim.t, episode.decisions
     for _ in range(decisions):
         if episode.termination:
             break
+        if poll is not None:
+            poll()
         start = perf_counter()
         transition = episode.step(circular_action(episode.sim.t))
         after_step = perf_counter()
@@ -227,16 +233,16 @@ def profile(states, encoder, *, decisions: int, repeats: int, poll=lambda: None)
     rows = []
     for label, episode in states:
         source = deepcopy(episode)
-        _timed_window(deepcopy(source), encoder, 1)
+        _timed_window(deepcopy(source), encoder, 1, poll=poll)
         digest = sha256()
-        _timed_window(deepcopy(source), encoder, decisions, digest=digest)
+        _timed_window(deepcopy(source), encoder, decisions, digest=digest, poll=poll)
         samples = []
         for _ in range(repeats):
             poll()
-            samples.append(_timed_window(deepcopy(source), encoder, decisions))
+            samples.append(_timed_window(deepcopy(source), encoder, decisions, poll=poll))
         profiler = cProfile.Profile()
         profiled = deepcopy(source)
-        profiler.runcall(_timed_window, profiled, encoder, decisions)
+        profiler.runcall(_timed_window, profiled, encoder, decisions, poll=poll)
         counts = None
         # A contagem de pares depois do agrupamento fica fora dos cronômetros.
         from vs_sim import spatial
@@ -252,7 +258,7 @@ def profile(states, encoder, *, decisions: int, repeats: int, poll=lambda: None)
                 return original(first, candidates, *args)
 
             with patch.object(spatial, "_separate_candidates", count_pairs):
-                _timed_window(deepcopy(source), encoder, decisions)
+                _timed_window(deepcopy(source), encoder, decisions, poll=poll)
         summary = {key: median(row[key] for row in samples) for key in samples[0]}
         decisions_measured, ticks = summary["decisions"], summary["ticks"]
         total = sum(summary[key] for key in ("physics_seconds", "observation_seconds", "encoder_seconds"))
@@ -285,7 +291,7 @@ def _baseline_modules(source: Path):
             del sys.modules[alias]
 
 
-def paired_profile(states, encoder, baseline_src: Path, *, decisions: int, repeats: int) -> list[dict]:
+def paired_profile(states, encoder, baseline_src: Path, *, decisions: int, repeats: int, poll=lambda: None) -> list[dict]:
     """Intercala A/B no mesmo processo para reduzir efeitos da carga concorrente."""
     from unittest.mock import patch
 
@@ -299,12 +305,13 @@ def paired_profile(states, encoder, baseline_src: Path, *, decisions: int, repea
             raise ValueError("As revisões precisam publicar a mesma especificação do encoder")
         for label, source in states:
             def sample(old, digest=None):
+                poll()
                 episode = deepcopy(source)
                 if old:
                     with patch.object(sim, "separate_enemies", baseline["spatial"].separate_enemies), patch.object(
                             observation, "observe_space", baseline["spatial_observation"].observe_space):
-                        return _timed_window(episode, previous_encoder, decisions, digest=digest)
-                return _timed_window(episode, encoder, decisions, digest=digest)
+                        return _timed_window(episode, previous_encoder, decisions, digest=digest, poll=poll)
+                return _timed_window(episode, encoder, decisions, digest=digest, poll=poll)
 
             before, after = sha256(), sha256()
             sample(True, before)
@@ -328,6 +335,9 @@ def main() -> None:
     parser.add_argument("--experiment", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=1000)
     parser.add_argument("--source", choices=("calibrated", "trajectory"), default="calibrated")
+    parser.add_argument("--replay-checkpoint", type=Path, help="Política congelada para o replay de trajetória")
+    parser.add_argument("--stress-population", action="append", type=int, default=[],
+                        help="Ensaia uma população sintética adicional aos 120 s")
     parser.add_argument("--decisions", type=int, default=4)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--defensive", action="store_true", help="Mede a projeção defensiva V3 em separado")
@@ -342,24 +352,38 @@ def main() -> None:
         parser.error("Use 1–64 decisões, 1–10 repetições e uma saída nova")
     if args.source == "calibrated" and (args.decisions > 6 or args.repeats > 3):
         parser.error("A carga calibrada leve aceita até seis decisões e três repetições")
-    if args.against_src is not None and args.source != "calibrated":
-        parser.error("--against-src serve à carga curta. Use processos separados no replay")
+    if args.replay_checkpoint is not None and args.source != "trajectory":
+        parser.error("--replay-checkpoint exige --source trajectory")
+    if args.stress_population and (args.source != "calibrated" or
+                                   any(not 200 <= count <= 1200 for count in args.stress_population)
+                                   or len(args.stress_population) > 3):
+        parser.error("A carga calibrada aceita até três populações de estresse entre 200 e 1200")
     experiment = Experiment.read(args.experiment)
     scenario = read_config_data(args.config)
     config = parse_config(scenario)
-    if args.source == "trajectory":
+    thermal = None
+    if args.source == "trajectory" or args.stress_population:
         from .benchmark_rl_performance import require_f_completed, require_sensor
         from vs_sim.research.parallel_bench import BenchmarkStop
 
         try:
             require_f_completed(args.f_run)
-            poll = require_sensor(thermal_from_args(args))
+            thermal = thermal_from_args(args)
+            poll = require_sensor(thermal)
         except (OSError, ValueError, RuntimeError, BenchmarkStop) as exc:
             parser.error(str(exc))
-        states = trajectory_states(config, experiment.environment, args.seed, poll)
     else:
         poll = lambda: None
-        states = calibrated_states(config, experiment.environment, args.seed)
+    if args.source == "trajectory":
+        if args.replay_checkpoint is not None:
+            from vs_sim.research.checkpoint import load_policy
+
+            policy = load_policy(args.replay_checkpoint)
+        else:
+            policy = None
+        states = trajectory_states(config, experiment.environment, args.seed, poll, policy)
+    else:
+        states = calibrated_states(config, experiment.environment, args.seed, args.stress_population)
     encoder = observation_encoder(experiment.ppo.architecture, experiment.environment.observation.common_limit)
     if args.defensive:
         encoder = Encoder(experiment.environment.observation.common_limit, version=DEFENSIVE_ENCODER_VERSION)
@@ -367,6 +391,7 @@ def main() -> None:
 
         def defensive_states(source):
             for label, episode in source:
+                episode = deepcopy(episode)
                 episode._observer = ObservationV2(episode.sim, episode.settings.observation, defensive_geometry=True)
                 yield label, episode
 
@@ -377,10 +402,13 @@ def main() -> None:
     if args.against_src is None:
         rows = profile(states, encoder, decisions=args.decisions, repeats=args.repeats, poll=poll)
     else:
-        rows = paired_profile(states, encoder, args.against_src, decisions=args.decisions, repeats=args.repeats)
+        rows = paired_profile(states, encoder, args.against_src, decisions=args.decisions, repeats=args.repeats, poll=poll)
     emit_report({"base": str(Path(vs_sim.__file__).resolve()), "scenario": str(args.config),
                  "experiment": str(args.experiment), "encoder_version": encoder.version, "dt": DT,
                  "seed": args.seed, "source": args.source, "wall_seconds": perf_counter() - started,
+                 "replay_checkpoint": str(args.replay_checkpoint) if args.replay_checkpoint else None,
+                 "controlled_hp": args.source == "trajectory",
+                 "thermal": thermal.summary() if thermal else None,
                  "paired_against_src": str(args.against_src.resolve()) if args.against_src is not None else None,
                  "peak_rss_bytes": peak_rss_bytes(), "states": rows}, args.output)
 

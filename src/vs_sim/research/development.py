@@ -53,14 +53,14 @@ def _evaluate_seed(config, settings, seed, encoder):
     return result["policies"]["ppo"]["episodes"][0], getpid(), process_time() - start, peak_rss_bytes()
 
 
-def evaluate_development(policy, config, experiment, encoder, poll) -> dict:
+def evaluate_development(policy, config, experiment, encoder, poll, *, evaluate_serial=evaluate) -> dict:
     seeds = experiment.seeds.development
     settings = experiment.environment
     count = min(experiment.evaluation_workers, len(seeds))
     if count == 1:
         mode = policy.training
         try:
-            return evaluate(config, settings, seeds, references=(), agent=_action(policy, poll), encoder=encoder)
+            return evaluate_serial(config, settings, seeds, references=(), agent=_action(policy, poll), encoder=encoder)
         finally:
             policy.set_training_mode(mode)
 

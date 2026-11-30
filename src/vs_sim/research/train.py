@@ -30,6 +30,7 @@ from .checkpoint import Checkpoint, load_checkpoint_model, load_policy, read_che
 from .contact_transfer import rebind_model, transfer_plan
 from .development import evaluate_development
 from .domain_randomization import DomainRandomization
+from .evaluate import evaluate
 from .experiment import Experiment, emit_report
 from .monitoring import STATUS_FILE, RunJournal, atomic_json, published_checkpoint, read_status, writer_lock
 from .stability import record_update
@@ -278,7 +279,8 @@ class DevelopmentTrainingLog(TrainingLog):
     def save_evaluated(self, model: PPO, phase: str, seconds: float) -> Path:
         self.journal.set_status("evaluating")
         started = perf_counter()
-        evaluation = evaluate_development(model.policy, self.config, self.experiment, self.encoder, self._poll_thermal)
+        evaluation = evaluate_development(model.policy, self.config, self.experiment, self.encoder,
+                                          self._poll_thermal, evaluate_serial=evaluate)
         evaluation_seconds = perf_counter() - started
         self.development_seconds += evaluation_seconds
         result = evaluation["policies"]["ppo"]

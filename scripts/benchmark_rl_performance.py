@@ -19,6 +19,8 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from unittest.mock import patch
 
+_COMMAND_STARTED = perf_counter()
+
 from vs_sim.research.performance import limit_numeric_threads, process_resource_sampler
 
 if __name__ == "__main__":
@@ -33,7 +35,7 @@ from vs_sim.config import parse_config, read_config_data
 from vs_sim.research.checkpoint import _file_digest, _scenario_digest, load_policy, read_checkpoint, runtime_versions
 from vs_sim.research.env import ResearchEnv
 from vs_sim.research.experiment import emit_report
-from vs_sim.research.monitoring import METRICS_FILE, RunJournal, read_status
+from vs_sim.research.monitoring import METRICS_FILE, RunJournal, read_status, writer_lock
 from vs_sim.research.parallel_bench import BenchmarkLog, BenchmarkStop, MeasuredVecEnv
 from vs_sim.research.thermal import ThermalStop, add_thermal_arguments, thermal_from_args
 from vs_sim.research.train import DevelopmentTrainingLog, _RolloutStop, _graceful_stop, _training_model, _weights_sha256
@@ -208,6 +210,9 @@ class EvaluationLog(DevelopmentTrainingLog):
         self.evaluations.append({
             "phase": phase, "timesteps": evaluation["timesteps"], "seeds": evaluation["seeds"],
             "evaluation_seconds": evaluation["evaluation_seconds"],
+            "evaluation_workers": evaluation.get("evaluation_workers", 1),
+            "evaluation_worker_cpu_seconds": evaluation.get("worker_cpu_seconds"),
+            "evaluation_sum_worker_peak_rss_bytes": evaluation.get("sum_worker_peak_rss_bytes"),
             "checkpoint_publication_seconds": self.costs.seconds["checkpoint_publication"] - checkpoint_before,
             "wall_seconds": wall, "episodes_sha256": _scenario_digest(episodes),
             "model_bytes": (path / "model.zip").stat().st_size,
@@ -437,6 +442,7 @@ def main() -> None:
     parser.add_argument("--contact-profile", type=Path, default=Path("config/forest_rl_contact_fidelity_v1.json"))
     parser.add_argument("--historical-scenario", action="store_true", help="Usa a física arquivada no checkpoint")
     parser.add_argument("--evaluation", choices=("paired", "historical"), default="paired")
+    parser.add_argument("--eval-workers", type=int, choices=range(1, 5), default=1)
     parser.add_argument("--transitions", type=int, default=16384)
     parser.add_argument("--window-decisions", type=int, default=16)
     parser.add_argument("--repeats", type=int, default=4)
@@ -468,6 +474,8 @@ def main() -> None:
         if args.mode == "ppo":
             experiment = _pipeline_experiment(checkpoint.experiment, args.n_envs, args.transitions,
                                               args.max_wall_seconds, checkpoint.manifest["timesteps"], args.evaluation)
+            if args.eval_workers != 1:
+                experiment = replace(experiment, evaluation_workers=args.eval_workers)
     except (OSError, ValueError, ThermalStop, BenchmarkStop) as exc:
         parser.error(str(exc))
     torch.set_num_threads(1)
@@ -476,8 +484,10 @@ def main() -> None:
     manifest_path = checkpoint.directory / "manifest.json"
     manifest_before = _file_digest(manifest_path)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    with _graceful_stop() as stop, TemporaryDirectory(dir=args.output.parent, prefix=".ppo-benchmark-",
-                                                      ignore_cleanup_errors=True) as tmp:
+    with writer_lock(args.f_run.parent), _graceful_stop() as stop, TemporaryDirectory(
+        dir=args.output.parent, prefix=".ppo-benchmark-", ignore_cleanup_errors=True,
+    ) as tmp:
+        sensor()
         started = perf_counter()
         if experiment is not None:
             report = ppo_benchmark(checkpoint, scenario, experiment, Path(tmp), thermal, sensor, stop, started)
@@ -491,6 +501,10 @@ def main() -> None:
                   model_sha256=checkpoint.manifest["model_sha256"], manifest_sha256=manifest_before,
                   encoder_version=checkpoint.encoder.version, evaluation_schedule=args.evaluation,
                   observation_bytes_per_transition=checkpoint.encoder.shape[0] * 4)
+    command_elapsed = perf_counter() - _COMMAND_STARTED
+    report.update(command_seconds_before_output=command_elapsed,
+                  transitions_per_command_second=report["transitions"] / command_elapsed,
+                  preparation_and_final_checks_seconds=command_elapsed - report["wall_seconds"])
     emit_report(report, args.output)
     if report["stop_reason"] != "transition_budget":
         parser.exit(2, f"Bancada interrompida ({report['stop_reason']}).\n")
