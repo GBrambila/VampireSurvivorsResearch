@@ -1,0 +1,3514 @@
+{
+  "format_version": 1,
+  "controlled_checkpoint_replay": {
+    "local_file": "replay-fbest-a-c.json",
+    "sha256": "6705741637cb405cf3d674e8402c441d590c07c76ddc88324b54fa61bf9a68b3",
+    "result": {
+      "base": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\src\\vs_sim\\__init__.py",
+      "scenario": "config\\forest_rl_contact_fidelity_v1.json",
+      "experiment": "config\\rl_ppo_fresh_v2g_xp050_gamma999.json",
+      "encoder_version": 3,
+      "dt": 0.016666666666666666,
+      "seed": 1000,
+      "source": "trajectory",
+      "wall_seconds": 28.019012399949133,
+      "replay_checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+      "controlled_hp": true,
+      "thermal": {
+        "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+        "initial_c": 67.6,
+        "current_c": 64.5,
+        "peak_c": 67.6,
+        "mean_c": 65.01428571428572,
+        "samples": 14,
+        "limit_c": 90.0
+      },
+      "paired_against_src": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\contact-fidelity-v1\\src",
+      "peak_rss_bytes": 340606976,
+      "states": [
+        {
+          "label": "30",
+          "time_s": 30.049999999999997,
+          "enemies": 17,
+          "enemies_within_1u": 4,
+          "gems": 6,
+          "gems_attracted": 0,
+          "active_attacks": 0,
+          "projectiles": 0,
+          "player_hp": 999999964.0,
+          "level": 3,
+          "replay_sha256": "4fe223a844dae8fb71a186d6c50ed461dad454260385a78c4555f33255d4fd5f",
+          "baseline": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.7999999999999545,
+            "physics_seconds": 0.0038538998924195766,
+            "observation_seconds": 0.003432700061239302,
+            "encoder_seconds": 0.00826900009997189
+          },
+          "optimized": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.7999999999999545,
+            "physics_seconds": 0.004226999939419329,
+            "observation_seconds": 0.0034604998072609305,
+            "encoder_seconds": 0.006859000073745847
+          },
+          "baseline_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.0038538998924195766,
+              "observation_seconds": 0.003674600273370743,
+              "encoder_seconds": 0.008275099797174335
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.0038298997096717358,
+              "observation_seconds": 0.003432700061239302,
+              "encoder_seconds": 0.008034000056795776
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.0038826001109555364,
+              "observation_seconds": 0.0034227996366098523,
+              "encoder_seconds": 0.00826900009997189
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.005730600445531309,
+              "observation_seconds": 0.004785199766047299,
+              "encoder_seconds": 0.009083500015549362
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.004226999939419329,
+              "observation_seconds": 0.0034604998072609305,
+              "encoder_seconds": 0.006859000073745847
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.004010200151242316,
+              "observation_seconds": 0.0032284000189974904,
+              "encoder_seconds": 0.006066599860787392
+            }
+          ]
+        },
+        {
+          "label": "60",
+          "time_s": 60.03333333333333,
+          "enemies": 16,
+          "enemies_within_1u": 2,
+          "gems": 11,
+          "gems_attracted": 0,
+          "active_attacks": 0,
+          "projectiles": 0,
+          "player_hp": 999999928.0,
+          "level": 4,
+          "replay_sha256": "cda8c2eca2de67687e267a5882dbefb2495664542117a2c18115b20d3e9f298e",
+          "baseline": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.7999999999999545,
+            "physics_seconds": 0.007750499760732055,
+            "observation_seconds": 0.0033432000782340765,
+            "encoder_seconds": 0.007957300171256065
+          },
+          "optimized": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.7999999999999545,
+            "physics_seconds": 0.0054388000862672925,
+            "observation_seconds": 0.0031028001103550196,
+            "encoder_seconds": 0.005741399945691228
+          },
+          "baseline_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.007560700178146362,
+              "observation_seconds": 0.0033306998666375875,
+              "encoder_seconds": 0.007731199963018298
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.007750499760732055,
+              "observation_seconds": 0.0033432000782340765,
+              "encoder_seconds": 0.007957300171256065
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.00965870008803904,
+              "observation_seconds": 0.0041072998428717256,
+              "encoder_seconds": 0.009791099932044744
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.0054388000862672925,
+              "observation_seconds": 0.0031028001103550196,
+              "encoder_seconds": 0.0057018998777493834
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.005404399940744042,
+              "observation_seconds": 0.0030966000631451607,
+              "encoder_seconds": 0.005741399945691228
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999999545,
+              "physics_seconds": 0.006553999963216484,
+              "observation_seconds": 0.0036195000866428018,
+              "encoder_seconds": 0.006652900017797947
+            }
+          ]
+        },
+        {
+          "label": "120",
+          "time_s": 120.03333333333333,
+          "enemies": 46,
+          "enemies_within_1u": 2,
+          "gems": 25,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 999999928.0,
+          "level": 5,
+          "replay_sha256": "2143515f7fca901bcad0f9bf279bbf9516b76be7cac766037e3dac93deb6ef7d",
+          "baseline": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.799999999999983,
+            "physics_seconds": 0.025423499988391995,
+            "observation_seconds": 0.005977700115181506,
+            "encoder_seconds": 0.011907699983567
+          },
+          "optimized": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.799999999999983,
+            "physics_seconds": 0.018721299711614847,
+            "observation_seconds": 0.005472200224176049,
+            "encoder_seconds": 0.00836260023061186
+          },
+          "baseline_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.799999999999983,
+              "physics_seconds": 0.025370499934069812,
+              "observation_seconds": 0.005977700115181506,
+              "encoder_seconds": 0.011907699983567
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.799999999999983,
+              "physics_seconds": 0.025423499988391995,
+              "observation_seconds": 0.00585880025755614,
+              "encoder_seconds": 0.01190979965031147
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.799999999999983,
+              "physics_seconds": 0.025511300074867904,
+              "observation_seconds": 0.006228099693544209,
+              "encoder_seconds": 0.01158660021610558
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.799999999999983,
+              "physics_seconds": 0.018721299711614847,
+              "observation_seconds": 0.005472200224176049,
+              "encoder_seconds": 0.008646500064060092
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.799999999999983,
+              "physics_seconds": 0.01834029983729124,
+              "observation_seconds": 0.005381899885833263,
+              "encoder_seconds": 0.00836260023061186
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.799999999999983,
+              "physics_seconds": 0.018767500296235085,
+              "observation_seconds": 0.0055321999825537205,
+              "encoder_seconds": 0.00834279996342957
+            }
+          ]
+        },
+        {
+          "label": "180",
+          "time_s": 180.05000000000004,
+          "enemies": 138,
+          "enemies_within_1u": 10,
+          "gems": 55,
+          "gems_attracted": 0,
+          "active_attacks": 0,
+          "projectiles": 0,
+          "player_hp": 999999883.0,
+          "level": 6,
+          "replay_sha256": "beb8d00e86092996704de2532e43982213fa3700b7591330ac64d7684e37f64e",
+          "baseline": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.8000000000000398,
+            "physics_seconds": 0.11527970025781542,
+            "observation_seconds": 0.011884799809195101,
+            "encoder_seconds": 0.013648100080899894
+          },
+          "optimized": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.8000000000000398,
+            "physics_seconds": 0.08970540028531104,
+            "observation_seconds": 0.009576699929311872,
+            "encoder_seconds": 0.009127799770794809
+          },
+          "baseline_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000000398,
+              "physics_seconds": 0.11626910010818392,
+              "observation_seconds": 0.012125499895773828,
+              "encoder_seconds": 0.013648100080899894
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000000398,
+              "physics_seconds": 0.11527970025781542,
+              "observation_seconds": 0.011884799809195101,
+              "encoder_seconds": 0.014070600154809654
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000000398,
+              "physics_seconds": 0.11262190015986562,
+              "observation_seconds": 0.011018899735063314,
+              "encoder_seconds": 0.01282400032505393
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000000398,
+              "physics_seconds": 0.09192600019741803,
+              "observation_seconds": 0.009576699929311872,
+              "encoder_seconds": 0.008972799871116877
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000000398,
+              "physics_seconds": 0.08970540028531104,
+              "observation_seconds": 0.009167900076135993,
+              "encoder_seconds": 0.009127799770794809
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000000398,
+              "physics_seconds": 0.0894065999891609,
+              "observation_seconds": 0.009599599754437804,
+              "encoder_seconds": 0.00915690022520721
+            }
+          ]
+        },
+        {
+          "label": "240",
+          "time_s": 240,
+          "enemies": 93,
+          "enemies_within_1u": 1,
+          "gems": 77,
+          "gems_attracted": 0,
+          "active_attacks": 0,
+          "projectiles": 0,
+          "player_hp": 999999840.0,
+          "level": 7,
+          "replay_sha256": "5832821ccae901e00d7ad01a0a82477df986ab82c1d960041c8fb6a3bd6b6225",
+          "baseline": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.8000000000002387,
+            "physics_seconds": 0.06171160005033016,
+            "observation_seconds": 0.009327000007033348,
+            "encoder_seconds": 0.011749699828214943
+          },
+          "optimized": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.8000000000002387,
+            "physics_seconds": 0.047870999900624156,
+            "observation_seconds": 0.007517599849961698,
+            "encoder_seconds": 0.00798989983741194
+          },
+          "baseline_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000002387,
+              "physics_seconds": 0.06730390002485365,
+              "observation_seconds": 0.010039899963885546,
+              "encoder_seconds": 0.012257399968802929
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000002387,
+              "physics_seconds": 0.061225200071930885,
+              "observation_seconds": 0.009327000007033348,
+              "encoder_seconds": 0.011749699828214943
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000002387,
+              "physics_seconds": 0.06171160005033016,
+              "observation_seconds": 0.008921800064854324,
+              "encoder_seconds": 0.011128999874927104
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000002387,
+              "physics_seconds": 0.051347299944609404,
+              "observation_seconds": 0.008767000283114612,
+              "encoder_seconds": 0.008716999785974622
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000002387,
+              "physics_seconds": 0.04784370039124042,
+              "observation_seconds": 0.007517599849961698,
+              "encoder_seconds": 0.00795889983419329
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.8000000000002387,
+              "physics_seconds": 0.047870999900624156,
+              "observation_seconds": 0.007314800168387592,
+              "encoder_seconds": 0.00798989983741194
+            }
+          ]
+        },
+        {
+          "label": "300",
+          "time_s": 300.04999999999995,
+          "enemies": 173,
+          "enemies_within_1u": 12,
+          "gems": 119,
+          "gems_attracted": 0,
+          "active_attacks": 0,
+          "projectiles": 0,
+          "player_hp": 999999804.0,
+          "level": 8,
+          "replay_sha256": "bcc474c20edfebf0c939eb531d671db157841b0b15255771388db1738180490d",
+          "baseline": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.7999999999992724,
+            "physics_seconds": 0.11687899997923523,
+            "observation_seconds": 0.014963499968871474,
+            "encoder_seconds": 0.014088300056755543
+          },
+          "optimized": {
+            "decisions": 12,
+            "ticks": 48,
+            "simulated_seconds": 0.7999999999992724,
+            "physics_seconds": 0.09206940012518317,
+            "observation_seconds": 0.012354399892501533,
+            "encoder_seconds": 0.01028359995689243
+          },
+          "baseline_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999992724,
+              "physics_seconds": 0.11687899997923523,
+              "observation_seconds": 0.016267500002868474,
+              "encoder_seconds": 0.015540899941697717
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999992724,
+              "physics_seconds": 0.11759829998482019,
+              "observation_seconds": 0.014963499968871474,
+              "encoder_seconds": 0.014088300056755543
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999992724,
+              "physics_seconds": 0.11295749980490655,
+              "observation_seconds": 0.013732800143770874,
+              "encoder_seconds": 0.013893699855543673
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999992724,
+              "physics_seconds": 0.09206940012518317,
+              "observation_seconds": 0.012883299845270813,
+              "encoder_seconds": 0.010586000047624111
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999992724,
+              "physics_seconds": 0.09098370000720024,
+              "observation_seconds": 0.011964900186285377,
+              "encoder_seconds": 0.010082899825647473
+            },
+            {
+              "decisions": 12,
+              "ticks": 48,
+              "simulated_seconds": 0.7999999999992724,
+              "physics_seconds": 0.09490860009100288,
+              "observation_seconds": 0.012354399892501533,
+              "encoder_seconds": 0.01028359995689243
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "calibrated_v3_and_population_stress": {
+    "local_file": "phase-profile-v3.json",
+    "sha256": "98a8d9512c2e0787603c4cfc4cda0d204e9051418921cc2eff7b1164d5fc3608",
+    "result": {
+      "base": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\src\\vs_sim\\__init__.py",
+      "scenario": "config\\forest_rl_contact_fidelity_v1.json",
+      "experiment": "config\\rl_ppo_fresh_v2g_xp050_gamma999.json",
+      "encoder_version": 3,
+      "dt": 0.016666666666666666,
+      "seed": 1000,
+      "source": "calibrated",
+      "wall_seconds": 8.664883899968117,
+      "replay_checkpoint": null,
+      "controlled_hp": false,
+      "thermal": {
+        "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+        "initial_c": 65.5,
+        "current_c": 64.5,
+        "peak_c": 65.5,
+        "mean_c": 64.6,
+        "samples": 4,
+        "limit_c": 90.0
+      },
+      "paired_against_src": null,
+      "peak_rss_bytes": 262705152,
+      "states": [
+        {
+          "label": "30",
+          "time_s": 30,
+          "enemies": 32,
+          "enemies_within_1u": 16,
+          "gems": 8,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 16,
+          "simulated_seconds": 0.2666666666666515,
+          "physics_seconds": 0.005319399875588715,
+          "observation_seconds": 0.0010868997778743505,
+          "encoder_seconds": 0.0017236002022400498,
+          "physical_us_per_tick": 332.4624922242947,
+          "pipeline_us_per_decision": 2032.4749639257789,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.0056015001609921455,
+              "observation_seconds": 0.0017224998446181417,
+              "encoder_seconds": 0.0019323001615703106
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.005319399875588715,
+              "observation_seconds": 0.001016200054436922,
+              "encoder_seconds": 0.0017106999875977635
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.005242300103418529,
+              "observation_seconds": 0.0010868997778743505,
+              "encoder_seconds": 0.0017236002022400498
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.019796599999999987,
+            "own_seconds": {
+              "integration": 0.0005448999999999999,
+              "chase": 0.0004662,
+              "collisions": 0.0012593,
+              "spatial_separation": 0.0054157,
+              "attacks": 0.00030720000000000004,
+              "gems": 0.00026250000000000004,
+              "spawns": 0.0008568000000000001,
+              "regional_census": 0.0011554000000000002,
+              "selection": 0.0001181,
+              "observation_other": 0.00014529999999999998,
+              "encoder": 0.003201
+            },
+            "top": [
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 45,
+                "own_s": 0.0042077,
+                "cumulative_s": 0.0066601
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 141,
+                "own_s": 0.002068,
+                "cumulative_s": 0.0024165000000000002
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 45,
+                "own_s": 0.001066,
+                "cumulative_s": 0.009105400000000001
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 6736,
+                "own_s": 0.0008418000000000001,
+                "cumulative_s": 0.0008418000000000001
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 8624,
+                "own_s": 0.0006984000000000001,
+                "cumulative_s": 0.0006984000000000001
+              },
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 1130,
+                "own_s": 0.0006824,
+                "cumulative_s": 0.0007483
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 743,
+                "own_s": 0.0004662,
+                "cumulative_s": 0.0006909
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 2027,
+                "own_s": 0.0004512,
+                "cumulative_s": 0.0005312
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.0003835,
+                "cumulative_s": 0.0014133000000000001
+              },
+              {
+                "function": "encoder:216:encode",
+                "calls": 4,
+                "own_s": 0.000322,
+                "cumulative_s": 0.0046698
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 2784,
+                "own_s": 0.00032060000000000004,
+                "cumulative_s": 0.00032060000000000004
+              },
+              {
+                "function": "spatial:18:body_offset",
+                "calls": 795,
+                "own_s": 0.000295,
+                "cumulative_s": 0.000295
+              },
+              {
+                "function": "encoder:154:_region",
+                "calls": 57,
+                "own_s": 0.0002842,
+                "cumulative_s": 0.0005346
+              },
+              {
+                "function": "sim:379:_advance",
+                "calls": 45,
+                "own_s": 0.0002831,
+                "cumulative_s": 0.0106061
+              },
+              {
+                "function": "~:0:<built-in method builtins.abs>",
+                "calls": 3497,
+                "own_s": 0.0002729,
+                "cumulative_s": 0.0002729
+              },
+              {
+                "function": "encounter:222:_remove_distant",
+                "calls": 45,
+                "own_s": 0.00026710000000000004,
+                "cumulative_s": 0.0003482
+              },
+              {
+                "function": "~:0:<built-in method builtins.round>",
+                "calls": 655,
+                "own_s": 0.00022180000000000002,
+                "cumulative_s": 0.00022180000000000002
+              },
+              {
+                "function": "encounter:151:_spawn_peripheral",
+                "calls": 75,
+                "own_s": 0.00021590000000000002,
+                "cumulative_s": 0.0007987000000000001
+              }
+            ],
+            "separation_pairs": 1159,
+            "integration_substeps": 45
+          },
+          "replay_sha256": "13331f9790e897126b810405e6b900f6fe6ee304d5e60b6174db85c5b9c0a9f3"
+        },
+        {
+          "label": "60",
+          "time_s": 60,
+          "enemies": 49,
+          "enemies_within_1u": 48,
+          "gems": 20,
+          "gems_attracted": 0,
+          "active_attacks": 0,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 16,
+          "simulated_seconds": 0.2666666666666515,
+          "physics_seconds": 0.011881900019943714,
+          "observation_seconds": 0.0021901000291109085,
+          "encoder_seconds": 0.0035007999977096915,
+          "physical_us_per_tick": 742.6187512464821,
+          "pipeline_us_per_decision": 4393.2000116910785,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.011823899927549064,
+              "observation_seconds": 0.0021901000291109085,
+              "encoder_seconds": 0.0035007999977096915
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.011881900019943714,
+              "observation_seconds": 0.0023046998539939523,
+              "encoder_seconds": 0.0034734001383185387
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.012062800000421703,
+              "observation_seconds": 0.002178099937736988,
+              "encoder_seconds": 0.003557099960744381
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.03448810000000001,
+            "own_seconds": {
+              "integration": 0.00030290000000000004,
+              "chase": 0.00044530000000000004,
+              "collisions": 0.0011624,
+              "spatial_separation": 0.015403400000000001,
+              "attacks": 3.63e-05,
+              "gems": 0.00014790000000000002,
+              "spawns": 0.0002221,
+              "regional_census": 0.0026498,
+              "selection": 0.0002681,
+              "observation_other": 0.00014470000000000002,
+              "encoder": 0.005894
+            },
+            "top": [
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 15315,
+                "own_s": 0.0075469000000000005,
+                "cumulative_s": 0.007913
+              },
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 16,
+                "own_s": 0.007274200000000001,
+                "cumulative_s": 0.0169372
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 298,
+                "own_s": 0.0038965000000000002,
+                "cumulative_s": 0.0045520000000000005
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 9878,
+                "own_s": 0.0012496,
+                "cumulative_s": 0.0012496
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.0010398,
+                "cumulative_s": 0.0037614000000000002
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 16,
+                "own_s": 0.0009478,
+                "cumulative_s": 0.019346500000000003
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 9480,
+                "own_s": 0.0007179,
+                "cumulative_s": 0.0007179
+              },
+              {
+                "function": "spatial_observation:105:add",
+                "calls": 1060,
+                "own_s": 0.0005303,
+                "cumulative_s": 0.0009513000000000001
+              },
+              {
+                "function": "encoder:154:_region",
+                "calls": 106,
+                "own_s": 0.0005083,
+                "cumulative_s": 0.0009572000000000001
+              },
+              {
+                "function": "encoder:216:encode",
+                "calls": 4,
+                "own_s": 0.0004936000000000001,
+                "cumulative_s": 0.008559200000000001
+              },
+              {
+                "function": "~:0:<built-in method builtins.abs>",
+                "calls": 6000,
+                "own_s": 0.00045000000000000004,
+                "cumulative_s": 0.00045000000000000004
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 784,
+                "own_s": 0.00044530000000000004,
+                "cumulative_s": 0.00068
+              },
+              {
+                "function": "~:0:<built-in method math.isfinite>",
+                "calls": 5234,
+                "own_s": 0.00043470000000000005,
+                "cumulative_s": 0.00043470000000000005
+              },
+              {
+                "function": "encoder:141:_enemy",
+                "calls": 132,
+                "own_s": 0.0003933,
+                "cumulative_s": 0.0008695
+              },
+              {
+                "function": "~:0:<built-in method math.sqrt>",
+                "calls": 3758,
+                "own_s": 0.0003707,
+                "cumulative_s": 0.0003707
+              },
+              {
+                "function": "~:0:<built-in method builtins.round>",
+                "calls": 1150,
+                "own_s": 0.0003577,
+                "cumulative_s": 0.0003577
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 3296,
+                "own_s": 0.00035600000000000003,
+                "cumulative_s": 0.00035600000000000003
+              },
+              {
+                "function": "spatial:18:body_offset",
+                "calls": 916,
+                "own_s": 0.00032250000000000003,
+                "cumulative_s": 0.00032250000000000003
+              }
+            ],
+            "separation_pairs": 22998,
+            "integration_substeps": 16
+          },
+          "replay_sha256": "407809ce110e5d293f4dc95e83b9c29317dc100a541dd7b014d58013a11121cf"
+        },
+        {
+          "label": "120",
+          "time_s": 120,
+          "enemies": 80,
+          "enemies_within_1u": 64,
+          "gems": 40,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 16,
+          "simulated_seconds": 0.2666666666666515,
+          "physics_seconds": 0.014776899828575552,
+          "observation_seconds": 0.0023628001799806952,
+          "encoder_seconds": 0.003518299898132682,
+          "physical_us_per_tick": 923.556239285972,
+          "pipeline_us_per_decision": 5164.499976672232,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.014660899876616895,
+              "observation_seconds": 0.0023628001799806952,
+              "encoder_seconds": 0.003518299898132682
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.014776899828575552,
+              "observation_seconds": 0.0029078000225126743,
+              "encoder_seconds": 0.004085900145582855
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.014790200162678957,
+              "observation_seconds": 0.0023618998238816857,
+              "encoder_seconds": 0.003516900003887713
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.042577,
+            "own_seconds": {
+              "integration": 0.0003171,
+              "chase": 0.0005763000000000001,
+              "collisions": 0.0014577000000000001,
+              "spatial_separation": 0.0182548,
+              "attacks": 0.0007952,
+              "gems": 0.0004414,
+              "spawns": 0.0002821,
+              "regional_census": 0.0033018,
+              "selection": 0.0002488,
+              "observation_other": 0.00014989999999999998,
+              "encoder": 0.006462900000000001
+            },
+            "top": [
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 16,
+                "own_s": 0.009764400000000001,
+                "cumulative_s": 0.0208142
+              },
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 17647,
+                "own_s": 0.007880700000000001,
+                "cumulative_s": 0.008272700000000001
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 364,
+                "own_s": 0.004282,
+                "cumulative_s": 0.0049804
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 14207,
+                "own_s": 0.0017528,
+                "cumulative_s": 0.0017528
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.0012276000000000001,
+                "cumulative_s": 0.0043004
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 16,
+                "own_s": 0.0012127000000000001,
+                "cumulative_s": 0.023768800000000003
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 12588,
+                "own_s": 0.0009259,
+                "cumulative_s": 0.0009259
+              },
+              {
+                "function": "spatial_observation:105:add",
+                "calls": 1496,
+                "own_s": 0.0006808000000000001,
+                "cumulative_s": 0.0011917000000000002
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 5727,
+                "own_s": 0.0006115000000000001,
+                "cumulative_s": 0.0006115000000000001
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 3163,
+                "own_s": 0.0005974,
+                "cumulative_s": 0.0007106
+              },
+              {
+                "function": "encoder:154:_region",
+                "calls": 120,
+                "own_s": 0.0005951,
+                "cumulative_s": 0.0011097000000000001
+              },
+              {
+                "function": "~:0:<built-in method builtins.abs>",
+                "calls": 7775,
+                "own_s": 0.0005907,
+                "cumulative_s": 0.0005907
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 1039,
+                "own_s": 0.0005763000000000001,
+                "cumulative_s": 0.000862
+              },
+              {
+                "function": "encoder:216:encode",
+                "calls": 4,
+                "own_s": 0.0005673000000000001,
+                "cumulative_s": 0.0090638
+              },
+              {
+                "function": "~:0:<built-in method math.isfinite>",
+                "calls": 5717,
+                "own_s": 0.00047950000000000005,
+                "cumulative_s": 0.00047950000000000005
+              },
+              {
+                "function": "attacks:51:intersects_circle",
+                "calls": 787,
+                "own_s": 0.00047720000000000005,
+                "cumulative_s": 0.0008096000000000001
+              },
+              {
+                "function": "~:0:<built-in method math.sqrt>",
+                "calls": 4004,
+                "own_s": 0.000397,
+                "cumulative_s": 0.000397
+              },
+              {
+                "function": "spatial_observation:127:_enemy_velocity",
+                "calls": 382,
+                "own_s": 0.0003949,
+                "cumulative_s": 0.0004991
+              }
+            ],
+            "separation_pairs": 22929,
+            "integration_substeps": 16
+          },
+          "replay_sha256": "3614c20e79f4f4914e314ce6fc633e3d8f7a9d14d91e985d55d60a6a9f2990d4"
+        },
+        {
+          "label": "180",
+          "time_s": 180,
+          "enemies": 121,
+          "enemies_within_1u": 64,
+          "gems": 70,
+          "gems_attracted": 0,
+          "active_attacks": 0,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 16,
+          "simulated_seconds": 0.26666666666667993,
+          "physics_seconds": 0.028569700079970062,
+          "observation_seconds": 0.003375499974936247,
+          "encoder_seconds": 0.0036552000092342496,
+          "physical_us_per_tick": 1785.6062549981289,
+          "pipeline_us_per_decision": 8900.10001603514,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.26666666666667993,
+              "physics_seconds": 0.029326000134460628,
+              "observation_seconds": 0.003375499974936247,
+              "encoder_seconds": 0.0036552000092342496
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.26666666666667993,
+              "physics_seconds": 0.028539700084365904,
+              "observation_seconds": 0.0033315999899059534,
+              "encoder_seconds": 0.003587299957871437
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.26666666666667993,
+              "physics_seconds": 0.028569700079970062,
+              "observation_seconds": 0.003529100096784532,
+              "encoder_seconds": 0.003745499881915748
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.07512680000000001,
+            "own_seconds": {
+              "integration": 0.0004065,
+              "chase": 0.0010523000000000002,
+              "collisions": 0.002667,
+              "spatial_separation": 0.0399332,
+              "attacks": 5.18e-05,
+              "gems": 0.000258,
+              "spawns": 0.0005553,
+              "regional_census": 0.005766300000000001,
+              "selection": 0.00031420000000000005,
+              "observation_other": 0.0002225,
+              "encoder": 0.0068188
+            },
+            "top": [
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 16,
+                "own_s": 0.0222041,
+                "cumulative_s": 0.048219000000000005
+              },
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 32470,
+                "own_s": 0.0171141,
+                "cumulative_s": 0.018514100000000002
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 372,
+                "own_s": 0.004652900000000001,
+                "cumulative_s": 0.005456
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 31590,
+                "own_s": 0.0039623,
+                "cumulative_s": 0.0039623
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.002369,
+                "cumulative_s": 0.007486100000000001
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 16,
+                "own_s": 0.0022726,
+                "cumulative_s": 0.0531813
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 23318,
+                "own_s": 0.0017637000000000002,
+                "cumulative_s": 0.0017637000000000002
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 15857,
+                "own_s": 0.0016898000000000002,
+                "cumulative_s": 0.0016898000000000002
+              },
+              {
+                "function": "~:0:<built-in method math.sqrt>",
+                "calls": 14330,
+                "own_s": 0.0014043,
+                "cumulative_s": 0.0014043
+              },
+              {
+                "function": "spatial_observation:105:add",
+                "calls": 2705,
+                "own_s": 0.0011982000000000002,
+                "cumulative_s": 0.0021065000000000003
+              },
+              {
+                "function": "~:0:<method 'setdefault' of 'dict' objects>",
+                "calls": 7263,
+                "own_s": 0.0011214,
+                "cumulative_s": 0.0011214
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 1937,
+                "own_s": 0.0010523000000000002,
+                "cumulative_s": 0.0015711000000000002
+              },
+              {
+                "function": "encoder:154:_region",
+                "calls": 124,
+                "own_s": 0.0006357,
+                "cumulative_s": 0.0012286
+              },
+              {
+                "function": "encoder:216:encode",
+                "calls": 4,
+                "own_s": 0.0006187,
+                "cumulative_s": 0.0092082
+              },
+              {
+                "function": "~:0:<built-in method builtins.round>",
+                "calls": 1669,
+                "own_s": 0.0006096000000000001,
+                "cumulative_s": 0.0006096000000000001
+              },
+              {
+                "function": "~:0:<built-in method math.isfinite>",
+                "calls": 6994,
+                "own_s": 0.0005978,
+                "cumulative_s": 0.0005978
+              },
+              {
+                "function": "~:0:<built-in method builtins.abs>",
+                "calls": 7489,
+                "own_s": 0.000571,
+                "cumulative_s": 0.000571
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 2158,
+                "own_s": 0.0005266,
+                "cumulative_s": 0.0007054
+              }
+            ],
+            "separation_pairs": 41872,
+            "integration_substeps": 16
+          },
+          "replay_sha256": "fe55b9ff02cab468bf1ee311dd420a86708b870614fedbf51b63f1906cbf746c"
+        },
+        {
+          "label": "240",
+          "time_s": 240,
+          "enemies": 156,
+          "enemies_within_1u": 64,
+          "gems": 110,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 16,
+          "simulated_seconds": 0.2666666666668789,
+          "physics_seconds": 0.03536520013585687,
+          "observation_seconds": 0.004878499894402921,
+          "encoder_seconds": 0.004118599928915501,
+          "physical_us_per_tick": 2210.325008491054,
+          "pipeline_us_per_decision": 11090.574989793822,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666668789,
+              "physics_seconds": 0.036660099984146655,
+              "observation_seconds": 0.005333299981430173,
+              "encoder_seconds": 0.004448099876753986
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666668789,
+              "physics_seconds": 0.03229439991991967,
+              "observation_seconds": 0.004632399999536574,
+              "encoder_seconds": 0.004118599928915501
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666668789,
+              "physics_seconds": 0.03536520013585687,
+              "observation_seconds": 0.004878499894402921,
+              "encoder_seconds": 0.003986100084148347
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.08238380000000001,
+            "own_seconds": {
+              "integration": 0.00038469999999999997,
+              "chase": 0.0013067,
+              "collisions": 0.0031948999999999996,
+              "spatial_separation": 0.0417606,
+              "attacks": 0.0015803,
+              "gems": 0.0003549,
+              "spawns": 0.0006217,
+              "regional_census": 0.0070755,
+              "selection": 0.0002597,
+              "observation_other": 0.0001954,
+              "encoder": 0.0068149000000000005
+            },
+            "top": [
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 16,
+                "own_s": 0.023414900000000002,
+                "cumulative_s": 0.049753500000000006
+              },
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 34199,
+                "own_s": 0.0176481,
+                "cumulative_s": 0.0189418
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 369,
+                "own_s": 0.0046868000000000005,
+                "cumulative_s": 0.0054812
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 29201,
+                "own_s": 0.0036856000000000002,
+                "cumulative_s": 0.0036856000000000002
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.0028223000000000002,
+                "cumulative_s": 0.008512200000000001
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 16,
+                "own_s": 0.0027255,
+                "cumulative_s": 0.0557969
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 28858,
+                "own_s": 0.0022618,
+                "cumulative_s": 0.0022618
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 14788,
+                "own_s": 0.0016246000000000001,
+                "cumulative_s": 0.0016246000000000001
+              },
+              {
+                "function": "spatial_observation:105:add",
+                "calls": 3448,
+                "own_s": 0.0014581000000000002,
+                "cumulative_s": 0.0026396
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 2397,
+                "own_s": 0.0013067,
+                "cumulative_s": 0.001961
+              },
+              {
+                "function": "~:0:<built-in method math.sqrt>",
+                "calls": 13486,
+                "own_s": 0.0012987,
+                "cumulative_s": 0.0012987
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 6244,
+                "own_s": 0.0011341,
+                "cumulative_s": 0.001374
+              },
+              {
+                "function": "~:0:<method 'setdefault' of 'dict' objects>",
+                "calls": 6177,
+                "own_s": 0.0009876000000000002,
+                "cumulative_s": 0.0009876000000000002
+              },
+              {
+                "function": "attacks:51:intersects_circle",
+                "calls": 1801,
+                "own_s": 0.0009843,
+                "cumulative_s": 0.0017297
+              },
+              {
+                "function": "~:0:<built-in method builtins.abs>",
+                "calls": 11330,
+                "own_s": 0.0008554000000000001,
+                "cumulative_s": 0.0008554000000000001
+              },
+              {
+                "function": "spatial_observation:234:_gem_census",
+                "calls": 4,
+                "own_s": 0.0007154,
+                "cumulative_s": 0.0018949000000000001
+              },
+              {
+                "function": "spatial_observation:80:add",
+                "calls": 3448,
+                "own_s": 0.000715,
+                "cumulative_s": 0.000715
+              },
+              {
+                "function": "~:0:<built-in method math.isfinite>",
+                "calls": 7659,
+                "own_s": 0.0006770000000000001,
+                "cumulative_s": 0.0006770000000000001
+              }
+            ],
+            "separation_pairs": 43358,
+            "integration_substeps": 16
+          },
+          "replay_sha256": "e9135b75754ca00282781aebf455a278aa8a4064d15f95791c85dc5649116dd1"
+        },
+        {
+          "label": "300",
+          "time_s": 300,
+          "enemies": 301,
+          "enemies_within_1u": 48,
+          "gems": 160,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 16,
+          "simulated_seconds": 0.26666666666642413,
+          "physics_seconds": 0.06233669992070645,
+          "observation_seconds": 0.006582600064575672,
+          "encoder_seconds": 0.004010400036349893,
+          "physical_us_per_tick": 3896.043745044153,
+          "pipeline_us_per_decision": 18232.425005408004,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.26666666666642413,
+              "physics_seconds": 0.06233669992070645,
+              "observation_seconds": 0.007162400055676699,
+              "encoder_seconds": 0.0049801000859588385
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.26666666666642413,
+              "physics_seconds": 0.06169699993915856,
+              "observation_seconds": 0.006582600064575672,
+              "encoder_seconds": 0.004010400036349893
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.26666666666642413,
+              "physics_seconds": 0.06299250002484769,
+              "observation_seconds": 0.00623660022392869,
+              "encoder_seconds": 0.003939899732358754
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.14871360000000006,
+            "own_seconds": {
+              "integration": 0.0003595,
+              "chase": 0.0023437,
+              "collisions": 0.006583300000000001,
+              "spatial_separation": 0.0844454,
+              "attacks": 0.002986,
+              "gems": 0.0002191,
+              "spawns": 0.0012014,
+              "regional_census": 0.011950100000000002,
+              "selection": 0.0002823,
+              "observation_other": 0.0001939,
+              "encoder": 0.0073983
+            },
+            "top": [
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 16,
+                "own_s": 0.0480478,
+                "cumulative_s": 0.10002520000000001
+              },
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 68934,
+                "own_s": 0.035061800000000004,
+                "cumulative_s": 0.0366413
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 52118,
+                "own_s": 0.0068165000000000005,
+                "cumulative_s": 0.0068165000000000005
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 16,
+                "own_s": 0.0057458000000000006,
+                "cumulative_s": 0.1115643
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.0054467000000000005,
+                "cumulative_s": 0.0156513
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 372,
+                "own_s": 0.0050499,
+                "cumulative_s": 0.005928500000000001
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 57554,
+                "own_s": 0.004580900000000001,
+                "cumulative_s": 0.004580900000000001
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 29481,
+                "own_s": 0.0032652000000000002,
+                "cumulative_s": 0.0032652000000000002
+              },
+              {
+                "function": "spatial_observation:105:add",
+                "calls": 6625,
+                "own_s": 0.0026137,
+                "cumulative_s": 0.0047104
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 4790,
+                "own_s": 0.0023437,
+                "cumulative_s": 0.0032152
+              },
+              {
+                "function": "~:0:<method 'setdefault' of 'dict' objects>",
+                "calls": 13183,
+                "own_s": 0.0021218,
+                "cumulative_s": 0.0021218
+              },
+              {
+                "function": "attacks:51:intersects_circle",
+                "calls": 3594,
+                "own_s": 0.0019754,
+                "cumulative_s": 0.0034576000000000003
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 10560,
+                "own_s": 0.001928,
+                "cumulative_s": 0.0024389000000000004
+              },
+              {
+                "function": "~:0:<built-in method math.sqrt>",
+                "calls": 15902,
+                "own_s": 0.0015854,
+                "cumulative_s": 0.0015854
+              },
+              {
+                "function": "~:0:<built-in method builtins.abs>",
+                "calls": 16706,
+                "own_s": 0.0012740000000000002,
+                "cumulative_s": 0.0012740000000000002
+              },
+              {
+                "function": "spatial_observation:80:add",
+                "calls": 6625,
+                "own_s": 0.0012631,
+                "cumulative_s": 0.0012631
+              },
+              {
+                "function": "encounter:222:_remove_distant",
+                "calls": 16,
+                "own_s": 0.00119,
+                "cumulative_s": 0.0016775000000000002
+              },
+              {
+                "function": "spatial_observation:28:region_index",
+                "calls": 1837,
+                "own_s": 0.0010861,
+                "cumulative_s": 0.0013601000000000002
+              }
+            ],
+            "separation_pairs": 95199,
+            "integration_substeps": 16
+          },
+          "replay_sha256": "84193c2478d334e7779dacbe442d92ff11be4770b42d80faec68e3119bd838b4"
+        },
+        {
+          "label": "120-sparse",
+          "time_s": 120,
+          "enemies": 80,
+          "enemies_within_1u": 32,
+          "gems": 40,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 16,
+          "simulated_seconds": 0.2666666666666515,
+          "physics_seconds": 0.008531700004823506,
+          "observation_seconds": 0.0028530998388305306,
+          "encoder_seconds": 0.00404940010048449,
+          "physical_us_per_tick": 533.2312503014691,
+          "pipeline_us_per_decision": 3858.5499860346317,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.008527699974365532,
+              "observation_seconds": 0.0028530998388305306,
+              "encoder_seconds": 0.0038182002026587725
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.008531700004823506,
+              "observation_seconds": 0.0026815999299287796,
+              "encoder_seconds": 0.00404940010048449
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.009119100053794682,
+              "observation_seconds": 0.00313510000705719,
+              "encoder_seconds": 0.004546599928289652
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.0353941,
+            "own_seconds": {
+              "integration": 0.00034139999999999995,
+              "chase": 0.0006688,
+              "collisions": 0.0017443000000000003,
+              "spatial_separation": 0.010317300000000001,
+              "attacks": 0.0007697000000000001,
+              "gems": 0.0001781,
+              "spawns": 0.00031400000000000004,
+              "regional_census": 0.0037908000000000004,
+              "selection": 0.00042620000000000006,
+              "observation_other": 0.0001641,
+              "encoder": 0.0069666
+            },
+            "top": [
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 16,
+                "own_s": 0.007272700000000001,
+                "cumulative_s": 0.0121405
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 368,
+                "own_s": 0.0047312000000000005,
+                "cumulative_s": 0.0055507
+              },
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 5756,
+                "own_s": 0.0023589,
+                "cumulative_s": 0.0024358
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 12233,
+                "own_s": 0.0015218,
+                "cumulative_s": 0.0015218
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 16,
+                "own_s": 0.0014731000000000002,
+                "cumulative_s": 0.0155542
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.0014277,
+                "cumulative_s": 0.0049305
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 14164,
+                "own_s": 0.0011223000000000001,
+                "cumulative_s": 0.0011223000000000001
+              },
+              {
+                "function": "spatial_observation:105:add",
+                "calls": 1640,
+                "own_s": 0.0007875,
+                "cumulative_s": 0.0013682000000000002
+              },
+              {
+                "function": "~:0:<built-in method builtins.abs>",
+                "calls": 9146,
+                "own_s": 0.0006882,
+                "cumulative_s": 0.0006882
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 1173,
+                "own_s": 0.0006688,
+                "cumulative_s": 0.0010001
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 3356,
+                "own_s": 0.0006312000000000001,
+                "cumulative_s": 0.000754
+              },
+              {
+                "function": "encoder:154:_region",
+                "calls": 124,
+                "own_s": 0.0006247000000000001,
+                "cumulative_s": 0.0011934
+              },
+              {
+                "function": "encoder:216:encode",
+                "calls": 4,
+                "own_s": 0.0006035000000000001,
+                "cumulative_s": 0.0097411
+              },
+              {
+                "function": "~:0:<built-in method math.isfinite>",
+                "calls": 6384,
+                "own_s": 0.0005309000000000001,
+                "cumulative_s": 0.0005309000000000001
+              },
+              {
+                "function": "~:0:<built-in method builtins.round>",
+                "calls": 1666,
+                "own_s": 0.0005303,
+                "cumulative_s": 0.0005303
+              },
+              {
+                "function": "attacks:51:intersects_circle",
+                "calls": 885,
+                "own_s": 0.00048180000000000006,
+                "cumulative_s": 0.0008366000000000001
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 4324,
+                "own_s": 0.00048070000000000003,
+                "cumulative_s": 0.00048070000000000003
+              },
+              {
+                "function": "encoder:141:_enemy",
+                "calls": 128,
+                "own_s": 0.0003932,
+                "cumulative_s": 0.0008497
+              }
+            ],
+            "separation_pairs": 6255,
+            "integration_substeps": 16
+          },
+          "replay_sha256": "e3001429901e71b57d9c162e80ea1c27349df561d3c8d5fec4fac9bc23edd99e"
+        },
+        {
+          "label": "120-low-gems",
+          "time_s": 120,
+          "enemies": 80,
+          "enemies_within_1u": 64,
+          "gems": 4,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 16,
+          "simulated_seconds": 0.2666666666666515,
+          "physics_seconds": 0.015201000031083822,
+          "observation_seconds": 0.002423100173473358,
+          "encoder_seconds": 0.003357699839398265,
+          "physical_us_per_tick": 950.0625019427389,
+          "pipeline_us_per_decision": 5245.450010988861,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.015875000040978193,
+              "observation_seconds": 0.0024918001145124435,
+              "encoder_seconds": 0.003357699839398265
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.015201000031083822,
+              "observation_seconds": 0.0023263999028131366,
+              "encoder_seconds": 0.0032710001105442643
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.01500529982149601,
+              "observation_seconds": 0.002423100173473358,
+              "encoder_seconds": 0.0033939999993890524
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.0420535,
+            "own_seconds": {
+              "integration": 0.00034500000000000004,
+              "chase": 0.0006015,
+              "collisions": 0.0016009000000000002,
+              "spatial_separation": 0.0192839,
+              "attacks": 0.000742,
+              "gems": 0.00044900000000000007,
+              "spawns": 0.0002998,
+              "regional_census": 0.0029427000000000004,
+              "selection": 0.0002661,
+              "observation_other": 0.000163,
+              "encoder": 0.0055228000000000005
+            },
+            "top": [
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 16,
+                "own_s": 0.0102857,
+                "cumulative_s": 0.0219097
+              },
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 17647,
+                "own_s": 0.008366,
+                "cumulative_s": 0.0087624
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 307,
+                "own_s": 0.0036717000000000004,
+                "cumulative_s": 0.0042952
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 13364,
+                "own_s": 0.0016558,
+                "cumulative_s": 0.0016558
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 16,
+                "own_s": 0.0013266,
+                "cumulative_s": 0.0250801
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.0012446,
+                "cumulative_s": 0.0042651
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 12588,
+                "own_s": 0.0009562,
+                "cumulative_s": 0.0009562
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 5653,
+                "own_s": 0.0006186000000000001,
+                "cumulative_s": 0.0006186000000000001
+              },
+              {
+                "function": "spatial_observation:105:add",
+                "calls": 1352,
+                "own_s": 0.0006173,
+                "cumulative_s": 0.0010833000000000001
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 1039,
+                "own_s": 0.0006015,
+                "cumulative_s": 0.0009036000000000001
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 3163,
+                "own_s": 0.0005921,
+                "cumulative_s": 0.0006926
+              },
+              {
+                "function": "~:0:<built-in method builtins.abs>",
+                "calls": 7311,
+                "own_s": 0.0005385,
+                "cumulative_s": 0.0005385
+              },
+              {
+                "function": "encoder:216:encode",
+                "calls": 4,
+                "own_s": 0.0005124,
+                "cumulative_s": 0.007818700000000001
+              },
+              {
+                "function": "~:0:<built-in method math.isfinite>",
+                "calls": 5307,
+                "own_s": 0.00043840000000000003,
+                "cumulative_s": 0.00043840000000000003
+              },
+              {
+                "function": "attacks:51:intersects_circle",
+                "calls": 787,
+                "own_s": 0.0004372,
+                "cumulative_s": 0.0007650000000000001
+              },
+              {
+                "function": "encoder:154:_region",
+                "calls": 81,
+                "own_s": 0.00040260000000000003,
+                "cumulative_s": 0.0007527
+              },
+              {
+                "function": "~:0:<built-in method math.sqrt>",
+                "calls": 4004,
+                "own_s": 0.0004015,
+                "cumulative_s": 0.0004015
+              },
+              {
+                "function": "~:0:<method 'setdefault' of 'dict' objects>",
+                "calls": 2276,
+                "own_s": 0.0003775,
+                "cumulative_s": 0.0003775
+              }
+            ],
+            "separation_pairs": 22929,
+            "integration_substeps": 16
+          },
+          "replay_sha256": "2d3d9720d0dfe3843ea8df9c039a46a2277bc0c3f3bad78bbf91c8e09f24ff1c"
+        },
+        {
+          "label": "120-high-gems",
+          "time_s": 120,
+          "enemies": 80,
+          "enemies_within_1u": 64,
+          "gems": 160,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 16,
+          "simulated_seconds": 0.2666666666666515,
+          "physics_seconds": 0.015543199959211051,
+          "observation_seconds": 0.0032896000193431973,
+          "encoder_seconds": 0.003944099880754948,
+          "physical_us_per_tick": 971.4499974506907,
+          "pipeline_us_per_decision": 5694.224964827299,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.015543199959211051,
+              "observation_seconds": 0.003698200103826821,
+              "encoder_seconds": 0.003944099880754948
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.015473299892619252,
+              "observation_seconds": 0.0032896000193431973,
+              "encoder_seconds": 0.003955700085498393
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.016547600040212274,
+              "observation_seconds": 0.0030786999268457294,
+              "encoder_seconds": 0.0036971999797970057
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.04788809999999999,
+            "own_seconds": {
+              "integration": 0.0003509,
+              "chase": 0.0006399,
+              "collisions": 0.0016019,
+              "spatial_separation": 0.0207816,
+              "attacks": 0.0008054,
+              "gems": 0.0005078,
+              "spawns": 0.00030290000000000004,
+              "regional_census": 0.0045139,
+              "selection": 0.0003445,
+              "observation_other": 0.00017270000000000002,
+              "encoder": 0.006274699999999999
+            },
+            "top": [
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 16,
+                "own_s": 0.0113612,
+                "cumulative_s": 0.0238795
+              },
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 17647,
+                "own_s": 0.0087589,
+                "cumulative_s": 0.009192500000000001
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 368,
+                "own_s": 0.00417,
+                "cumulative_s": 0.004848300000000001
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 14755,
+                "own_s": 0.0020341,
+                "cumulative_s": 0.0020341
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 16,
+                "own_s": 0.0013387000000000002,
+                "cumulative_s": 0.027138100000000002
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.0012993,
+                "cumulative_s": 0.0043358
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 12590,
+                "own_s": 0.0010248,
+                "cumulative_s": 0.0010248
+              },
+              {
+                "function": "spatial_observation:105:add",
+                "calls": 1976,
+                "own_s": 0.0008558000000000001,
+                "cumulative_s": 0.0015174000000000001
+              },
+              {
+                "function": "spatial_observation:234:_gem_census",
+                "calls": 4,
+                "own_s": 0.0008532,
+                "cumulative_s": 0.0024861
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 6020,
+                "own_s": 0.0007692,
+                "cumulative_s": 0.0007692
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 3180,
+                "own_s": 0.0006891,
+                "cumulative_s": 0.0008586
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 1039,
+                "own_s": 0.0006399,
+                "cumulative_s": 0.0009576000000000001
+              },
+              {
+                "function": "~:0:<built-in method builtins.abs>",
+                "calls": 7880,
+                "own_s": 0.0005884,
+                "cumulative_s": 0.0005884
+              },
+              {
+                "function": "encoder:216:encode",
+                "calls": 4,
+                "own_s": 0.0005727,
+                "cumulative_s": 0.0088267
+              },
+              {
+                "function": "encoder:154:_region",
+                "calls": 124,
+                "own_s": 0.0005722,
+                "cumulative_s": 0.0010818000000000002
+              },
+              {
+                "function": "~:0:<built-in method math.isfinite>",
+                "calls": 6711,
+                "own_s": 0.0005510000000000001,
+                "cumulative_s": 0.0005510000000000001
+              },
+              {
+                "function": "spatial_observation:28:region_index",
+                "calls": 960,
+                "own_s": 0.0005425,
+                "cumulative_s": 0.0006771
+              },
+              {
+                "function": "attacks:51:intersects_circle",
+                "calls": 787,
+                "own_s": 0.0004643,
+                "cumulative_s": 0.0008012000000000001
+              }
+            ],
+            "separation_pairs": 22929,
+            "integration_substeps": 16
+          },
+          "replay_sha256": "2737ce020dd1c06fa32358cb4114a2de4d20408f39a200a98f68c42d888f8acb"
+        },
+        {
+          "label": "120-idle-whip",
+          "time_s": 120,
+          "enemies": 80,
+          "enemies_within_1u": 64,
+          "gems": 40,
+          "gems_attracted": 0,
+          "active_attacks": 0,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 16,
+          "simulated_seconds": 0.2666666666666515,
+          "physics_seconds": 0.020394599996507168,
+          "observation_seconds": 0.0028479000320658088,
+          "encoder_seconds": 0.0037349999183788896,
+          "physical_us_per_tick": 1274.662499781698,
+          "pipeline_us_per_decision": 6744.3749867379665,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.01944309996906668,
+              "observation_seconds": 0.0026408000849187374,
+              "encoder_seconds": 0.0037349999183788896
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.020394599996507168,
+              "observation_seconds": 0.0028479000320658088,
+              "encoder_seconds": 0.0036312000593170524
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.020962900016456842,
+              "observation_seconds": 0.003055899986065924,
+              "encoder_seconds": 0.0038046000991016626
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.052490800000000025,
+            "own_seconds": {
+              "integration": 0.00037299999999999996,
+              "chase": 0.0007384000000000001,
+              "collisions": 0.0019107000000000004,
+              "spatial_separation": 0.0264275,
+              "attacks": 4.18e-05,
+              "gems": 0.00015930000000000002,
+              "spawns": 0.0003626,
+              "regional_census": 0.0043223,
+              "selection": 0.000321,
+              "observation_other": 0.0002078,
+              "encoder": 0.006365400000000001
+            },
+            "top": [
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 16,
+                "own_s": 0.013393,
+                "cumulative_s": 0.029934500000000003
+              },
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 25185,
+                "own_s": 0.0122868,
+                "cumulative_s": 0.0129192
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 354,
+                "own_s": 0.004169,
+                "cumulative_s": 0.004841000000000001
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 15987,
+                "own_s": 0.0021465,
+                "cumulative_s": 0.0021465
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.0018124,
+                "cumulative_s": 0.0059332000000000005
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 16,
+                "own_s": 0.0015841000000000002,
+                "cumulative_s": 0.033744
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 15432,
+                "own_s": 0.0011531,
+                "cumulative_s": 0.0011531
+              },
+              {
+                "function": "spatial_observation:105:add",
+                "calls": 1760,
+                "own_s": 0.0009021000000000001,
+                "cumulative_s": 0.0015848000000000001
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 7004,
+                "own_s": 0.0007849,
+                "cumulative_s": 0.0007849
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 1280,
+                "own_s": 0.0007384000000000001,
+                "cumulative_s": 0.0011024000000000001
+              },
+              {
+                "function": "~:0:<built-in method math.sqrt>",
+                "calls": 6631,
+                "own_s": 0.0006386,
+                "cumulative_s": 0.0006386
+              },
+              {
+                "function": "encoder:216:encode",
+                "calls": 4,
+                "own_s": 0.0006272000000000001,
+                "cumulative_s": 0.0089747
+              },
+              {
+                "function": "encoder:154:_region",
+                "calls": 120,
+                "own_s": 0.0005739,
+                "cumulative_s": 0.0010878
+              },
+              {
+                "function": "~:0:<built-in method math.isfinite>",
+                "calls": 5795,
+                "own_s": 0.0004989,
+                "cumulative_s": 0.0004989
+              },
+              {
+                "function": "~:0:<method 'setdefault' of 'dict' objects>",
+                "calls": 2960,
+                "own_s": 0.0004887,
+                "cumulative_s": 0.0004887
+              },
+              {
+                "function": "~:0:<built-in method builtins.abs>",
+                "calls": 6218,
+                "own_s": 0.00047900000000000004,
+                "cumulative_s": 0.00047900000000000004
+              },
+              {
+                "function": "~:0:<built-in method builtins.round>",
+                "calls": 1156,
+                "own_s": 0.0004263,
+                "cumulative_s": 0.0004263
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 1681,
+                "own_s": 0.0004137,
+                "cumulative_s": 0.0005366
+              }
+            ],
+            "separation_pairs": 35772,
+            "integration_substeps": 16
+          },
+          "replay_sha256": "53bda32f403285b390af597b3c940c2e84afce80cb77b83675b65085b06dcd2f"
+        },
+        {
+          "label": "120-stress-512",
+          "time_s": 120,
+          "enemies": 512,
+          "enemies_within_1u": 464,
+          "gems": 40,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 16,
+          "simulated_seconds": 0.2666666666666515,
+          "physics_seconds": 0.19160529982764274,
+          "observation_seconds": 0.007667300058528781,
+          "encoder_seconds": 0.004143500002101064,
+          "physical_us_per_tick": 11975.331239227671,
+          "pipeline_us_per_decision": 50854.024972068146,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.19160529982764274,
+              "observation_seconds": 0.007667300058528781,
+              "encoder_seconds": 0.004143500002101064
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.19139360007829964,
+              "observation_seconds": 0.00776080007199198,
+              "encoder_seconds": 0.004813999868929386
+            },
+            {
+              "decisions": 4,
+              "ticks": 16,
+              "simulated_seconds": 0.2666666666666515,
+              "physics_seconds": 0.1921458999859169,
+              "observation_seconds": 0.0071474999422207475,
+              "encoder_seconds": 0.003973199985921383
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.32616040000000013,
+            "own_seconds": {
+              "integration": 0.0004362000000000001,
+              "chase": 0.0031781,
+              "collisions": 0.007689700000000002,
+              "spatial_separation": 0.2135748,
+              "attacks": 0.0039742,
+              "gems": 0.0019966000000000003,
+              "spawns": 0.0014646,
+              "regional_census": 0.0137731,
+              "selection": 0.0002771,
+              "observation_other": 0.00020590000000000002,
+              "encoder": 0.0067324
+            },
+            "top": [
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 147169,
+                "own_s": 0.1355046,
+                "cumulative_s": 0.1440788
+              },
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 16,
+                "own_s": 0.0753588,
+                "cumulative_s": 0.2433228
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 73379,
+                "own_s": 0.009308700000000001,
+                "cumulative_s": 0.009308700000000001
+              },
+              {
+                "function": "~:0:<built-in method math.sqrt>",
+                "calls": 95213,
+                "own_s": 0.008586100000000001,
+                "cumulative_s": 0.008586100000000001
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 16,
+                "own_s": 0.006648500000000001,
+                "cumulative_s": 0.2588681
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.0062259,
+                "cumulative_s": 0.017724300000000002
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 57565,
+                "own_s": 0.0059934,
+                "cumulative_s": 0.0059934
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 70184,
+                "own_s": 0.0052952,
+                "cumulative_s": 0.0052952
+              },
+              {
+                "function": "~:0:<method 'setdefault' of 'dict' objects>",
+                "calls": 34343,
+                "own_s": 0.005050300000000001,
+                "cumulative_s": 0.005050300000000001
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 368,
+                "own_s": 0.0045846,
+                "cumulative_s": 0.0053764
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 5802,
+                "own_s": 0.0031781,
+                "cumulative_s": 0.0047108
+              },
+              {
+                "function": "~:0:<method 'remove' of 'list' objects>",
+                "calls": 185,
+                "own_s": 0.0029492000000000003,
+                "cumulative_s": 0.022424000000000003
+              },
+              {
+                "function": "spatial_observation:105:add",
+                "calls": 7641,
+                "own_s": 0.0029167000000000004,
+                "cumulative_s": 0.005240300000000001
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 16351,
+                "own_s": 0.0028525,
+                "cumulative_s": 0.0035094
+              },
+              {
+                "function": "attacks:51:intersects_circle",
+                "calls": 4494,
+                "own_s": 0.0023757,
+                "cumulative_s": 0.0041763
+              },
+              {
+                "function": "encounter:222:_remove_distant",
+                "calls": 16,
+                "own_s": 0.0014525,
+                "cumulative_s": 0.0020148
+              },
+              {
+                "function": "spatial:18:body_offset",
+                "calls": 5930,
+                "own_s": 0.0014243,
+                "cumulative_s": 0.0014243
+              },
+              {
+                "function": "spatial_observation:80:add",
+                "calls": 7641,
+                "own_s": 0.0013771,
+                "cumulative_s": 0.0013771
+              }
+            ],
+            "separation_pairs": 437886,
+            "integration_substeps": 16
+          },
+          "replay_sha256": "e0597152c7a241027a781bdb028bdb21ce29014fadce789ad2bb31f95d5d5c62"
+        },
+        {
+          "label": "120-stress-1024",
+          "time_s": 120,
+          "enemies": 1024,
+          "enemies_within_1u": 928,
+          "gems": 40,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "decisions": 4,
+          "ticks": 15,
+          "simulated_seconds": 0.2499999999999858,
+          "physics_seconds": 0.586289299884811,
+          "observation_seconds": 0.01210190006531775,
+          "encoder_seconds": 0.004204199882224202,
+          "physical_us_per_tick": 39085.95332565407,
+          "pipeline_us_per_decision": 150648.84995808825,
+          "samples": [
+            {
+              "decisions": 4,
+              "ticks": 15,
+              "simulated_seconds": 0.2499999999999858,
+              "physics_seconds": 0.586289299884811,
+              "observation_seconds": 0.011986300232820213,
+              "encoder_seconds": 0.004204199882224202
+            },
+            {
+              "decisions": 4,
+              "ticks": 15,
+              "simulated_seconds": 0.2499999999999858,
+              "physics_seconds": 0.5692639999324456,
+              "observation_seconds": 0.01210190006531775,
+              "encoder_seconds": 0.00412019994109869
+            },
+            {
+              "decisions": 4,
+              "ticks": 15,
+              "simulated_seconds": 0.2499999999999858,
+              "physics_seconds": 0.6339351001661271,
+              "observation_seconds": 0.012108599883504212,
+              "encoder_seconds": 0.005166999995708466
+            }
+          ],
+          "profile": {
+            "total_seconds": 0.8507005000000005,
+            "own_seconds": {
+              "integration": 0.0006072,
+              "chase": 0.0063631,
+              "collisions": 0.0166444,
+              "spatial_separation": 0.5311732,
+              "attacks": 0.0118829,
+              "gems": 0.0036323000000000006,
+              "spawns": 0.0027699,
+              "regional_census": 0.0229553,
+              "selection": 0.00029,
+              "observation_other": 0.0002244,
+              "encoder": 0.007273700000000001
+            },
+            "top": [
+              {
+                "function": "spatial:35:_separate_candidates",
+                "calls": 287721,
+                "own_s": 0.3848935,
+                "cumulative_s": 0.4082757
+              },
+              {
+                "function": "spatial:73:separate_enemies",
+                "calls": 15,
+                "own_s": 0.1411587,
+                "cumulative_s": 0.5902026
+              },
+              {
+                "function": "~:0:<built-in method math.sqrt>",
+                "calls": 258289,
+                "own_s": 0.023399600000000003,
+                "cumulative_s": 0.023399600000000003
+              },
+              {
+                "function": "~:0:<method 'remove' of 'list' objects>",
+                "calls": 447,
+                "own_s": 0.017446,
+                "cumulative_s": 0.13151110000000002
+              },
+              {
+                "function": "sim:674:_update_physical_contacts",
+                "calls": 15,
+                "own_s": 0.014491100000000002,
+                "cumulative_s": 0.6217322000000001
+              },
+              {
+                "function": "~:0:<method 'get' of 'dict' objects>",
+                "calls": 107318,
+                "own_s": 0.0135863,
+                "cumulative_s": 0.0135863
+              },
+              {
+                "function": "spatial_observation:142:_enemy_census",
+                "calls": 4,
+                "own_s": 0.011253,
+                "cumulative_s": 0.029659500000000002
+              },
+              {
+                "function": "~:0:<method 'append' of 'list' objects>",
+                "calls": 102757,
+                "own_s": 0.0106789,
+                "cumulative_s": 0.0106789
+              },
+              {
+                "function": "~:0:<built-in method math.floor>",
+                "calls": 130222,
+                "own_s": 0.009921300000000001,
+                "cumulative_s": 0.009921300000000001
+              },
+              {
+                "function": "~:0:<method 'setdefault' of 'dict' objects>",
+                "calls": 64982,
+                "own_s": 0.0092904,
+                "cumulative_s": 0.0092904
+              },
+              {
+                "function": "~:0:<built-in method builtins.min>",
+                "calls": 14790,
+                "own_s": 0.0089966,
+                "cumulative_s": 0.021123000000000003
+              },
+              {
+                "function": "attacks:51:intersects_circle",
+                "calls": 13901,
+                "own_s": 0.0071652,
+                "cumulative_s": 0.0125912
+              },
+              {
+                "function": "gems:78:<lambda>",
+                "calls": 31600,
+                "own_s": 0.006746200000000001,
+                "cumulative_s": 0.0096796
+              },
+              {
+                "function": "~:0:<built-in method builtins.max>",
+                "calls": 41093,
+                "own_s": 0.0065185,
+                "cumulative_s": 0.0078185
+              },
+              {
+                "function": "sim:130:_move_enemy",
+                "calls": 10769,
+                "own_s": 0.0063631,
+                "cumulative_s": 0.0092152
+              },
+              {
+                "function": "~:0:<built-in method math.hypot>",
+                "calls": 49788,
+                "own_s": 0.0050955,
+                "cumulative_s": 0.0050955
+              },
+              {
+                "function": "encoder:90:_write",
+                "calls": 369,
+                "own_s": 0.0048396,
+                "cumulative_s": 0.0056687000000000005
+              },
+              {
+                "function": "spatial_observation:105:add",
+                "calls": 11721,
+                "own_s": 0.0044158,
+                "cumulative_s": 0.0079386
+              }
+            ],
+            "separation_pairs": 1359424,
+            "integration_substeps": 15
+          },
+          "replay_sha256": "125d824fcc7e022dc8930fdaf6c64ebe6d9860268cae60303b34fb924e89e805"
+        }
+      ]
+    }
+  },
+  "not_adopted_spatial_candidate": {
+    "local_file": "paired-spatial-c-vs-b-pilot.json",
+    "sha256": "a7e313a9c37853f866932f221f899c02d683570f91da2ecc6e71069ce01b86da",
+    "result": {
+      "base": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\src\\vs_sim\\__init__.py",
+      "scenario": "config\\forest_rl_contact_fidelity_v1.json",
+      "experiment": "config\\rl_ppo_fresh_v2g_xp050_gamma999.json",
+      "encoder_version": 3,
+      "dt": 0.016666666666666666,
+      "seed": 1000,
+      "source": "calibrated",
+      "wall_seconds": 5.218774300068617,
+      "paired_against_src": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-performance-v1\\src",
+      "peak_rss_bytes": 42233856,
+      "states": [
+        {
+          "label": "30",
+          "time_s": 30,
+          "enemies": 32,
+          "enemies_within_1u": 16,
+          "gems": 8,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "replay_sha256": "0995d8113cf773460fcb621fb9447c9f10c6859cf8a77e4df273fffd11ada748",
+          "baseline": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.007707100012339652,
+            "observation_seconds": 0.0017717999871820211,
+            "encoder_seconds": 0.0031133999582380056
+          },
+          "optimized": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.00838699983432889,
+            "observation_seconds": 0.001978200045414269,
+            "encoder_seconds": 0.003037099842913449
+          },
+          "baseline_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.006965199951082468,
+              "observation_seconds": 0.0017717999871820211,
+              "encoder_seconds": 0.0031133999582380056
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.011203400092199445,
+              "observation_seconds": 0.002597999875433743,
+              "encoder_seconds": 0.004778499947860837
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.007707100012339652,
+              "observation_seconds": 0.0015489000361412764,
+              "encoder_seconds": 0.002963299979455769
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.0071715000085532665,
+              "observation_seconds": 0.001978200045414269,
+              "encoder_seconds": 0.0034909999230876565
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.00838699983432889,
+              "observation_seconds": 0.001702600042335689,
+              "encoder_seconds": 0.0026479000225663185
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.009914300171658397,
+              "observation_seconds": 0.00209469988476485,
+              "encoder_seconds": 0.003037099842913449
+            }
+          ]
+        },
+        {
+          "label": "60",
+          "time_s": 60,
+          "enemies": 49,
+          "enemies_within_1u": 48,
+          "gems": 20,
+          "gems_attracted": 0,
+          "active_attacks": 0,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "replay_sha256": "6b1e9c9b4631d68ee4bbb9e9a0bb63cc5fc6358efff2f79191a269559b0f2900",
+          "baseline": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.02193789999000728,
+            "observation_seconds": 0.003939200076274574,
+            "encoder_seconds": 0.006593900150619447
+          },
+          "optimized": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.0266998999286443,
+            "observation_seconds": 0.00453260017093271,
+            "encoder_seconds": 0.008153099799528718
+          },
+          "baseline_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.021524999872781336,
+              "observation_seconds": 0.004126099986024201,
+              "encoder_seconds": 0.006593900150619447
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.02250999992247671,
+              "observation_seconds": 0.003939200076274574,
+              "encoder_seconds": 0.006097999983467162
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.02193789999000728,
+              "observation_seconds": 0.003933299798518419,
+              "encoder_seconds": 0.007019500248134136
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.028114299988374114,
+              "observation_seconds": 0.005134300095960498,
+              "encoder_seconds": 0.00895449984818697
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.023413899820297956,
+              "observation_seconds": 0.004024200025014579,
+              "encoder_seconds": 0.006964400177821517
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.0266998999286443,
+              "observation_seconds": 0.00453260017093271,
+              "encoder_seconds": 0.008153099799528718
+            }
+          ]
+        },
+        {
+          "label": "120",
+          "time_s": 120,
+          "enemies": 80,
+          "enemies_within_1u": 64,
+          "gems": 40,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "replay_sha256": "f19921ae8778f6f5e268db49dc9de0985da09cd2f6d4cd84a1af3a03696f4fc0",
+          "baseline": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.03482649987563491,
+            "observation_seconds": 0.0056618001544848084,
+            "encoder_seconds": 0.009343300014734268
+          },
+          "optimized": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.03711260005366057,
+            "observation_seconds": 0.006563899922184646,
+            "encoder_seconds": 0.009262499981559813
+          },
+          "baseline_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.040337900165468454,
+              "observation_seconds": 0.006832899991422892,
+              "encoder_seconds": 0.011199899949133396
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.03320099983830005,
+              "observation_seconds": 0.005403400165960193,
+              "encoder_seconds": 0.009343300014734268
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.03482649987563491,
+              "observation_seconds": 0.0056618001544848084,
+              "encoder_seconds": 0.008431999944150448
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.03814960003364831,
+              "observation_seconds": 0.006939999992027879,
+              "encoder_seconds": 0.009262499981559813
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.02717669995035976,
+              "observation_seconds": 0.004610000061802566,
+              "encoder_seconds": 0.006923799985088408
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.03711260005366057,
+              "observation_seconds": 0.006563899922184646,
+              "encoder_seconds": 0.009304500068537891
+            }
+          ]
+        },
+        {
+          "label": "180",
+          "time_s": 180,
+          "enemies": 121,
+          "enemies_within_1u": 64,
+          "gems": 70,
+          "gems_attracted": 0,
+          "active_attacks": 0,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "replay_sha256": "74bd5c177bd34eba585c9791ad8770a5b48f634e5501071841fbc1914335eb5c",
+          "baseline": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.40000000000011937,
+            "physics_seconds": 0.05211509997025132,
+            "observation_seconds": 0.007508600014261901,
+            "encoder_seconds": 0.007864100043661892
+          },
+          "optimized": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.40000000000011937,
+            "physics_seconds": 0.05297690012957901,
+            "observation_seconds": 0.006453500012867153,
+            "encoder_seconds": 0.007029999978840351
+          },
+          "baseline_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.40000000000011937,
+              "physics_seconds": 0.05211509997025132,
+              "observation_seconds": 0.007508600014261901,
+              "encoder_seconds": 0.007864100043661892
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.40000000000011937,
+              "physics_seconds": 0.04736619989853352,
+              "observation_seconds": 0.005686099990271032,
+              "encoder_seconds": 0.007276499993167818
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.40000000000011937,
+              "physics_seconds": 0.058758100029081106,
+              "observation_seconds": 0.009638099698349833,
+              "encoder_seconds": 0.008354500168934464
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.40000000000011937,
+              "physics_seconds": 0.05297690012957901,
+              "observation_seconds": 0.006453500012867153,
+              "encoder_seconds": 0.006193299777805805
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.40000000000011937,
+              "physics_seconds": 0.04913439997471869,
+              "observation_seconds": 0.006303000031039119,
+              "encoder_seconds": 0.007292299997061491
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.40000000000011937,
+              "physics_seconds": 0.05875810014549643,
+              "observation_seconds": 0.006952699855901301,
+              "encoder_seconds": 0.007029999978840351
+            }
+          ]
+        },
+        {
+          "label": "240",
+          "time_s": 240,
+          "enemies": 156,
+          "enemies_within_1u": 64,
+          "gems": 110,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "replay_sha256": "618181b5fc3d9bc8a3d081eb7b2e22c6debbf3fcc496e97b04a11411c598e4c7",
+          "baseline": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.4000000000003183,
+            "physics_seconds": 0.05826810002326965,
+            "observation_seconds": 0.00826750008855015,
+            "encoder_seconds": 0.007165700197219849
+          },
+          "optimized": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.4000000000003183,
+            "physics_seconds": 0.06292339984793216,
+            "observation_seconds": 0.007586800027638674,
+            "encoder_seconds": 0.007165699964389205
+          },
+          "baseline_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.4000000000003183,
+              "physics_seconds": 0.05876679974608123,
+              "observation_seconds": 0.008322600042447448,
+              "encoder_seconds": 0.007165700197219849
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.4000000000003183,
+              "physics_seconds": 0.05662880011368543,
+              "observation_seconds": 0.00826750008855015,
+              "encoder_seconds": 0.006742699770256877
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.4000000000003183,
+              "physics_seconds": 0.05826810002326965,
+              "observation_seconds": 0.007731999736279249,
+              "encoder_seconds": 0.007879800163209438
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.4000000000003183,
+              "physics_seconds": 0.06292339984793216,
+              "observation_seconds": 0.008613699930720031,
+              "encoder_seconds": 0.007129100151360035
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.4000000000003183,
+              "physics_seconds": 0.053816299769096076,
+              "observation_seconds": 0.007402100251056254,
+              "encoder_seconds": 0.007165699964389205
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.4000000000003183,
+              "physics_seconds": 0.06327780010178685,
+              "observation_seconds": 0.007586800027638674,
+              "encoder_seconds": 0.008037099963985384
+            }
+          ]
+        },
+        {
+          "label": "300",
+          "time_s": 300,
+          "enemies": 301,
+          "enemies_within_1u": 48,
+          "gems": 160,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "replay_sha256": "ceaa415219f9607b4987fdb6c97277a0144b454ba9f3282f9a2a8445d736b3d8",
+          "baseline": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.3999999999996362,
+            "physics_seconds": 0.11013539996929467,
+            "observation_seconds": 0.012424999615177512,
+            "encoder_seconds": 0.007699399837292731
+          },
+          "optimized": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.3999999999996362,
+            "physics_seconds": 0.11339149984996766,
+            "observation_seconds": 0.012696000165306032,
+            "encoder_seconds": 0.007937499904073775
+          },
+          "baseline_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.3999999999996362,
+              "physics_seconds": 0.104625100386329,
+              "observation_seconds": 0.012424999615177512,
+              "encoder_seconds": 0.008594400133006275
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.3999999999996362,
+              "physics_seconds": 0.14658820012118667,
+              "observation_seconds": 0.013292100047692657,
+              "encoder_seconds": 0.007699399837292731
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.3999999999996362,
+              "physics_seconds": 0.11013539996929467,
+              "observation_seconds": 0.010986100067384541,
+              "encoder_seconds": 0.006948100053705275
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.3999999999996362,
+              "physics_seconds": 0.1055290000513196,
+              "observation_seconds": 0.012683700071647763,
+              "encoder_seconds": 0.007526099914684892
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.3999999999996362,
+              "physics_seconds": 0.12515700014773756,
+              "observation_seconds": 0.016640500049106777,
+              "encoder_seconds": 0.010521199903450906
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.3999999999996362,
+              "physics_seconds": 0.11339149984996766,
+              "observation_seconds": 0.012696000165306032,
+              "encoder_seconds": 0.007937499904073775
+            }
+          ]
+        },
+        {
+          "label": "120-sparse",
+          "time_s": 120,
+          "enemies": 80,
+          "enemies_within_1u": 32,
+          "gems": 40,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "replay_sha256": "79cf709c55b3143941d6b7aea8c4abe59bf9a008fb2f7a46255a5469210c4fec",
+          "baseline": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.018031800049357116,
+            "observation_seconds": 0.0055385001469403505,
+            "encoder_seconds": 0.007800299907103181
+          },
+          "optimized": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.017849800176918507,
+            "observation_seconds": 0.0060181999579072,
+            "encoder_seconds": 0.00905420002527535
+          },
+          "baseline_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.015072899870574474,
+              "observation_seconds": 0.005180200096219778,
+              "encoder_seconds": 0.006607700022868812
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.018731099902652204,
+              "observation_seconds": 0.006045800051651895,
+              "encoder_seconds": 0.008573099970817566
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.018031800049357116,
+              "observation_seconds": 0.0055385001469403505,
+              "encoder_seconds": 0.007800299907103181
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.017849800176918507,
+              "observation_seconds": 0.0060181999579072,
+              "encoder_seconds": 0.009099299903027713
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.018575900001451373,
+              "observation_seconds": 0.006334899924695492,
+              "encoder_seconds": 0.008349400130100548
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.01603840012103319,
+              "observation_seconds": 0.005012599751353264,
+              "encoder_seconds": 0.00905420002527535
+            }
+          ]
+        },
+        {
+          "label": "120-low-gems",
+          "time_s": 120,
+          "enemies": 80,
+          "enemies_within_1u": 64,
+          "gems": 4,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "replay_sha256": "3abb92ef6902ca16fc6184b2a88c473070b0a3030aeb14b1e01db0be14224787",
+          "baseline": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.029346999945119023,
+            "observation_seconds": 0.005190799944102764,
+            "encoder_seconds": 0.0072150001069530845
+          },
+          "optimized": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.029075299971736968,
+            "observation_seconds": 0.004984400002285838,
+            "encoder_seconds": 0.006774200010113418
+          },
+          "baseline_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.029346999945119023,
+              "observation_seconds": 0.005190799944102764,
+              "encoder_seconds": 0.0072150001069530845
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.024519599974155426,
+              "observation_seconds": 0.003756200079806149,
+              "encoder_seconds": 0.00577519997023046
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.034375500050373375,
+              "observation_seconds": 0.005908000050112605,
+              "encoder_seconds": 0.008970399969257414
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.029075299971736968,
+              "observation_seconds": 0.004984400002285838,
+              "encoder_seconds": 0.006774200010113418
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.02493710012640804,
+              "observation_seconds": 0.0037629998987540603,
+              "encoder_seconds": 0.005496800062246621
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.03452320001088083,
+              "observation_seconds": 0.00577280018478632,
+              "encoder_seconds": 0.008735799812711775
+            }
+          ]
+        },
+        {
+          "label": "120-high-gems",
+          "time_s": 120,
+          "enemies": 80,
+          "enemies_within_1u": 64,
+          "gems": 160,
+          "gems_attracted": 0,
+          "active_attacks": 1,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "replay_sha256": "9f646584ef7154ac1b9ece1d95c707ca3b715de5c3451027409a72edf3d56fa4",
+          "baseline": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.030109700048342347,
+            "observation_seconds": 0.00621639983728528,
+            "encoder_seconds": 0.00815269979648292
+          },
+          "optimized": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.026884900056757033,
+            "observation_seconds": 0.005716699757613242,
+            "encoder_seconds": 0.007102600182406604
+          },
+          "baseline_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.03164390008896589,
+              "observation_seconds": 0.007212400087155402,
+              "encoder_seconds": 0.00815269979648292
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.030109700048342347,
+              "observation_seconds": 0.00621639983728528,
+              "encoder_seconds": 0.00840230006724596
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.02391320001333952,
+              "observation_seconds": 0.005205199937336147,
+              "encoder_seconds": 0.006572499987669289
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.03334279987029731,
+              "observation_seconds": 0.007099400041624904,
+              "encoder_seconds": 0.009729600045830011
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.023013999918475747,
+              "observation_seconds": 0.0047775000566616654,
+              "encoder_seconds": 0.005696799955330789
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.026884900056757033,
+              "observation_seconds": 0.005716699757613242,
+              "encoder_seconds": 0.007102600182406604
+            }
+          ]
+        },
+        {
+          "label": "120-idle-whip",
+          "time_s": 120,
+          "enemies": 80,
+          "enemies_within_1u": 64,
+          "gems": 40,
+          "gems_attracted": 0,
+          "active_attacks": 0,
+          "projectiles": 0,
+          "player_hp": 120.0,
+          "level": 1,
+          "replay_sha256": "ebdab27caa904f78fd5a95de3c48bba12db57b6df7414b513533cfcfb3b6239d",
+          "baseline": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.03328480012714863,
+            "observation_seconds": 0.005032900022342801,
+            "encoder_seconds": 0.0076729998691007495
+          },
+          "optimized": {
+            "decisions": 6,
+            "ticks": 24,
+            "simulated_seconds": 0.39999999999997726,
+            "physics_seconds": 0.03619269991759211,
+            "observation_seconds": 0.005308100022375584,
+            "encoder_seconds": 0.007416800013743341
+          },
+          "baseline_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.03290769981686026,
+              "observation_seconds": 0.004535899963229895,
+              "encoder_seconds": 0.005835900199599564
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.045117200003005564,
+              "observation_seconds": 0.006344999885186553,
+              "encoder_seconds": 0.008797200047411025
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.03328480012714863,
+              "observation_seconds": 0.005032900022342801,
+              "encoder_seconds": 0.0076729998691007495
+            }
+          ],
+          "optimized_samples": [
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.03619269991759211,
+              "observation_seconds": 0.005308100022375584,
+              "encoder_seconds": 0.0066200001165270805
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.04877220012713224,
+              "observation_seconds": 0.006914799916557968,
+              "encoder_seconds": 0.009810699964873493
+            },
+            {
+              "decisions": 6,
+              "ticks": 24,
+              "simulated_seconds": 0.39999999999997726,
+              "physics_seconds": 0.0360812998842448,
+              "observation_seconds": 0.004781199968419969,
+              "encoder_seconds": 0.007416800013743341
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "replay_by_phase": [
+    {
+      "phase_s": 30.049999999999997,
+      "speedup": 1.0693706558733593,
+      "contact_fidelity_v1_ms": 1.2963000044692308,
+      "consolidated_ms": 1.2122083183688421
+    },
+    {
+      "phase_s": 60.03333333333333,
+      "speedup": 1.333823413876711,
+      "contact_fidelity_v1_ms": 1.587583334185183,
+      "consolidated_ms": 1.1902500118594617
+    },
+    {
+      "phase_s": 120.03333333333333,
+      "speedup": 1.3302852573182096,
+      "contact_fidelity_v1_ms": 3.6090750072617084,
+      "consolidated_ms": 2.7130083472002298
+    },
+    {
+      "phase_s": 180.05000000000004,
+      "speedup": 1.2988906010138483,
+      "contact_fidelity_v1_ms": 11.734383345659202,
+      "consolidated_ms": 9.034158332118144
+    },
+    {
+      "phase_s": 240,
+      "speedup": 1.306252126884625,
+      "contact_fidelity_v1_ms": 6.899024990464871,
+      "consolidated_ms": 5.281541632333149
+    },
+    {
+      "phase_s": 300.04999999999995,
+      "speedup": 1.272200398903691,
+      "contact_fidelity_v1_ms": 12.160900000405187,
+      "consolidated_ms": 9.558949997881427
+    }
+  ],
+  "median_speedup_replay": 1.3025713639492367
+}

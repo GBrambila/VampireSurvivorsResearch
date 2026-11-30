@@ -1,0 +1,3267 @@
+{
+  "format_version": 1,
+  "historical_source": {
+    "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+    "steps": 2789888,
+    "model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+    "manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+    "weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+    "optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+    "optimizer_steps": 87184,
+    "policy_update_epochs": 21796,
+    "scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+    "contact_fidelity": false,
+    "encoder_version": 2,
+    "encoder_contract": "069ad104fa5cf391951bfc77d827679ec72ea0aa",
+    "horizon_s": 315,
+    "xp_reward": 0.5,
+    "shape": [
+      6200
+    ],
+    "rollout": 512,
+    "steps_per_env": 64,
+    "train_seed_cursor": 1619,
+    "effective_execution": {
+      "device": "cpu",
+      "n_envs": 8,
+      "start_method": "spawn",
+      "rollout_transitions": 512,
+      "n_steps": 64,
+      "batch_size": 128,
+      "epochs": 4,
+      "torch_intraop_threads": 1,
+      "torch_interop_threads": 1,
+      "worker_numeric_threads": 1,
+      "seed_origin_cursor": 0,
+      "worker_episode_cursors": [
+        193,
+        199,
+        209,
+        199,
+        207,
+        201,
+        200,
+        211
+      ],
+      "domain_randomization": {
+        "counts": {
+          "original": {
+            "episodes_started": 814,
+            "episodes_completed": 807,
+            "transitions": 1414822
+          },
+          "varied": {
+            "episodes_started": 805,
+            "episodes_completed": 804,
+            "transitions": 1375066
+          }
+        },
+        "varied_fraction": {
+          "episodes_started": 0.4972205064854849,
+          "episodes_completed": 0.49906890130353815,
+          "transitions": 0.49287498279500824
+        },
+        "worker_episodes": [
+          {
+            "scenario_seed": 1536,
+            "seed_origin_cursor": 0,
+            "worker": 0,
+            "episode_cursor": 192,
+            "original": true,
+            "physics": {
+              "speed_multiplier": 1.0,
+              "radius_multiplier": 1.0
+            }
+          },
+          {
+            "scenario_seed": 1585,
+            "seed_origin_cursor": 0,
+            "worker": 1,
+            "episode_cursor": 198,
+            "original": true,
+            "physics": {
+              "speed_multiplier": 1.0,
+              "radius_multiplier": 1.0
+            }
+          },
+          {
+            "scenario_seed": 1666,
+            "seed_origin_cursor": 0,
+            "worker": 2,
+            "episode_cursor": 208,
+            "original": true,
+            "physics": {
+              "speed_multiplier": 1.0,
+              "radius_multiplier": 1.0
+            }
+          },
+          {
+            "scenario_seed": 1587,
+            "seed_origin_cursor": 0,
+            "worker": 3,
+            "episode_cursor": 198,
+            "original": false,
+            "physics": {
+              "speed_multiplier": 0.8577268641124349,
+              "radius_multiplier": 1.0481658135415668
+            }
+          },
+          {
+            "scenario_seed": 1652,
+            "seed_origin_cursor": 0,
+            "worker": 4,
+            "episode_cursor": 206,
+            "original": true,
+            "physics": {
+              "speed_multiplier": 1.0,
+              "radius_multiplier": 1.0
+            }
+          },
+          {
+            "scenario_seed": 1605,
+            "seed_origin_cursor": 0,
+            "worker": 5,
+            "episode_cursor": 200,
+            "original": true,
+            "physics": {
+              "speed_multiplier": 1.0,
+              "radius_multiplier": 1.0
+            }
+          },
+          {
+            "scenario_seed": 1598,
+            "seed_origin_cursor": 0,
+            "worker": 6,
+            "episode_cursor": 199,
+            "original": true,
+            "physics": {
+              "speed_multiplier": 1.0,
+              "radius_multiplier": 1.0
+            }
+          },
+          {
+            "scenario_seed": 1687,
+            "seed_origin_cursor": 0,
+            "worker": 7,
+            "episode_cursor": 210,
+            "original": true,
+            "physics": {
+              "speed_multiplier": 1.0,
+              "radius_multiplier": 1.0
+            }
+          }
+        ]
+      },
+      "optimizer_learning_rates": [
+        0.0001
+      ]
+    },
+    "provenance": null
+  },
+  "actual_production_plans": [
+    {
+      "arm": "long",
+      "output": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-infrastructure-v2\\contact-v3-performance",
+      "source": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+      "inherited": 2789888,
+      "already_published": 0,
+      "target_new": 5999616,
+      "remaining": 5999616,
+      "experiment": {
+        "environment": {
+          "horizon_s": 315,
+          "action_ticks": 4,
+          "upgrades": "prefer_slash",
+          "reward": {
+            "survival_per_second": 0.1,
+            "raw_xp": 0.5,
+            "death_penalty": 2,
+            "xp_by_level": []
+          },
+          "observation": {
+            "common_limit": 32,
+            "property_limit": 512,
+            "detail_radius": null
+          },
+          "defense_metrics": true
+        },
+        "seeds": {
+          "train_start": 1000,
+          "train_count": 1000,
+          "development": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005
+          ],
+          "evaluation": [
+            3001,
+            3002,
+            3003,
+            3004,
+            3005,
+            3006,
+            3007,
+            3008,
+            3009,
+            3010
+          ]
+        },
+        "ppo": {
+          "policy_seed": 7123,
+          "transitions": 5999616,
+          "rollout_steps": 512,
+          "batch_size": 128,
+          "epochs": 4,
+          "hidden_layers": [
+            64,
+            64
+          ],
+          "learning_rate": 0.0001,
+          "gamma": 0.999,
+          "gae_lambda": 0.95,
+          "entropy_coefficient": 0.01,
+          "wall_seconds": 64800,
+          "checkpoint_rollouts": 8,
+          "n_envs": 8,
+          "architecture": "deep_sets_contextual_geometry"
+        },
+        "evaluation_interval_seconds": 600,
+        "evaluation_timesteps": [
+          2890240,
+          3039744,
+          3289600,
+          3789312,
+          4788736,
+          5788160,
+          6787584,
+          7789056
+        ],
+        "domain_randomization": {
+          "seed": 41280927,
+          "original_probability": 0.5,
+          "speed_range": [
+            0.8,
+            1.2
+          ],
+          "radius_range": [
+            0.8,
+            1.2
+          ],
+          "version": 1
+        },
+        "encoder_version": 3,
+        "evaluation_workers": 4,
+        "save_interval_seconds": 300,
+        "stability_every_rollouts": 32
+      },
+      "optimizer": "preserve",
+      "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+      "resume": null
+    },
+    {
+      "arm": "rollout",
+      "output": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-infrastructure-v2\\contact-v3-rollout2048",
+      "source": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+      "inherited": 2789888,
+      "already_published": 0,
+      "target_new": 1998848,
+      "remaining": 1998848,
+      "experiment": {
+        "environment": {
+          "horizon_s": 315,
+          "action_ticks": 4,
+          "upgrades": "prefer_slash",
+          "reward": {
+            "survival_per_second": 0.1,
+            "raw_xp": 0.5,
+            "death_penalty": 2,
+            "xp_by_level": []
+          },
+          "observation": {
+            "common_limit": 32,
+            "property_limit": 512,
+            "detail_radius": null
+          },
+          "defense_metrics": true
+        },
+        "seeds": {
+          "train_start": 1000,
+          "train_count": 1000,
+          "development": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005
+          ],
+          "evaluation": [
+            3001,
+            3002,
+            3003,
+            3004,
+            3005,
+            3006,
+            3007,
+            3008,
+            3009,
+            3010
+          ]
+        },
+        "ppo": {
+          "policy_seed": 7123,
+          "transitions": 1998848,
+          "rollout_steps": 2048,
+          "batch_size": 128,
+          "epochs": 4,
+          "hidden_layers": [
+            64,
+            64
+          ],
+          "learning_rate": 0.0001,
+          "gamma": 0.999,
+          "gae_lambda": 0.95,
+          "entropy_coefficient": 0.01,
+          "wall_seconds": 64800,
+          "checkpoint_rollouts": 8,
+          "n_envs": 8,
+          "architecture": "deep_sets_contextual_geometry"
+        },
+        "evaluation_interval_seconds": 600,
+        "evaluation_timesteps": [
+          2890240,
+          3039744,
+          3289600,
+          3789312,
+          4788736,
+          5788160,
+          6787584,
+          7789056
+        ],
+        "domain_randomization": {
+          "seed": 41280927,
+          "original_probability": 0.5,
+          "speed_range": [
+            0.8,
+            1.2
+          ],
+          "radius_range": [
+            0.8,
+            1.2
+          ],
+          "version": 1
+        },
+        "encoder_version": 3,
+        "evaluation_workers": 4,
+        "save_interval_seconds": 300,
+        "stability_every_rollouts": 8
+      },
+      "optimizer": "preserve",
+      "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+      "resume": null
+    }
+  ],
+  "isolated_smokes": {
+    "contact-v3-performance": {
+      "initial_checkpoint": {
+        "checkpoint": "runs\\transfer-smokes-8192\\contact-v3-performance\\checkpoints\\step-02789888",
+        "steps": 2789888,
+        "model_sha256": "30060bcd345a40ad502cab2ae65af3743ef35c3f4e44595fef01e1f82e71d791",
+        "manifest_sha256": "6548f66851f07889ff401e525d1b5d7de6ca4f43ce3caaed4a0e77df16d807ff",
+        "weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+        "optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+        "optimizer_steps": 87184,
+        "policy_update_epochs": 21796,
+        "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+        "contact_fidelity": true,
+        "encoder_version": 3,
+        "encoder_contract": "sim_defensive_observation.v1",
+        "horizon_s": 315,
+        "xp_reward": 0.5,
+        "shape": [
+          6200
+        ],
+        "rollout": 512,
+        "steps_per_env": 64,
+        "train_seed_cursor": 1619,
+        "effective_execution": {
+          "device": "cpu",
+          "n_envs": 8,
+          "start_method": "spawn",
+          "rollout_transitions": 512,
+          "n_steps": 64,
+          "batch_size": 128,
+          "epochs": 4,
+          "torch_intraop_threads": 1,
+          "torch_interop_threads": 1,
+          "worker_numeric_threads": 1,
+          "seed_origin_cursor": 0,
+          "worker_episode_cursors": [
+            193,
+            199,
+            209,
+            199,
+            207,
+            201,
+            200,
+            211
+          ],
+          "domain_randomization": {
+            "counts": {
+              "original": {
+                "episodes_started": 814,
+                "episodes_completed": 807,
+                "transitions": 1414822
+              },
+              "varied": {
+                "episodes_started": 805,
+                "episodes_completed": 804,
+                "transitions": 1375066
+              }
+            },
+            "varied_fraction": {
+              "episodes_started": 0.4972205064854849,
+              "episodes_completed": 0.49906890130353815,
+              "transitions": 0.49287498279500824
+            },
+            "worker_episodes": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "optimizer_learning_rates": [
+            0.0001
+          ]
+        },
+        "provenance": {
+          "version": 1,
+          "parent_checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+          "parent_timesteps": 2789888,
+          "parent_model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+          "parent_manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+          "parent_scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "from_encoder_version": 2,
+          "to_encoder_version": 3,
+          "from_physics": "historical",
+          "to_physics": "contact_fidelity_v1",
+          "optimizer": "preserve",
+          "seed_protocol": "continue_worker_cursors_reset_episodes",
+          "source_experiment": {
+            "environment": {
+              "horizon_s": 315,
+              "action_ticks": 4,
+              "upgrades": "prefer_slash",
+              "reward": {
+                "survival_per_second": 0.1,
+                "raw_xp": 0.5,
+                "death_penalty": 2,
+                "xp_by_level": []
+              },
+              "observation": {
+                "common_limit": 32,
+                "property_limit": 512,
+                "detail_radius": null
+              },
+              "defense_metrics": true
+            },
+            "seeds": {
+              "train_start": 1000,
+              "train_count": 1000,
+              "development": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation": [
+                3001,
+                3002,
+                3003,
+                3004,
+                3005,
+                3006,
+                3007,
+                3008,
+                3009,
+                3010
+              ]
+            },
+            "ppo": {
+              "policy_seed": 7123,
+              "transitions": 2999808,
+              "rollout_steps": 512,
+              "batch_size": 128,
+              "epochs": 4,
+              "hidden_layers": [
+                64,
+                64
+              ],
+              "learning_rate": 0.0001,
+              "gamma": 0.999,
+              "gae_lambda": 0.95,
+              "entropy_coefficient": 0.01,
+              "wall_seconds": 21600,
+              "checkpoint_rollouts": 8,
+              "n_envs": 8,
+              "architecture": "deep_sets_contextual_geometry"
+            },
+            "evaluation_interval_seconds": 120,
+            "evaluation_timesteps": [
+              99840,
+              249856,
+              499712,
+              999936,
+              1999872,
+              2999808
+            ],
+            "domain_randomization": {
+              "seed": 41280927,
+              "original_probability": 0.5,
+              "speed_range": [
+                0.8,
+                1.2
+              ],
+              "radius_range": [
+                0.8,
+                1.2
+              ],
+              "version": 1
+            },
+            "encoder_version": null,
+            "evaluation_workers": 1,
+            "save_interval_seconds": null,
+            "stability_every_rollouts": 0
+          },
+          "destination_experiment": {
+            "environment": {
+              "horizon_s": 315,
+              "action_ticks": 4,
+              "upgrades": "prefer_slash",
+              "reward": {
+                "survival_per_second": 0.1,
+                "raw_xp": 0.5,
+                "death_penalty": 2,
+                "xp_by_level": []
+              },
+              "observation": {
+                "common_limit": 32,
+                "property_limit": 512,
+                "detail_radius": null
+              },
+              "defense_metrics": true
+            },
+            "seeds": {
+              "train_start": 1000,
+              "train_count": 1000,
+              "development": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation": [
+                3001,
+                3002,
+                3003,
+                3004,
+                3005,
+                3006,
+                3007,
+                3008,
+                3009,
+                3010
+              ]
+            },
+            "ppo": {
+              "policy_seed": 7123,
+              "transitions": 8192,
+              "rollout_steps": 512,
+              "batch_size": 128,
+              "epochs": 4,
+              "hidden_layers": [
+                64,
+                64
+              ],
+              "learning_rate": 0.0001,
+              "gamma": 0.999,
+              "gae_lambda": 0.95,
+              "entropy_coefficient": 0.01,
+              "wall_seconds": 600,
+              "checkpoint_rollouts": 8,
+              "n_envs": 8,
+              "architecture": "deep_sets_contextual_geometry"
+            },
+            "evaluation_interval_seconds": 600,
+            "evaluation_timesteps": [],
+            "domain_randomization": {
+              "seed": 41280927,
+              "original_probability": 0.5,
+              "speed_range": [
+                0.8,
+                1.2
+              ],
+              "radius_range": [
+                0.8,
+                1.2
+              ],
+              "version": 1
+            },
+            "encoder_version": 3,
+            "evaluation_workers": 4,
+            "save_interval_seconds": 300,
+            "stability_every_rollouts": 4
+          },
+          "ppo_changes": {
+            "transitions": {
+              "before": 2999808,
+              "after": 8192
+            },
+            "wall_seconds": {
+              "before": 21600,
+              "after": 600
+            }
+          },
+          "parent_weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+          "parent_ppo_updates": 21796,
+          "parent_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+          "initial_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc"
+        }
+      },
+      "state": "completed",
+      "stop_reason": "transition_budget",
+      "published_final": 2798592,
+      "sessions": [
+        {
+          "new_transitions_in_session": 8192,
+          "cumulative_new_transitions": 8192,
+          "report_sha256": "61cc62f6ffd0a37b4ee086e75bfa98ac045a231c55496c02d419ec6ff307e7bc",
+          "report": "runs\\transfer-smokes-8192\\contact-v3-performance\\sessions\\02789888-02798080-54d85ece.json",
+          "checkpoint": {
+            "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\runs\\transfer-smokes-8192\\contact-v3-performance\\checkpoints\\step-02798080",
+            "steps": 2798080,
+            "model_sha256": "c62be982f220cb3a6380117562b4ff675d76ef98dd88a2fe4f56d261d766ad58",
+            "manifest_sha256": "91905a83c8b487b7d5ea74b61be64756129a5824aacf0851fd7fc83f793faeaf",
+            "weights_sha256": "56f107327b089895c8073d0826a9bbb36bbd75d90d94d6530c1ea809103fec96",
+            "optimizer_sha256": "73a9c41d1af5b787fe4654b7ad449f1286860a300dafe976465b1bae1402b1dc",
+            "optimizer_steps": 87440,
+            "policy_update_epochs": 21860,
+            "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+            "contact_fidelity": true,
+            "encoder_version": 3,
+            "encoder_contract": "sim_defensive_observation.v1",
+            "horizon_s": 315,
+            "xp_reward": 0.5,
+            "shape": [
+              6200
+            ],
+            "rollout": 512,
+            "steps_per_env": 64,
+            "train_seed_cursor": 1627,
+            "effective_execution": {
+              "device": "cpu",
+              "n_envs": 8,
+              "start_method": "spawn",
+              "rollout_transitions": 512,
+              "n_steps": 64,
+              "batch_size": 128,
+              "epochs": 4,
+              "torch_intraop_threads": 1,
+              "torch_interop_threads": 1,
+              "worker_numeric_threads": 1,
+              "seed_origin_cursor": 0,
+              "worker_episode_cursors": [
+                194,
+                200,
+                210,
+                200,
+                208,
+                202,
+                201,
+                212
+              ],
+              "domain_randomization": {
+                "counts": {
+                  "original": {
+                    "episodes_started": 817,
+                    "episodes_completed": 807,
+                    "transitions": 1417894
+                  },
+                  "varied": {
+                    "episodes_started": 810,
+                    "episodes_completed": 804,
+                    "transitions": 1380186
+                  }
+                },
+                "varied_fraction": {
+                  "episodes_started": 0.49784880147510757,
+                  "episodes_completed": 0.49906890130353815,
+                  "transitions": 0.4932618080969808
+                },
+                "worker_episodes": [
+                  {
+                    "scenario_seed": 1544,
+                    "seed_origin_cursor": 0,
+                    "worker": 0,
+                    "episode_cursor": 193,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.1492803149371973,
+                      "radius_multiplier": 0.9174602401775555
+                    }
+                  },
+                  {
+                    "scenario_seed": 1593,
+                    "seed_origin_cursor": 0,
+                    "worker": 1,
+                    "episode_cursor": 199,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 0.9539392503304045,
+                      "radius_multiplier": 0.9402046098715456
+                    }
+                  },
+                  {
+                    "scenario_seed": 1674,
+                    "seed_origin_cursor": 0,
+                    "worker": 2,
+                    "episode_cursor": 209,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.0100629233201444,
+                      "radius_multiplier": 1.02992926865089
+                    }
+                  },
+                  {
+                    "scenario_seed": 1595,
+                    "seed_origin_cursor": 0,
+                    "worker": 3,
+                    "episode_cursor": 199,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1660,
+                    "seed_origin_cursor": 0,
+                    "worker": 4,
+                    "episode_cursor": 207,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1613,
+                    "seed_origin_cursor": 0,
+                    "worker": 5,
+                    "episode_cursor": 201,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1606,
+                    "seed_origin_cursor": 0,
+                    "worker": 6,
+                    "episode_cursor": 200,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.105173782816172,
+                      "radius_multiplier": 1.0297120565668672
+                    }
+                  },
+                  {
+                    "scenario_seed": 1695,
+                    "seed_origin_cursor": 0,
+                    "worker": 7,
+                    "episode_cursor": 211,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.0345446974710841,
+                      "radius_multiplier": 0.9135477496561858
+                    }
+                  }
+                ]
+              },
+              "optimizer_learning_rates": [
+                0.0001
+              ]
+            },
+            "provenance": {
+              "version": 1,
+              "parent_checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+              "parent_timesteps": 2789888,
+              "parent_model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+              "parent_manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+              "parent_scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+              "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+              "from_encoder_version": 2,
+              "to_encoder_version": 3,
+              "from_physics": "historical",
+              "to_physics": "contact_fidelity_v1",
+              "optimizer": "preserve",
+              "seed_protocol": "continue_worker_cursors_reset_episodes",
+              "source_experiment": {
+                "environment": {
+                  "horizon_s": 315,
+                  "action_ticks": 4,
+                  "upgrades": "prefer_slash",
+                  "reward": {
+                    "survival_per_second": 0.1,
+                    "raw_xp": 0.5,
+                    "death_penalty": 2,
+                    "xp_by_level": []
+                  },
+                  "observation": {
+                    "common_limit": 32,
+                    "property_limit": 512,
+                    "detail_radius": null
+                  },
+                  "defense_metrics": true
+                },
+                "seeds": {
+                  "train_start": 1000,
+                  "train_count": 1000,
+                  "development": [
+                    2001,
+                    2002,
+                    2003,
+                    2004,
+                    2005
+                  ],
+                  "evaluation": [
+                    3001,
+                    3002,
+                    3003,
+                    3004,
+                    3005,
+                    3006,
+                    3007,
+                    3008,
+                    3009,
+                    3010
+                  ]
+                },
+                "ppo": {
+                  "policy_seed": 7123,
+                  "transitions": 2999808,
+                  "rollout_steps": 512,
+                  "batch_size": 128,
+                  "epochs": 4,
+                  "hidden_layers": [
+                    64,
+                    64
+                  ],
+                  "learning_rate": 0.0001,
+                  "gamma": 0.999,
+                  "gae_lambda": 0.95,
+                  "entropy_coefficient": 0.01,
+                  "wall_seconds": 21600,
+                  "checkpoint_rollouts": 8,
+                  "n_envs": 8,
+                  "architecture": "deep_sets_contextual_geometry"
+                },
+                "evaluation_interval_seconds": 120,
+                "evaluation_timesteps": [
+                  99840,
+                  249856,
+                  499712,
+                  999936,
+                  1999872,
+                  2999808
+                ],
+                "domain_randomization": {
+                  "seed": 41280927,
+                  "original_probability": 0.5,
+                  "speed_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "radius_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "version": 1
+                },
+                "encoder_version": null,
+                "evaluation_workers": 1,
+                "save_interval_seconds": null,
+                "stability_every_rollouts": 0
+              },
+              "destination_experiment": {
+                "environment": {
+                  "horizon_s": 315,
+                  "action_ticks": 4,
+                  "upgrades": "prefer_slash",
+                  "reward": {
+                    "survival_per_second": 0.1,
+                    "raw_xp": 0.5,
+                    "death_penalty": 2,
+                    "xp_by_level": []
+                  },
+                  "observation": {
+                    "common_limit": 32,
+                    "property_limit": 512,
+                    "detail_radius": null
+                  },
+                  "defense_metrics": true
+                },
+                "seeds": {
+                  "train_start": 1000,
+                  "train_count": 1000,
+                  "development": [
+                    2001,
+                    2002,
+                    2003,
+                    2004,
+                    2005
+                  ],
+                  "evaluation": [
+                    3001,
+                    3002,
+                    3003,
+                    3004,
+                    3005,
+                    3006,
+                    3007,
+                    3008,
+                    3009,
+                    3010
+                  ]
+                },
+                "ppo": {
+                  "policy_seed": 7123,
+                  "transitions": 8192,
+                  "rollout_steps": 512,
+                  "batch_size": 128,
+                  "epochs": 4,
+                  "hidden_layers": [
+                    64,
+                    64
+                  ],
+                  "learning_rate": 0.0001,
+                  "gamma": 0.999,
+                  "gae_lambda": 0.95,
+                  "entropy_coefficient": 0.01,
+                  "wall_seconds": 600,
+                  "checkpoint_rollouts": 8,
+                  "n_envs": 8,
+                  "architecture": "deep_sets_contextual_geometry"
+                },
+                "evaluation_interval_seconds": 600,
+                "evaluation_timesteps": [],
+                "domain_randomization": {
+                  "seed": 41280927,
+                  "original_probability": 0.5,
+                  "speed_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "radius_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "version": 1
+                },
+                "encoder_version": 3,
+                "evaluation_workers": 4,
+                "save_interval_seconds": 300,
+                "stability_every_rollouts": 4
+              },
+              "ppo_changes": {
+                "transitions": {
+                  "before": 2999808,
+                  "after": 8192
+                },
+                "wall_seconds": {
+                  "before": 21600,
+                  "after": 600
+                }
+              },
+              "parent_weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+              "parent_ppo_updates": 21796,
+              "parent_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+              "initial_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc"
+            }
+          },
+          "domain_transitions_added": {
+            "original": 3072,
+            "varied": 5120
+          },
+          "seed_cursor_increments": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "active_seconds": 15.462919100071304,
+          "engine_wall_seconds": 104.42986139992718,
+          "transitions_per_active_second": 529.7835387344311,
+          "evaluation_seconds": 88.82871540007181,
+          "ending_last_rollout_metrics": {
+            "train/learning_rate": 0.0001,
+            "train/entropy_loss": -1.1396944150328636,
+            "train/policy_gradient_loss": -0.006313087476883084,
+            "train/value_loss": 0.47391287982463837,
+            "train/approx_kl": 0.003636335488408804,
+            "train/clip_fraction": 0.009765625,
+            "train/loss": 0.12449703365564346,
+            "train/explained_variance": 0.9866722822189331,
+            "train/n_updates": 21860.0,
+            "train/clip_range": 0.2
+          }
+        },
+        {
+          "new_transitions_in_session": 512,
+          "cumulative_new_transitions": 8704,
+          "report_sha256": "045e6377ab77cfa2626a7b9b69eb80329c287d67de86b16508bc9a8bbc5019ad",
+          "report": "runs\\transfer-smokes-8192\\contact-v3-performance\\sessions\\02798080-02798592-50ad937f.json",
+          "checkpoint": {
+            "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\runs\\transfer-smokes-8192\\contact-v3-performance\\checkpoints\\step-02798592",
+            "steps": 2798592,
+            "model_sha256": "9c58d6fa44e5d27ba6887d92b948771aa3ee6ae38b9cf4fdc293f6c5e79235e2",
+            "manifest_sha256": "578f895322d206fd064ebf164366ca9160b6c85af86540c2ad238889126880a4",
+            "weights_sha256": "c880653f4d5f74f65c18c9071d6d3ccbc244c9112ad18dea522d5dc87dae2b43",
+            "optimizer_sha256": "7ffe8fbc431b60691cd9c82455465c5d39a0d005075335be326d77e5edbe58f3",
+            "optimizer_steps": 87456,
+            "policy_update_epochs": 21864,
+            "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+            "contact_fidelity": true,
+            "encoder_version": 3,
+            "encoder_contract": "sim_defensive_observation.v1",
+            "horizon_s": 315,
+            "xp_reward": 0.5,
+            "shape": [
+              6200
+            ],
+            "rollout": 512,
+            "steps_per_env": 64,
+            "train_seed_cursor": 1635,
+            "effective_execution": {
+              "device": "cpu",
+              "n_envs": 8,
+              "start_method": "spawn",
+              "rollout_transitions": 512,
+              "n_steps": 64,
+              "batch_size": 128,
+              "epochs": 4,
+              "torch_intraop_threads": 1,
+              "torch_interop_threads": 1,
+              "worker_numeric_threads": 1,
+              "seed_origin_cursor": 0,
+              "worker_episode_cursors": [
+                195,
+                201,
+                211,
+                201,
+                209,
+                203,
+                202,
+                213
+              ],
+              "domain_randomization": {
+                "counts": {
+                  "original": {
+                    "episodes_started": 821,
+                    "episodes_completed": 807,
+                    "transitions": 1418150
+                  },
+                  "varied": {
+                    "episodes_started": 814,
+                    "episodes_completed": 804,
+                    "transitions": 1380442
+                  }
+                },
+                "varied_fraction": {
+                  "episodes_started": 0.4978593272171254,
+                  "episodes_completed": 0.49906890130353815,
+                  "transitions": 0.49326304084339556
+                },
+                "worker_episodes": [
+                  {
+                    "scenario_seed": 1552,
+                    "seed_origin_cursor": 0,
+                    "worker": 0,
+                    "episode_cursor": 194,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.0697580071153603,
+                      "radius_multiplier": 0.8136670294993948
+                    }
+                  },
+                  {
+                    "scenario_seed": 1601,
+                    "seed_origin_cursor": 0,
+                    "worker": 1,
+                    "episode_cursor": 200,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1682,
+                    "seed_origin_cursor": 0,
+                    "worker": 2,
+                    "episode_cursor": 210,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.097669887836286,
+                      "radius_multiplier": 0.8396575970726734
+                    }
+                  },
+                  {
+                    "scenario_seed": 1603,
+                    "seed_origin_cursor": 0,
+                    "worker": 3,
+                    "episode_cursor": 200,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1668,
+                    "seed_origin_cursor": 0,
+                    "worker": 4,
+                    "episode_cursor": 208,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 0.8596033237166381,
+                      "radius_multiplier": 1.1014485989188907
+                    }
+                  },
+                  {
+                    "scenario_seed": 1621,
+                    "seed_origin_cursor": 0,
+                    "worker": 5,
+                    "episode_cursor": 202,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1614,
+                    "seed_origin_cursor": 0,
+                    "worker": 6,
+                    "episode_cursor": 201,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 0.8745452168660465,
+                      "radius_multiplier": 1.0075320015974947
+                    }
+                  },
+                  {
+                    "scenario_seed": 1703,
+                    "seed_origin_cursor": 0,
+                    "worker": 7,
+                    "episode_cursor": 212,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  }
+                ]
+              },
+              "optimizer_learning_rates": [
+                0.0001
+              ]
+            },
+            "provenance": {
+              "version": 1,
+              "parent_checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+              "parent_timesteps": 2789888,
+              "parent_model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+              "parent_manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+              "parent_scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+              "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+              "from_encoder_version": 2,
+              "to_encoder_version": 3,
+              "from_physics": "historical",
+              "to_physics": "contact_fidelity_v1",
+              "optimizer": "preserve",
+              "seed_protocol": "continue_worker_cursors_reset_episodes",
+              "source_experiment": {
+                "environment": {
+                  "horizon_s": 315,
+                  "action_ticks": 4,
+                  "upgrades": "prefer_slash",
+                  "reward": {
+                    "survival_per_second": 0.1,
+                    "raw_xp": 0.5,
+                    "death_penalty": 2,
+                    "xp_by_level": []
+                  },
+                  "observation": {
+                    "common_limit": 32,
+                    "property_limit": 512,
+                    "detail_radius": null
+                  },
+                  "defense_metrics": true
+                },
+                "seeds": {
+                  "train_start": 1000,
+                  "train_count": 1000,
+                  "development": [
+                    2001,
+                    2002,
+                    2003,
+                    2004,
+                    2005
+                  ],
+                  "evaluation": [
+                    3001,
+                    3002,
+                    3003,
+                    3004,
+                    3005,
+                    3006,
+                    3007,
+                    3008,
+                    3009,
+                    3010
+                  ]
+                },
+                "ppo": {
+                  "policy_seed": 7123,
+                  "transitions": 2999808,
+                  "rollout_steps": 512,
+                  "batch_size": 128,
+                  "epochs": 4,
+                  "hidden_layers": [
+                    64,
+                    64
+                  ],
+                  "learning_rate": 0.0001,
+                  "gamma": 0.999,
+                  "gae_lambda": 0.95,
+                  "entropy_coefficient": 0.01,
+                  "wall_seconds": 21600,
+                  "checkpoint_rollouts": 8,
+                  "n_envs": 8,
+                  "architecture": "deep_sets_contextual_geometry"
+                },
+                "evaluation_interval_seconds": 120,
+                "evaluation_timesteps": [
+                  99840,
+                  249856,
+                  499712,
+                  999936,
+                  1999872,
+                  2999808
+                ],
+                "domain_randomization": {
+                  "seed": 41280927,
+                  "original_probability": 0.5,
+                  "speed_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "radius_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "version": 1
+                },
+                "encoder_version": null,
+                "evaluation_workers": 1,
+                "save_interval_seconds": null,
+                "stability_every_rollouts": 0
+              },
+              "destination_experiment": {
+                "environment": {
+                  "horizon_s": 315,
+                  "action_ticks": 4,
+                  "upgrades": "prefer_slash",
+                  "reward": {
+                    "survival_per_second": 0.1,
+                    "raw_xp": 0.5,
+                    "death_penalty": 2,
+                    "xp_by_level": []
+                  },
+                  "observation": {
+                    "common_limit": 32,
+                    "property_limit": 512,
+                    "detail_radius": null
+                  },
+                  "defense_metrics": true
+                },
+                "seeds": {
+                  "train_start": 1000,
+                  "train_count": 1000,
+                  "development": [
+                    2001,
+                    2002,
+                    2003,
+                    2004,
+                    2005
+                  ],
+                  "evaluation": [
+                    3001,
+                    3002,
+                    3003,
+                    3004,
+                    3005,
+                    3006,
+                    3007,
+                    3008,
+                    3009,
+                    3010
+                  ]
+                },
+                "ppo": {
+                  "policy_seed": 7123,
+                  "transitions": 8192,
+                  "rollout_steps": 512,
+                  "batch_size": 128,
+                  "epochs": 4,
+                  "hidden_layers": [
+                    64,
+                    64
+                  ],
+                  "learning_rate": 0.0001,
+                  "gamma": 0.999,
+                  "gae_lambda": 0.95,
+                  "entropy_coefficient": 0.01,
+                  "wall_seconds": 600,
+                  "checkpoint_rollouts": 8,
+                  "n_envs": 8,
+                  "architecture": "deep_sets_contextual_geometry"
+                },
+                "evaluation_interval_seconds": 600,
+                "evaluation_timesteps": [],
+                "domain_randomization": {
+                  "seed": 41280927,
+                  "original_probability": 0.5,
+                  "speed_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "radius_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "version": 1
+                },
+                "encoder_version": 3,
+                "evaluation_workers": 4,
+                "save_interval_seconds": 300,
+                "stability_every_rollouts": 4
+              },
+              "ppo_changes": {
+                "transitions": {
+                  "before": 2999808,
+                  "after": 8192
+                },
+                "wall_seconds": {
+                  "before": 21600,
+                  "after": 600
+                }
+              },
+              "parent_weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+              "parent_ppo_updates": 21796,
+              "parent_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+              "initial_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc"
+            }
+          },
+          "domain_transitions_added": {
+            "original": 256,
+            "varied": 256
+          },
+          "seed_cursor_increments": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "active_seconds": 0.8868876999476925,
+          "engine_wall_seconds": 47.40848370001186,
+          "transitions_per_active_second": 577.299696489417,
+          "evaluation_seconds": 46.44076289993245,
+          "ending_last_rollout_metrics": {
+            "train/learning_rate": 0.0001,
+            "train/entropy_loss": -1.6134012714028358,
+            "train/policy_gradient_loss": -0.008850331883877516,
+            "train/value_loss": 0.07787556853145361,
+            "train/approx_kl": 0.008217542432248592,
+            "train/clip_fraction": 0.12890625,
+            "train/loss": -0.007382307201623917,
+            "train/explained_variance": 0.6539539694786072,
+            "train/n_updates": 21864.0,
+            "train/clip_range": 0.2
+          }
+        }
+      ],
+      "development": [
+        {
+          "timesteps": 2789888,
+          "phase": "initial",
+          "evaluation_seconds": 56.02030680002645,
+          "evaluation_workers": 4,
+          "mean_survival_s": 279.7833333333331,
+          "mean_xp": 291,
+          "mean_return": 171.87833333333222
+        },
+        {
+          "timesteps": 2798080,
+          "phase": "final",
+          "evaluation_seconds": 32.80840860004537,
+          "evaluation_workers": 4,
+          "mean_survival_s": 154.6800000000001,
+          "mean_xp": 153.6,
+          "mean_return": 90.26799999999938
+        },
+        {
+          "timesteps": 2798592,
+          "phase": "final",
+          "evaluation_seconds": 46.44076289993245,
+          "evaluation_workers": 4,
+          "mean_survival_s": 168.65,
+          "mean_xp": 173,
+          "mean_return": 101.36499999999934
+        }
+      ]
+    },
+    "contact-v3-rollout2048": {
+      "initial_checkpoint": {
+        "checkpoint": "runs\\transfer-smokes-8192\\contact-v3-rollout2048\\checkpoints\\step-02789888",
+        "steps": 2789888,
+        "model_sha256": "3e2832ec58728c0cf8de5ef1b72eb0519e6bab84e4d3454273d9ed1ea39cdc97",
+        "manifest_sha256": "9fd5d5c29b51ebaf7537ed8792d8c4afec3663f8296d0e693a78202fe9e1e005",
+        "weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+        "optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+        "optimizer_steps": 87184,
+        "policy_update_epochs": 21796,
+        "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+        "contact_fidelity": true,
+        "encoder_version": 3,
+        "encoder_contract": "sim_defensive_observation.v1",
+        "horizon_s": 315,
+        "xp_reward": 0.5,
+        "shape": [
+          6200
+        ],
+        "rollout": 2048,
+        "steps_per_env": 256,
+        "train_seed_cursor": 1619,
+        "effective_execution": {
+          "device": "cpu",
+          "n_envs": 8,
+          "start_method": "spawn",
+          "rollout_transitions": 2048,
+          "n_steps": 256,
+          "batch_size": 128,
+          "epochs": 4,
+          "torch_intraop_threads": 1,
+          "torch_interop_threads": 1,
+          "worker_numeric_threads": 1,
+          "seed_origin_cursor": 0,
+          "worker_episode_cursors": [
+            193,
+            199,
+            209,
+            199,
+            207,
+            201,
+            200,
+            211
+          ],
+          "domain_randomization": {
+            "counts": {
+              "original": {
+                "episodes_started": 814,
+                "episodes_completed": 807,
+                "transitions": 1414822
+              },
+              "varied": {
+                "episodes_started": 805,
+                "episodes_completed": 804,
+                "transitions": 1375066
+              }
+            },
+            "varied_fraction": {
+              "episodes_started": 0.4972205064854849,
+              "episodes_completed": 0.49906890130353815,
+              "transitions": 0.49287498279500824
+            },
+            "worker_episodes": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "optimizer_learning_rates": [
+            0.0001
+          ]
+        },
+        "provenance": {
+          "version": 1,
+          "parent_checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+          "parent_timesteps": 2789888,
+          "parent_model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+          "parent_manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+          "parent_scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "from_encoder_version": 2,
+          "to_encoder_version": 3,
+          "from_physics": "historical",
+          "to_physics": "contact_fidelity_v1",
+          "optimizer": "preserve",
+          "seed_protocol": "continue_worker_cursors_reset_episodes",
+          "source_experiment": {
+            "environment": {
+              "horizon_s": 315,
+              "action_ticks": 4,
+              "upgrades": "prefer_slash",
+              "reward": {
+                "survival_per_second": 0.1,
+                "raw_xp": 0.5,
+                "death_penalty": 2,
+                "xp_by_level": []
+              },
+              "observation": {
+                "common_limit": 32,
+                "property_limit": 512,
+                "detail_radius": null
+              },
+              "defense_metrics": true
+            },
+            "seeds": {
+              "train_start": 1000,
+              "train_count": 1000,
+              "development": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation": [
+                3001,
+                3002,
+                3003,
+                3004,
+                3005,
+                3006,
+                3007,
+                3008,
+                3009,
+                3010
+              ]
+            },
+            "ppo": {
+              "policy_seed": 7123,
+              "transitions": 2999808,
+              "rollout_steps": 512,
+              "batch_size": 128,
+              "epochs": 4,
+              "hidden_layers": [
+                64,
+                64
+              ],
+              "learning_rate": 0.0001,
+              "gamma": 0.999,
+              "gae_lambda": 0.95,
+              "entropy_coefficient": 0.01,
+              "wall_seconds": 21600,
+              "checkpoint_rollouts": 8,
+              "n_envs": 8,
+              "architecture": "deep_sets_contextual_geometry"
+            },
+            "evaluation_interval_seconds": 120,
+            "evaluation_timesteps": [
+              99840,
+              249856,
+              499712,
+              999936,
+              1999872,
+              2999808
+            ],
+            "domain_randomization": {
+              "seed": 41280927,
+              "original_probability": 0.5,
+              "speed_range": [
+                0.8,
+                1.2
+              ],
+              "radius_range": [
+                0.8,
+                1.2
+              ],
+              "version": 1
+            },
+            "encoder_version": null,
+            "evaluation_workers": 1,
+            "save_interval_seconds": null,
+            "stability_every_rollouts": 0
+          },
+          "destination_experiment": {
+            "environment": {
+              "horizon_s": 315,
+              "action_ticks": 4,
+              "upgrades": "prefer_slash",
+              "reward": {
+                "survival_per_second": 0.1,
+                "raw_xp": 0.5,
+                "death_penalty": 2,
+                "xp_by_level": []
+              },
+              "observation": {
+                "common_limit": 32,
+                "property_limit": 512,
+                "detail_radius": null
+              },
+              "defense_metrics": true
+            },
+            "seeds": {
+              "train_start": 1000,
+              "train_count": 1000,
+              "development": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation": [
+                3001,
+                3002,
+                3003,
+                3004,
+                3005,
+                3006,
+                3007,
+                3008,
+                3009,
+                3010
+              ]
+            },
+            "ppo": {
+              "policy_seed": 7123,
+              "transitions": 8192,
+              "rollout_steps": 2048,
+              "batch_size": 128,
+              "epochs": 4,
+              "hidden_layers": [
+                64,
+                64
+              ],
+              "learning_rate": 0.0001,
+              "gamma": 0.999,
+              "gae_lambda": 0.95,
+              "entropy_coefficient": 0.01,
+              "wall_seconds": 600,
+              "checkpoint_rollouts": 8,
+              "n_envs": 8,
+              "architecture": "deep_sets_contextual_geometry"
+            },
+            "evaluation_interval_seconds": 600,
+            "evaluation_timesteps": [],
+            "domain_randomization": {
+              "seed": 41280927,
+              "original_probability": 0.5,
+              "speed_range": [
+                0.8,
+                1.2
+              ],
+              "radius_range": [
+                0.8,
+                1.2
+              ],
+              "version": 1
+            },
+            "encoder_version": 3,
+            "evaluation_workers": 4,
+            "save_interval_seconds": 300,
+            "stability_every_rollouts": 1
+          },
+          "ppo_changes": {
+            "transitions": {
+              "before": 2999808,
+              "after": 8192
+            },
+            "rollout_steps": {
+              "before": 512,
+              "after": 2048
+            },
+            "wall_seconds": {
+              "before": 21600,
+              "after": 600
+            }
+          },
+          "parent_weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+          "parent_ppo_updates": 21796,
+          "parent_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+          "initial_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc"
+        }
+      },
+      "state": "completed",
+      "stop_reason": "transition_budget",
+      "published_final": 2800128,
+      "sessions": [
+        {
+          "new_transitions_in_session": 8192,
+          "cumulative_new_transitions": 8192,
+          "report_sha256": "4f72ba240eb06b979bd6802b9ea3799e2ac9a32c11fbd25aa95fd620c35d77e5",
+          "report": "runs\\transfer-smokes-8192\\contact-v3-rollout2048\\sessions\\02789888-02798080-dc064001.json",
+          "checkpoint": {
+            "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\runs\\transfer-smokes-8192\\contact-v3-rollout2048\\checkpoints\\step-02798080",
+            "steps": 2798080,
+            "model_sha256": "2027d929e27f1879d073cbd14a15d33cc03475a24b7e5c25099a6d2ee50d2b25",
+            "manifest_sha256": "7da1f9274e3216dfc2548ed08989c0b008bfea90d04748160007ae514f6dfeb7",
+            "weights_sha256": "a231a5b7e69ba215f8209153e6f980ca5394ab4c78b6acf3cdd37152ffd3b733",
+            "optimizer_sha256": "cc9d47c04ebfefc6ac670fd95b266238b295530248d6a2c5c910b72a40067692",
+            "optimizer_steps": 87440,
+            "policy_update_epochs": 21812,
+            "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+            "contact_fidelity": true,
+            "encoder_version": 3,
+            "encoder_contract": "sim_defensive_observation.v1",
+            "horizon_s": 315,
+            "xp_reward": 0.5,
+            "shape": [
+              6200
+            ],
+            "rollout": 2048,
+            "steps_per_env": 256,
+            "train_seed_cursor": 1627,
+            "effective_execution": {
+              "device": "cpu",
+              "n_envs": 8,
+              "start_method": "spawn",
+              "rollout_transitions": 2048,
+              "n_steps": 256,
+              "batch_size": 128,
+              "epochs": 4,
+              "torch_intraop_threads": 1,
+              "torch_interop_threads": 1,
+              "worker_numeric_threads": 1,
+              "seed_origin_cursor": 0,
+              "worker_episode_cursors": [
+                194,
+                200,
+                210,
+                200,
+                208,
+                202,
+                201,
+                212
+              ],
+              "domain_randomization": {
+                "counts": {
+                  "original": {
+                    "episodes_started": 817,
+                    "episodes_completed": 807,
+                    "transitions": 1417894
+                  },
+                  "varied": {
+                    "episodes_started": 810,
+                    "episodes_completed": 804,
+                    "transitions": 1380186
+                  }
+                },
+                "varied_fraction": {
+                  "episodes_started": 0.49784880147510757,
+                  "episodes_completed": 0.49906890130353815,
+                  "transitions": 0.4932618080969808
+                },
+                "worker_episodes": [
+                  {
+                    "scenario_seed": 1544,
+                    "seed_origin_cursor": 0,
+                    "worker": 0,
+                    "episode_cursor": 193,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.1492803149371973,
+                      "radius_multiplier": 0.9174602401775555
+                    }
+                  },
+                  {
+                    "scenario_seed": 1593,
+                    "seed_origin_cursor": 0,
+                    "worker": 1,
+                    "episode_cursor": 199,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 0.9539392503304045,
+                      "radius_multiplier": 0.9402046098715456
+                    }
+                  },
+                  {
+                    "scenario_seed": 1674,
+                    "seed_origin_cursor": 0,
+                    "worker": 2,
+                    "episode_cursor": 209,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.0100629233201444,
+                      "radius_multiplier": 1.02992926865089
+                    }
+                  },
+                  {
+                    "scenario_seed": 1595,
+                    "seed_origin_cursor": 0,
+                    "worker": 3,
+                    "episode_cursor": 199,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1660,
+                    "seed_origin_cursor": 0,
+                    "worker": 4,
+                    "episode_cursor": 207,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1613,
+                    "seed_origin_cursor": 0,
+                    "worker": 5,
+                    "episode_cursor": 201,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1606,
+                    "seed_origin_cursor": 0,
+                    "worker": 6,
+                    "episode_cursor": 200,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.105173782816172,
+                      "radius_multiplier": 1.0297120565668672
+                    }
+                  },
+                  {
+                    "scenario_seed": 1695,
+                    "seed_origin_cursor": 0,
+                    "worker": 7,
+                    "episode_cursor": 211,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.0345446974710841,
+                      "radius_multiplier": 0.9135477496561858
+                    }
+                  }
+                ]
+              },
+              "optimizer_learning_rates": [
+                0.0001
+              ]
+            },
+            "provenance": {
+              "version": 1,
+              "parent_checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+              "parent_timesteps": 2789888,
+              "parent_model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+              "parent_manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+              "parent_scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+              "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+              "from_encoder_version": 2,
+              "to_encoder_version": 3,
+              "from_physics": "historical",
+              "to_physics": "contact_fidelity_v1",
+              "optimizer": "preserve",
+              "seed_protocol": "continue_worker_cursors_reset_episodes",
+              "source_experiment": {
+                "environment": {
+                  "horizon_s": 315,
+                  "action_ticks": 4,
+                  "upgrades": "prefer_slash",
+                  "reward": {
+                    "survival_per_second": 0.1,
+                    "raw_xp": 0.5,
+                    "death_penalty": 2,
+                    "xp_by_level": []
+                  },
+                  "observation": {
+                    "common_limit": 32,
+                    "property_limit": 512,
+                    "detail_radius": null
+                  },
+                  "defense_metrics": true
+                },
+                "seeds": {
+                  "train_start": 1000,
+                  "train_count": 1000,
+                  "development": [
+                    2001,
+                    2002,
+                    2003,
+                    2004,
+                    2005
+                  ],
+                  "evaluation": [
+                    3001,
+                    3002,
+                    3003,
+                    3004,
+                    3005,
+                    3006,
+                    3007,
+                    3008,
+                    3009,
+                    3010
+                  ]
+                },
+                "ppo": {
+                  "policy_seed": 7123,
+                  "transitions": 2999808,
+                  "rollout_steps": 512,
+                  "batch_size": 128,
+                  "epochs": 4,
+                  "hidden_layers": [
+                    64,
+                    64
+                  ],
+                  "learning_rate": 0.0001,
+                  "gamma": 0.999,
+                  "gae_lambda": 0.95,
+                  "entropy_coefficient": 0.01,
+                  "wall_seconds": 21600,
+                  "checkpoint_rollouts": 8,
+                  "n_envs": 8,
+                  "architecture": "deep_sets_contextual_geometry"
+                },
+                "evaluation_interval_seconds": 120,
+                "evaluation_timesteps": [
+                  99840,
+                  249856,
+                  499712,
+                  999936,
+                  1999872,
+                  2999808
+                ],
+                "domain_randomization": {
+                  "seed": 41280927,
+                  "original_probability": 0.5,
+                  "speed_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "radius_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "version": 1
+                },
+                "encoder_version": null,
+                "evaluation_workers": 1,
+                "save_interval_seconds": null,
+                "stability_every_rollouts": 0
+              },
+              "destination_experiment": {
+                "environment": {
+                  "horizon_s": 315,
+                  "action_ticks": 4,
+                  "upgrades": "prefer_slash",
+                  "reward": {
+                    "survival_per_second": 0.1,
+                    "raw_xp": 0.5,
+                    "death_penalty": 2,
+                    "xp_by_level": []
+                  },
+                  "observation": {
+                    "common_limit": 32,
+                    "property_limit": 512,
+                    "detail_radius": null
+                  },
+                  "defense_metrics": true
+                },
+                "seeds": {
+                  "train_start": 1000,
+                  "train_count": 1000,
+                  "development": [
+                    2001,
+                    2002,
+                    2003,
+                    2004,
+                    2005
+                  ],
+                  "evaluation": [
+                    3001,
+                    3002,
+                    3003,
+                    3004,
+                    3005,
+                    3006,
+                    3007,
+                    3008,
+                    3009,
+                    3010
+                  ]
+                },
+                "ppo": {
+                  "policy_seed": 7123,
+                  "transitions": 8192,
+                  "rollout_steps": 2048,
+                  "batch_size": 128,
+                  "epochs": 4,
+                  "hidden_layers": [
+                    64,
+                    64
+                  ],
+                  "learning_rate": 0.0001,
+                  "gamma": 0.999,
+                  "gae_lambda": 0.95,
+                  "entropy_coefficient": 0.01,
+                  "wall_seconds": 600,
+                  "checkpoint_rollouts": 8,
+                  "n_envs": 8,
+                  "architecture": "deep_sets_contextual_geometry"
+                },
+                "evaluation_interval_seconds": 600,
+                "evaluation_timesteps": [],
+                "domain_randomization": {
+                  "seed": 41280927,
+                  "original_probability": 0.5,
+                  "speed_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "radius_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "version": 1
+                },
+                "encoder_version": 3,
+                "evaluation_workers": 4,
+                "save_interval_seconds": 300,
+                "stability_every_rollouts": 1
+              },
+              "ppo_changes": {
+                "transitions": {
+                  "before": 2999808,
+                  "after": 8192
+                },
+                "rollout_steps": {
+                  "before": 512,
+                  "after": 2048
+                },
+                "wall_seconds": {
+                  "before": 21600,
+                  "after": 600
+                }
+              },
+              "parent_weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+              "parent_ppo_updates": 21796,
+              "parent_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+              "initial_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc"
+            }
+          },
+          "domain_transitions_added": {
+            "original": 3072,
+            "varied": 5120
+          },
+          "seed_cursor_increments": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "active_seconds": 15.403007399989292,
+          "engine_wall_seconds": 115.23478009994142,
+          "transitions_per_active_second": 531.8441903758155,
+          "evaluation_seconds": 99.6925280999858,
+          "ending_last_rollout_metrics": {
+            "train/learning_rate": 0.0001,
+            "train/entropy_loss": -1.1545623950660229,
+            "train/policy_gradient_loss": -0.003779189588385634,
+            "train/value_loss": 0.7428426500409842,
+            "train/approx_kl": 0.005380561575293541,
+            "train/clip_fraction": 0.0263671875,
+            "train/loss": 0.24271799623966217,
+            "train/explained_variance": 0.9535425901412964,
+            "train/n_updates": 21812.0,
+            "train/clip_range": 0.2
+          }
+        },
+        {
+          "new_transitions_in_session": 2048,
+          "cumulative_new_transitions": 10240,
+          "report_sha256": "1413ee87a5c8cf68e23bec038cf3bda07d9c91a890edfee1b134d72653d5efce",
+          "report": "runs\\transfer-smokes-8192\\contact-v3-rollout2048\\sessions\\02798080-02800128-1eb3a4ab.json",
+          "checkpoint": {
+            "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\runs\\transfer-smokes-8192\\contact-v3-rollout2048\\checkpoints\\step-02800128",
+            "steps": 2800128,
+            "model_sha256": "6d7a506731dccc7c0734f433e61826205e87e92f85343cfef2ef91f8124822cd",
+            "manifest_sha256": "3f52eda96344de547be4dd99d31695d6e8d86c4ed3bc8a6890723fe5a2dcfe35",
+            "weights_sha256": "cab8738728b3b2817aaca8349ce9d28ae14952180607daf3f04004278cce3be7",
+            "optimizer_sha256": "50ff3aedbd1271a42eb92fff002868e550d49857ce4b7e568b66038a335eda88",
+            "optimizer_steps": 87504,
+            "policy_update_epochs": 21816,
+            "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+            "contact_fidelity": true,
+            "encoder_version": 3,
+            "encoder_contract": "sim_defensive_observation.v1",
+            "horizon_s": 315,
+            "xp_reward": 0.5,
+            "shape": [
+              6200
+            ],
+            "rollout": 2048,
+            "steps_per_env": 256,
+            "train_seed_cursor": 1635,
+            "effective_execution": {
+              "device": "cpu",
+              "n_envs": 8,
+              "start_method": "spawn",
+              "rollout_transitions": 2048,
+              "n_steps": 256,
+              "batch_size": 128,
+              "epochs": 4,
+              "torch_intraop_threads": 1,
+              "torch_interop_threads": 1,
+              "worker_numeric_threads": 1,
+              "seed_origin_cursor": 0,
+              "worker_episode_cursors": [
+                195,
+                201,
+                211,
+                201,
+                209,
+                203,
+                202,
+                213
+              ],
+              "domain_randomization": {
+                "counts": {
+                  "original": {
+                    "episodes_started": 821,
+                    "episodes_completed": 807,
+                    "transitions": 1418918
+                  },
+                  "varied": {
+                    "episodes_started": 814,
+                    "episodes_completed": 804,
+                    "transitions": 1381210
+                  }
+                },
+                "varied_fraction": {
+                  "episodes_started": 0.4978593272171254,
+                  "episodes_completed": 0.49906890130353815,
+                  "transitions": 0.4932667363777656
+                },
+                "worker_episodes": [
+                  {
+                    "scenario_seed": 1552,
+                    "seed_origin_cursor": 0,
+                    "worker": 0,
+                    "episode_cursor": 194,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.0697580071153603,
+                      "radius_multiplier": 0.8136670294993948
+                    }
+                  },
+                  {
+                    "scenario_seed": 1601,
+                    "seed_origin_cursor": 0,
+                    "worker": 1,
+                    "episode_cursor": 200,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1682,
+                    "seed_origin_cursor": 0,
+                    "worker": 2,
+                    "episode_cursor": 210,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.097669887836286,
+                      "radius_multiplier": 0.8396575970726734
+                    }
+                  },
+                  {
+                    "scenario_seed": 1603,
+                    "seed_origin_cursor": 0,
+                    "worker": 3,
+                    "episode_cursor": 200,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1668,
+                    "seed_origin_cursor": 0,
+                    "worker": 4,
+                    "episode_cursor": 208,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 0.8596033237166381,
+                      "radius_multiplier": 1.1014485989188907
+                    }
+                  },
+                  {
+                    "scenario_seed": 1621,
+                    "seed_origin_cursor": 0,
+                    "worker": 5,
+                    "episode_cursor": 202,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1614,
+                    "seed_origin_cursor": 0,
+                    "worker": 6,
+                    "episode_cursor": 201,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 0.8745452168660465,
+                      "radius_multiplier": 1.0075320015974947
+                    }
+                  },
+                  {
+                    "scenario_seed": 1703,
+                    "seed_origin_cursor": 0,
+                    "worker": 7,
+                    "episode_cursor": 212,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  }
+                ]
+              },
+              "optimizer_learning_rates": [
+                0.0001
+              ]
+            },
+            "provenance": {
+              "version": 1,
+              "parent_checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+              "parent_timesteps": 2789888,
+              "parent_model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+              "parent_manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+              "parent_scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+              "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+              "from_encoder_version": 2,
+              "to_encoder_version": 3,
+              "from_physics": "historical",
+              "to_physics": "contact_fidelity_v1",
+              "optimizer": "preserve",
+              "seed_protocol": "continue_worker_cursors_reset_episodes",
+              "source_experiment": {
+                "environment": {
+                  "horizon_s": 315,
+                  "action_ticks": 4,
+                  "upgrades": "prefer_slash",
+                  "reward": {
+                    "survival_per_second": 0.1,
+                    "raw_xp": 0.5,
+                    "death_penalty": 2,
+                    "xp_by_level": []
+                  },
+                  "observation": {
+                    "common_limit": 32,
+                    "property_limit": 512,
+                    "detail_radius": null
+                  },
+                  "defense_metrics": true
+                },
+                "seeds": {
+                  "train_start": 1000,
+                  "train_count": 1000,
+                  "development": [
+                    2001,
+                    2002,
+                    2003,
+                    2004,
+                    2005
+                  ],
+                  "evaluation": [
+                    3001,
+                    3002,
+                    3003,
+                    3004,
+                    3005,
+                    3006,
+                    3007,
+                    3008,
+                    3009,
+                    3010
+                  ]
+                },
+                "ppo": {
+                  "policy_seed": 7123,
+                  "transitions": 2999808,
+                  "rollout_steps": 512,
+                  "batch_size": 128,
+                  "epochs": 4,
+                  "hidden_layers": [
+                    64,
+                    64
+                  ],
+                  "learning_rate": 0.0001,
+                  "gamma": 0.999,
+                  "gae_lambda": 0.95,
+                  "entropy_coefficient": 0.01,
+                  "wall_seconds": 21600,
+                  "checkpoint_rollouts": 8,
+                  "n_envs": 8,
+                  "architecture": "deep_sets_contextual_geometry"
+                },
+                "evaluation_interval_seconds": 120,
+                "evaluation_timesteps": [
+                  99840,
+                  249856,
+                  499712,
+                  999936,
+                  1999872,
+                  2999808
+                ],
+                "domain_randomization": {
+                  "seed": 41280927,
+                  "original_probability": 0.5,
+                  "speed_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "radius_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "version": 1
+                },
+                "encoder_version": null,
+                "evaluation_workers": 1,
+                "save_interval_seconds": null,
+                "stability_every_rollouts": 0
+              },
+              "destination_experiment": {
+                "environment": {
+                  "horizon_s": 315,
+                  "action_ticks": 4,
+                  "upgrades": "prefer_slash",
+                  "reward": {
+                    "survival_per_second": 0.1,
+                    "raw_xp": 0.5,
+                    "death_penalty": 2,
+                    "xp_by_level": []
+                  },
+                  "observation": {
+                    "common_limit": 32,
+                    "property_limit": 512,
+                    "detail_radius": null
+                  },
+                  "defense_metrics": true
+                },
+                "seeds": {
+                  "train_start": 1000,
+                  "train_count": 1000,
+                  "development": [
+                    2001,
+                    2002,
+                    2003,
+                    2004,
+                    2005
+                  ],
+                  "evaluation": [
+                    3001,
+                    3002,
+                    3003,
+                    3004,
+                    3005,
+                    3006,
+                    3007,
+                    3008,
+                    3009,
+                    3010
+                  ]
+                },
+                "ppo": {
+                  "policy_seed": 7123,
+                  "transitions": 8192,
+                  "rollout_steps": 2048,
+                  "batch_size": 128,
+                  "epochs": 4,
+                  "hidden_layers": [
+                    64,
+                    64
+                  ],
+                  "learning_rate": 0.0001,
+                  "gamma": 0.999,
+                  "gae_lambda": 0.95,
+                  "entropy_coefficient": 0.01,
+                  "wall_seconds": 600,
+                  "checkpoint_rollouts": 8,
+                  "n_envs": 8,
+                  "architecture": "deep_sets_contextual_geometry"
+                },
+                "evaluation_interval_seconds": 600,
+                "evaluation_timesteps": [],
+                "domain_randomization": {
+                  "seed": 41280927,
+                  "original_probability": 0.5,
+                  "speed_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "radius_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "version": 1
+                },
+                "encoder_version": 3,
+                "evaluation_workers": 4,
+                "save_interval_seconds": 300,
+                "stability_every_rollouts": 1
+              },
+              "ppo_changes": {
+                "transitions": {
+                  "before": 2999808,
+                  "after": 8192
+                },
+                "rollout_steps": {
+                  "before": 512,
+                  "after": 2048
+                },
+                "wall_seconds": {
+                  "before": 21600,
+                  "after": 600
+                }
+              },
+              "parent_weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+              "parent_ppo_updates": 21796,
+              "parent_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+              "initial_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc"
+            }
+          },
+          "domain_transitions_added": {
+            "original": 1024,
+            "varied": 1024
+          },
+          "seed_cursor_increments": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "active_seconds": 3.920341999968514,
+          "engine_wall_seconds": 52.687539999955334,
+          "transitions_per_active_second": 522.4034025644825,
+          "evaluation_seconds": 48.67413649999071,
+          "ending_last_rollout_metrics": {
+            "train/learning_rate": 0.0001,
+            "train/entropy_loss": -1.5333539433777332,
+            "train/policy_gradient_loss": -0.017944477789569646,
+            "train/value_loss": 0.1512468142900616,
+            "train/approx_kl": 0.011382702738046646,
+            "train/clip_fraction": 0.1356201171875,
+            "train/loss": 0.0005590096116065979,
+            "train/explained_variance": 0.9065279960632324,
+            "train/n_updates": 21816.0,
+            "train/clip_range": 0.2
+          }
+        }
+      ],
+      "development": [
+        {
+          "timesteps": 2789888,
+          "phase": "initial",
+          "evaluation_seconds": 54.15613929997198,
+          "evaluation_workers": 4,
+          "mean_survival_s": 279.7833333333331,
+          "mean_xp": 291,
+          "mean_return": 171.87833333333222
+        },
+        {
+          "timesteps": 2798080,
+          "phase": "final",
+          "evaluation_seconds": 45.53638880001381,
+          "evaluation_workers": 4,
+          "mean_survival_s": 208.1066666666668,
+          "mean_xp": 221,
+          "mean_return": 129.31066666666578
+        },
+        {
+          "timesteps": 2800128,
+          "phase": "final",
+          "evaluation_seconds": 48.67413649999071,
+          "evaluation_workers": 4,
+          "mean_survival_s": 198.17333333333343,
+          "mean_xp": 230.2,
+          "mean_return": 133.31733333333253
+        }
+      ]
+    },
+    "contact-v3-reset-adam": {
+      "initial_checkpoint": {
+        "checkpoint": "runs\\transfer-smokes-8192\\contact-v3-reset-adam\\checkpoints\\step-02789888",
+        "steps": 2789888,
+        "model_sha256": "707aec756b136d0f2f13385b7e88c51b9bacd9a1d1890d7044667dee501066e2",
+        "manifest_sha256": "493ba26807b659a652e25087451e29d3e7a84b171edad4a755b712fe70ea4f6b",
+        "weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+        "optimizer_sha256": "f7eac44597eafe0f5105b77011a62e19f33b3a20ea532782debc30d5cf67f53a",
+        "optimizer_steps": 0,
+        "policy_update_epochs": 21796,
+        "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+        "contact_fidelity": true,
+        "encoder_version": 3,
+        "encoder_contract": "sim_defensive_observation.v1",
+        "horizon_s": 315,
+        "xp_reward": 0.5,
+        "shape": [
+          6200
+        ],
+        "rollout": 512,
+        "steps_per_env": 64,
+        "train_seed_cursor": 1619,
+        "effective_execution": {
+          "device": "cpu",
+          "n_envs": 8,
+          "start_method": "spawn",
+          "rollout_transitions": 512,
+          "n_steps": 64,
+          "batch_size": 128,
+          "epochs": 4,
+          "torch_intraop_threads": 1,
+          "torch_interop_threads": 1,
+          "worker_numeric_threads": 1,
+          "seed_origin_cursor": 0,
+          "worker_episode_cursors": [
+            193,
+            199,
+            209,
+            199,
+            207,
+            201,
+            200,
+            211
+          ],
+          "domain_randomization": {
+            "counts": {
+              "original": {
+                "episodes_started": 814,
+                "episodes_completed": 807,
+                "transitions": 1414822
+              },
+              "varied": {
+                "episodes_started": 805,
+                "episodes_completed": 804,
+                "transitions": 1375066
+              }
+            },
+            "varied_fraction": {
+              "episodes_started": 0.4972205064854849,
+              "episodes_completed": 0.49906890130353815,
+              "transitions": 0.49287498279500824
+            },
+            "worker_episodes": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "optimizer_learning_rates": [
+            0.0001
+          ]
+        },
+        "provenance": {
+          "version": 1,
+          "parent_checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+          "parent_timesteps": 2789888,
+          "parent_model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+          "parent_manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+          "parent_scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "from_encoder_version": 2,
+          "to_encoder_version": 3,
+          "from_physics": "historical",
+          "to_physics": "contact_fidelity_v1",
+          "optimizer": "reset",
+          "seed_protocol": "continue_worker_cursors_reset_episodes",
+          "source_experiment": {
+            "environment": {
+              "horizon_s": 315,
+              "action_ticks": 4,
+              "upgrades": "prefer_slash",
+              "reward": {
+                "survival_per_second": 0.1,
+                "raw_xp": 0.5,
+                "death_penalty": 2,
+                "xp_by_level": []
+              },
+              "observation": {
+                "common_limit": 32,
+                "property_limit": 512,
+                "detail_radius": null
+              },
+              "defense_metrics": true
+            },
+            "seeds": {
+              "train_start": 1000,
+              "train_count": 1000,
+              "development": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation": [
+                3001,
+                3002,
+                3003,
+                3004,
+                3005,
+                3006,
+                3007,
+                3008,
+                3009,
+                3010
+              ]
+            },
+            "ppo": {
+              "policy_seed": 7123,
+              "transitions": 2999808,
+              "rollout_steps": 512,
+              "batch_size": 128,
+              "epochs": 4,
+              "hidden_layers": [
+                64,
+                64
+              ],
+              "learning_rate": 0.0001,
+              "gamma": 0.999,
+              "gae_lambda": 0.95,
+              "entropy_coefficient": 0.01,
+              "wall_seconds": 21600,
+              "checkpoint_rollouts": 8,
+              "n_envs": 8,
+              "architecture": "deep_sets_contextual_geometry"
+            },
+            "evaluation_interval_seconds": 120,
+            "evaluation_timesteps": [
+              99840,
+              249856,
+              499712,
+              999936,
+              1999872,
+              2999808
+            ],
+            "domain_randomization": {
+              "seed": 41280927,
+              "original_probability": 0.5,
+              "speed_range": [
+                0.8,
+                1.2
+              ],
+              "radius_range": [
+                0.8,
+                1.2
+              ],
+              "version": 1
+            },
+            "encoder_version": null,
+            "evaluation_workers": 1,
+            "save_interval_seconds": null,
+            "stability_every_rollouts": 0
+          },
+          "destination_experiment": {
+            "environment": {
+              "horizon_s": 315,
+              "action_ticks": 4,
+              "upgrades": "prefer_slash",
+              "reward": {
+                "survival_per_second": 0.1,
+                "raw_xp": 0.5,
+                "death_penalty": 2,
+                "xp_by_level": []
+              },
+              "observation": {
+                "common_limit": 32,
+                "property_limit": 512,
+                "detail_radius": null
+              },
+              "defense_metrics": true
+            },
+            "seeds": {
+              "train_start": 1000,
+              "train_count": 1000,
+              "development": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation": [
+                3001,
+                3002,
+                3003,
+                3004,
+                3005,
+                3006,
+                3007,
+                3008,
+                3009,
+                3010
+              ]
+            },
+            "ppo": {
+              "policy_seed": 7123,
+              "transitions": 8192,
+              "rollout_steps": 512,
+              "batch_size": 128,
+              "epochs": 4,
+              "hidden_layers": [
+                64,
+                64
+              ],
+              "learning_rate": 0.0001,
+              "gamma": 0.999,
+              "gae_lambda": 0.95,
+              "entropy_coefficient": 0.01,
+              "wall_seconds": 600,
+              "checkpoint_rollouts": 8,
+              "n_envs": 8,
+              "architecture": "deep_sets_contextual_geometry"
+            },
+            "evaluation_interval_seconds": 600,
+            "evaluation_timesteps": [],
+            "domain_randomization": {
+              "seed": 41280927,
+              "original_probability": 0.5,
+              "speed_range": [
+                0.8,
+                1.2
+              ],
+              "radius_range": [
+                0.8,
+                1.2
+              ],
+              "version": 1
+            },
+            "encoder_version": 3,
+            "evaluation_workers": 4,
+            "save_interval_seconds": 300,
+            "stability_every_rollouts": 4
+          },
+          "ppo_changes": {
+            "transitions": {
+              "before": 2999808,
+              "after": 8192
+            },
+            "wall_seconds": {
+              "before": 21600,
+              "after": 600
+            }
+          },
+          "parent_weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+          "parent_ppo_updates": 21796,
+          "parent_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+          "initial_optimizer_sha256": "f7eac44597eafe0f5105b77011a62e19f33b3a20ea532782debc30d5cf67f53a"
+        }
+      },
+      "state": "completed",
+      "stop_reason": "transition_budget",
+      "published_final": 2798080,
+      "sessions": [
+        {
+          "new_transitions_in_session": 8192,
+          "cumulative_new_transitions": 8192,
+          "report_sha256": "d33ea2947be6d80a7105054e40f8b4fdcbb5ecc9b71e2d1044ce12fea9094c3d",
+          "report": "runs\\transfer-smokes-8192\\contact-v3-reset-adam\\sessions\\02789888-02798080-6f49aca0.json",
+          "checkpoint": {
+            "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\runs\\transfer-smokes-8192\\contact-v3-reset-adam\\checkpoints\\step-02798080",
+            "steps": 2798080,
+            "model_sha256": "7e0ebf6ce570c418e2c983b157a4f0c3d33c780b427224c452c48580277876d4",
+            "manifest_sha256": "93f53b130b327ea0ddd282b81cd6a9b48fa618420519eac2671dc0963887f25e",
+            "weights_sha256": "7f84722be786e95dc86eca854fcba6561df8fb52e114961e968d9ad2fc9b7d31",
+            "optimizer_sha256": "3594e9654eca26f65aaaf80383dba861bf9aa58f3a6297d1e7de31c53ac5c33d",
+            "optimizer_steps": 256,
+            "policy_update_epochs": 21860,
+            "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+            "contact_fidelity": true,
+            "encoder_version": 3,
+            "encoder_contract": "sim_defensive_observation.v1",
+            "horizon_s": 315,
+            "xp_reward": 0.5,
+            "shape": [
+              6200
+            ],
+            "rollout": 512,
+            "steps_per_env": 64,
+            "train_seed_cursor": 1627,
+            "effective_execution": {
+              "device": "cpu",
+              "n_envs": 8,
+              "start_method": "spawn",
+              "rollout_transitions": 512,
+              "n_steps": 64,
+              "batch_size": 128,
+              "epochs": 4,
+              "torch_intraop_threads": 1,
+              "torch_interop_threads": 1,
+              "worker_numeric_threads": 1,
+              "seed_origin_cursor": 0,
+              "worker_episode_cursors": [
+                194,
+                200,
+                210,
+                200,
+                208,
+                202,
+                201,
+                212
+              ],
+              "domain_randomization": {
+                "counts": {
+                  "original": {
+                    "episodes_started": 817,
+                    "episodes_completed": 807,
+                    "transitions": 1417894
+                  },
+                  "varied": {
+                    "episodes_started": 810,
+                    "episodes_completed": 804,
+                    "transitions": 1380186
+                  }
+                },
+                "varied_fraction": {
+                  "episodes_started": 0.49784880147510757,
+                  "episodes_completed": 0.49906890130353815,
+                  "transitions": 0.4932618080969808
+                },
+                "worker_episodes": [
+                  {
+                    "scenario_seed": 1544,
+                    "seed_origin_cursor": 0,
+                    "worker": 0,
+                    "episode_cursor": 193,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.1492803149371973,
+                      "radius_multiplier": 0.9174602401775555
+                    }
+                  },
+                  {
+                    "scenario_seed": 1593,
+                    "seed_origin_cursor": 0,
+                    "worker": 1,
+                    "episode_cursor": 199,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 0.9539392503304045,
+                      "radius_multiplier": 0.9402046098715456
+                    }
+                  },
+                  {
+                    "scenario_seed": 1674,
+                    "seed_origin_cursor": 0,
+                    "worker": 2,
+                    "episode_cursor": 209,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.0100629233201444,
+                      "radius_multiplier": 1.02992926865089
+                    }
+                  },
+                  {
+                    "scenario_seed": 1595,
+                    "seed_origin_cursor": 0,
+                    "worker": 3,
+                    "episode_cursor": 199,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1660,
+                    "seed_origin_cursor": 0,
+                    "worker": 4,
+                    "episode_cursor": 207,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1613,
+                    "seed_origin_cursor": 0,
+                    "worker": 5,
+                    "episode_cursor": 201,
+                    "original": true,
+                    "physics": {
+                      "speed_multiplier": 1.0,
+                      "radius_multiplier": 1.0
+                    }
+                  },
+                  {
+                    "scenario_seed": 1606,
+                    "seed_origin_cursor": 0,
+                    "worker": 6,
+                    "episode_cursor": 200,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.105173782816172,
+                      "radius_multiplier": 1.0297120565668672
+                    }
+                  },
+                  {
+                    "scenario_seed": 1695,
+                    "seed_origin_cursor": 0,
+                    "worker": 7,
+                    "episode_cursor": 211,
+                    "original": false,
+                    "physics": {
+                      "speed_multiplier": 1.0345446974710841,
+                      "radius_multiplier": 0.9135477496561858
+                    }
+                  }
+                ]
+              },
+              "optimizer_learning_rates": [
+                0.0001
+              ]
+            },
+            "provenance": {
+              "version": 1,
+              "parent_checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+              "parent_timesteps": 2789888,
+              "parent_model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+              "parent_manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+              "parent_scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+              "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+              "from_encoder_version": 2,
+              "to_encoder_version": 3,
+              "from_physics": "historical",
+              "to_physics": "contact_fidelity_v1",
+              "optimizer": "reset",
+              "seed_protocol": "continue_worker_cursors_reset_episodes",
+              "source_experiment": {
+                "environment": {
+                  "horizon_s": 315,
+                  "action_ticks": 4,
+                  "upgrades": "prefer_slash",
+                  "reward": {
+                    "survival_per_second": 0.1,
+                    "raw_xp": 0.5,
+                    "death_penalty": 2,
+                    "xp_by_level": []
+                  },
+                  "observation": {
+                    "common_limit": 32,
+                    "property_limit": 512,
+                    "detail_radius": null
+                  },
+                  "defense_metrics": true
+                },
+                "seeds": {
+                  "train_start": 1000,
+                  "train_count": 1000,
+                  "development": [
+                    2001,
+                    2002,
+                    2003,
+                    2004,
+                    2005
+                  ],
+                  "evaluation": [
+                    3001,
+                    3002,
+                    3003,
+                    3004,
+                    3005,
+                    3006,
+                    3007,
+                    3008,
+                    3009,
+                    3010
+                  ]
+                },
+                "ppo": {
+                  "policy_seed": 7123,
+                  "transitions": 2999808,
+                  "rollout_steps": 512,
+                  "batch_size": 128,
+                  "epochs": 4,
+                  "hidden_layers": [
+                    64,
+                    64
+                  ],
+                  "learning_rate": 0.0001,
+                  "gamma": 0.999,
+                  "gae_lambda": 0.95,
+                  "entropy_coefficient": 0.01,
+                  "wall_seconds": 21600,
+                  "checkpoint_rollouts": 8,
+                  "n_envs": 8,
+                  "architecture": "deep_sets_contextual_geometry"
+                },
+                "evaluation_interval_seconds": 120,
+                "evaluation_timesteps": [
+                  99840,
+                  249856,
+                  499712,
+                  999936,
+                  1999872,
+                  2999808
+                ],
+                "domain_randomization": {
+                  "seed": 41280927,
+                  "original_probability": 0.5,
+                  "speed_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "radius_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "version": 1
+                },
+                "encoder_version": null,
+                "evaluation_workers": 1,
+                "save_interval_seconds": null,
+                "stability_every_rollouts": 0
+              },
+              "destination_experiment": {
+                "environment": {
+                  "horizon_s": 315,
+                  "action_ticks": 4,
+                  "upgrades": "prefer_slash",
+                  "reward": {
+                    "survival_per_second": 0.1,
+                    "raw_xp": 0.5,
+                    "death_penalty": 2,
+                    "xp_by_level": []
+                  },
+                  "observation": {
+                    "common_limit": 32,
+                    "property_limit": 512,
+                    "detail_radius": null
+                  },
+                  "defense_metrics": true
+                },
+                "seeds": {
+                  "train_start": 1000,
+                  "train_count": 1000,
+                  "development": [
+                    2001,
+                    2002,
+                    2003,
+                    2004,
+                    2005
+                  ],
+                  "evaluation": [
+                    3001,
+                    3002,
+                    3003,
+                    3004,
+                    3005,
+                    3006,
+                    3007,
+                    3008,
+                    3009,
+                    3010
+                  ]
+                },
+                "ppo": {
+                  "policy_seed": 7123,
+                  "transitions": 8192,
+                  "rollout_steps": 512,
+                  "batch_size": 128,
+                  "epochs": 4,
+                  "hidden_layers": [
+                    64,
+                    64
+                  ],
+                  "learning_rate": 0.0001,
+                  "gamma": 0.999,
+                  "gae_lambda": 0.95,
+                  "entropy_coefficient": 0.01,
+                  "wall_seconds": 600,
+                  "checkpoint_rollouts": 8,
+                  "n_envs": 8,
+                  "architecture": "deep_sets_contextual_geometry"
+                },
+                "evaluation_interval_seconds": 600,
+                "evaluation_timesteps": [],
+                "domain_randomization": {
+                  "seed": 41280927,
+                  "original_probability": 0.5,
+                  "speed_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "radius_range": [
+                    0.8,
+                    1.2
+                  ],
+                  "version": 1
+                },
+                "encoder_version": 3,
+                "evaluation_workers": 4,
+                "save_interval_seconds": 300,
+                "stability_every_rollouts": 4
+              },
+              "ppo_changes": {
+                "transitions": {
+                  "before": 2999808,
+                  "after": 8192
+                },
+                "wall_seconds": {
+                  "before": 21600,
+                  "after": 600
+                }
+              },
+              "parent_weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf",
+              "parent_ppo_updates": 21796,
+              "parent_optimizer_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+              "initial_optimizer_sha256": "f7eac44597eafe0f5105b77011a62e19f33b3a20ea532782debc30d5cf67f53a"
+            }
+          },
+          "domain_transitions_added": {
+            "original": 3072,
+            "varied": 5120
+          },
+          "seed_cursor_increments": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "active_seconds": 14.98890230001416,
+          "engine_wall_seconds": 121.04686020000372,
+          "transitions_per_active_second": 546.5376874190621,
+          "evaluation_seconds": 105.9448557998985,
+          "ending_last_rollout_metrics": {
+            "train/learning_rate": 0.0001,
+            "train/entropy_loss": -1.1609140560030937,
+            "train/policy_gradient_loss": -0.007873218739405274,
+            "train/value_loss": 0.20930317137390375,
+            "train/approx_kl": 0.009064619429409504,
+            "train/clip_fraction": 0.05810546875,
+            "train/loss": 0.06949646770954132,
+            "train/explained_variance": 0.9601808786392212,
+            "train/n_updates": 21860.0,
+            "train/clip_range": 0.2
+          }
+        }
+      ],
+      "development": [
+        {
+          "timesteps": 2789888,
+          "phase": "initial",
+          "evaluation_seconds": 54.28570529993158,
+          "evaluation_workers": 4,
+          "mean_survival_s": 279.7833333333331,
+          "mean_xp": 291,
+          "mean_return": 171.87833333333222
+        },
+        {
+          "timesteps": 2798080,
+          "phase": "final",
+          "evaluation_seconds": 51.65915049996693,
+          "evaluation_workers": 4,
+          "mean_survival_s": 181.50000000000003,
+          "mean_xp": 217.8,
+          "mean_return": 125.04999999999934
+        }
+      ]
+    }
+  },
+  "checks": {
+    "historical_a_to_f_monitors_reports_journals_and_best_latest_hashes": true,
+    "same_initial_development_episodes_without_timing": true,
+    "free_writer_locks": 10,
+    "new_production_run_directories_exist": false
+  },
+  "pytest": {
+    "passed": 689,
+    "skipped": 2,
+    "failed": 0,
+    "skips": "MLP optional historical checkpoints outside worktree",
+    "supplement": "historical-mlp-validation.json",
+    "includes_eight_workers": true,
+    "previous_regressions_fixed": "legacy thermal polling and serial evaluation hook",
+    "local_transcript": "pytest-full-local-after.txt",
+    "local_transcript_sha256": "7d14f0e2fda15ef9168a34e48e5fb67415bab447dfcaf7544ac97cf012aa816b"
+  },
+  "thermal_validation": {
+    "strict_hwinfo_resume_precheck_c": 54.4,
+    "sensor": "CPU (Tctl/Tdie)",
+    "cutoff_c": 90,
+    "sustained_c": 85,
+    "sustained_seconds": 30,
+    "stop_on_sensor_loss": true
+  }
+}

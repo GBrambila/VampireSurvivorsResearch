@@ -1,0 +1,95 @@
+{
+  "E-latest": {
+    "path": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\E-v2g-xp050-gamma999\\checkpoints\\step-02999808",
+    "step": 2999808,
+    "encoder_version": 2,
+    "parameters": 268698,
+    "shape": [
+      6200
+    ],
+    "actions": 9,
+    "n_envs": 8,
+    "n_steps": 64,
+    "aggregate_rollout": 512,
+    "batch_size": 128,
+    "epochs": 4,
+    "learning_rate": 0.0001,
+    "current_adam_lrs": [
+      0.0001
+    ],
+    "gamma": 0.999,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": null,
+    "entropy": 0.01,
+    "training_seed_cursor": 1866,
+    "ppo_updates": 23436,
+    "manifest_sha256": "296e6170d6f71b63daaa452c2869abc43a551c2375ecc8424a93f3c04c055d01",
+    "model_sha256": "ac13e3803a4eabed4f5b58d7080912466b80f16e54ca35c361301c469b4fe2f5",
+    "scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+    "adam_sha256": "a9dfdc9463a5d0b347db8ef013cdc8b208d2ff680ee02a39366ac5009e572ec5",
+    "weights_sha256": "04324fbefa4b89a32cea27ef5c68c54b6849fb151ca3e675e7aba79bd719a9ee"
+  },
+  "F-best": {
+    "path": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02789888",
+    "step": 2789888,
+    "encoder_version": 2,
+    "parameters": 268698,
+    "shape": [
+      6200
+    ],
+    "actions": 9,
+    "n_envs": 8,
+    "n_steps": 64,
+    "aggregate_rollout": 512,
+    "batch_size": 128,
+    "epochs": 4,
+    "learning_rate": 0.0001,
+    "current_adam_lrs": [
+      0.0001
+    ],
+    "gamma": 0.999,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": null,
+    "entropy": 0.01,
+    "training_seed_cursor": 1619,
+    "ppo_updates": 21796,
+    "manifest_sha256": "48e2871bfd97b711c9af56f6ef22e987c6df49324d07f1e680b09da06b9a060a",
+    "model_sha256": "2e3c343239402f016cbca7fa8c4bfb402bc2dbab84045ee7ce03721764fea3aa",
+    "scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+    "adam_sha256": "60b5aeab4c397660abdb5650a9475a8b8cb154e5ea3b216e9e8ce9c8e47c12fc",
+    "weights_sha256": "42c84cd5afdb049fec19cb74e5725dfd1828b11c0f523f4047267b5e5fdd1ecf"
+  },
+  "F-latest": {
+    "path": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+    "step": 2999808,
+    "encoder_version": 2,
+    "parameters": 268698,
+    "shape": [
+      6200
+    ],
+    "actions": 9,
+    "n_envs": 8,
+    "n_steps": 64,
+    "aggregate_rollout": 512,
+    "batch_size": 128,
+    "epochs": 4,
+    "learning_rate": 0.0001,
+    "current_adam_lrs": [
+      0.0001
+    ],
+    "gamma": 0.999,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "target_kl": null,
+    "entropy": 0.01,
+    "training_seed_cursor": 1709,
+    "ppo_updates": 23436,
+    "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+    "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+    "scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+    "adam_sha256": "222f676d2ed42789c9eba921c67e1a88e66ed607dd181b365781646047a4d2e8",
+    "weights_sha256": "41935c6d7549b2edfa782286757020e0b9ecff4c7c467423b03250c5a158ccb8"
+  }
+}

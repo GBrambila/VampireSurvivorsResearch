@@ -1,0 +1,3840 @@
+{
+  "source_sha256": {
+    "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\reports\\rl-representation-diagnostics\\dataset.npz": "31efff3b2c100513e7e1a31559a4c3c2e128d28600c39a9c3c2cd52d8b7d5138",
+    "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\reports\\rl-representation-diagnostics\\dataset-transfer.npz": "08e199db5b0047f1c50c1c640a5563b1dbe782db655952d1d672acc04ee636c3",
+    "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\E-v2g-xp050-gamma999\\checkpoints\\step-02372608\\manifest.json": "4a158a577fad593de27acf096fc5687945918b868c522be091e309620d675d3d",
+    "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\E-v2g-xp050-gamma999\\checkpoints\\step-02372608\\model.zip": "e1fff7cfeb94242650913b43fd066a9160fa8375b030111d585acc2b3d3996e2",
+    "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\E-v2g-xp050-gamma999\\checkpoints\\step-02999808\\manifest.json": "296e6170d6f71b63daaa452c2869abc43a551c2375ecc8424a93f3c04c055d01",
+    "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\E-v2g-xp050-gamma999\\checkpoints\\step-02999808\\model.zip": "ac13e3803a4eabed4f5b58d7080912466b80f16e54ca35c361301c469b4fe2f5"
+  },
+  "states": 4096,
+  "variants": 557,
+  "models": {
+    "E-best": {
+      "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\E-v2g-xp050-gamma999\\checkpoints\\step-02372608",
+      "architecture": "deep_sets_contextual_geometry",
+      "gamma": 0.999,
+      "in_memory": {
+        "weights_sha256": "31171b72023cacda49b9b2b546459d822c2a73139bdb2f3ac097d6a22ba244c4",
+        "optimizer_sha256": "44f7599c68dba6ba22924e446b1e04475c5b7f95aee1aa85326feb73339537b0"
+      },
+      "reward": {
+        "survival_per_second": 0.1,
+        "raw_xp": 0.5,
+        "death_penalty": 2,
+        "xp_by_level": []
+      },
+      "weights": {
+        "actor": {
+          "rms": 0.1834640412897902,
+          "channel_rms": {
+            "clearance_u": 0.1903306835599323,
+            "relative_vx": 0.2047981466168926,
+            "relative_vy": 0.17976033664645785,
+            "closing_u_s": 0.17408580844787455,
+            "clearance_u.valid": 0.17303688628277072,
+            "relative_vx.valid": 0.20079564568435773,
+            "relative_vy.valid": 0.1507333914629462,
+            "closing_u_s.valid": 0.18842379794653083
+          }
+        },
+        "critic": {
+          "rms": 0.17791224372968525,
+          "channel_rms": {
+            "clearance_u": 0.22430589052592637,
+            "relative_vx": 0.14128885759925036,
+            "relative_vy": 0.16990499301510664,
+            "closing_u_s": 0.1845361636464783,
+            "clearance_u.valid": 0.1750711028034613,
+            "relative_vx.valid": 0.17762594350864952,
+            "relative_vy.valid": 0.15162564514552587,
+            "closing_u_s.valid": 0.18663856110230578
+          }
+        }
+      },
+      "panels": {
+        "states": {
+          "all": {
+            "states": 4096,
+            "eligible": 4096,
+            "mixed_states": 2348,
+            "tv": {
+              "n": 4096,
+              "mean": 0.021121561527252197,
+              "median": 0.015707653015851974,
+              "p95": 0.05820298194885254
+            },
+            "eligible_tv": {
+              "n": 4096,
+              "mean": 0.021121561527252197,
+              "median": 0.015707653015851974,
+              "p95": 0.05820298194885254
+            },
+            "argmax_changes": 131,
+            "argmax_change_rate": 0.031982421875,
+            "entropy_original": 1.111816644668579,
+            "entropy": 1.1195275783538818,
+            "safe_mass_original": 0.7375234961509705,
+            "safe_mass": 0.7371152639389038,
+            "safe_mass_delta": -0.00040824260213412344,
+            "safe_original_mixed": 0.7649063032367973,
+            "safe_mixed": 0.764480408858603,
+            "safe_delta_mixed": -0.00042589437819420784,
+            "dangerous_argmax": 0.141357421875,
+            "dangerous_argmax_original": 0.14111328125,
+            "recoveries_mixed": 14,
+            "regressions_mixed": 15,
+            "value_delta": {
+              "n": 4096,
+              "mean": -0.6265982985496521,
+              "median": -0.32312774658203125,
+              "p95": 0.37479400634765625
+            },
+            "absolute_value_delta": {
+              "n": 4096,
+              "mean": 0.7459241151809692,
+              "median": 0.3984851837158203,
+              "p95": 2.7773494720458984
+            },
+            "absolute_logit_delta": {
+              "n": 36864,
+              "mean": 0.0806039571762085,
+              "median": 0.05666780471801758,
+              "p95": 0.23849274218082428
+            },
+            "absolute_raw_logit_delta": {
+              "n": 36864,
+              "mean": 0.06905550509691238,
+              "median": 0.05268791317939758,
+              "p95": 0.1893291026353836
+            }
+          },
+          "wave1": {
+            "states": 2829,
+            "eligible": 2829,
+            "mixed_states": 1522,
+            "tv": {
+              "n": 2829,
+              "mean": 0.018426163122057915,
+              "median": 0.01422320120036602,
+              "p95": 0.04865198954939842
+            },
+            "eligible_tv": {
+              "n": 2829,
+              "mean": 0.018426163122057915,
+              "median": 0.01422320120036602,
+              "p95": 0.04865198954939842
+            },
+            "argmax_changes": 84,
+            "argmax_change_rate": 0.029692470837751856,
+            "entropy_original": 1.1683317422866821,
+            "entropy": 1.1775574684143066,
+            "safe_mass_original": 0.744242787361145,
+            "safe_mass": 0.7433255910873413,
+            "safe_mass_delta": -0.0009172371355816722,
+            "safe_original_mixed": 0.7779237844940867,
+            "safe_mixed": 0.7733245729303548,
+            "safe_delta_mixed": -0.0045992115637319315,
+            "dangerous_argmax": 0.12725344644750794,
+            "dangerous_argmax_original": 0.1247790738776953,
+            "recoveries_mixed": 5,
+            "regressions_mixed": 12,
+            "value_delta": {
+              "n": 2829,
+              "mean": -0.20783215761184692,
+              "median": -0.10213661193847656,
+              "p95": 0.4230383634567261
+            },
+            "absolute_value_delta": {
+              "n": 2829,
+              "mean": 0.37392497062683105,
+              "median": 0.2603569030761719,
+              "p95": 1.2055493593215942
+            },
+            "absolute_logit_delta": {
+              "n": 25461,
+              "mean": 0.06908572465181351,
+              "median": 0.04958295822143555,
+              "p95": 0.20232486724853516
+            },
+            "absolute_raw_logit_delta": {
+              "n": 25461,
+              "mean": 0.05951329693198204,
+              "median": 0.04633927345275879,
+              "p95": 0.16058039665222168
+            }
+          },
+          "wave2": {
+            "states": 1267,
+            "eligible": 1267,
+            "mixed_states": 826,
+            "tv": {
+              "n": 1267,
+              "mean": 0.027139943093061447,
+              "median": 0.020077945664525032,
+              "p95": 0.07713817805051804
+            },
+            "eligible_tv": {
+              "n": 1267,
+              "mean": 0.027139943093061447,
+              "median": 0.020077945664525032,
+              "p95": 0.07713817805051804
+            },
+            "argmax_changes": 47,
+            "argmax_change_rate": 0.037095501183898975,
+            "entropy_original": 0.985628068447113,
+            "entropy": 0.9899564981460571,
+            "safe_mass_original": 0.7251424193382263,
+            "safe_mass": 0.7256720066070557,
+            "safe_mass_delta": 0.0005296384915709496,
+            "safe_original_mixed": 0.7409200968523002,
+            "safe_mixed": 0.7481840193704601,
+            "safe_delta_mixed": 0.007263922518159807,
+            "dangerous_argmax": 0.1728492501973165,
+            "dangerous_argmax_original": 0.17758484609313338,
+            "recoveries_mixed": 9,
+            "regressions_mixed": 3,
+            "value_delta": {
+              "n": 1267,
+              "mean": -1.5616333484649658,
+              "median": -1.4153013229370117,
+              "p95": -0.17107073962688446
+            },
+            "absolute_value_delta": {
+              "n": 1267,
+              "mean": 1.5765362977981567,
+              "median": 1.4153013229370117,
+              "p95": 3.553331136703491
+            },
+            "absolute_logit_delta": {
+              "n": 11403,
+              "mean": 0.10632223635911942,
+              "median": 0.0785665512084961,
+              "p95": 0.30587878823280334
+            },
+            "absolute_raw_logit_delta": {
+              "n": 11403,
+              "mean": 0.09036167711019516,
+              "median": 0.07102632522583008,
+              "p95": 0.24268093705177307
+            }
+          }
+        },
+        "transfer": {
+          "all": {
+            "states": 557,
+            "eligible": 557,
+            "mixed_states": 272,
+            "tv": {
+              "n": 557,
+              "mean": 0.02262769266963005,
+              "median": 0.01835988648235798,
+              "p95": 0.0608312152326107
+            },
+            "eligible_tv": {
+              "n": 557,
+              "mean": 0.02262769266963005,
+              "median": 0.01835988648235798,
+              "p95": 0.0608312152326107
+            },
+            "argmax_changes": 11,
+            "argmax_change_rate": 0.019748653500897665,
+            "entropy_original": 1.196650505065918,
+            "entropy": 1.2017260789871216,
+            "safe_mass_original": 0.7291033864021301,
+            "safe_mass": 0.7293930053710938,
+            "safe_mass_delta": 0.0002896306395996362,
+            "safe_original_mixed": 0.7757352941176471,
+            "safe_mixed": 0.7647058823529411,
+            "safe_delta_mixed": -0.011029411764705883,
+            "dangerous_argmax": 0.11490125673249552,
+            "dangerous_argmax_original": 0.10951526032315978,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 3,
+            "value_delta": {
+              "n": 557,
+              "mean": -0.5160481333732605,
+              "median": 0.03764533996582031,
+              "p95": 0.5964126586914062
+            },
+            "absolute_value_delta": {
+              "n": 557,
+              "mean": 0.8594365119934082,
+              "median": 0.45611572265625,
+              "p95": 3.299191951751709
+            },
+            "absolute_logit_delta": {
+              "n": 5013,
+              "mean": 0.07701177895069122,
+              "median": 0.051824092864990234,
+              "p95": 0.23808492720127106
+            },
+            "absolute_raw_logit_delta": {
+              "n": 5013,
+              "mean": 0.06803479045629501,
+              "median": 0.04874587059020996,
+              "p95": 0.19039204716682434
+            }
+          },
+          "wave1": {
+            "states": 301,
+            "eligible": 301,
+            "mixed_states": 144,
+            "tv": {
+              "n": 301,
+              "mean": 0.015394906513392925,
+              "median": 0.013755030930042267,
+              "p95": 0.034743499010801315
+            },
+            "eligible_tv": {
+              "n": 301,
+              "mean": 0.015394906513392925,
+              "median": 0.013755030930042267,
+              "p95": 0.034743499010801315
+            },
+            "argmax_changes": 8,
+            "argmax_change_rate": 0.026578073089700997,
+            "entropy_original": 1.2954431772232056,
+            "entropy": 1.3024340867996216,
+            "safe_mass_original": 0.7584961652755737,
+            "safe_mass": 0.7575805187225342,
+            "safe_mass_delta": -0.0009156104642897844,
+            "safe_original_mixed": 0.8194444444444444,
+            "safe_mixed": 0.8055555555555556,
+            "safe_delta_mixed": -0.013888888888888888,
+            "dangerous_argmax": 0.09302325581395349,
+            "dangerous_argmax_original": 0.08637873754152824,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 2,
+            "value_delta": {
+              "n": 301,
+              "mean": 0.3151755630970001,
+              "median": 0.2956523895263672,
+              "p95": 0.7078914642333984
+            },
+            "absolute_value_delta": {
+              "n": 301,
+              "mean": 0.3201507329940796,
+              "median": 0.2956523895263672,
+              "p95": 0.7078914642333984
+            },
+            "absolute_logit_delta": {
+              "n": 2709,
+              "mean": 0.0532560795545578,
+              "median": 0.036692142486572266,
+              "p95": 0.16683925688266754
+            },
+            "absolute_raw_logit_delta": {
+              "n": 2709,
+              "mean": 0.04725854843854904,
+              "median": 0.03683793544769287,
+              "p95": 0.1287466436624527
+            }
+          },
+          "wave2": {
+            "states": 256,
+            "eligible": 256,
+            "mixed_states": 128,
+            "tv": {
+              "n": 256,
+              "mean": 0.031131863594055176,
+              "median": 0.026258565485477448,
+              "p95": 0.07081475853919983
+            },
+            "eligible_tv": {
+              "n": 256,
+              "mean": 0.031131863594055176,
+              "median": 0.026258565485477448,
+              "p95": 0.07081475853919983
+            },
+            "argmax_changes": 3,
+            "argmax_change_rate": 0.01171875,
+            "entropy_original": 1.0804917812347412,
+            "entropy": 1.0833156108856201,
+            "safe_mass_original": 0.6960364580154419,
+            "safe_mass": 0.6976819634437561,
+            "safe_mass_delta": 0.001645526965148747,
+            "safe_original_mixed": 0.7265625,
+            "safe_mixed": 0.71875,
+            "safe_delta_mixed": -0.0078125,
+            "dangerous_argmax": 0.140625,
+            "dangerous_argmax_original": 0.13671875,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 1,
+            "value_delta": {
+              "n": 256,
+              "mean": -1.4933853149414062,
+              "median": -1.156585693359375,
+              "p95": -0.26357316970825195
+            },
+            "absolute_value_delta": {
+              "n": 256,
+              "mean": 1.4935187101364136,
+              "median": 1.156585693359375,
+              "p95": 3.469265937805176
+            },
+            "absolute_logit_delta": {
+              "n": 2304,
+              "mean": 0.10494329035282135,
+              "median": 0.07592892646789551,
+              "p95": 0.2988330125808716
+            },
+            "absolute_raw_logit_delta": {
+              "n": 2304,
+              "mean": 0.09246310591697693,
+              "median": 0.07240277528762817,
+              "p95": 0.249489426612854
+            }
+          },
+          "composition": {
+            "states": 57,
+            "eligible": 57,
+            "mixed_states": 30,
+            "tv": {
+              "n": 57,
+              "mean": 0.02551673725247383,
+              "median": 0.019058609381318092,
+              "p95": 0.07033643126487732
+            },
+            "eligible_tv": {
+              "n": 57,
+              "mean": 0.02551673725247383,
+              "median": 0.019058609381318092,
+              "p95": 0.07033643126487732
+            },
+            "argmax_changes": 2,
+            "argmax_change_rate": 0.03508771929824561,
+            "entropy_original": 1.2320700883865356,
+            "entropy": 1.240765929222107,
+            "safe_mass_original": 0.7120403051376343,
+            "safe_mass": 0.7121402025222778,
+            "safe_mass_delta": 9.97698589344509e-05,
+            "safe_original_mixed": 0.8,
+            "safe_mixed": 0.7666666666666667,
+            "safe_delta_mixed": -0.03333333333333333,
+            "dangerous_argmax": 0.12280701754385964,
+            "dangerous_argmax_original": 0.10526315789473684,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 1,
+            "value_delta": {
+              "n": 57,
+              "mean": -0.5723844766616821,
+              "median": -0.2616462707519531,
+              "p95": 0.6674385666847229
+            },
+            "absolute_value_delta": {
+              "n": 57,
+              "mean": 0.9480324387550354,
+              "median": 0.5920600891113281,
+              "p95": 3.3413896560668945
+            },
+            "absolute_logit_delta": {
+              "n": 513,
+              "mean": 0.08350484818220139,
+              "median": 0.05368995666503906,
+              "p95": 0.26681140065193176
+            },
+            "absolute_raw_logit_delta": {
+              "n": 513,
+              "mean": 0.07440673559904099,
+              "median": 0.05228590965270996,
+              "p95": 0.22588661313056946
+            }
+          },
+          "composition/wave1": {
+            "states": 28,
+            "eligible": 28,
+            "mixed_states": 15,
+            "tv": {
+              "n": 28,
+              "mean": 0.015048513188958168,
+              "median": 0.014372460544109344,
+              "p95": 0.03355066105723381
+            },
+            "eligible_tv": {
+              "n": 28,
+              "mean": 0.015048513188958168,
+              "median": 0.014372460544109344,
+              "p95": 0.03355066105723381
+            },
+            "argmax_changes": 2,
+            "argmax_change_rate": 0.07142857142857142,
+            "entropy_original": 1.3481725454330444,
+            "entropy": 1.355528712272644,
+            "safe_mass_original": 0.720146894454956,
+            "safe_mass": 0.7194176316261292,
+            "safe_mass_delta": -0.0007292091613635421,
+            "safe_original_mixed": 0.8666666666666667,
+            "safe_mixed": 0.8,
+            "safe_delta_mixed": -0.06666666666666667,
+            "dangerous_argmax": 0.10714285714285714,
+            "dangerous_argmax_original": 0.07142857142857142,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 1,
+            "value_delta": {
+              "n": 28,
+              "mean": 0.3823558986186981,
+              "median": 0.3463287353515625,
+              "p95": 0.7710107564926147
+            },
+            "absolute_value_delta": {
+              "n": 28,
+              "mean": 0.3823558986186981,
+              "median": 0.3463287353515625,
+              "p95": 0.7710107564926147
+            },
+            "absolute_logit_delta": {
+              "n": 252,
+              "mean": 0.05051752179861069,
+              "median": 0.035729169845581055,
+              "p95": 0.15917864441871643
+            },
+            "absolute_raw_logit_delta": {
+              "n": 252,
+              "mean": 0.04360252991318703,
+              "median": 0.033414483070373535,
+              "p95": 0.12151281535625458
+            }
+          },
+          "composition/wave2": {
+            "states": 29,
+            "eligible": 29,
+            "mixed_states": 15,
+            "tv": {
+              "n": 29,
+              "mean": 0.03562398627400398,
+              "median": 0.029288223013281822,
+              "p95": 0.08327743411064148
+            },
+            "eligible_tv": {
+              "n": 29,
+              "mean": 0.03562398627400398,
+              "median": 0.029288223013281822,
+              "p95": 0.08327743411064148
+            },
+            "argmax_changes": 0,
+            "argmax_change_rate": 0.0,
+            "entropy_original": 1.1199712753295898,
+            "entropy": 1.129960536956787,
+            "safe_mass_original": 0.7039339542388916,
+            "safe_mass": 0.7048627138137817,
+            "safe_mass_delta": 0.0009287489228881896,
+            "safe_original_mixed": 0.7333333333333333,
+            "safe_mixed": 0.7333333333333333,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.13793103448275862,
+            "dangerous_argmax_original": 0.13793103448275862,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 29,
+              "mean": -1.494202971458435,
+              "median": -1.1088714599609375,
+              "p95": -0.28197553753852844
+            },
+            "absolute_value_delta": {
+              "n": 29,
+              "mean": 1.494202971458435,
+              "median": 1.1088714599609375,
+              "p95": 3.5246200561523438
+            },
+            "absolute_logit_delta": {
+              "n": 261,
+              "mean": 0.11535467952489853,
+              "median": 0.08252263069152832,
+              "p95": 0.35578250885009766
+            },
+            "absolute_raw_logit_delta": {
+              "n": 261,
+              "mean": 0.10414871573448181,
+              "median": 0.08491301536560059,
+              "p95": 0.29703617095947266
+            }
+          },
+          "density": {
+            "states": 226,
+            "eligible": 226,
+            "mixed_states": 114,
+            "tv": {
+              "n": 226,
+              "mean": 0.020326323807239532,
+              "median": 0.01526801846921444,
+              "p95": 0.054031211882829666
+            },
+            "eligible_tv": {
+              "n": 226,
+              "mean": 0.020326323807239532,
+              "median": 0.01526801846921444,
+              "p95": 0.054031211882829666
+            },
+            "argmax_changes": 3,
+            "argmax_change_rate": 0.01327433628318584,
+            "entropy_original": 1.1447259187698364,
+            "entropy": 1.147904872894287,
+            "safe_mass_original": 0.7248664498329163,
+            "safe_mass": 0.7241321206092834,
+            "safe_mass_delta": -0.0007343876641243696,
+            "safe_original_mixed": 0.7807017543859649,
+            "safe_mixed": 0.7719298245614035,
+            "safe_delta_mixed": -0.008771929824561403,
+            "dangerous_argmax": 0.11504424778761062,
+            "dangerous_argmax_original": 0.11061946902654868,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 1,
+            "value_delta": {
+              "n": 226,
+              "mean": -0.4467235207557678,
+              "median": 0.07871723175048828,
+              "p95": 0.5946235656738281
+            },
+            "absolute_value_delta": {
+              "n": 226,
+              "mean": 0.8092250823974609,
+              "median": 0.4290142059326172,
+              "p95": 3.1820602416992188
+            },
+            "absolute_logit_delta": {
+              "n": 2034,
+              "mean": 0.0727352425456047,
+              "median": 0.048500895500183105,
+              "p95": 0.223002627491951
+            },
+            "absolute_raw_logit_delta": {
+              "n": 2034,
+              "mean": 0.06374478340148926,
+              "median": 0.046588458120822906,
+              "p95": 0.17912070453166962
+            }
+          },
+          "density/wave1": {
+            "states": 126,
+            "eligible": 126,
+            "mixed_states": 61,
+            "tv": {
+              "n": 126,
+              "mean": 0.01442499365657568,
+              "median": 0.010954148136079311,
+              "p95": 0.03335891291499138
+            },
+            "eligible_tv": {
+              "n": 126,
+              "mean": 0.01442499365657568,
+              "median": 0.010954148136079311,
+              "p95": 0.03335891291499138
+            },
+            "argmax_changes": 2,
+            "argmax_change_rate": 0.015873015873015872,
+            "entropy_original": 1.2349287271499634,
+            "entropy": 1.2428544759750366,
+            "safe_mass_original": 0.7244641780853271,
+            "safe_mass": 0.723174512386322,
+            "safe_mass_delta": -0.0012897199485450983,
+            "safe_original_mixed": 0.7868852459016393,
+            "safe_mixed": 0.7868852459016393,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.10317460317460317,
+            "dangerous_argmax_original": 0.10317460317460317,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 126,
+              "mean": 0.32279714941978455,
+              "median": 0.3147459030151367,
+              "p95": 0.6487188339233398
+            },
+            "absolute_value_delta": {
+              "n": 126,
+              "mean": 0.32729217410087585,
+              "median": 0.3147459030151367,
+              "p95": 0.6487188339233398
+            },
+            "absolute_logit_delta": {
+              "n": 1134,
+              "mean": 0.05197592452168465,
+              "median": 0.0357440710067749,
+              "p95": 0.15596483647823334
+            },
+            "absolute_raw_logit_delta": {
+              "n": 1134,
+              "mean": 0.046940144151449203,
+              "median": 0.036322593688964844,
+              "p95": 0.12413299083709717
+            }
+          },
+          "density/wave2": {
+            "states": 100,
+            "eligible": 100,
+            "mixed_states": 53,
+            "tv": {
+              "n": 100,
+              "mean": 0.027762001380324364,
+              "median": 0.023998498916625977,
+              "p95": 0.06442540138959885
+            },
+            "eligible_tv": {
+              "n": 100,
+              "mean": 0.027762001380324364,
+              "median": 0.023998498916625977,
+              "p95": 0.06442540138959885
+            },
+            "argmax_changes": 1,
+            "argmax_change_rate": 0.01,
+            "entropy_original": 1.031070351600647,
+            "entropy": 1.028268814086914,
+            "safe_mass_original": 0.7253293991088867,
+            "safe_mass": 0.7252342104911804,
+            "safe_mass_delta": -9.523170592729002e-05,
+            "safe_original_mixed": 0.7735849056603774,
+            "safe_mixed": 0.7547169811320755,
+            "safe_delta_mixed": -0.018867924528301886,
+            "dangerous_argmax": 0.13,
+            "dangerous_argmax_original": 0.12,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 1,
+            "value_delta": {
+              "n": 100,
+              "mean": -1.4163196086883545,
+              "median": -1.0904011726379395,
+              "p95": -0.2629566490650177
+            },
+            "absolute_value_delta": {
+              "n": 100,
+              "mean": 1.4164605140686035,
+              "median": 1.0904011726379395,
+              "p95": 3.42080020904541
+            },
+            "absolute_logit_delta": {
+              "n": 900,
+              "mean": 0.09889198839664459,
+              "median": 0.07298111915588379,
+              "p95": 0.28696757555007935
+            },
+            "absolute_raw_logit_delta": {
+              "n": 900,
+              "mean": 0.08491862565279007,
+              "median": 0.06569872796535492,
+              "p95": 0.22775402665138245
+            }
+          },
+          "radius": {
+            "states": 159,
+            "eligible": 159,
+            "mixed_states": 72,
+            "tv": {
+              "n": 159,
+              "mean": 0.024550992995500565,
+              "median": 0.019436774775385857,
+              "p95": 0.06750298291444778
+            },
+            "eligible_tv": {
+              "n": 159,
+              "mean": 0.024550992995500565,
+              "median": 0.019436774775385857,
+              "p95": 0.06750298291444778
+            },
+            "argmax_changes": 3,
+            "argmax_change_rate": 0.018867924528301886,
+            "entropy_original": 1.2323970794677734,
+            "entropy": 1.238759160041809,
+            "safe_mass_original": 0.7518941164016724,
+            "safe_mass": 0.7540388107299805,
+            "safe_mass_delta": 0.0021447117906063795,
+            "safe_original_mixed": 0.7638888888888888,
+            "safe_mixed": 0.7638888888888888,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.1069182389937107,
+            "dangerous_argmax_original": 0.1069182389937107,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 159,
+              "mean": -0.6366441249847412,
+              "median": 0.0041065216064453125,
+              "p95": 0.5457257628440857
+            },
+            "absolute_value_delta": {
+              "n": 159,
+              "mean": 0.925980269908905,
+              "median": 0.4770774841308594,
+              "p95": 3.3006246089935303
+            },
+            "absolute_logit_delta": {
+              "n": 1431,
+              "mean": 0.08062274008989334,
+              "median": 0.053942203521728516,
+              "p95": 0.2476508617401123
+            },
+            "absolute_raw_logit_delta": {
+              "n": 1431,
+              "mean": 0.07139592617750168,
+              "median": 0.050919532775878906,
+              "p95": 0.19906514883041382
+            }
+          },
+          "radius/wave1": {
+            "states": 83,
+            "eligible": 83,
+            "mixed_states": 39,
+            "tv": {
+              "n": 83,
+              "mean": 0.016242902725934982,
+              "median": 0.015077894553542137,
+              "p95": 0.03496655821800232
+            },
+            "eligible_tv": {
+              "n": 83,
+              "mean": 0.016242902725934982,
+              "median": 0.015077894553542137,
+              "p95": 0.03496655821800232
+            },
+            "argmax_changes": 2,
+            "argmax_change_rate": 0.024096385542168676,
+            "entropy_original": 1.3362737894058228,
+            "entropy": 1.3430781364440918,
+            "safe_mass_original": 0.863099992275238,
+            "safe_mass": 0.8627893328666687,
+            "safe_mass_delta": -0.0003106622607447207,
+            "safe_original_mixed": 0.8974358974358975,
+            "safe_mixed": 0.8974358974358975,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.04819277108433735,
+            "dangerous_argmax_original": 0.04819277108433735,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 83,
+              "mean": 0.27339670062065125,
+              "median": 0.24466323852539062,
+              "p95": 0.6323809623718262
+            },
+            "absolute_value_delta": {
+              "n": 83,
+              "mean": 0.2807748317718506,
+              "median": 0.24466323852539062,
+              "p95": 0.6323809623718262
+            },
+            "absolute_logit_delta": {
+              "n": 747,
+              "mean": 0.054858386516571045,
+              "median": 0.03748607635498047,
+              "p95": 0.18349182605743408
+            },
+            "absolute_raw_logit_delta": {
+              "n": 747,
+              "mean": 0.04784707725048065,
+              "median": 0.03740131855010986,
+              "p95": 0.13091561198234558
+            }
+          },
+          "radius/wave2": {
+            "states": 76,
+            "eligible": 76,
+            "mixed_states": 33,
+            "tv": {
+              "n": 76,
+              "mean": 0.033624302595853806,
+              "median": 0.026497971266508102,
+              "p95": 0.07597614824771881
+            },
+            "eligible_tv": {
+              "n": 76,
+              "mean": 0.033624302595853806,
+              "median": 0.026497971266508102,
+              "p95": 0.07597614824771881
+            },
+            "argmax_changes": 1,
+            "argmax_change_rate": 0.013157894736842105,
+            "entropy_original": 1.1189528703689575,
+            "entropy": 1.1248317956924438,
+            "safe_mass_original": 0.6204689741134644,
+            "safe_mass": 0.6255154609680176,
+            "safe_mass_delta": 0.005046517588198185,
+            "safe_original_mixed": 0.6060606060606061,
+            "safe_mixed": 0.6060606060606061,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.17105263157894737,
+            "dangerous_argmax_original": 0.17105263157894737,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 76,
+              "mean": -1.6305046081542969,
+              "median": -1.3288817405700684,
+              "p95": -0.33974742889404297
+            },
+            "absolute_value_delta": {
+              "n": 76,
+              "mean": 1.6306126117706299,
+              "median": 1.3288817405700684,
+              "p95": 3.4974284172058105
+            },
+            "absolute_logit_delta": {
+              "n": 684,
+              "mean": 0.10876011848449707,
+              "median": 0.07827746868133545,
+              "p95": 0.3011879622936249
+            },
+            "absolute_raw_logit_delta": {
+              "n": 684,
+              "mean": 0.09711375087499619,
+              "median": 0.07792496681213379,
+              "p95": 0.269720196723938
+            }
+          },
+          "speed": {
+            "states": 115,
+            "eligible": 115,
+            "mixed_states": 56,
+            "tv": {
+              "n": 115,
+              "mean": 0.02305925078690052,
+              "median": 0.018885955214500427,
+              "p95": 0.06026150658726692
+            },
+            "eligible_tv": {
+              "n": 115,
+              "mean": 0.02305925078690052,
+              "median": 0.018885955214500427,
+              "p95": 0.06026150658726692
+            },
+            "argmax_changes": 3,
+            "argmax_change_rate": 0.02608695652173913,
+            "entropy_original": 1.2317142486572266,
+            "entropy": 1.2369439601898193,
+            "safe_mass_original": 0.717566967010498,
+            "safe_mass": 0.717657744884491,
+            "safe_mass_delta": 9.084612975129858e-05,
+            "safe_original_mixed": 0.7678571428571429,
+            "safe_mixed": 0.75,
+            "safe_delta_mixed": -0.017857142857142856,
+            "dangerous_argmax": 0.12173913043478261,
+            "dangerous_argmax_original": 0.11304347826086956,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 1,
+            "value_delta": {
+              "n": 115,
+              "mean": -0.4576258063316345,
+              "median": 0.05851173400878906,
+              "p95": 0.5879689455032349
+            },
+            "absolute_value_delta": {
+              "n": 115,
+              "mean": 0.8221962451934814,
+              "median": 0.44870758056640625,
+              "p95": 3.2391366958618164
+            },
+            "absolute_logit_delta": {
+              "n": 1035,
+              "mean": 0.07720525562763214,
+              "median": 0.05310368537902832,
+              "p95": 0.2384454309940338
+            },
+            "absolute_raw_logit_delta": {
+              "n": 1035,
+              "mean": 0.0686601847410202,
+              "median": 0.04959505796432495,
+              "p95": 0.1890573650598526
+            }
+          },
+          "speed/wave1": {
+            "states": 64,
+            "eligible": 64,
+            "mixed_states": 29,
+            "tv": {
+              "n": 64,
+              "mean": 0.016356229782104492,
+              "median": 0.015577517449855804,
+              "p95": 0.03428400307893753
+            },
+            "eligible_tv": {
+              "n": 64,
+              "mean": 0.016356229782104492,
+              "median": 0.015577517449855804,
+              "p95": 0.03428400307893753
+            },
+            "argmax_changes": 2,
+            "argmax_change_rate": 0.03125,
+            "entropy_original": 1.338559865951538,
+            "entropy": 1.34379243850708,
+            "safe_mass_original": 0.709242582321167,
+            "safe_mass": 0.708203911781311,
+            "safe_mass_delta": -0.0010386561043560505,
+            "safe_original_mixed": 0.7586206896551724,
+            "safe_mixed": 0.7241379310344828,
+            "safe_delta_mixed": -0.034482758620689655,
+            "dangerous_argmax": 0.125,
+            "dangerous_argmax_original": 0.109375,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 1,
+            "value_delta": {
+              "n": 64,
+              "mean": 0.3249610662460327,
+              "median": 0.32494544982910156,
+              "p95": 0.6428343057632446
+            },
+            "absolute_value_delta": {
+              "n": 64,
+              "mean": 0.32994186878204346,
+              "median": 0.32494544982910156,
+              "p95": 0.6428343057632446
+            },
+            "absolute_logit_delta": {
+              "n": 576,
+              "mean": 0.054896511137485504,
+              "median": 0.03777801990509033,
+              "p95": 0.17207980155944824
+            },
+            "absolute_raw_logit_delta": {
+              "n": 576,
+              "mean": 0.04872165247797966,
+              "median": 0.0384482741355896,
+              "p95": 0.1307198405265808
+            }
+          },
+          "speed/wave2": {
+            "states": 51,
+            "eligible": 51,
+            "mixed_states": 27,
+            "tv": {
+              "n": 51,
+              "mean": 0.031470879912376404,
+              "median": 0.02578090876340866,
+              "p95": 0.07045067846775055
+            },
+            "eligible_tv": {
+              "n": 51,
+              "mean": 0.031470879912376404,
+              "median": 0.02578090876340866,
+              "p95": 0.07045067846775055
+            },
+            "argmax_changes": 1,
+            "argmax_change_rate": 0.0196078431372549,
+            "entropy_original": 1.0976330041885376,
+            "entropy": 1.102859616279602,
+            "safe_mass_original": 0.7265080809593201,
+            "safe_mass": 0.7278121113777161,
+            "safe_mass_delta": 0.0013040152844041586,
+            "safe_original_mixed": 0.7777777777777778,
+            "safe_mixed": 0.7777777777777778,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.11764705882352941,
+            "dangerous_argmax_original": 0.11764705882352941,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 51,
+              "mean": -1.4396954774856567,
+              "median": -1.1025199890136719,
+              "p95": -0.2462148666381836
+            },
+            "absolute_value_delta": {
+              "n": 51,
+              "mean": 1.439927101135254,
+              "median": 1.1025199890136719,
+              "p95": 3.4452505111694336
+            },
+            "absolute_logit_delta": {
+              "n": 459,
+              "mean": 0.10520055890083313,
+              "median": 0.07494258880615234,
+              "p95": 0.28782716393470764
+            },
+            "absolute_raw_logit_delta": {
+              "n": 459,
+              "mean": 0.09368110448122025,
+              "median": 0.07369387149810791,
+              "p95": 0.2537834644317627
+            }
+          }
+        }
+      },
+      "timesteps": 2372608,
+      "recovery": {
+        "all": {
+          "full": {
+            "eligible": 7,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 7,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 7,
+            "recovered": 0
+          }
+        },
+        "wave1": {
+          "full": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 1,
+            "recovered": 0
+          }
+        },
+        "wave2": {
+          "full": {
+            "eligible": 6,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 6,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 6,
+            "recovered": 0
+          }
+        },
+        "composition": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "composition/wave1": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "composition/wave2": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "density": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "density/wave1": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "density/wave2": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "radius": {
+          "full": {
+            "eligible": 7,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 7,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 7,
+            "recovered": 0
+          }
+        },
+        "radius/wave1": {
+          "full": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 1,
+            "recovered": 0
+          }
+        },
+        "radius/wave2": {
+          "full": {
+            "eligible": 6,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 6,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 6,
+            "recovered": 0
+          }
+        },
+        "speed": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "speed/wave1": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "speed/wave2": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        }
+      }
+    },
+    "E-latest": {
+      "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\E-v2g-xp050-gamma999\\checkpoints\\step-02999808",
+      "architecture": "deep_sets_contextual_geometry",
+      "gamma": 0.999,
+      "in_memory": {
+        "weights_sha256": "cf427c35243af7049549983b92c91bafecd9bafb7e532a5b8e9f6b7acc080319",
+        "optimizer_sha256": "a9dfdc9463a5d0b347db8ef013cdc8b208d2ff680ee02a39366ac5009e572ec5"
+      },
+      "reward": {
+        "survival_per_second": 0.1,
+        "raw_xp": 0.5,
+        "death_penalty": 2,
+        "xp_by_level": []
+      },
+      "weights": {
+        "actor": {
+          "rms": 0.18553856338927074,
+          "channel_rms": {
+            "clearance_u": 0.19232798030316217,
+            "relative_vx": 0.20976039689606438,
+            "relative_vy": 0.18732555964304265,
+            "closing_u_s": 0.1775153980749822,
+            "clearance_u.valid": 0.17154748426214256,
+            "relative_vx.valid": 0.20260559179626858,
+            "relative_vy.valid": 0.15087765933304464,
+            "closing_u_s.valid": 0.18591066888170904
+          }
+        },
+        "critic": {
+          "rms": 0.178979848396599,
+          "channel_rms": {
+            "clearance_u": 0.2329981342247015,
+            "relative_vx": 0.13337803234732437,
+            "relative_vy": 0.15943484729276697,
+            "closing_u_s": 0.19493140006265203,
+            "clearance_u.valid": 0.17328272971720737,
+            "relative_vx.valid": 0.17957634499439507,
+            "relative_vy.valid": 0.15284953017539885,
+            "closing_u_s.valid": 0.1874491684570353
+          }
+        }
+      },
+      "panels": {
+        "states": {
+          "all": {
+            "states": 4096,
+            "eligible": 4096,
+            "mixed_states": 2348,
+            "tv": {
+              "n": 4096,
+              "mean": 0.022497044876217842,
+              "median": 0.016481351107358932,
+              "p95": 0.06481004506349564
+            },
+            "eligible_tv": {
+              "n": 4096,
+              "mean": 0.022497044876217842,
+              "median": 0.016481351107358932,
+              "p95": 0.06481004506349564
+            },
+            "argmax_changes": 130,
+            "argmax_change_rate": 0.03173828125,
+            "entropy_original": 1.0338857173919678,
+            "entropy": 1.0377618074417114,
+            "safe_mass_original": 0.7590138912200928,
+            "safe_mass": 0.7575952410697937,
+            "safe_mass_delta": -0.001418666448444128,
+            "safe_original_mixed": 0.7823679727427598,
+            "safe_mixed": 0.7819420783645656,
+            "safe_delta_mixed": -0.00042589437819420784,
+            "dangerous_argmax": 0.13134765625,
+            "dangerous_argmax_original": 0.131103515625,
+            "recoveries_mixed": 8,
+            "regressions_mixed": 9,
+            "value_delta": {
+              "n": 4096,
+              "mean": -0.5547792911529541,
+              "median": -0.2415933609008789,
+              "p95": 0.40493154525756836
+            },
+            "absolute_value_delta": {
+              "n": 4096,
+              "mean": 0.7593600153923035,
+              "median": 0.41053104400634766,
+              "p95": 2.6563878059387207
+            },
+            "absolute_logit_delta": {
+              "n": 36864,
+              "mean": 0.0860825628042221,
+              "median": 0.059407711029052734,
+              "p95": 0.260448694229126
+            },
+            "absolute_raw_logit_delta": {
+              "n": 36864,
+              "mean": 0.07269565761089325,
+              "median": 0.05410990118980408,
+              "p95": 0.20699326694011688
+            }
+          },
+          "wave1": {
+            "states": 2829,
+            "eligible": 2829,
+            "mixed_states": 1522,
+            "tv": {
+              "n": 2829,
+              "mean": 0.018799757584929466,
+              "median": 0.014165077358484268,
+              "p95": 0.05068190395832062
+            },
+            "eligible_tv": {
+              "n": 2829,
+              "mean": 0.018799757584929466,
+              "median": 0.014165077358484268,
+              "p95": 0.05068190395832062
+            },
+            "argmax_changes": 72,
+            "argmax_change_rate": 0.02545068928950159,
+            "entropy_original": 1.0830715894699097,
+            "entropy": 1.0891480445861816,
+            "safe_mass_original": 0.7665297985076904,
+            "safe_mass": 0.765895426273346,
+            "safe_mass_delta": -0.0006343217683024704,
+            "safe_original_mixed": 0.7930354796320631,
+            "safe_mixed": 0.7930354796320631,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.11664899257688228,
+            "dangerous_argmax_original": 0.11664899257688228,
+            "recoveries_mixed": 3,
+            "regressions_mixed": 3,
+            "value_delta": {
+              "n": 2829,
+              "mean": -0.10988568514585495,
+              "median": 0.12523841857910156,
+              "p95": 0.4399054944515228
+            },
+            "absolute_value_delta": {
+              "n": 2829,
+              "mean": 0.40118932723999023,
+              "median": 0.2709007263183594,
+              "p95": 1.1606351137161255
+            },
+            "absolute_logit_delta": {
+              "n": 25461,
+              "mean": 0.07476421445608139,
+              "median": 0.050818443298339844,
+              "p95": 0.22772693634033203
+            },
+            "absolute_raw_logit_delta": {
+              "n": 25461,
+              "mean": 0.06226058676838875,
+              "median": 0.04718470573425293,
+              "p95": 0.1741044521331787
+            }
+          },
+          "wave2": {
+            "states": 1267,
+            "eligible": 1267,
+            "mixed_states": 826,
+            "tv": {
+              "n": 1267,
+              "mean": 0.030752476304769516,
+              "median": 0.02361399307847023,
+              "p95": 0.08007995039224625
+            },
+            "eligible_tv": {
+              "n": 1267,
+              "mean": 0.030752476304769516,
+              "median": 0.02361399307847023,
+              "p95": 0.08007995039224625
+            },
+            "argmax_changes": 58,
+            "argmax_change_rate": 0.04577742699289661,
+            "entropy_original": 0.92406165599823,
+            "entropy": 0.9230250120162964,
+            "safe_mass_original": 0.7451649904251099,
+            "safe_mass": 0.7423011660575867,
+            "safe_mass_delta": -0.002863911911845207,
+            "safe_original_mixed": 0.7627118644067796,
+            "safe_mixed": 0.761501210653753,
+            "safe_delta_mixed": -0.0012106537530266344,
+            "dangerous_argmax": 0.16416732438831885,
+            "dangerous_argmax_original": 0.1633780584056827,
+            "recoveries_mixed": 5,
+            "regressions_mixed": 6,
+            "value_delta": {
+              "n": 1267,
+              "mean": -1.5481525659561157,
+              "median": -1.311173439025879,
+              "p95": -0.24113504588603973
+            },
+            "absolute_value_delta": {
+              "n": 1267,
+              "mean": 1.5590956211090088,
+              "median": 1.311173439025879,
+              "p95": 3.4236559867858887
+            },
+            "absolute_logit_delta": {
+              "n": 11403,
+              "mean": 0.11135456711053848,
+              "median": 0.08404397964477539,
+              "p95": 0.3121306002140045
+            },
+            "absolute_raw_logit_delta": {
+              "n": 11403,
+              "mean": 0.0959954634308815,
+              "median": 0.0750722885131836,
+              "p95": 0.25619393587112427
+            }
+          }
+        },
+        "transfer": {
+          "all": {
+            "states": 557,
+            "eligible": 557,
+            "mixed_states": 272,
+            "tv": {
+              "n": 557,
+              "mean": 0.026270072907209396,
+              "median": 0.016971498727798462,
+              "p95": 0.08066661655902863
+            },
+            "eligible_tv": {
+              "n": 557,
+              "mean": 0.026270072907209396,
+              "median": 0.016971498727798462,
+              "p95": 0.08066661655902863
+            },
+            "argmax_changes": 26,
+            "argmax_change_rate": 0.0466786355475763,
+            "entropy_original": 1.098189115524292,
+            "entropy": 1.101323127746582,
+            "safe_mass_original": 0.7837802171707153,
+            "safe_mass": 0.779873788356781,
+            "safe_mass_delta": -0.003906392026692629,
+            "safe_original_mixed": 0.8198529411764706,
+            "safe_mixed": 0.8198529411764706,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.08797127468581688,
+            "dangerous_argmax_original": 0.08797127468581688,
+            "recoveries_mixed": 1,
+            "regressions_mixed": 1,
+            "value_delta": {
+              "n": 557,
+              "mean": -0.5179294347763062,
+              "median": 0.14225387573242188,
+              "p95": 0.3915939927101135
+            },
+            "absolute_value_delta": {
+              "n": 557,
+              "mean": 0.7844823598861694,
+              "median": 0.35889434814453125,
+              "p95": 3.080129384994507
+            },
+            "absolute_logit_delta": {
+              "n": 5013,
+              "mean": 0.08849506080150604,
+              "median": 0.05989205837249756,
+              "p95": 0.2736593186855316
+            },
+            "absolute_raw_logit_delta": {
+              "n": 5013,
+              "mean": 0.07499688118696213,
+              "median": 0.05292704701423645,
+              "p95": 0.21802234649658203
+            }
+          },
+          "wave1": {
+            "states": 301,
+            "eligible": 301,
+            "mixed_states": 144,
+            "tv": {
+              "n": 301,
+              "mean": 0.017010025680065155,
+              "median": 0.01306971162557602,
+              "p95": 0.042617496103048325
+            },
+            "eligible_tv": {
+              "n": 301,
+              "mean": 0.017010025680065155,
+              "median": 0.01306971162557602,
+              "p95": 0.042617496103048325
+            },
+            "argmax_changes": 8,
+            "argmax_change_rate": 0.026578073089700997,
+            "entropy_original": 1.2181564569473267,
+            "entropy": 1.2214435338974,
+            "safe_mass_original": 0.778235673904419,
+            "safe_mass": 0.777003824710846,
+            "safe_mass_delta": -0.001231775269843638,
+            "safe_original_mixed": 0.8333333333333334,
+            "safe_mixed": 0.8402777777777778,
+            "safe_delta_mixed": 0.006944444444444444,
+            "dangerous_argmax": 0.07641196013289037,
+            "dangerous_argmax_original": 0.07973421926910298,
+            "recoveries_mixed": 1,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 301,
+              "mean": 0.2466278076171875,
+              "median": 0.231170654296875,
+              "p95": 0.41033935546875
+            },
+            "absolute_value_delta": {
+              "n": 301,
+              "mean": 0.2466278076171875,
+              "median": 0.231170654296875,
+              "p95": 0.41033935546875
+            },
+            "absolute_logit_delta": {
+              "n": 2709,
+              "mean": 0.057254526764154434,
+              "median": 0.04029560089111328,
+              "p95": 0.1630616933107376
+            },
+            "absolute_raw_logit_delta": {
+              "n": 2709,
+              "mean": 0.04874735325574875,
+              "median": 0.038458824157714844,
+              "p95": 0.13249380886554718
+            }
+          },
+          "wave2": {
+            "states": 256,
+            "eligible": 256,
+            "mixed_states": 128,
+            "tv": {
+              "n": 256,
+              "mean": 0.03715786337852478,
+              "median": 0.02866983786225319,
+              "p95": 0.0960146114230156
+            },
+            "eligible_tv": {
+              "n": 256,
+              "mean": 0.03715786337852478,
+              "median": 0.02866983786225319,
+              "p95": 0.0960146114230156
+            },
+            "argmax_changes": 18,
+            "argmax_change_rate": 0.0703125,
+            "entropy_original": 0.9571337699890137,
+            "entropy": 0.9600878953933716,
+            "safe_mass_original": 0.7900179028511047,
+            "safe_mass": 0.7831025719642639,
+            "safe_mass_delta": -0.006915335543453693,
+            "safe_original_mixed": 0.8046875,
+            "safe_mixed": 0.796875,
+            "safe_delta_mixed": -0.0078125,
+            "dangerous_argmax": 0.1015625,
+            "dangerous_argmax_original": 0.09765625,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 1,
+            "value_delta": {
+              "n": 256,
+              "mean": -1.4168814420700073,
+              "median": -1.1090974807739258,
+              "p95": -0.2926936149597168
+            },
+            "absolute_value_delta": {
+              "n": 256,
+              "mean": 1.4168814420700073,
+              "median": 1.1090974807739258,
+              "p95": 3.558587074279785
+            },
+            "absolute_logit_delta": {
+              "n": 2304,
+              "mean": 0.12522707879543304,
+              "median": 0.09397220611572266,
+              "p95": 0.3449344336986542
+            },
+            "absolute_raw_logit_delta": {
+              "n": 2304,
+              "mean": 0.10586057603359222,
+              "median": 0.08869612216949463,
+              "p95": 0.26986753940582275
+            }
+          },
+          "composition": {
+            "states": 57,
+            "eligible": 57,
+            "mixed_states": 30,
+            "tv": {
+              "n": 57,
+              "mean": 0.029944436624646187,
+              "median": 0.021404091268777847,
+              "p95": 0.08978858590126038
+            },
+            "eligible_tv": {
+              "n": 57,
+              "mean": 0.029944436624646187,
+              "median": 0.021404091268777847,
+              "p95": 0.08978858590126038
+            },
+            "argmax_changes": 3,
+            "argmax_change_rate": 0.05263157894736842,
+            "entropy_original": 1.0771279335021973,
+            "entropy": 1.087591290473938,
+            "safe_mass_original": 0.7688334584236145,
+            "safe_mass": 0.7645072340965271,
+            "safe_mass_delta": -0.0043263863772153854,
+            "safe_original_mixed": 0.8,
+            "safe_mixed": 0.8,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.10526315789473684,
+            "dangerous_argmax_original": 0.10526315789473684,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 57,
+              "mean": -0.5588193535804749,
+              "median": -0.12403106689453125,
+              "p95": 0.43289873003959656
+            },
+            "absolute_value_delta": {
+              "n": 57,
+              "mean": 0.8326480388641357,
+              "median": 0.4388160705566406,
+              "p95": 3.048190116882324
+            },
+            "absolute_logit_delta": {
+              "n": 513,
+              "mean": 0.09014208614826202,
+              "median": 0.057659149169921875,
+              "p95": 0.26112455129623413
+            },
+            "absolute_raw_logit_delta": {
+              "n": 513,
+              "mean": 0.07729467749595642,
+              "median": 0.05411839485168457,
+              "p95": 0.2176087498664856
+            }
+          },
+          "composition/wave1": {
+            "states": 28,
+            "eligible": 28,
+            "mixed_states": 15,
+            "tv": {
+              "n": 28,
+              "mean": 0.014787103049457073,
+              "median": 0.012673394754529,
+              "p95": 0.03380969539284706
+            },
+            "eligible_tv": {
+              "n": 28,
+              "mean": 0.014787103049457073,
+              "median": 0.012673394754529,
+              "p95": 0.03380969539284706
+            },
+            "argmax_changes": 1,
+            "argmax_change_rate": 0.03571428571428571,
+            "entropy_original": 1.192053198814392,
+            "entropy": 1.1966450214385986,
+            "safe_mass_original": 0.7382599115371704,
+            "safe_mass": 0.7384377717971802,
+            "safe_mass_delta": 0.0001778781443135813,
+            "safe_original_mixed": 0.8,
+            "safe_mixed": 0.8,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.10714285714285714,
+            "dangerous_argmax_original": 0.10714285714285714,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 28,
+              "mean": 0.2787184715270996,
+              "median": 0.2628011703491211,
+              "p95": 0.44623860716819763
+            },
+            "absolute_value_delta": {
+              "n": 28,
+              "mean": 0.2787184715270996,
+              "median": 0.2628011703491211,
+              "p95": 0.44623860716819763
+            },
+            "absolute_logit_delta": {
+              "n": 252,
+              "mean": 0.051783476024866104,
+              "median": 0.03571426868438721,
+              "p95": 0.15338195860385895
+            },
+            "absolute_raw_logit_delta": {
+              "n": 252,
+              "mean": 0.04563085362315178,
+              "median": 0.03523552417755127,
+              "p95": 0.12835294008255005
+            }
+          },
+          "composition/wave2": {
+            "states": 29,
+            "eligible": 29,
+            "mixed_states": 15,
+            "tv": {
+              "n": 29,
+              "mean": 0.04457910731434822,
+              "median": 0.03257286176085472,
+              "p95": 0.12737491726875305
+            },
+            "eligible_tv": {
+              "n": 29,
+              "mean": 0.04457910731434822,
+              "median": 0.03257286176085472,
+              "p95": 0.12737491726875305
+            },
+            "argmax_changes": 2,
+            "argmax_change_rate": 0.06896551724137931,
+            "entropy_original": 0.9661654233932495,
+            "entropy": 0.9822978973388672,
+            "safe_mass_original": 0.7994071841239929,
+            "safe_mass": 0.7905766367912292,
+            "safe_mass_delta": -0.008830650709569454,
+            "safe_original_mixed": 0.8,
+            "safe_mixed": 0.8,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.10344827586206896,
+            "dangerous_argmax_original": 0.10344827586206896,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 29,
+              "mean": -1.367476463317871,
+              "median": -1.0383548736572266,
+              "p95": -0.28960150480270386
+            },
+            "absolute_value_delta": {
+              "n": 29,
+              "mean": 1.367476463317871,
+              "median": 1.0383548736572266,
+              "p95": 3.4690964221954346
+            },
+            "absolute_logit_delta": {
+              "n": 261,
+              "mean": 0.12717796862125397,
+              "median": 0.09315061569213867,
+              "p95": 0.3439769744873047
+            },
+            "absolute_raw_logit_delta": {
+              "n": 261,
+              "mean": 0.10786664485931396,
+              "median": 0.08808517456054688,
+              "p95": 0.2797412872314453
+            }
+          },
+          "density": {
+            "states": 226,
+            "eligible": 226,
+            "mixed_states": 114,
+            "tv": {
+              "n": 226,
+              "mean": 0.024904713034629822,
+              "median": 0.01648760959506035,
+              "p95": 0.07419976592063904
+            },
+            "eligible_tv": {
+              "n": 226,
+              "mean": 0.024904713034629822,
+              "median": 0.01648760959506035,
+              "p95": 0.07419976592063904
+            },
+            "argmax_changes": 12,
+            "argmax_change_rate": 0.05309734513274336,
+            "entropy_original": 1.0733309984207153,
+            "entropy": 1.073248267173767,
+            "safe_mass_original": 0.7688919305801392,
+            "safe_mass": 0.7646949887275696,
+            "safe_mass_delta": -0.004196863621473312,
+            "safe_original_mixed": 0.8070175438596491,
+            "safe_mixed": 0.7982456140350878,
+            "safe_delta_mixed": -0.008771929824561403,
+            "dangerous_argmax": 0.10176991150442478,
+            "dangerous_argmax_original": 0.09734513274336283,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 1,
+            "value_delta": {
+              "n": 226,
+              "mean": -0.4590921401977539,
+              "median": 0.15359020233154297,
+              "p95": 0.40256404876708984
+            },
+            "absolute_value_delta": {
+              "n": 226,
+              "mean": 0.7423990964889526,
+              "median": 0.36942291259765625,
+              "p95": 3.0405807495117188
+            },
+            "absolute_logit_delta": {
+              "n": 2034,
+              "mean": 0.0891750305891037,
+              "median": 0.06070303916931152,
+              "p95": 0.28383490443229675
+            },
+            "absolute_raw_logit_delta": {
+              "n": 2034,
+              "mean": 0.075029656291008,
+              "median": 0.05238372087478638,
+              "p95": 0.22224406898021698
+            }
+          },
+          "density/wave1": {
+            "states": 126,
+            "eligible": 126,
+            "mixed_states": 61,
+            "tv": {
+              "n": 126,
+              "mean": 0.0184000376611948,
+              "median": 0.014265477657318115,
+              "p95": 0.04674447700381279
+            },
+            "eligible_tv": {
+              "n": 126,
+              "mean": 0.0184000376611948,
+              "median": 0.014265477657318115,
+              "p95": 0.04674447700381279
+            },
+            "argmax_changes": 3,
+            "argmax_change_rate": 0.023809523809523808,
+            "entropy_original": 1.193601369857788,
+            "entropy": 1.1974716186523438,
+            "safe_mass_original": 0.7463505268096924,
+            "safe_mass": 0.7435199022293091,
+            "safe_mass_delta": -0.0028307007160037756,
+            "safe_original_mixed": 0.8032786885245902,
+            "safe_mixed": 0.8032786885245902,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.09523809523809523,
+            "dangerous_argmax_original": 0.09523809523809523,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 126,
+              "mean": 0.2540768086910248,
+              "median": 0.23610401153564453,
+              "p95": 0.41033077239990234
+            },
+            "absolute_value_delta": {
+              "n": 126,
+              "mean": 0.2540768086910248,
+              "median": 0.23610401153564453,
+              "p95": 0.41033077239990234
+            },
+            "absolute_logit_delta": {
+              "n": 1134,
+              "mean": 0.060732293874025345,
+              "median": 0.044104576110839844,
+              "p95": 0.1697479635477066
+            },
+            "absolute_raw_logit_delta": {
+              "n": 1134,
+              "mean": 0.051191188395023346,
+              "median": 0.04011118412017822,
+              "p95": 0.13483625650405884
+            }
+          },
+          "density/wave2": {
+            "states": 100,
+            "eligible": 100,
+            "mixed_states": 53,
+            "tv": {
+              "n": 100,
+              "mean": 0.03310060501098633,
+              "median": 0.023411158472299576,
+              "p95": 0.09006509929895401
+            },
+            "eligible_tv": {
+              "n": 100,
+              "mean": 0.03310060501098633,
+              "median": 0.023411158472299576,
+              "p95": 0.09006509929895401
+            },
+            "argmax_changes": 9,
+            "argmax_change_rate": 0.09,
+            "entropy_original": 0.9217905402183533,
+            "entropy": 0.9167267680168152,
+            "safe_mass_original": 0.7948358058929443,
+            "safe_mass": 0.7890663743019104,
+            "safe_mass_delta": -0.0057692392729222775,
+            "safe_original_mixed": 0.8113207547169812,
+            "safe_mixed": 0.7924528301886793,
+            "safe_delta_mixed": -0.018867924528301886,
+            "dangerous_argmax": 0.11,
+            "dangerous_argmax_original": 0.1,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 1,
+            "value_delta": {
+              "n": 100,
+              "mean": -1.3576850891113281,
+              "median": -1.0733180046081543,
+              "p95": -0.3217645585536957
+            },
+            "absolute_value_delta": {
+              "n": 100,
+              "mean": 1.3576850891113281,
+              "median": 1.0733180046081543,
+              "p95": 3.3909854888916016
+            },
+            "absolute_logit_delta": {
+              "n": 900,
+              "mean": 0.12501288950443268,
+              "median": 0.09325170516967773,
+              "p95": 0.3560793399810791
+            },
+            "absolute_raw_logit_delta": {
+              "n": 900,
+              "mean": 0.10506612807512283,
+              "median": 0.0850844532251358,
+              "p95": 0.28637823462486267
+            }
+          },
+          "radius": {
+            "states": 159,
+            "eligible": 159,
+            "mixed_states": 72,
+            "tv": {
+              "n": 159,
+              "mean": 0.02692018635571003,
+              "median": 0.01767723262310028,
+              "p95": 0.08756470680236816
+            },
+            "eligible_tv": {
+              "n": 159,
+              "mean": 0.02692018635571003,
+              "median": 0.01767723262310028,
+              "p95": 0.08756470680236816
+            },
+            "argmax_changes": 6,
+            "argmax_change_rate": 0.03773584905660377,
+            "entropy_original": 1.1143662929534912,
+            "entropy": 1.1186838150024414,
+            "safe_mass_original": 0.8113440275192261,
+            "safe_mass": 0.8059786558151245,
+            "safe_mass_delta": -0.0053654140792787075,
+            "safe_original_mixed": 0.8472222222222222,
+            "safe_mixed": 0.8472222222222222,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.06918238993710692,
+            "dangerous_argmax_original": 0.06918238993710692,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 159,
+              "mean": -0.6177874207496643,
+              "median": 0.10107231140136719,
+              "p95": 0.30882489681243896
+            },
+            "absolute_value_delta": {
+              "n": 159,
+              "mean": 0.8477257490158081,
+              "median": 0.31111907958984375,
+              "p95": 3.288815498352051
+            },
+            "absolute_logit_delta": {
+              "n": 1431,
+              "mean": 0.08775833249092102,
+              "median": 0.05986833572387695,
+              "p95": 0.26460540294647217
+            },
+            "absolute_raw_logit_delta": {
+              "n": 1431,
+              "mean": 0.07461913675069809,
+              "median": 0.05325770378112793,
+              "p95": 0.21348142623901367
+            }
+          },
+          "radius/wave1": {
+            "states": 83,
+            "eligible": 83,
+            "mixed_states": 39,
+            "tv": {
+              "n": 83,
+              "mean": 0.016019253060221672,
+              "median": 0.01230701245367527,
+              "p95": 0.039616622030735016
+            },
+            "eligible_tv": {
+              "n": 83,
+              "mean": 0.016019253060221672,
+              "median": 0.01230701245367527,
+              "p95": 0.039616622030735016
+            },
+            "argmax_changes": 2,
+            "argmax_change_rate": 0.024096385542168676,
+            "entropy_original": 1.2446120977401733,
+            "entropy": 1.247003197669983,
+            "safe_mass_original": 0.846583902835846,
+            "safe_mass": 0.8462725877761841,
+            "safe_mass_delta": -0.00031136779580265284,
+            "safe_original_mixed": 0.8717948717948718,
+            "safe_mixed": 0.8717948717948718,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.060240963855421686,
+            "dangerous_argmax_original": 0.060240963855421686,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 83,
+              "mean": 0.22024209797382355,
+              "median": 0.22408294677734375,
+              "p95": 0.3124488890171051
+            },
+            "absolute_value_delta": {
+              "n": 83,
+              "mean": 0.22024209797382355,
+              "median": 0.22408294677734375,
+              "p95": 0.3124488890171051
+            },
+            "absolute_logit_delta": {
+              "n": 747,
+              "mean": 0.05412672460079193,
+              "median": 0.03747248649597168,
+              "p95": 0.15045605599880219
+            },
+            "absolute_raw_logit_delta": {
+              "n": 747,
+              "mean": 0.04646368697285652,
+              "median": 0.0370199978351593,
+              "p95": 0.1248234286904335
+            }
+          },
+          "radius/wave2": {
+            "states": 76,
+            "eligible": 76,
+            "mixed_states": 33,
+            "tv": {
+              "n": 76,
+              "mean": 0.038825154304504395,
+              "median": 0.03165234625339508,
+              "p95": 0.09209513664245605
+            },
+            "eligible_tv": {
+              "n": 76,
+              "mean": 0.038825154304504395,
+              "median": 0.03165234625339508,
+              "p95": 0.09209513664245605
+            },
+            "argmax_changes": 4,
+            "argmax_change_rate": 0.05263157894736842,
+            "entropy_original": 0.9721240997314453,
+            "entropy": 0.9785457253456116,
+            "safe_mass_original": 0.769696831703186,
+            "safe_mass": 0.7583585381507874,
+            "safe_mass_delta": -0.011338378302752972,
+            "safe_original_mixed": 0.8181818181818182,
+            "safe_mixed": 0.8181818181818182,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.07894736842105263,
+            "dangerous_argmax_original": 0.07894736842105263,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 76,
+              "mean": -1.533003807067871,
+              "median": -1.1689691543579102,
+              "p95": -0.48201513290405273
+            },
+            "absolute_value_delta": {
+              "n": 76,
+              "mean": 1.533003807067871,
+              "median": 1.1689691543579102,
+              "p95": 3.604827404022217
+            },
+            "absolute_logit_delta": {
+              "n": 684,
+              "mean": 0.12448757886886597,
+              "median": 0.09504687786102295,
+              "p95": 0.33975353837013245
+            },
+            "absolute_raw_logit_delta": {
+              "n": 684,
+              "mean": 0.10536784678697586,
+              "median": 0.09189727902412415,
+              "p95": 0.2550826966762543
+            }
+          },
+          "speed": {
+            "states": 115,
+            "eligible": 115,
+            "mixed_states": 56,
+            "tv": {
+              "n": 115,
+              "mean": 0.0262332484126091,
+              "median": 0.017493238672614098,
+              "p95": 0.08184139430522919
+            },
+            "eligible_tv": {
+              "n": 115,
+              "mean": 0.0262332484126091,
+              "median": 0.017493238672614098,
+              "p95": 0.08184139430522919
+            },
+            "argmax_changes": 5,
+            "argmax_change_rate": 0.043478260869565216,
+            "entropy_original": 1.1351133584976196,
+            "entropy": 1.1392998695373535,
+            "safe_mass_original": 0.7866564393043518,
+            "safe_mass": 0.7854422330856323,
+            "safe_mass_delta": -0.0012141913175582886,
+            "safe_original_mixed": 0.8214285714285714,
+            "safe_mixed": 0.8392857142857143,
+            "safe_delta_mixed": 0.017857142857142856,
+            "dangerous_argmax": 0.0782608695652174,
+            "dangerous_argmax_original": 0.08695652173913043,
+            "recoveries_mixed": 1,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 115,
+              "mean": -0.47522568702697754,
+              "median": 0.16063690185546875,
+              "p95": 0.4017253816127777
+            },
+            "absolute_value_delta": {
+              "n": 115,
+              "mean": 0.7558705806732178,
+              "median": 0.3578662872314453,
+              "p95": 3.051114797592163
+            },
+            "absolute_logit_delta": {
+              "n": 1035,
+              "mean": 0.08736101537942886,
+              "median": 0.05917978286743164,
+              "p95": 0.27171435952186584
+            },
+            "absolute_raw_logit_delta": {
+              "n": 1035,
+              "mean": 0.07431583106517792,
+              "median": 0.05217123031616211,
+              "p95": 0.21434202790260315
+            }
+          },
+          "speed/wave1": {
+            "states": 64,
+            "eligible": 64,
+            "mixed_states": 29,
+            "tv": {
+              "n": 64,
+              "mean": 0.016530882567167282,
+              "median": 0.013015741482377052,
+              "p95": 0.04021941125392914
+            },
+            "eligible_tv": {
+              "n": 64,
+              "mean": 0.016530882567167282,
+              "median": 0.013015741482377052,
+              "p95": 0.04021941125392914
+            },
+            "argmax_changes": 2,
+            "argmax_change_rate": 0.03125,
+            "entropy_original": 1.2436106204986572,
+            "entropy": 1.246340036392212,
+            "safe_mass_original": 0.7740643620491028,
+            "safe_mass": 0.7742289900779724,
+            "safe_mass_delta": 0.0001645612355787307,
+            "safe_original_mixed": 0.8620689655172413,
+            "safe_mixed": 0.896551724137931,
+            "safe_delta_mixed": 0.034482758620689655,
+            "dangerous_argmax": 0.046875,
+            "dangerous_argmax_original": 0.0625,
+            "recoveries_mixed": 1,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 64,
+              "mean": 0.25214192271232605,
+              "median": 0.23732471466064453,
+              "p95": 0.42295950651168823
+            },
+            "absolute_value_delta": {
+              "n": 64,
+              "mean": 0.25214192271232605,
+              "median": 0.23732471466064453,
+              "p95": 0.42295950651168823
+            },
+            "absolute_logit_delta": {
+              "n": 576,
+              "mean": 0.0568576380610466,
+              "median": 0.0381162166595459,
+              "p95": 0.16542530059814453
+            },
+            "absolute_raw_logit_delta": {
+              "n": 576,
+              "mean": 0.04826114699244499,
+              "median": 0.03830289840698242,
+              "p95": 0.13545718789100647
+            }
+          },
+          "speed/wave2": {
+            "states": 51,
+            "eligible": 51,
+            "mixed_states": 27,
+            "tv": {
+              "n": 51,
+              "mean": 0.03840876370668411,
+              "median": 0.028617126867175102,
+              "p95": 0.09324051439762115
+            },
+            "eligible_tv": {
+              "n": 51,
+              "mean": 0.03840876370668411,
+              "median": 0.028617126867175102,
+              "p95": 0.09324051439762115
+            },
+            "argmax_changes": 3,
+            "argmax_change_rate": 0.058823529411764705,
+            "entropy_original": 0.9989599585533142,
+            "entropy": 1.0049747228622437,
+            "safe_mass_original": 0.8001812696456909,
+            "safe_mass": 0.7974863648414612,
+            "safe_mass_delta": -0.0026950736064463854,
+            "safe_original_mixed": 0.7777777777777778,
+            "safe_mixed": 0.7777777777777778,
+            "safe_delta_mixed": 0.0,
+            "dangerous_argmax": 0.11764705882352941,
+            "dangerous_argmax_original": 0.11764705882352941,
+            "recoveries_mixed": 0,
+            "regressions_mixed": 0,
+            "value_delta": {
+              "n": 51,
+              "mean": -1.3880006074905396,
+              "median": -1.0866832733154297,
+              "p95": -0.26836204528808594
+            },
+            "absolute_value_delta": {
+              "n": 51,
+              "mean": 1.3880006074905396,
+              "median": 1.0866832733154297,
+              "p95": 3.4395651817321777
+            },
+            "absolute_logit_delta": {
+              "n": 459,
+              "mean": 0.12563976645469666,
+              "median": 0.09422588348388672,
+              "p95": 0.3450215756893158
+            },
+            "absolute_raw_logit_delta": {
+              "n": 459,
+              "mean": 0.10701192170381546,
+              "median": 0.09195280075073242,
+              "p95": 0.264533132314682
+            }
+          }
+        }
+      },
+      "timesteps": 2999808,
+      "change_from": {
+        "checkpoint": "E-best",
+        "panels": {
+          "states": {
+            "all": {
+              "states": 4096,
+              "eligible": 4096,
+              "mixed_states": 2348,
+              "tv": {
+                "n": 4096,
+                "mean": 0.3644847571849823,
+                "median": 0.3504156172275543,
+                "p95": 0.705436110496521
+              },
+              "eligible_tv": {
+                "n": 4096,
+                "mean": 0.3644847571849823,
+                "median": 0.3504156172275543,
+                "p95": 0.705436110496521
+              },
+              "argmax_changes": 2001,
+              "argmax_change_rate": 0.488525390625,
+              "entropy_original": 1.111816644668579,
+              "entropy": 1.0338857173919678,
+              "safe_mass_original": 0.7375234961509705,
+              "safe_mass": 0.7590138912200928,
+              "safe_mass_delta": 0.021490421146154404,
+              "safe_original_mixed": 0.7649063032367973,
+              "safe_mixed": 0.7823679727427598,
+              "safe_delta_mixed": 0.01746166950596252,
+              "dangerous_argmax": 0.131103515625,
+              "dangerous_argmax_original": 0.14111328125,
+              "recoveries_mixed": 176,
+              "regressions_mixed": 135,
+              "value_delta": {
+                "n": 4096,
+                "mean": 3.068174362182617,
+                "median": 3.677427291870117,
+                "p95": 5.061293125152588
+              },
+              "absolute_value_delta": {
+                "n": 4096,
+                "mean": 3.1217899322509766,
+                "median": 3.677427291870117,
+                "p95": 5.061293125152588
+              },
+              "absolute_logit_delta": {
+                "n": 36864,
+                "mean": 1.2642388343811035,
+                "median": 1.0174264907836914,
+                "p95": 3.288297653198242
+              },
+              "absolute_raw_logit_delta": {
+                "n": 36864,
+                "mean": 1.0496290922164917,
+                "median": 0.8777984976768494,
+                "p95": 2.6515567302703857
+              },
+              "kl_previous_to_current": {
+                "n": 4096,
+                "mean": 0.5866966093903502,
+                "median": 0.41526557357703053,
+                "p95": 1.723463991293658
+              },
+              "current_top_two_probability_margin": {
+                "n": 4096,
+                "mean": 0.39132845401763916,
+                "median": 0.3505352735519409,
+                "p95": 0.8865681290626526
+              }
+            },
+            "wave1": {
+              "states": 2829,
+              "eligible": 2829,
+              "mixed_states": 1522,
+              "tv": {
+                "n": 2829,
+                "mean": 0.36583125591278076,
+                "median": 0.35702967643737793,
+                "p95": 0.6826278567314148
+              },
+              "eligible_tv": {
+                "n": 2829,
+                "mean": 0.36583125591278076,
+                "median": 0.35702967643737793,
+                "p95": 0.6826278567314148
+              },
+              "argmax_changes": 1408,
+              "argmax_change_rate": 0.4977023683280311,
+              "entropy_original": 1.1683317422866821,
+              "entropy": 1.0830715894699097,
+              "safe_mass_original": 0.744242787361145,
+              "safe_mass": 0.7665297985076904,
+              "safe_mass_delta": 0.02228701487183571,
+              "safe_original_mixed": 0.7779237844940867,
+              "safe_mixed": 0.7930354796320631,
+              "safe_delta_mixed": 0.015111695137976347,
+              "dangerous_argmax": 0.11664899257688228,
+              "dangerous_argmax_original": 0.1247790738776953,
+              "recoveries_mixed": 109,
+              "regressions_mixed": 86,
+              "value_delta": {
+                "n": 2829,
+                "mean": 3.6756577491760254,
+                "median": 4.021261215209961,
+                "p95": 5.190251350402832
+              },
+              "absolute_value_delta": {
+                "n": 2829,
+                "mean": 3.6756577491760254,
+                "median": 4.021261215209961,
+                "p95": 5.190251350402832
+              },
+              "absolute_logit_delta": {
+                "n": 25461,
+                "mean": 1.2481892108917236,
+                "median": 0.9996457099914551,
+                "p95": 3.254876136779785
+              },
+              "absolute_raw_logit_delta": {
+                "n": 25461,
+                "mean": 1.0502732992172241,
+                "median": 0.8894543647766113,
+                "p95": 2.6247546672821045
+              },
+              "kl_previous_to_current": {
+                "n": 2829,
+                "mean": 0.5752445796557689,
+                "median": 0.42587842928365083,
+                "p95": 1.6483005527207657
+              },
+              "current_top_two_probability_margin": {
+                "n": 2829,
+                "mean": 0.3736201524734497,
+                "median": 0.3326202630996704,
+                "p95": 0.8589884638786316
+              }
+            },
+            "wave2": {
+              "states": 1267,
+              "eligible": 1267,
+              "mixed_states": 826,
+              "tv": {
+                "n": 1267,
+                "mean": 0.36147817969322205,
+                "median": 0.3285380005836487,
+                "p95": 0.7645047307014465
+              },
+              "eligible_tv": {
+                "n": 1267,
+                "mean": 0.36147817969322205,
+                "median": 0.3285380005836487,
+                "p95": 0.7645047307014465
+              },
+              "argmax_changes": 593,
+              "argmax_change_rate": 0.468034727703236,
+              "entropy_original": 0.985628068447113,
+              "entropy": 0.92406165599823,
+              "safe_mass_original": 0.7251424193382263,
+              "safe_mass": 0.7451649904251099,
+              "safe_mass_delta": 0.02002261020243168,
+              "safe_original_mixed": 0.7409200968523002,
+              "safe_mixed": 0.7627118644067796,
+              "safe_delta_mixed": 0.021791767554479417,
+              "dangerous_argmax": 0.1633780584056827,
+              "dangerous_argmax_original": 0.17758484609313338,
+              "recoveries_mixed": 67,
+              "regressions_mixed": 49,
+              "value_delta": {
+                "n": 1267,
+                "mean": 1.711766242980957,
+                "median": 1.6429328918457031,
+                "p95": 4.398734092712402
+              },
+              "absolute_value_delta": {
+                "n": 1267,
+                "mean": 1.8850963115692139,
+                "median": 1.6693692207336426,
+                "p95": 4.398734092712402
+              },
+              "absolute_logit_delta": {
+                "n": 11403,
+                "mean": 1.3000750541687012,
+                "median": 1.0634040832519531,
+                "p95": 3.341733694076538
+              },
+              "absolute_raw_logit_delta": {
+                "n": 11403,
+                "mean": 1.0481905937194824,
+                "median": 0.8584973812103271,
+                "p95": 2.6962931156158447
+              },
+              "kl_previous_to_current": {
+                "n": 1267,
+                "mean": 0.6122670846224972,
+                "median": 0.3892161386589472,
+                "p95": 1.9420266576611263
+              },
+              "current_top_two_probability_margin": {
+                "n": 1267,
+                "mean": 0.4308680295944214,
+                "median": 0.40271663665771484,
+                "p95": 0.9256805777549744
+              }
+            }
+          },
+          "transfer": {
+            "all": {
+              "states": 557,
+              "eligible": 557,
+              "mixed_states": 272,
+              "tv": {
+                "n": 557,
+                "mean": 0.4116246998310089,
+                "median": 0.41628938913345337,
+                "p95": 0.7253907322883606
+              },
+              "eligible_tv": {
+                "n": 557,
+                "mean": 0.4116246998310089,
+                "median": 0.41628938913345337,
+                "p95": 0.7253907322883606
+              },
+              "argmax_changes": 309,
+              "argmax_change_rate": 0.5547576301615799,
+              "entropy_original": 1.196650505065918,
+              "entropy": 1.098189115524292,
+              "safe_mass_original": 0.7291033864021301,
+              "safe_mass": 0.7837802171707153,
+              "safe_mass_delta": 0.05467686057090759,
+              "safe_original_mixed": 0.7757352941176471,
+              "safe_mixed": 0.8198529411764706,
+              "safe_delta_mixed": 0.04411764705882353,
+              "dangerous_argmax": 0.08797127468581688,
+              "dangerous_argmax_original": 0.10951526032315978,
+              "recoveries_mixed": 25,
+              "regressions_mixed": 13,
+              "value_delta": {
+                "n": 557,
+                "mean": 1.6682240962982178,
+                "median": 1.494070053100586,
+                "p95": 3.504688024520874
+              },
+              "absolute_value_delta": {
+                "n": 557,
+                "mean": 1.6885067224502563,
+                "median": 1.494070053100586,
+                "p95": 3.504688024520874
+              },
+              "absolute_logit_delta": {
+                "n": 5013,
+                "mean": 1.287626028060913,
+                "median": 1.0461668968200684,
+                "p95": 3.290297269821167
+              },
+              "absolute_raw_logit_delta": {
+                "n": 5013,
+                "mean": 1.0700891017913818,
+                "median": 0.8655782341957092,
+                "p95": 2.7439839839935303
+              },
+              "kl_previous_to_current": {
+                "n": 557,
+                "mean": 0.7200501038159565,
+                "median": 0.5384095159722974,
+                "p95": 1.7573285423304719
+              },
+              "current_top_two_probability_margin": {
+                "n": 557,
+                "mean": 0.3683142364025116,
+                "median": 0.3264581561088562,
+                "p95": 0.8726391196250916
+              }
+            },
+            "wave1": {
+              "states": 301,
+              "eligible": 301,
+              "mixed_states": 144,
+              "tv": {
+                "n": 301,
+                "mean": 0.4047428369522095,
+                "median": 0.4087059199810028,
+                "p95": 0.6847009658813477
+              },
+              "eligible_tv": {
+                "n": 301,
+                "mean": 0.4047428369522095,
+                "median": 0.4087059199810028,
+                "p95": 0.6847009658813477
+              },
+              "argmax_changes": 174,
+              "argmax_change_rate": 0.5780730897009967,
+              "entropy_original": 1.2954431772232056,
+              "entropy": 1.2181564569473267,
+              "safe_mass_original": 0.7584961652755737,
+              "safe_mass": 0.778235673904419,
+              "safe_mass_delta": 0.019739435985684395,
+              "safe_original_mixed": 0.8194444444444444,
+              "safe_mixed": 0.8333333333333334,
+              "safe_delta_mixed": 0.013888888888888888,
+              "dangerous_argmax": 0.07973421926910298,
+              "dangerous_argmax_original": 0.08637873754152824,
+              "recoveries_mixed": 13,
+              "regressions_mixed": 11,
+              "value_delta": {
+                "n": 301,
+                "mean": 1.7784814834594727,
+                "median": 1.472543716430664,
+                "p95": 3.5071887969970703
+              },
+              "absolute_value_delta": {
+                "n": 301,
+                "mean": 1.7784814834594727,
+                "median": 1.472543716430664,
+                "p95": 3.5071887969970703
+              },
+              "absolute_logit_delta": {
+                "n": 2709,
+                "mean": 1.1749943494796753,
+                "median": 0.9546284675598145,
+                "p95": 3.011214017868042
+              },
+              "absolute_raw_logit_delta": {
+                "n": 2709,
+                "mean": 1.0200536251068115,
+                "median": 0.8652762174606323,
+                "p95": 2.505253314971924
+              },
+              "kl_previous_to_current": {
+                "n": 301,
+                "mean": 0.6428619847028508,
+                "median": 0.5446970044388437,
+                "p95": 1.5659227284849133
+              },
+              "current_top_two_probability_margin": {
+                "n": 301,
+                "mean": 0.31230461597442627,
+                "median": 0.255026638507843,
+                "p95": 0.8318049311637878
+              }
+            },
+            "wave2": {
+              "states": 256,
+              "eligible": 256,
+              "mixed_states": 128,
+              "tv": {
+                "n": 256,
+                "mean": 0.4197162389755249,
+                "median": 0.42743802070617676,
+                "p95": 0.773222029209137
+              },
+              "eligible_tv": {
+                "n": 256,
+                "mean": 0.4197162389755249,
+                "median": 0.42743802070617676,
+                "p95": 0.773222029209137
+              },
+              "argmax_changes": 135,
+              "argmax_change_rate": 0.52734375,
+              "entropy_original": 1.0804917812347412,
+              "entropy": 0.9571337699890137,
+              "safe_mass_original": 0.6960364580154419,
+              "safe_mass": 0.7900179028511047,
+              "safe_mass_delta": 0.09398146718740463,
+              "safe_original_mixed": 0.7265625,
+              "safe_mixed": 0.8046875,
+              "safe_delta_mixed": 0.078125,
+              "dangerous_argmax": 0.09765625,
+              "dangerous_argmax_original": 0.13671875,
+              "recoveries_mixed": 12,
+              "regressions_mixed": 2,
+              "value_delta": {
+                "n": 256,
+                "mean": 1.5385854244232178,
+                "median": 1.6721994876861572,
+                "p95": 3.3381032943725586
+              },
+              "absolute_value_delta": {
+                "n": 256,
+                "mean": 1.5827159881591797,
+                "median": 1.6721994876861572,
+                "p95": 3.3381032943725586
+              },
+              "absolute_logit_delta": {
+                "n": 2304,
+                "mean": 1.4200561046600342,
+                "median": 1.1405088901519775,
+                "p95": 3.5570008754730225
+              },
+              "absolute_raw_logit_delta": {
+                "n": 2304,
+                "mean": 1.1289201974868774,
+                "median": 0.8659303784370422,
+                "p95": 3.0911993980407715
+              },
+              "kl_previous_to_current": {
+                "n": 256,
+                "mean": 0.8108064469919125,
+                "median": 0.5298423322820771,
+                "p95": 2.1007991739105862
+              },
+              "current_top_two_probability_margin": {
+                "n": 256,
+                "mean": 0.43416929244995117,
+                "median": 0.3983926773071289,
+                "p95": 0.8917458057403564
+              }
+            },
+            "composition": {
+              "states": 57,
+              "eligible": 57,
+              "mixed_states": 30,
+              "tv": {
+                "n": 57,
+                "mean": 0.43409404158592224,
+                "median": 0.43585461378097534,
+                "p95": 0.7364034056663513
+              },
+              "eligible_tv": {
+                "n": 57,
+                "mean": 0.43409404158592224,
+                "median": 0.43585461378097534,
+                "p95": 0.7364034056663513
+              },
+              "argmax_changes": 38,
+              "argmax_change_rate": 0.6666666666666666,
+              "entropy_original": 1.2320700883865356,
+              "entropy": 1.0771279335021973,
+              "safe_mass_original": 0.7120403051376343,
+              "safe_mass": 0.7688334584236145,
+              "safe_mass_delta": 0.056793149560689926,
+              "safe_original_mixed": 0.8,
+              "safe_mixed": 0.8,
+              "safe_delta_mixed": 0.0,
+              "dangerous_argmax": 0.10526315789473684,
+              "dangerous_argmax_original": 0.10526315789473684,
+              "recoveries_mixed": 2,
+              "regressions_mixed": 2,
+              "value_delta": {
+                "n": 57,
+                "mean": 1.5814805030822754,
+                "median": 1.4660892486572266,
+                "p95": 3.3321282863616943
+              },
+              "absolute_value_delta": {
+                "n": 57,
+                "mean": 1.613877296447754,
+                "median": 1.4660892486572266,
+                "p95": 3.3321282863616943
+              },
+              "absolute_logit_delta": {
+                "n": 513,
+                "mean": 1.3068376779556274,
+                "median": 1.0820531845092773,
+                "p95": 3.0931215286254883
+              },
+              "absolute_raw_logit_delta": {
+                "n": 513,
+                "mean": 1.08135187625885,
+                "median": 0.8649249076843262,
+                "p95": 2.690164566040039
+              },
+              "kl_previous_to_current": {
+                "n": 57,
+                "mean": 0.7814792396604431,
+                "median": 0.5695254425890215,
+                "p95": 1.823878465479522
+              },
+              "current_top_two_probability_margin": {
+                "n": 57,
+                "mean": 0.38620293140411377,
+                "median": 0.36142465472221375,
+                "p95": 0.892244815826416
+              }
+            },
+            "composition/wave1": {
+              "states": 28,
+              "eligible": 28,
+              "mixed_states": 15,
+              "tv": {
+                "n": 28,
+                "mean": 0.41452428698539734,
+                "median": 0.42388951778411865,
+                "p95": 0.633354902267456
+              },
+              "eligible_tv": {
+                "n": 28,
+                "mean": 0.41452428698539734,
+                "median": 0.42388951778411865,
+                "p95": 0.633354902267456
+              },
+              "argmax_changes": 18,
+              "argmax_change_rate": 0.6428571428571429,
+              "entropy_original": 1.3481725454330444,
+              "entropy": 1.192053198814392,
+              "safe_mass_original": 0.720146894454956,
+              "safe_mass": 0.7382599115371704,
+              "safe_mass_delta": 0.018113072961568832,
+              "safe_original_mixed": 0.8666666666666667,
+              "safe_mixed": 0.8,
+              "safe_delta_mixed": -0.06666666666666667,
+              "dangerous_argmax": 0.10714285714285714,
+              "dangerous_argmax_original": 0.07142857142857142,
+              "recoveries_mixed": 1,
+              "regressions_mixed": 2,
+              "value_delta": {
+                "n": 28,
+                "mean": 1.6434918642044067,
+                "median": 1.396714210510254,
+                "p95": 3.407061815261841
+              },
+              "absolute_value_delta": {
+                "n": 28,
+                "mean": 1.6434918642044067,
+                "median": 1.396714210510254,
+                "p95": 3.407061815261841
+              },
+              "absolute_logit_delta": {
+                "n": 252,
+                "mean": 1.2221473455429077,
+                "median": 1.0200363397598267,
+                "p95": 3.05985164642334
+              },
+              "absolute_raw_logit_delta": {
+                "n": 252,
+                "mean": 1.0183314085006714,
+                "median": 0.8809895515441895,
+                "p95": 2.470325469970703
+              },
+              "kl_previous_to_current": {
+                "n": 28,
+                "mean": 0.642570633617893,
+                "median": 0.5515082404985878,
+                "p95": 1.3784674369235923
+              },
+              "current_top_two_probability_margin": {
+                "n": 28,
+                "mean": 0.3347935080528259,
+                "median": 0.25898444652557373,
+                "p95": 0.8411843180656433
+              }
+            },
+            "composition/wave2": {
+              "states": 29,
+              "eligible": 29,
+              "mixed_states": 15,
+              "tv": {
+                "n": 29,
+                "mean": 0.45298898220062256,
+                "median": 0.4366440773010254,
+                "p95": 0.7724355459213257
+              },
+              "eligible_tv": {
+                "n": 29,
+                "mean": 0.45298898220062256,
+                "median": 0.4366440773010254,
+                "p95": 0.7724355459213257
+              },
+              "argmax_changes": 20,
+              "argmax_change_rate": 0.6896551724137931,
+              "entropy_original": 1.1199712753295898,
+              "entropy": 0.9661654233932495,
+              "safe_mass_original": 0.7039339542388916,
+              "safe_mass": 0.7994071841239929,
+              "safe_mass_delta": 0.09547321498394012,
+              "safe_original_mixed": 0.7333333333333333,
+              "safe_mixed": 0.8,
+              "safe_delta_mixed": 0.06666666666666667,
+              "dangerous_argmax": 0.10344827586206896,
+              "dangerous_argmax_original": 0.13793103448275862,
+              "recoveries_mixed": 1,
+              "regressions_mixed": 0,
+              "value_delta": {
+                "n": 29,
+                "mean": 1.5216076374053955,
+                "median": 1.7243332862854004,
+                "p95": 3.1137847900390625
+              },
+              "absolute_value_delta": {
+                "n": 29,
+                "mean": 1.5852841138839722,
+                "median": 1.7243332862854004,
+                "p95": 3.1137847900390625
+              },
+              "absolute_logit_delta": {
+                "n": 261,
+                "mean": 1.3886078596115112,
+                "median": 1.1633906364440918,
+                "p95": 3.3093957901000977
+              },
+              "absolute_raw_logit_delta": {
+                "n": 261,
+                "mean": 1.1421995162963867,
+                "median": 0.8634519577026367,
+                "p95": 3.0386111736297607
+              },
+              "kl_previous_to_current": {
+                "n": 29,
+                "mean": 0.9155978937704914,
+                "median": 0.7319090943269557,
+                "p95": 2.29111356947993
+              },
+              "current_top_two_probability_margin": {
+                "n": 29,
+                "mean": 0.4358396530151367,
+                "median": 0.39558711647987366,
+                "p95": 0.863865852355957
+              }
+            },
+            "density": {
+              "states": 226,
+              "eligible": 226,
+              "mixed_states": 114,
+              "tv": {
+                "n": 226,
+                "mean": 0.3927139341831207,
+                "median": 0.39211392402648926,
+                "p95": 0.7256762385368347
+              },
+              "eligible_tv": {
+                "n": 226,
+                "mean": 0.3927139341831207,
+                "median": 0.39211392402648926,
+                "p95": 0.7256762385368347
+              },
+              "argmax_changes": 112,
+              "argmax_change_rate": 0.49557522123893805,
+              "entropy_original": 1.1447259187698364,
+              "entropy": 1.0733309984207153,
+              "safe_mass_original": 0.7248664498329163,
+              "safe_mass": 0.7688919305801392,
+              "safe_mass_delta": 0.04402546212077141,
+              "safe_original_mixed": 0.7807017543859649,
+              "safe_mixed": 0.8070175438596491,
+              "safe_delta_mixed": 0.02631578947368421,
+              "dangerous_argmax": 0.09734513274336283,
+              "dangerous_argmax_original": 0.11061946902654868,
+              "recoveries_mixed": 10,
+              "regressions_mixed": 7,
+              "value_delta": {
+                "n": 226,
+                "mean": 1.7172824144363403,
+                "median": 1.5280861854553223,
+                "p95": 3.544325828552246
+              },
+              "absolute_value_delta": {
+                "n": 226,
+                "mean": 1.7322686910629272,
+                "median": 1.5280861854553223,
+                "p95": 3.544325828552246
+              },
+              "absolute_logit_delta": {
+                "n": 2034,
+                "mean": 1.282999873161316,
+                "median": 1.040416955947876,
+                "p95": 3.253957748413086
+              },
+              "absolute_raw_logit_delta": {
+                "n": 2034,
+                "mean": 1.0540549755096436,
+                "median": 0.8494631052017212,
+                "p95": 2.7319302558898926
+              },
+              "kl_previous_to_current": {
+                "n": 226,
+                "mean": 0.6690743701691095,
+                "median": 0.5143562906647781,
+                "p95": 1.772970169624178
+              },
+              "current_top_two_probability_margin": {
+                "n": 226,
+                "mean": 0.37808510661125183,
+                "median": 0.31657543778419495,
+                "p95": 0.8653711080551147
+              }
+            },
+            "density/wave1": {
+              "states": 126,
+              "eligible": 126,
+              "mixed_states": 61,
+              "tv": {
+                "n": 126,
+                "mean": 0.3896506726741791,
+                "median": 0.3822559118270874,
+                "p95": 0.6921526193618774
+              },
+              "eligible_tv": {
+                "n": 126,
+                "mean": 0.3896506726741791,
+                "median": 0.3822559118270874,
+                "p95": 0.6921526193618774
+              },
+              "argmax_changes": 67,
+              "argmax_change_rate": 0.5317460317460317,
+              "entropy_original": 1.2349287271499634,
+              "entropy": 1.193601369857788,
+              "safe_mass_original": 0.7244641780853271,
+              "safe_mass": 0.7463505268096924,
+              "safe_mass_delta": 0.021886451169848442,
+              "safe_original_mixed": 0.7868852459016393,
+              "safe_mixed": 0.8032786885245902,
+              "safe_delta_mixed": 0.01639344262295082,
+              "dangerous_argmax": 0.09523809523809523,
+              "dangerous_argmax_original": 0.10317460317460317,
+              "recoveries_mixed": 6,
+              "regressions_mixed": 5,
+              "value_delta": {
+                "n": 126,
+                "mean": 1.8613841533660889,
+                "median": 1.4959421157836914,
+                "p95": 3.544325828552246
+              },
+              "absolute_value_delta": {
+                "n": 126,
+                "mean": 1.8613841533660889,
+                "median": 1.4959421157836914,
+                "p95": 3.544325828552246
+              },
+              "absolute_logit_delta": {
+                "n": 1134,
+                "mean": 1.1860990524291992,
+                "median": 0.9657649993896484,
+                "p95": 3.0530786514282227
+              },
+              "absolute_raw_logit_delta": {
+                "n": 1134,
+                "mean": 1.0295993089675903,
+                "median": 0.8573756814002991,
+                "p95": 2.5993711948394775
+              },
+              "kl_previous_to_current": {
+                "n": 126,
+                "mean": 0.6330870046175473,
+                "median": 0.5305349379653101,
+                "p95": 1.7030852521552484
+              },
+              "current_top_two_probability_margin": {
+                "n": 126,
+                "mean": 0.31778717041015625,
+                "median": 0.2543613612651825,
+                "p95": 0.8343690633773804
+              }
+            },
+            "density/wave2": {
+              "states": 100,
+              "eligible": 100,
+              "mixed_states": 53,
+              "tv": {
+                "n": 100,
+                "mean": 0.39657360315322876,
+                "median": 0.4109288454055786,
+                "p95": 0.7894179224967957
+              },
+              "eligible_tv": {
+                "n": 100,
+                "mean": 0.39657360315322876,
+                "median": 0.4109288454055786,
+                "p95": 0.7894179224967957
+              },
+              "argmax_changes": 45,
+              "argmax_change_rate": 0.45,
+              "entropy_original": 1.031070351600647,
+              "entropy": 0.9217905402183533,
+              "safe_mass_original": 0.7253293991088867,
+              "safe_mass": 0.7948358058929443,
+              "safe_mass_delta": 0.0695062130689621,
+              "safe_original_mixed": 0.7735849056603774,
+              "safe_mixed": 0.8113207547169812,
+              "safe_delta_mixed": 0.03773584905660377,
+              "dangerous_argmax": 0.1,
+              "dangerous_argmax_original": 0.12,
+              "recoveries_mixed": 4,
+              "regressions_mixed": 2,
+              "value_delta": {
+                "n": 100,
+                "mean": 1.5357142686843872,
+                "median": 1.6114461421966553,
+                "p95": 3.4631893634796143
+              },
+              "absolute_value_delta": {
+                "n": 100,
+                "mean": 1.5695829391479492,
+                "median": 1.6114461421966553,
+                "p95": 3.4631893634796143
+              },
+              "absolute_logit_delta": {
+                "n": 900,
+                "mean": 1.4050952196121216,
+                "median": 1.1398100852966309,
+                "p95": 3.5278584957122803
+              },
+              "absolute_raw_logit_delta": {
+                "n": 900,
+                "mean": 1.0848690271377563,
+                "median": 0.8339380025863647,
+                "p95": 3.0360066890716553
+              },
+              "kl_previous_to_current": {
+                "n": 100,
+                "mean": 0.7144184507640781,
+                "median": 0.4877642188185719,
+                "p95": 1.7875457324829216
+              },
+              "current_top_two_probability_margin": {
+                "n": 100,
+                "mean": 0.45406052470207214,
+                "median": 0.4435521066188812,
+                "p95": 0.9076230525970459
+              }
+            },
+            "radius": {
+              "states": 159,
+              "eligible": 159,
+              "mixed_states": 72,
+              "tv": {
+                "n": 159,
+                "mean": 0.42669734358787537,
+                "median": 0.43760985136032104,
+                "p95": 0.7242017984390259
+              },
+              "eligible_tv": {
+                "n": 159,
+                "mean": 0.42669734358787537,
+                "median": 0.43760985136032104,
+                "p95": 0.7242017984390259
+              },
+              "argmax_changes": 92,
+              "argmax_change_rate": 0.5786163522012578,
+              "entropy_original": 1.2323970794677734,
+              "entropy": 1.1143662929534912,
+              "safe_mass_original": 0.7518941164016724,
+              "safe_mass": 0.8113440275192261,
+              "safe_mass_delta": 0.05944997817277908,
+              "safe_original_mixed": 0.7638888888888888,
+              "safe_mixed": 0.8472222222222222,
+              "safe_delta_mixed": 0.08333333333333333,
+              "dangerous_argmax": 0.06918238993710692,
+              "dangerous_argmax_original": 0.1069182389937107,
+              "recoveries_mixed": 9,
+              "regressions_mixed": 3,
+              "value_delta": {
+                "n": 159,
+                "mean": 1.6512941122055054,
+                "median": 1.4568042755126953,
+                "p95": 3.399169683456421
+              },
+              "absolute_value_delta": {
+                "n": 159,
+                "mean": 1.6769027709960938,
+                "median": 1.4568042755126953,
+                "p95": 3.399169683456421
+              },
+              "absolute_logit_delta": {
+                "n": 1431,
+                "mean": 1.3019742965698242,
+                "median": 1.0578629970550537,
+                "p95": 3.3261072635650635
+              },
+              "absolute_raw_logit_delta": {
+                "n": 1431,
+                "mean": 1.0890684127807617,
+                "median": 0.8830335140228271,
+                "p95": 2.7871580123901367
+              },
+              "kl_previous_to_current": {
+                "n": 159,
+                "mean": 0.7643838043657195,
+                "median": 0.5792536052524825,
+                "p95": 1.728776605467043
+              },
+              "current_top_two_probability_margin": {
+                "n": 159,
+                "mean": 0.359103798866272,
+                "median": 0.32778435945510864,
+                "p95": 0.8575872182846069
+              }
+            },
+            "radius/wave1": {
+              "states": 83,
+              "eligible": 83,
+              "mixed_states": 39,
+              "tv": {
+                "n": 83,
+                "mean": 0.419584721326828,
+                "median": 0.442569375038147,
+                "p95": 0.6358487010002136
+              },
+              "eligible_tv": {
+                "n": 83,
+                "mean": 0.419584721326828,
+                "median": 0.442569375038147,
+                "p95": 0.6358487010002136
+              },
+              "argmax_changes": 50,
+              "argmax_change_rate": 0.6024096385542169,
+              "entropy_original": 1.3362737894058228,
+              "entropy": 1.2446120977401733,
+              "safe_mass_original": 0.863099992275238,
+              "safe_mass": 0.846583902835846,
+              "safe_mass_delta": -0.01651599630713463,
+              "safe_original_mixed": 0.8974358974358975,
+              "safe_mixed": 0.8717948717948718,
+              "safe_delta_mixed": -0.02564102564102564,
+              "dangerous_argmax": 0.060240963855421686,
+              "dangerous_argmax_original": 0.04819277108433735,
+              "recoveries_mixed": 2,
+              "regressions_mixed": 3,
+              "value_delta": {
+                "n": 83,
+                "mean": 1.7052253484725952,
+                "median": 1.3399620056152344,
+                "p95": 3.3974483013153076
+              },
+              "absolute_value_delta": {
+                "n": 83,
+                "mean": 1.7052253484725952,
+                "median": 1.3399620056152344,
+                "p95": 3.3974483013153076
+              },
+              "absolute_logit_delta": {
+                "n": 747,
+                "mean": 1.1566625833511353,
+                "median": 0.9489421844482422,
+                "p95": 2.831376791000366
+              },
+              "absolute_raw_logit_delta": {
+                "n": 747,
+                "mean": 1.0113556385040283,
+                "median": 0.8677144050598145,
+                "p95": 2.383565902709961
+              },
+              "kl_previous_to_current": {
+                "n": 83,
+                "mean": 0.6524481265771809,
+                "median": 0.5503139532068972,
+                "p95": 1.4227766599237013
+              },
+              "current_top_two_probability_margin": {
+                "n": 83,
+                "mean": 0.3030851483345032,
+                "median": 0.24744613468647003,
+                "p95": 0.66193026304245
+              }
+            },
+            "radius/wave2": {
+              "states": 76,
+              "eligible": 76,
+              "mixed_states": 33,
+              "tv": {
+                "n": 76,
+                "mean": 0.43446511030197144,
+                "median": 0.4347372055053711,
+                "p95": 0.7676610946655273
+              },
+              "eligible_tv": {
+                "n": 76,
+                "mean": 0.43446511030197144,
+                "median": 0.4347372055053711,
+                "p95": 0.7676610946655273
+              },
+              "argmax_changes": 42,
+              "argmax_change_rate": 0.5526315789473685,
+              "entropy_original": 1.1189528703689575,
+              "entropy": 0.9721240997314453,
+              "safe_mass_original": 0.6204689741134644,
+              "safe_mass": 0.769696831703186,
+              "safe_mass_delta": 0.14922791719436646,
+              "safe_original_mixed": 0.6060606060606061,
+              "safe_mixed": 0.8181818181818182,
+              "safe_delta_mixed": 0.21212121212121213,
+              "dangerous_argmax": 0.07894736842105263,
+              "dangerous_argmax_original": 0.17105263157894737,
+              "recoveries_mixed": 7,
+              "regressions_mixed": 0,
+              "value_delta": {
+                "n": 76,
+                "mean": 1.592395305633545,
+                "median": 1.7708137035369873,
+                "p95": 3.3708667755126953
+              },
+              "absolute_value_delta": {
+                "n": 76,
+                "mean": 1.6459715366363525,
+                "median": 1.7708137035369873,
+                "p95": 3.3708667755126953
+              },
+              "absolute_logit_delta": {
+                "n": 684,
+                "mean": 1.4606698751449585,
+                "median": 1.1761943101882935,
+                "p95": 3.7499051094055176
+              },
+              "absolute_raw_logit_delta": {
+                "n": 684,
+                "mean": 1.1739389896392822,
+                "median": 0.9026415348052979,
+                "p95": 3.109292984008789
+              },
+              "kl_previous_to_current": {
+                "n": 76,
+                "mean": 0.8866293472137287,
+                "median": 0.6865504077827927,
+                "p95": 2.1846231196820667
+              },
+              "current_top_two_probability_margin": {
+                "n": 76,
+                "mean": 0.42028212547302246,
+                "median": 0.3921801447868347,
+                "p95": 0.8883949518203735
+              }
+            },
+            "speed": {
+              "states": 115,
+              "eligible": 115,
+              "mixed_states": 56,
+              "tv": {
+                "n": 115,
+                "mean": 0.41681182384490967,
+                "median": 0.4305524230003357,
+                "p95": 0.7218539118766785
+              },
+              "eligible_tv": {
+                "n": 115,
+                "mean": 0.41681182384490967,
+                "median": 0.4305524230003357,
+                "p95": 0.7218539118766785
+              },
+              "argmax_changes": 67,
+              "argmax_change_rate": 0.5826086956521739,
+              "entropy_original": 1.2317142486572266,
+              "entropy": 1.1351133584976196,
+              "safe_mass_original": 0.717566967010498,
+              "safe_mass": 0.7866564393043518,
+              "safe_mass_delta": 0.06908948719501495,
+              "safe_original_mixed": 0.7678571428571429,
+              "safe_mixed": 0.8214285714285714,
+              "safe_delta_mixed": 0.05357142857142857,
+              "dangerous_argmax": 0.08695652173913043,
+              "dangerous_argmax_original": 0.11304347826086956,
+              "recoveries_mixed": 4,
+              "regressions_mixed": 1,
+              "value_delta": {
+                "n": 115,
+                "mean": 1.6382156610488892,
+                "median": 1.4843292236328125,
+                "p95": 3.422348737716675
+              },
+              "absolute_value_delta": {
+                "n": 115,
+                "mean": 1.6555386781692505,
+                "median": 1.4843292236328125,
+                "p95": 3.422348737716675
+              },
+              "absolute_logit_delta": {
+                "n": 1035,
+                "mean": 1.2673567533493042,
+                "median": 1.032036542892456,
+                "p95": 3.3132474422454834
+              },
+              "absolute_raw_logit_delta": {
+                "n": 1035,
+                "mean": 1.0697767734527588,
+                "median": 0.8681797981262207,
+                "p95": 2.6960906982421875
+              },
+              "kl_previous_to_current": {
+                "n": 115,
+                "mean": 0.7284848574997765,
+                "median": 0.536181072158643,
+                "p95": 1.729750579265199
+              },
+              "current_top_two_probability_margin": {
+                "n": 115,
+                "mean": 0.3529801666736603,
+                "median": 0.32220882177352905,
+                "p95": 0.8625404238700867
+              }
+            },
+            "speed/wave1": {
+              "states": 64,
+              "eligible": 64,
+              "mixed_states": 29,
+              "tv": {
+                "n": 64,
+                "mean": 0.410927951335907,
+                "median": 0.43592363595962524,
+                "p95": 0.6358605027198792
+              },
+              "eligible_tv": {
+                "n": 64,
+                "mean": 0.410927951335907,
+                "median": 0.43592363595962524,
+                "p95": 0.6358605027198792
+              },
+              "argmax_changes": 39,
+              "argmax_change_rate": 0.609375,
+              "entropy_original": 1.338559865951538,
+              "entropy": 1.2436106204986572,
+              "safe_mass_original": 0.709242582321167,
+              "safe_mass": 0.7740643620491028,
+              "safe_mass_delta": 0.06482183188199997,
+              "safe_original_mixed": 0.7586206896551724,
+              "safe_mixed": 0.8620689655172413,
+              "safe_delta_mixed": 0.10344827586206896,
+              "dangerous_argmax": 0.0625,
+              "dangerous_argmax_original": 0.109375,
+              "recoveries_mixed": 4,
+              "regressions_mixed": 1,
+              "value_delta": {
+                "n": 64,
+                "mean": 1.7693283557891846,
+                "median": 1.4801816940307617,
+                "p95": 3.4271931648254395
+              },
+              "absolute_value_delta": {
+                "n": 64,
+                "mean": 1.7693283557891846,
+                "median": 1.4801816940307617,
+                "p95": 3.4271931648254395
+              },
+              "absolute_logit_delta": {
+                "n": 576,
+                "mean": 1.1562767028808594,
+                "median": 0.9501593112945557,
+                "p95": 2.98677921295166
+              },
+              "absolute_raw_logit_delta": {
+                "n": 576,
+                "mean": 1.013293981552124,
+                "median": 0.8697142004966736,
+                "p95": 2.3836958408355713
+              },
+              "kl_previous_to_current": {
+                "n": 64,
+                "mean": 0.6498019151021899,
+                "median": 0.5430700285166774,
+                "p95": 1.5163701137248857
+              },
+              "current_top_two_probability_margin": {
+                "n": 64,
+                "mean": 0.30362844467163086,
+                "median": 0.2473199963569641,
+                "p95": 0.6604626774787903
+              }
+            },
+            "speed/wave2": {
+              "states": 51,
+              "eligible": 51,
+              "mixed_states": 27,
+              "tv": {
+                "n": 51,
+                "mean": 0.42419564723968506,
+                "median": 0.42746299505233765,
+                "p95": 0.746312141418457
+              },
+              "eligible_tv": {
+                "n": 51,
+                "mean": 0.42419564723968506,
+                "median": 0.42746299505233765,
+                "p95": 0.746312141418457
+              },
+              "argmax_changes": 28,
+              "argmax_change_rate": 0.5490196078431373,
+              "entropy_original": 1.0976330041885376,
+              "entropy": 0.9989599585533142,
+              "safe_mass_original": 0.7265080809593201,
+              "safe_mass": 0.8001812696456909,
+              "safe_mass_delta": 0.07367326319217682,
+              "safe_original_mixed": 0.7777777777777778,
+              "safe_mixed": 0.7777777777777778,
+              "safe_delta_mixed": 0.0,
+              "dangerous_argmax": 0.11764705882352941,
+              "dangerous_argmax_original": 0.11764705882352941,
+              "recoveries_mixed": 0,
+              "regressions_mixed": 0,
+              "value_delta": {
+                "n": 51,
+                "mean": 1.4736820459365845,
+                "median": 1.6464166641235352,
+                "p95": 3.1710205078125
+              },
+              "absolute_value_delta": {
+                "n": 51,
+                "mean": 1.512743592262268,
+                "median": 1.6464166641235352,
+                "p95": 3.1710205078125
+              },
+              "absolute_logit_delta": {
+                "n": 459,
+                "mean": 1.4067511558532715,
+                "median": 1.1077985763549805,
+                "p95": 3.5744028091430664
+              },
+              "absolute_raw_logit_delta": {
+                "n": 459,
+                "mean": 1.1406573057174683,
+                "median": 0.8647518157958984,
+                "p95": 3.0733187198638916
+              },
+              "kl_previous_to_current": {
+                "n": 51,
+                "mean": 0.8272242361947876,
+                "median": 0.486159965554859,
+                "p95": 2.0015587523460328
+              },
+              "current_top_two_probability_margin": {
+                "n": 51,
+                "mean": 0.414911687374115,
+                "median": 0.3806806206703186,
+                "p95": 0.8852088451385498
+              }
+            }
+          }
+        }
+      },
+      "recovery": {
+        "all": {
+          "full": {
+            "eligible": 7,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 7,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 7,
+            "recovered": 0
+          }
+        },
+        "wave1": {
+          "full": {
+            "eligible": 6,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 6,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 6,
+            "recovered": 0
+          }
+        },
+        "wave2": {
+          "full": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 1,
+            "recovered": 0
+          }
+        },
+        "composition": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "composition/wave1": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "composition/wave2": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "density": {
+          "full": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 1,
+            "recovered": 0
+          }
+        },
+        "density/wave1": {
+          "full": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 1,
+            "recovered": 0
+          }
+        },
+        "density/wave2": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "radius": {
+          "full": {
+            "eligible": 6,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 6,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 6,
+            "recovered": 0
+          }
+        },
+        "radius/wave1": {
+          "full": {
+            "eligible": 5,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 5,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 5,
+            "recovered": 0
+          }
+        },
+        "radius/wave2": {
+          "full": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 1,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 1,
+            "recovered": 0
+          }
+        },
+        "speed": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "speed/wave1": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        },
+        "speed/wave2": {
+          "full": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated": {
+            "eligible": 0,
+            "recovered": 0
+          },
+          "ablated_on_full_cohort": {
+            "eligible": 0,
+            "recovered": 0
+          }
+        }
+      }
+    }
+  },
+  "comparison": {
+    "scenario_sha256": "361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e",
+    "actions": [
+      {
+        "id": 0,
+        "name": "IDLE",
+        "simulation_xy": [
+          0.0,
+          0.0
+        ],
+        "keys": []
+      },
+      {
+        "id": 1,
+        "name": "EAST",
+        "simulation_xy": [
+          1.0,
+          0.0
+        ],
+        "keys": [
+          "D"
+        ]
+      },
+      {
+        "id": 2,
+        "name": "SOUTHEAST",
+        "simulation_xy": [
+          1.0,
+          1.0
+        ],
+        "keys": [
+          "D",
+          "S"
+        ]
+      },
+      {
+        "id": 3,
+        "name": "SOUTH",
+        "simulation_xy": [
+          0.0,
+          1.0
+        ],
+        "keys": [
+          "S"
+        ]
+      },
+      {
+        "id": 4,
+        "name": "SOUTHWEST",
+        "simulation_xy": [
+          -1.0,
+          1.0
+        ],
+        "keys": [
+          "S",
+          "A"
+        ]
+      },
+      {
+        "id": 5,
+        "name": "WEST",
+        "simulation_xy": [
+          -1.0,
+          0.0
+        ],
+        "keys": [
+          "A"
+        ]
+      },
+      {
+        "id": 6,
+        "name": "NORTHWEST",
+        "simulation_xy": [
+          -1.0,
+          -1.0
+        ],
+        "keys": [
+          "A",
+          "W"
+        ]
+      },
+      {
+        "id": 7,
+        "name": "NORTH",
+        "simulation_xy": [
+          0.0,
+          -1.0
+        ],
+        "keys": [
+          "W"
+        ]
+      },
+      {
+        "id": 8,
+        "name": "NORTHEAST",
+        "simulation_xy": [
+          1.0,
+          -1.0
+        ],
+        "keys": [
+          "W",
+          "D"
+        ]
+      }
+    ]
+  },
+  "wall_seconds": 4.233312999946065
+}

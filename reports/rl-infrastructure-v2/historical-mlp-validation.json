@@ -1,0 +1,18 @@
+{
+  "step-06085120": {
+    "path": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-315s-xp1000-lr0001\\checkpoints\\step-06085120",
+    "manifest_sha256": "555b7b7e824cc5269d5534d86fc7c8d589e4907d1f3f1af4ce194d51fa2e0900",
+    "model_sha256": "c6f7b195444aad86baeeb1cc84ad901d70faca41346403be52787d4a02d39fbf",
+    "encoder": 1,
+    "action": 6,
+    "seed": 2001
+  },
+  "step-06999040": {
+    "path": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-315s-xp1000-lr0001\\checkpoints\\step-06999040",
+    "manifest_sha256": "18e6e774d077ba16ff8e1c9af5ad6a45294ce69f00f7704098d4535e14d47b09",
+    "model_sha256": "71ce391fd4b0014824820f13fba9847a35e35788aed92003c7cad49d79525e8c",
+    "encoder": 1,
+    "action": 6,
+    "seed": 2001
+  }
+}

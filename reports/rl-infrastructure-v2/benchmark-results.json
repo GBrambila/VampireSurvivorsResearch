@@ -1,0 +1,1959 @@
+{
+  "format_version": 1,
+  "hardware": {
+    "cpu": "AMD Ryzen 5 5600",
+    "physical_cores": 6,
+    "logical_threads": 12,
+    "ram_bytes": 34282242048,
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "vram_mib": 12288,
+    "cuda_available": false
+  },
+  "data": {
+    "ppo": [
+      {
+        "local_file": "ppo-baseline-contact-fidelity-v1-8.json",
+        "sha256": "4bcdb7e121596de9a0cc702f0a78e252d1f6de3614136152d35752c8e8d42af3",
+        "result": {
+          "mode": "ppo",
+          "experiment": {
+            "environment": {
+              "horizon_s": 315,
+              "action_ticks": 4,
+              "upgrades": "prefer_slash",
+              "reward": {
+                "survival_per_second": 0.1,
+                "raw_xp": 0.5,
+                "death_penalty": 2,
+                "xp_by_level": []
+              },
+              "observation": {
+                "common_limit": 32,
+                "property_limit": 512,
+                "detail_radius": null
+              },
+              "defense_metrics": true
+            },
+            "seeds": {
+              "train_start": 1000,
+              "train_count": 1000,
+              "development": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation": [
+                3001,
+                3002,
+                3003,
+                3004,
+                3005,
+                3006,
+                3007,
+                3008,
+                3009,
+                3010
+              ]
+            },
+            "ppo": {
+              "policy_seed": 7123,
+              "transitions": 8192,
+              "rollout_steps": 512,
+              "batch_size": 128,
+              "epochs": 4,
+              "hidden_layers": [
+                64,
+                64
+              ],
+              "learning_rate": 0.0001,
+              "gamma": 0.999,
+              "gae_lambda": 0.95,
+              "entropy_coefficient": 0.01,
+              "wall_seconds": 600.0,
+              "checkpoint_rollouts": 8,
+              "n_envs": 8,
+              "architecture": "deep_sets_contextual_geometry"
+            },
+            "evaluation_interval_seconds": 601.0,
+            "evaluation_timesteps": [
+              3003904
+            ],
+            "domain_randomization": {
+              "seed": 41280927,
+              "original_probability": 0.5,
+              "speed_range": [
+                0.8,
+                1.2
+              ],
+              "radius_range": [
+                0.8,
+                1.2
+              ],
+              "version": 1
+            }
+          },
+          "stop_reason": "transition_budget",
+          "transitions": 8192,
+          "wall_seconds": 214.53432820003945,
+          "active_seconds": 16.216088499990292,
+          "total_transitions_per_second": 38.18503112640084,
+          "active_transitions_per_second": 505.17731202594905,
+          "collection_seconds_including_periodic": 66.74609719996806,
+          "collection_seconds_excluding_periodic_estimate": 7.326119699981064,
+          "optimization_seconds": 8.890296199941076,
+          "full_rollouts": 16,
+          "seconds_per_rollout": {
+            "collection": 0.4578824812488165,
+            "update": 0.5556435124963173
+          },
+          "vector": {
+            "batches": 1024,
+            "critical_worker_seconds": 3.2334131012903526,
+            "measured_vector_seconds": 3.9530911011388525,
+            "aggregate_worker_seconds": 20.30776350677479,
+            "vector_residue_seconds": 0.7196779998484999,
+            "aggregate_slack_vs_slowest_seconds": 5.5595413035480306,
+            "slowest_minus_median_seconds": 0.6633936505531892,
+            "ticks": 32712,
+            "simulated_seconds": 545.1999999999782,
+            "max_episode_seconds": 68.19999999999999
+          },
+          "timed_parts_seconds": {
+            "thermal": 0.09363759215921164,
+            "resource_sampling": 0.06833650055341423,
+            "checkpoint_publication": 1.5970203999895602,
+            "development_pi_extractor": 29.169378896593116,
+            "buffer_reset": 0.012986400281079113,
+            "observation_to_tensor": 0.012252097367309034,
+            "collection_pi_extractor": 1.3026395016349852,
+            "collection_vf_extractor": 1.241082902182825,
+            "policy_forward": 3.0418800979387015,
+            "step_callback": 0.010461999219842255,
+            "buffer_add": 0.10711200023069978,
+            "policy_bootstrap": 0.021986100007779896,
+            "buffer_gae": 0.0072960995603352785,
+            "buffer_sample": 0.3785883995005861,
+            "update_pi_extractor": 1.9099660003557801,
+            "update_vf_extractor": 1.8483539012959227,
+            "policy_update_forward": 4.098462799564004,
+            "backward": 3.2293659994611517,
+            "adam": 0.7727595003088936
+          },
+          "timed_parts_calls": {
+            "thermal": 35220,
+            "resource_sampling": 812,
+            "development_pi_extractor": 33904,
+            "checkpoint_publication": 3,
+            "buffer_reset": 16,
+            "observation_to_tensor": 1040,
+            "collection_pi_extractor": 1024,
+            "collection_vf_extractor": 1040,
+            "policy_forward": 1024,
+            "step_callback": 1024,
+            "buffer_add": 1024,
+            "policy_bootstrap": 16,
+            "buffer_gae": 16,
+            "buffer_sample": 320,
+            "update_pi_extractor": 256,
+            "update_vf_extractor": 256,
+            "policy_update_forward": 256,
+            "backward": 256,
+            "adam": 256
+          },
+          "evaluation": [
+            {
+              "phase": "initial",
+              "timesteps": 2999808,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 102.84566410002299,
+              "checkpoint_publication_seconds": 1.5241583000170067,
+              "wall_seconds": 104.37742620008066,
+              "episodes_sha256": "29a6ff83a22fa4b0bfed5f02d85a3ae0f3a9d29d47e9d27070055bfe589faa3f",
+              "model_bytes": 3449835,
+              "mean_survival_seconds": 203.2066666666667,
+              "mean_return": 133.42066666666574
+            },
+            {
+              "phase": "periodic",
+              "timesteps": 3003904,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 59.37490649998654,
+              "checkpoint_publication_seconds": 0.03631100000347942,
+              "wall_seconds": 59.419977499987,
+              "episodes_sha256": "f34526f8b5a123fed2586a6d9b11328d4290de29570a7cfcfe8bebd6ec5706cc",
+              "model_bytes": 3714683,
+              "mean_survival_seconds": 158.09333333333348,
+              "mean_return": 95.30933333333272
+            },
+            {
+              "phase": "final",
+              "timesteps": 3008000,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 27.7426470000064,
+              "checkpoint_publication_seconds": 0.03655109996907413,
+              "wall_seconds": 27.78904139995575,
+              "episodes_sha256": "430065cdba9731b30465d16700709ece0ce84196470294016ee450c2d6038841",
+              "model_bytes": 3714664,
+              "mean_survival_seconds": 90.30333333333336,
+              "mean_return": 62.63033333333307
+            }
+          ],
+          "development_log_bytes": 71619,
+          "resources": {
+            "sample_count": 813,
+            "logical_cpus": 12,
+            "aggregate_cpu_seconds": 223.09375,
+            "mean_cpu_percent_of_machine": 8.665813993179817,
+            "peak_sampled_sum_working_set_bytes": 2412412928,
+            "peak_sampled_sum_private_commit_bytes": 2196226048
+          },
+          "thermal": {
+            "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+            "initial_c": 62.4,
+            "current_c": 63.6,
+            "peak_c": 67.8,
+            "limit_c": 90.0
+          },
+          "final_weights_sha256": "d0f038971717179df06f9c78295148e0878a151be7396fe35d3a1f2ee8f180db",
+          "final_optimizer_sha256": "6b729dec79f3673c3011381d2226aa86d5b69cbb4cfc868c76c0eed330fc4860",
+          "versions": {
+            "python": "3.12.6",
+            "simulator": "0.1.0",
+            "numpy": "2.2.6",
+            "gymnasium": "1.2.3",
+            "torch": "2.7.1+cpu",
+            "stable-baselines3": "2.7.1"
+          },
+          "source_tree": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\contact-fidelity-v1\\src\\vs_sim\\__init__.py",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+          "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+          "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+          "encoder_version": 2,
+          "evaluation_schedule": "paired",
+          "observation_bytes_per_transition": 24800
+        }
+      },
+      {
+        "local_file": "ppo-baseline-rl-performance-v1-8.json",
+        "sha256": "6638c13e1b85e86fb6fee35dc7723ceca1f7d3e428dd05be3653a21043712d10",
+        "result": {
+          "mode": "ppo",
+          "experiment": {
+            "environment": {
+              "horizon_s": 315,
+              "action_ticks": 4,
+              "upgrades": "prefer_slash",
+              "reward": {
+                "survival_per_second": 0.1,
+                "raw_xp": 0.5,
+                "death_penalty": 2,
+                "xp_by_level": []
+              },
+              "observation": {
+                "common_limit": 32,
+                "property_limit": 512,
+                "detail_radius": null
+              },
+              "defense_metrics": true
+            },
+            "seeds": {
+              "train_start": 1000,
+              "train_count": 1000,
+              "development": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation": [
+                3001,
+                3002,
+                3003,
+                3004,
+                3005,
+                3006,
+                3007,
+                3008,
+                3009,
+                3010
+              ]
+            },
+            "ppo": {
+              "policy_seed": 7123,
+              "transitions": 8192,
+              "rollout_steps": 512,
+              "batch_size": 128,
+              "epochs": 4,
+              "hidden_layers": [
+                64,
+                64
+              ],
+              "learning_rate": 0.0001,
+              "gamma": 0.999,
+              "gae_lambda": 0.95,
+              "entropy_coefficient": 0.01,
+              "wall_seconds": 600.0,
+              "checkpoint_rollouts": 8,
+              "n_envs": 8,
+              "architecture": "deep_sets_contextual_geometry"
+            },
+            "evaluation_interval_seconds": 601.0,
+            "evaluation_timesteps": [
+              3003904
+            ],
+            "domain_randomization": {
+              "seed": 41280927,
+              "original_probability": 0.5,
+              "speed_range": [
+                0.8,
+                1.2
+              ],
+              "radius_range": [
+                0.8,
+                1.2
+              ],
+              "version": 1
+            }
+          },
+          "stop_reason": "transition_budget",
+          "transitions": 8192,
+          "wall_seconds": 181.60562609997578,
+          "active_seconds": 15.13098109990824,
+          "total_transitions_per_second": 45.10873465720836,
+          "active_transitions_per_second": 541.4057387230283,
+          "collection_seconds_including_periodic": 56.01322409987915,
+          "collection_seconds_excluding_periodic_estimate": 6.283976699807681,
+          "optimization_seconds": 8.84804370009806,
+          "full_rollouts": 16,
+          "seconds_per_rollout": {
+            "collection": 0.39274854373798007,
+            "update": 0.5530027312561288
+          },
+          "vector": {
+            "batches": 1024,
+            "critical_worker_seconds": 2.4268950999248773,
+            "measured_vector_seconds": 3.023785300902091,
+            "aggregate_worker_seconds": 15.918227897258475,
+            "vector_residue_seconds": 0.5968902009772137,
+            "aggregate_slack_vs_slowest_seconds": 3.496932902140543,
+            "slowest_minus_median_seconds": 0.3848885504412465,
+            "ticks": 32712,
+            "simulated_seconds": 545.1999999999782,
+            "max_episode_seconds": 68.19999999999999
+          },
+          "timed_parts_seconds": {
+            "thermal": 0.0859858023468405,
+            "resource_sampling": 0.06007969914935529,
+            "checkpoint_publication": 0.6839472999563441,
+            "development_pi_extractor": 29.085772702819668,
+            "buffer_reset": 0.011688799713738263,
+            "observation_to_tensor": 0.010743899620138109,
+            "collection_pi_extractor": 1.2603885993594304,
+            "collection_vf_extractor": 1.217505600885488,
+            "policy_forward": 2.9536194013198838,
+            "step_callback": 0.008347501745447516,
+            "buffer_add": 0.09998230077326298,
+            "policy_bootstrap": 0.02175839978735894,
+            "buffer_gae": 0.006537599954754114,
+            "buffer_sample": 0.3832618994638324,
+            "update_pi_extractor": 1.8682383997365832,
+            "update_vf_extractor": 1.8564300999278203,
+            "policy_update_forward": 4.06780019972939,
+            "backward": 3.2030054989736527,
+            "adam": 0.780117099871859
+          },
+          "timed_parts_calls": {
+            "thermal": 35220,
+            "resource_sampling": 688,
+            "development_pi_extractor": 33904,
+            "checkpoint_publication": 3,
+            "buffer_reset": 16,
+            "observation_to_tensor": 1040,
+            "collection_pi_extractor": 1024,
+            "collection_vf_extractor": 1040,
+            "policy_forward": 1024,
+            "step_callback": 1024,
+            "buffer_add": 1024,
+            "policy_bootstrap": 16,
+            "buffer_gae": 16,
+            "buffer_sample": 320,
+            "update_pi_extractor": 256,
+            "update_vf_extractor": 256,
+            "policy_update_forward": 256,
+            "backward": 256,
+            "adam": 256
+          },
+          "evaluation": [
+            {
+              "phase": "initial",
+              "timesteps": 2999808,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 85.797597900033,
+              "checkpoint_publication_seconds": 0.613937099929899,
+              "wall_seconds": 86.41769329993986,
+              "episodes_sha256": "29a6ff83a22fa4b0bfed5f02d85a3ae0f3a9d29d47e9d27070055bfe589faa3f",
+              "model_bytes": 3449835,
+              "mean_survival_seconds": 203.2066666666667,
+              "mean_return": 133.42066666666574
+            },
+            {
+              "phase": "periodic",
+              "timesteps": 3003904,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 49.685222600004636,
+              "checkpoint_publication_seconds": 0.03560689999721944,
+              "wall_seconds": 49.72924740007147,
+              "episodes_sha256": "f34526f8b5a123fed2586a6d9b11328d4290de29570a7cfcfe8bebd6ec5706cc",
+              "model_bytes": 3714682,
+              "mean_survival_seconds": 158.09333333333348,
+              "mean_return": 95.30933333333272
+            },
+            {
+              "phase": "final",
+              "timesteps": 3008000,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 23.619818400009535,
+              "checkpoint_publication_seconds": 0.03440330002922565,
+              "wall_seconds": 23.665393400005996,
+              "episodes_sha256": "430065cdba9731b30465d16700709ece0ce84196470294016ee450c2d6038841",
+              "model_bytes": 3714663,
+              "mean_survival_seconds": 90.30333333333336,
+              "mean_return": 62.63033333333307
+            }
+          ],
+          "development_log_bytes": 71612,
+          "resources": {
+            "sample_count": 689,
+            "logical_cpus": 12,
+            "aggregate_cpu_seconds": 187.875,
+            "mean_cpu_percent_of_machine": 8.621015954308085,
+            "peak_sampled_sum_working_set_bytes": 2412830720,
+            "peak_sampled_sum_private_commit_bytes": 2196664320
+          },
+          "thermal": {
+            "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+            "initial_c": 58.2,
+            "current_c": 64.5,
+            "peak_c": 68.1,
+            "limit_c": 90.0
+          },
+          "final_weights_sha256": "d0f038971717179df06f9c78295148e0878a151be7396fe35d3a1f2ee8f180db",
+          "final_optimizer_sha256": "6b729dec79f3673c3011381d2226aa86d5b69cbb4cfc868c76c0eed330fc4860",
+          "versions": {
+            "python": "3.12.6",
+            "simulator": "0.1.0",
+            "numpy": "2.2.6",
+            "gymnasium": "1.2.3",
+            "torch": "2.7.1+cpu",
+            "stable-baselines3": "2.7.1"
+          },
+          "source_tree": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-performance-v1\\src\\vs_sim\\__init__.py",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+          "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+          "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+          "encoder_version": 2,
+          "evaluation_schedule": "paired",
+          "observation_bytes_per_transition": 24800
+        }
+      },
+      {
+        "local_file": "ppo-consolidado-4-r2.json",
+        "sha256": "c33e31b9197323d956aa6b0dc9ba105f8d048112577b87878e50b3096547f6f0",
+        "result": {
+          "mode": "ppo",
+          "experiment": {
+            "environment": {
+              "horizon_s": 315,
+              "action_ticks": 4,
+              "upgrades": "prefer_slash",
+              "reward": {
+                "survival_per_second": 0.1,
+                "raw_xp": 0.5,
+                "death_penalty": 2,
+                "xp_by_level": []
+              },
+              "observation": {
+                "common_limit": 32,
+                "property_limit": 512,
+                "detail_radius": null
+              },
+              "defense_metrics": true
+            },
+            "seeds": {
+              "train_start": 1000,
+              "train_count": 1000,
+              "development": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation": [
+                3001,
+                3002,
+                3003,
+                3004,
+                3005,
+                3006,
+                3007,
+                3008,
+                3009,
+                3010
+              ]
+            },
+            "ppo": {
+              "policy_seed": 7123,
+              "transitions": 8192,
+              "rollout_steps": 512,
+              "batch_size": 128,
+              "epochs": 4,
+              "hidden_layers": [
+                64,
+                64
+              ],
+              "learning_rate": 0.0001,
+              "gamma": 0.999,
+              "gae_lambda": 0.95,
+              "entropy_coefficient": 0.01,
+              "wall_seconds": 600.0,
+              "checkpoint_rollouts": 8,
+              "n_envs": 4,
+              "architecture": "deep_sets_contextual_geometry"
+            },
+            "evaluation_interval_seconds": 601.0,
+            "evaluation_timesteps": [
+              3003904
+            ],
+            "domain_randomization": {
+              "seed": 41280927,
+              "original_probability": 0.5,
+              "speed_range": [
+                0.8,
+                1.2
+              ],
+              "radius_range": [
+                0.8,
+                1.2
+              ],
+              "version": 1
+            },
+            "encoder_version": null,
+            "evaluation_workers": 4,
+            "save_interval_seconds": null,
+            "stability_every_rollouts": 0
+          },
+          "stop_reason": "transition_budget",
+          "transitions": 8192,
+          "wall_seconds": 153.6307000000961,
+          "active_seconds": 22.315020199981518,
+          "total_transitions_per_second": 53.322675741208464,
+          "active_transitions_per_second": 367.10699459760224,
+          "collection_seconds_including_periodic": 66.55460120015778,
+          "collection_seconds_excluding_periodic_estimate": 13.71796540019568,
+          "optimization_seconds": 8.598865499952808,
+          "full_rollouts": 16,
+          "seconds_per_rollout": {
+            "collection": 0.85737283751223,
+            "update": 0.5374290937470505
+          },
+          "vector": {
+            "batches": 2048,
+            "critical_worker_seconds": 7.314677196671255,
+            "measured_vector_seconds": 8.126767802517861,
+            "aggregate_worker_seconds": 22.23283309675753,
+            "vector_residue_seconds": 0.8120906058466062,
+            "aggregate_slack_vs_slowest_seconds": 7.025875689927489,
+            "slowest_minus_median_seconds": 1.5980896960827522,
+            "ticks": 32740,
+            "simulated_seconds": 545.6666666666731,
+            "max_episode_seconds": 136.48333333333372
+          },
+          "timed_parts_seconds": {
+            "thermal": 0.031514600617811084,
+            "resource_sampling": 0.028571398346684873,
+            "checkpoint_publication": 0.13858840009197593,
+            "buffer_reset": 0.007846599910408258,
+            "observation_to_tensor": 0.019868101342581213,
+            "collection_pi_extractor": 2.1374294984852895,
+            "collection_vf_extractor": 2.0725057016825303,
+            "policy_forward": 5.110711801797152,
+            "step_callback": 0.01759559754282236,
+            "buffer_add": 0.14394659793470055,
+            "policy_bootstrap": 0.01815229980275035,
+            "buffer_gae": 0.012963399989530444,
+            "buffer_sample": 0.22165440139360726,
+            "update_pi_extractor": 1.8719301008386537,
+            "update_vf_extractor": 1.8344018997158855,
+            "policy_update_forward": 4.042886199662462,
+            "backward": 3.138754799729213,
+            "adam": 0.7606867995345965
+          },
+          "timed_parts_calls": {
+            "thermal": 2852,
+            "resource_sampling": 343,
+            "checkpoint_publication": 3,
+            "buffer_reset": 16,
+            "observation_to_tensor": 2064,
+            "collection_pi_extractor": 2048,
+            "collection_vf_extractor": 2064,
+            "policy_forward": 2048,
+            "step_callback": 2048,
+            "buffer_add": 2048,
+            "policy_bootstrap": 16,
+            "buffer_gae": 16,
+            "buffer_sample": 320,
+            "update_pi_extractor": 256,
+            "update_vf_extractor": 256,
+            "policy_update_forward": 256,
+            "backward": 256,
+            "adam": 256
+          },
+          "evaluation": [
+            {
+              "phase": "initial",
+              "timesteps": 2999808,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 40.19304219994228,
+              "evaluation_workers": 4,
+              "evaluation_worker_cpu_seconds": 94.515625,
+              "evaluation_sum_worker_peak_rss_bytes": 1335107584,
+              "checkpoint_publication_seconds": 0.061462200013920665,
+              "wall_seconds": 40.26169459999073,
+              "episodes_sha256": "29a6ff83a22fa4b0bfed5f02d85a3ae0f3a9d29d47e9d27070055bfe589faa3f",
+              "model_bytes": 3447574,
+              "mean_survival_seconds": 203.2066666666667,
+              "mean_return": 133.42066666666574
+            },
+            {
+              "phase": "periodic",
+              "timesteps": 3003904,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 52.79249100002926,
+              "evaluation_workers": 4,
+              "evaluation_worker_cpu_seconds": 63.5,
+              "evaluation_sum_worker_peak_rss_bytes": 1335230464,
+              "checkpoint_publication_seconds": 0.035502800019457936,
+              "wall_seconds": 52.836635799962096,
+              "episodes_sha256": "69e435a30444e447939c338cdfabb81ccb31ab4dc9b974ec066e0889afa05696",
+              "model_bytes": 3580149,
+              "mean_survival_seconds": 141.46666666666664,
+              "mean_return": 92.84666666666621
+            },
+            {
+              "phase": "final",
+              "timesteps": 3008000,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 23.384760900051333,
+              "evaluation_workers": 4,
+              "evaluation_worker_cpu_seconds": 42.375,
+              "evaluation_sum_worker_peak_rss_bytes": 1334935552,
+              "checkpoint_publication_seconds": 0.041623400058597326,
+              "wall_seconds": 23.436910099931993,
+              "episodes_sha256": "b6ad4393dc74de9e48621938615a603b427776d01dd3aebed706888450a659c4",
+              "model_bytes": 3580131,
+              "mean_survival_seconds": 133.30333333333334,
+              "mean_return": 80.73033333333284
+            }
+          ],
+          "development_log_bytes": 70955,
+          "resources": {
+            "sample_count": 344,
+            "logical_cpus": 12,
+            "aggregate_cpu_seconds": 37.921875,
+            "mean_cpu_percent_of_machine": 2.0569822633093664,
+            "peak_sampled_sum_working_set_bytes": 1401159680,
+            "peak_sampled_sum_private_commit_bytes": 1288830976
+          },
+          "thermal": {
+            "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+            "initial_c": 66.4,
+            "current_c": 70.8,
+            "peak_c": 72.5,
+            "mean_c": 66.62467532467534,
+            "samples": 77,
+            "limit_c": 90.0
+          },
+          "final_weights_sha256": "8b350cb87777f34043ca00d47a013c97ec7081e7bed0ed23e0019dd897b25aa0",
+          "final_optimizer_sha256": "4c89ae23e0ad422fbef4c9587034713782de094822c6e183e358810a10deae82",
+          "versions": {
+            "python": "3.12.6",
+            "simulator": "0.1.0",
+            "numpy": "2.2.6",
+            "gymnasium": "1.2.3",
+            "torch": "2.7.1+cpu",
+            "stable-baselines3": "2.7.1"
+          },
+          "source_tree": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\src\\vs_sim\\__init__.py",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+          "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+          "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+          "encoder_version": 2,
+          "evaluation_schedule": "paired",
+          "observation_bytes_per_transition": 24800,
+          "command_seconds_before_output": 156.14108670002315,
+          "transitions_per_command_second": 52.465370730629004,
+          "preparation_and_final_checks_seconds": 2.5103866999270394
+        }
+      },
+      {
+        "local_file": "ppo-consolidado-8-r1.json",
+        "sha256": "07ca5a3a1370f0914c74dfb3808bf49807a2d55f263de5554f7a0a296b8c8e96",
+        "result": {
+          "mode": "ppo",
+          "experiment": {
+            "environment": {
+              "horizon_s": 315,
+              "action_ticks": 4,
+              "upgrades": "prefer_slash",
+              "reward": {
+                "survival_per_second": 0.1,
+                "raw_xp": 0.5,
+                "death_penalty": 2,
+                "xp_by_level": []
+              },
+              "observation": {
+                "common_limit": 32,
+                "property_limit": 512,
+                "detail_radius": null
+              },
+              "defense_metrics": true
+            },
+            "seeds": {
+              "train_start": 1000,
+              "train_count": 1000,
+              "development": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation": [
+                3001,
+                3002,
+                3003,
+                3004,
+                3005,
+                3006,
+                3007,
+                3008,
+                3009,
+                3010
+              ]
+            },
+            "ppo": {
+              "policy_seed": 7123,
+              "transitions": 8192,
+              "rollout_steps": 512,
+              "batch_size": 128,
+              "epochs": 4,
+              "hidden_layers": [
+                64,
+                64
+              ],
+              "learning_rate": 0.0001,
+              "gamma": 0.999,
+              "gae_lambda": 0.95,
+              "entropy_coefficient": 0.01,
+              "wall_seconds": 600.0,
+              "checkpoint_rollouts": 8,
+              "n_envs": 8,
+              "architecture": "deep_sets_contextual_geometry"
+            },
+            "evaluation_interval_seconds": 601.0,
+            "evaluation_timesteps": [
+              3003904
+            ],
+            "domain_randomization": {
+              "seed": 41280927,
+              "original_probability": 0.5,
+              "speed_range": [
+                0.8,
+                1.2
+              ],
+              "radius_range": [
+                0.8,
+                1.2
+              ],
+              "version": 1
+            },
+            "encoder_version": null,
+            "evaluation_workers": 4,
+            "save_interval_seconds": null,
+            "stability_every_rollouts": 0
+          },
+          "stop_reason": "transition_budget",
+          "transitions": 8192,
+          "wall_seconds": 141.94190269999672,
+          "active_seconds": 15.331954899942502,
+          "total_transitions_per_second": 57.713753614493356,
+          "active_transitions_per_second": 534.3089027760394,
+          "collection_seconds_including_periodic": 39.80178700014949,
+          "collection_seconds_excluding_periodic_estimate": 6.511049300199375,
+          "optimization_seconds": 8.821473199990578,
+          "full_rollouts": 16,
+          "seconds_per_rollout": {
+            "collection": 0.4069405812624609,
+            "update": 0.5513420749994111
+          },
+          "vector": {
+            "batches": 1024,
+            "critical_worker_seconds": 2.475844599539414,
+            "measured_vector_seconds": 3.1361260005505756,
+            "aggregate_worker_seconds": 16.22576089994982,
+            "vector_residue_seconds": 0.6602814010111615,
+            "aggregate_slack_vs_slowest_seconds": 3.5809958963654935,
+            "slowest_minus_median_seconds": 0.40424599952530116,
+            "ticks": 32712,
+            "simulated_seconds": 545.1999999999782,
+            "max_episode_seconds": 68.19999999999999
+          },
+          "timed_parts_seconds": {
+            "thermal": 0.02277469716500491,
+            "resource_sampling": 0.02900550013873726,
+            "checkpoint_publication": 0.2188425000058487,
+            "buffer_reset": 0.007253000163473189,
+            "observation_to_tensor": 0.011558499070815742,
+            "collection_pi_extractor": 1.3052869997918606,
+            "collection_vf_extractor": 1.2443315010750666,
+            "policy_forward": 3.055440998636186,
+            "step_callback": 0.00953920022584498,
+            "buffer_add": 0.102057900512591,
+            "policy_bootstrap": 0.022354799904860556,
+            "buffer_gae": 0.0069125001318752766,
+            "buffer_sample": 0.22530810057651252,
+            "update_pi_extractor": 1.9211346002994105,
+            "update_vf_extractor": 1.8633069997886196,
+            "policy_update_forward": 4.128026999649592,
+            "backward": 3.224862900096923,
+            "adam": 0.7996121987234801
+          },
+          "timed_parts_calls": {
+            "thermal": 1687,
+            "resource_sampling": 243,
+            "checkpoint_publication": 3,
+            "buffer_reset": 16,
+            "observation_to_tensor": 1040,
+            "collection_pi_extractor": 1024,
+            "collection_vf_extractor": 1040,
+            "policy_forward": 1024,
+            "step_callback": 1024,
+            "buffer_add": 1024,
+            "policy_bootstrap": 16,
+            "buffer_gae": 16,
+            "buffer_sample": 320,
+            "update_pi_extractor": 256,
+            "update_vf_extractor": 256,
+            "policy_update_forward": 256,
+            "backward": 256,
+            "adam": 256
+          },
+          "evaluation": [
+            {
+              "phase": "initial",
+              "timesteps": 2999808,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 43.11048869998194,
+              "checkpoint_publication_seconds": 0.1463412999873981,
+              "wall_seconds": 43.26485119992867,
+              "episodes_sha256": "29a6ff83a22fa4b0bfed5f02d85a3ae0f3a9d29d47e9d27070055bfe589faa3f",
+              "model_bytes": 3447573,
+              "mean_survival_seconds": 203.2066666666667,
+              "mean_return": 133.42066666666574
+            },
+            {
+              "phase": "periodic",
+              "timesteps": 3003904,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 33.244630000088364,
+              "checkpoint_publication_seconds": 0.03696800000034273,
+              "wall_seconds": 33.290737699950114,
+              "episodes_sha256": "f34526f8b5a123fed2586a6d9b11328d4290de29570a7cfcfe8bebd6ec5706cc",
+              "model_bytes": 3712420,
+              "mean_survival_seconds": 158.09333333333348,
+              "mean_return": 95.30933333333272
+            },
+            {
+              "phase": "final",
+              "timesteps": 3008000,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 20.368662300053984,
+              "checkpoint_publication_seconds": 0.03553320001810789,
+              "wall_seconds": 20.414211999974214,
+              "episodes_sha256": "430065cdba9731b30465d16700709ece0ce84196470294016ee450c2d6038841",
+              "model_bytes": 3712402,
+              "mean_survival_seconds": 90.30333333333336,
+              "mean_return": 62.63033333333307
+            }
+          ],
+          "development_log_bytes": 71693,
+          "resources": {
+            "sample_count": 244,
+            "logical_cpus": 12,
+            "aggregate_cpu_seconds": 31.390625,
+            "mean_cpu_percent_of_machine": 1.8429268361968543,
+            "peak_sampled_sum_working_set_bytes": 2414374912,
+            "peak_sampled_sum_private_commit_bytes": 2202550272
+          },
+          "thermal": {
+            "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+            "initial_c": 59.0,
+            "current_c": 68.5,
+            "peak_c": 72.4,
+            "mean_c": 66.18999999999998,
+            "samples": 70,
+            "limit_c": 90.0
+          },
+          "final_weights_sha256": "d0f038971717179df06f9c78295148e0878a151be7396fe35d3a1f2ee8f180db",
+          "final_optimizer_sha256": "6b729dec79f3673c3011381d2226aa86d5b69cbb4cfc868c76c0eed330fc4860",
+          "versions": {
+            "python": "3.12.6",
+            "simulator": "0.1.0",
+            "numpy": "2.2.6",
+            "gymnasium": "1.2.3",
+            "torch": "2.7.1+cpu",
+            "stable-baselines3": "2.7.1"
+          },
+          "source_tree": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\src\\vs_sim\\__init__.py",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+          "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+          "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+          "encoder_version": 2,
+          "evaluation_schedule": "paired",
+          "observation_bytes_per_transition": 24800
+        }
+      },
+      {
+        "local_file": "ppo-consolidado-8-r2.json",
+        "sha256": "16eae7f27c6d8611b635c27cac859a725cf38b9c168d40e0dcb61247b09357ad",
+        "result": {
+          "mode": "ppo",
+          "experiment": {
+            "environment": {
+              "horizon_s": 315,
+              "action_ticks": 4,
+              "upgrades": "prefer_slash",
+              "reward": {
+                "survival_per_second": 0.1,
+                "raw_xp": 0.5,
+                "death_penalty": 2,
+                "xp_by_level": []
+              },
+              "observation": {
+                "common_limit": 32,
+                "property_limit": 512,
+                "detail_radius": null
+              },
+              "defense_metrics": true
+            },
+            "seeds": {
+              "train_start": 1000,
+              "train_count": 1000,
+              "development": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation": [
+                3001,
+                3002,
+                3003,
+                3004,
+                3005,
+                3006,
+                3007,
+                3008,
+                3009,
+                3010
+              ]
+            },
+            "ppo": {
+              "policy_seed": 7123,
+              "transitions": 8192,
+              "rollout_steps": 512,
+              "batch_size": 128,
+              "epochs": 4,
+              "hidden_layers": [
+                64,
+                64
+              ],
+              "learning_rate": 0.0001,
+              "gamma": 0.999,
+              "gae_lambda": 0.95,
+              "entropy_coefficient": 0.01,
+              "wall_seconds": 600.0,
+              "checkpoint_rollouts": 8,
+              "n_envs": 8,
+              "architecture": "deep_sets_contextual_geometry"
+            },
+            "evaluation_interval_seconds": 601.0,
+            "evaluation_timesteps": [
+              3003904
+            ],
+            "domain_randomization": {
+              "seed": 41280927,
+              "original_probability": 0.5,
+              "speed_range": [
+                0.8,
+                1.2
+              ],
+              "radius_range": [
+                0.8,
+                1.2
+              ],
+              "version": 1
+            },
+            "encoder_version": null,
+            "evaluation_workers": 4,
+            "save_interval_seconds": null,
+            "stability_every_rollouts": 0
+          },
+          "stop_reason": "transition_budget",
+          "transitions": 8192,
+          "wall_seconds": 140.35280429990962,
+          "active_seconds": 15.113160800072365,
+          "total_transitions_per_second": 58.36719858119198,
+          "active_transitions_per_second": 542.04412355361,
+          "collection_seconds_including_periodic": 38.01246289978735,
+          "collection_seconds_excluding_periodic_estimate": 6.357249499880709,
+          "optimization_seconds": 8.757029499975033,
+          "full_rollouts": 16,
+          "seconds_per_rollout": {
+            "collection": 0.3973280937425443,
+            "update": 0.5473143437484396
+          },
+          "vector": {
+            "batches": 1024,
+            "critical_worker_seconds": 2.4204338006675243,
+            "measured_vector_seconds": 3.060626699705608,
+            "aggregate_worker_seconds": 15.796307695913129,
+            "vector_residue_seconds": 0.6401928990380839,
+            "aggregate_slack_vs_slowest_seconds": 3.567162709427066,
+            "slowest_minus_median_seconds": 0.3978864030796103,
+            "ticks": 32712,
+            "simulated_seconds": 545.1999999999782,
+            "max_episode_seconds": 68.19999999999999
+          },
+          "timed_parts_seconds": {
+            "thermal": 0.022537699434906244,
+            "resource_sampling": 0.027538800961337984,
+            "checkpoint_publication": 0.3762181999627501,
+            "buffer_reset": 0.008127599721774459,
+            "observation_to_tensor": 0.01089830242563039,
+            "collection_pi_extractor": 1.2845180993899703,
+            "collection_vf_extractor": 1.2267484010662884,
+            "policy_forward": 2.9932617032900453,
+            "step_callback": 0.009839498903602362,
+            "buffer_add": 0.09583750111050904,
+            "policy_bootstrap": 0.021588100004009902,
+            "buffer_gae": 0.007129999692551792,
+            "buffer_sample": 0.21844529989175498,
+            "update_pi_extractor": 1.8987250993959606,
+            "update_vf_extractor": 1.8347550003090873,
+            "policy_update_forward": 4.072929898975417,
+            "backward": 3.226382399792783,
+            "adam": 0.7921251991065219
+          },
+          "timed_parts_calls": {
+            "thermal": 1675,
+            "resource_sampling": 237,
+            "checkpoint_publication": 3,
+            "buffer_reset": 16,
+            "observation_to_tensor": 1040,
+            "collection_pi_extractor": 1024,
+            "collection_vf_extractor": 1040,
+            "policy_forward": 1024,
+            "step_callback": 1024,
+            "buffer_add": 1024,
+            "policy_bootstrap": 16,
+            "buffer_gae": 16,
+            "buffer_sample": 320,
+            "update_pi_extractor": 256,
+            "update_vf_extractor": 256,
+            "policy_update_forward": 256,
+            "backward": 256,
+            "adam": 256
+          },
+          "evaluation": [
+            {
+              "phase": "initial",
+              "timesteps": 2999808,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 40.2127892000135,
+              "evaluation_workers": 4,
+              "evaluation_worker_cpu_seconds": 91.515625,
+              "evaluation_sum_worker_peak_rss_bytes": 1334587392,
+              "checkpoint_publication_seconds": 0.3046411999966949,
+              "wall_seconds": 40.5234282000456,
+              "episodes_sha256": "29a6ff83a22fa4b0bfed5f02d85a3ae0f3a9d29d47e9d27070055bfe589faa3f",
+              "model_bytes": 3447573,
+              "mean_survival_seconds": 203.2066666666667,
+              "mean_return": 133.42066666666574
+            },
+            {
+              "phase": "periodic",
+              "timesteps": 3003904,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 31.610977399977855,
+              "evaluation_workers": 4,
+              "evaluation_worker_cpu_seconds": 52.34375,
+              "evaluation_sum_worker_peak_rss_bytes": 1334546432,
+              "checkpoint_publication_seconds": 0.03526809997856617,
+              "wall_seconds": 31.655213399906643,
+              "episodes_sha256": "f34526f8b5a123fed2586a6d9b11328d4290de29570a7cfcfe8bebd6ec5706cc",
+              "model_bytes": 3712420,
+              "mean_survival_seconds": 158.09333333333348,
+              "mean_return": 95.30933333333272
+            },
+            {
+              "phase": "final",
+              "timesteps": 3008000,
+              "seeds": [
+                2001,
+                2002,
+                2003,
+                2004,
+                2005
+              ],
+              "evaluation_seconds": 20.22903819999192,
+              "evaluation_workers": 4,
+              "evaluation_worker_cpu_seconds": 24.453125,
+              "evaluation_sum_worker_peak_rss_bytes": 1000497152,
+              "checkpoint_publication_seconds": 0.036308899987488985,
+              "wall_seconds": 20.27508679998573,
+              "episodes_sha256": "430065cdba9731b30465d16700709ece0ce84196470294016ee450c2d6038841",
+              "model_bytes": 3712402,
+              "mean_survival_seconds": 90.30333333333336,
+              "mean_return": 62.63033333333307
+            }
+          ],
+          "development_log_bytes": 71912,
+          "resources": {
+            "sample_count": 238,
+            "logical_cpus": 12,
+            "aggregate_cpu_seconds": 29.828125,
+            "mean_cpu_percent_of_machine": 1.7710206046342132,
+            "peak_sampled_sum_working_set_bytes": 2414944256,
+            "peak_sampled_sum_private_commit_bytes": 2205097984
+          },
+          "thermal": {
+            "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+            "initial_c": 64.8,
+            "current_c": 68.0,
+            "peak_c": 72.5,
+            "mean_c": 65.98695652173912,
+            "samples": 69,
+            "limit_c": 90.0
+          },
+          "final_weights_sha256": "d0f038971717179df06f9c78295148e0878a151be7396fe35d3a1f2ee8f180db",
+          "final_optimizer_sha256": "6b729dec79f3673c3011381d2226aa86d5b69cbb4cfc868c76c0eed330fc4860",
+          "versions": {
+            "python": "3.12.6",
+            "simulator": "0.1.0",
+            "numpy": "2.2.6",
+            "gymnasium": "1.2.3",
+            "torch": "2.7.1+cpu",
+            "stable-baselines3": "2.7.1"
+          },
+          "source_tree": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\src\\vs_sim\\__init__.py",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+          "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+          "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+          "encoder_version": 2,
+          "evaluation_schedule": "paired",
+          "observation_bytes_per_transition": 24800,
+          "command_seconds_before_output": 145.2459120999556,
+          "transitions_per_command_second": 56.40089887254393,
+          "preparation_and_final_checks_seconds": 4.893107800045982
+        }
+      }
+    ],
+    "frozen_collection": [
+      {
+        "local_file": "painel-A-8-r1.json",
+        "sha256": "8cfc71ad9c2a9bd051246778ecefe2a736faaea3281c4f33b1439549727ac2af",
+        "result": {
+          "mode": "panel",
+          "n_envs": 8,
+          "decisions_per_window": 16,
+          "repeats": 4,
+          "marks_s": [
+            30,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "controlled_hp": true,
+          "policy_mode": "deterministic_actor_and_critic",
+          "stages": 24,
+          "stop_reason": "transition_budget",
+          "transitions": 1536,
+          "active_seconds": 5.474474499700591,
+          "wall_seconds": 33.509632600005716,
+          "active_transitions_per_second": 280.5748752841952,
+          "total_transitions_per_second": 45.83756612120355,
+          "vector": {
+            "batches": 192,
+            "critical_worker_seconds": 4.782109298626892,
+            "measured_vector_seconds": 4.916282599675469,
+            "aggregate_worker_seconds": 18.839235198800452,
+            "vector_residue_seconds": 0.13417330104857683,
+            "aggregate_slack_vs_slowest_seconds": 19.417639190214686,
+            "slowest_minus_median_seconds": 2.6171426483197138,
+            "ticks": 6080,
+            "simulated_seconds": 101.33333333333331,
+            "max_episode_seconds": 301.0666666666666
+          },
+          "timed_parts_seconds": {
+            "thermal": 0.002194600412622094,
+            "resource_sampling": 0.0019923996878787875,
+            "observation_to_tensor": 0.004628899390809238,
+            "policy_forward": 0.5422195002902299,
+            "panel_digest": 0.026001100311987102
+          },
+          "timed_parts_calls": {
+            "thermal": 193,
+            "resource_sampling": 23,
+            "observation_to_tensor": 192,
+            "policy_forward": 192,
+            "panel_digest": 192
+          },
+          "resources": {
+            "sample_count": 24,
+            "logical_cpus": 12,
+            "aggregate_cpu_seconds": 21.5,
+            "mean_cpu_percent_of_machine": 5.346721308625631,
+            "peak_sampled_sum_working_set_bytes": 2367750144,
+            "peak_sampled_sum_private_commit_bytes": 2141401088
+          },
+          "thermal": {
+            "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+            "initial_c": 62.5,
+            "current_c": 65.9,
+            "peak_c": 65.9,
+            "limit_c": 90.0
+          },
+          "panel_replay_sha256": {
+            "1000/30": "842b177eb7009668da339122f6bd7c79acd3eab37a11eb07b9f42bd724251dcd",
+            "1000/60": "ddcb9678ace8dda0e33e2ec7ddeaa55d03001be1975a438f1440e58f861238d5",
+            "1000/120": "ed2070d2484dc2f85e5508256e4b9a3c29cf97a3e7ee8c0d5b229e3dee3e8d84",
+            "1000/180": "082c238ff39fbfe7d96dd2eea9a4d14ad9fa665aa1bcb9f55f1fdb59753e9c72",
+            "1000/240": "31e912616c081d2a1b48f2b13dfddf9a6e585ff4239b94f684a802ad07676436",
+            "1000/300": "72d104872f021c40be93bf0e0b47ecf99023b7f60475c7954d18d883fb12394f",
+            "1001/30": "89b55edfb2e84f7259ecdb89309af92871959aeb87b6268aa0fbe066f4ee3cd1",
+            "1001/60": "a696beab297e2be488d2dc5abe0234e536948fb733f4e9b10cc3514b44e8ead6",
+            "1001/120": "d757f056d1695a1afd55c1a01d3b1a57b7981dce848761e72f91a6d0af6398fb",
+            "1001/180": "d6fc368bf6a9ad1cf256670e42b3f8ea0624915bb7df61f43380ead2342760ef",
+            "1001/240": "baf30fe1f67389fabec02c30c2e4c48c01ef269ea328d344a5e94f22b3962a54",
+            "1001/300": "e71286d4a1bb3738f6c3617c42c81d8f337689e6bc51546b45b60852773df430",
+            "1002/30": "0d742afb30e2b15b3ff95e24a2ca6071cd9829f3352361ba3bfa0cb8bb8399c1",
+            "1002/60": "a7b61d5de26cc9926264d39a4af1ed66e6c9578189e3c8a090a14f8c529ba64f",
+            "1002/120": "9519020c114fb703994177dd3028f34a8b0119661673b0ac7f986517a77771cc",
+            "1002/180": "b2067b4907c403a88167b83a3a972e78a9e2d339a384e107c7e0db41f8880938",
+            "1002/240": "b2c7cd177f1a0ea9d8c31c437407e0523b22379824f13f1f603b81cecaa2a5ce",
+            "1002/300": "5a51d5e2bcbb7bb096d962fa794dff638cf1094a2458f45b481cd54e50b56e68",
+            "1003/30": "ba19bf23e0e74acc9f0998a4c43f8c94097e2e476d369214fc0b13ba04e73171",
+            "1003/60": "2a38936337e2b500094816d484445cc6317ce29b150ec9ad8c0f1f9626aac336",
+            "1003/120": "96d7de37e63ab14f11c3f5a6f0cf70505936e3b7b24268ef9e9f128962241b55",
+            "1003/180": "8f8827dd46390e8cc4197352b71e9a466bae571f467433e3318cfbe3ac62aada",
+            "1003/240": "b2ec5aeea5d43ef33f7de6788d58ad5b46617f2e8b400afbe662ad65b98f998b",
+            "1003/300": "86a2d2a9a6c2945684a506b8209b8f5faf485cf4eb6b529fa37da56f6cf93b32"
+          },
+          "versions": {
+            "python": "3.12.6",
+            "simulator": "0.1.0",
+            "numpy": "2.2.6",
+            "gymnasium": "1.2.3",
+            "torch": "2.7.1+cpu",
+            "stable-baselines3": "2.7.1"
+          },
+          "source_tree": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\contact-fidelity-v1\\src\\vs_sim\\__init__.py",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+          "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+          "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+          "encoder_version": 2,
+          "evaluation_schedule": "paired",
+          "observation_bytes_per_transition": 24800
+        }
+      },
+      {
+        "local_file": "painel-B-8-r1.json",
+        "sha256": "9e60b468a1913110c85efa04c4d0ef69e5047b81fb28e454e79764c9b7ab7d64",
+        "result": {
+          "mode": "panel",
+          "n_envs": 8,
+          "decisions_per_window": 16,
+          "repeats": 4,
+          "marks_s": [
+            30,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "controlled_hp": true,
+          "policy_mode": "deterministic_actor_and_critic",
+          "stages": 24,
+          "stop_reason": "transition_budget",
+          "transitions": 1536,
+          "active_seconds": 4.717296099406667,
+          "wall_seconds": 34.10183880000841,
+          "active_transitions_per_second": 325.6102580020778,
+          "total_transitions_per_second": 45.04155945982659,
+          "vector": {
+            "batches": 192,
+            "critical_worker_seconds": 4.028631699504331,
+            "measured_vector_seconds": 4.160546899191104,
+            "aggregate_worker_seconds": 15.98650530318264,
+            "vector_residue_seconds": 0.13191519968677312,
+            "aggregate_slack_vs_slowest_seconds": 16.242548292852007,
+            "slowest_minus_median_seconds": 2.1873415990849026,
+            "ticks": 6080,
+            "simulated_seconds": 101.33333333333331,
+            "max_episode_seconds": 301.0666666666666
+          },
+          "timed_parts_seconds": {
+            "thermal": 0.0022744007874280214,
+            "resource_sampling": 0.0016310997307300568,
+            "observation_to_tensor": 0.004307999857701361,
+            "policy_forward": 0.5417355996323749,
+            "panel_digest": 0.025882800575345755
+          },
+          "timed_parts_calls": {
+            "thermal": 193,
+            "resource_sampling": 19,
+            "observation_to_tensor": 192,
+            "policy_forward": 192,
+            "panel_digest": 192
+          },
+          "resources": {
+            "sample_count": 20,
+            "logical_cpus": 12,
+            "aggregate_cpu_seconds": 18.78125,
+            "mean_cpu_percent_of_machine": 4.589500806233008,
+            "peak_sampled_sum_working_set_bytes": 2365652992,
+            "peak_sampled_sum_private_commit_bytes": 2137075712
+          },
+          "thermal": {
+            "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+            "initial_c": 67.0,
+            "current_c": 64.8,
+            "peak_c": 67.0,
+            "limit_c": 90.0
+          },
+          "panel_replay_sha256": {
+            "1000/30": "842b177eb7009668da339122f6bd7c79acd3eab37a11eb07b9f42bd724251dcd",
+            "1000/60": "ddcb9678ace8dda0e33e2ec7ddeaa55d03001be1975a438f1440e58f861238d5",
+            "1000/120": "ed2070d2484dc2f85e5508256e4b9a3c29cf97a3e7ee8c0d5b229e3dee3e8d84",
+            "1000/180": "082c238ff39fbfe7d96dd2eea9a4d14ad9fa665aa1bcb9f55f1fdb59753e9c72",
+            "1000/240": "31e912616c081d2a1b48f2b13dfddf9a6e585ff4239b94f684a802ad07676436",
+            "1000/300": "72d104872f021c40be93bf0e0b47ecf99023b7f60475c7954d18d883fb12394f",
+            "1001/30": "89b55edfb2e84f7259ecdb89309af92871959aeb87b6268aa0fbe066f4ee3cd1",
+            "1001/60": "a696beab297e2be488d2dc5abe0234e536948fb733f4e9b10cc3514b44e8ead6",
+            "1001/120": "d757f056d1695a1afd55c1a01d3b1a57b7981dce848761e72f91a6d0af6398fb",
+            "1001/180": "d6fc368bf6a9ad1cf256670e42b3f8ea0624915bb7df61f43380ead2342760ef",
+            "1001/240": "baf30fe1f67389fabec02c30c2e4c48c01ef269ea328d344a5e94f22b3962a54",
+            "1001/300": "e71286d4a1bb3738f6c3617c42c81d8f337689e6bc51546b45b60852773df430",
+            "1002/30": "0d742afb30e2b15b3ff95e24a2ca6071cd9829f3352361ba3bfa0cb8bb8399c1",
+            "1002/60": "a7b61d5de26cc9926264d39a4af1ed66e6c9578189e3c8a090a14f8c529ba64f",
+            "1002/120": "9519020c114fb703994177dd3028f34a8b0119661673b0ac7f986517a77771cc",
+            "1002/180": "b2067b4907c403a88167b83a3a972e78a9e2d339a384e107c7e0db41f8880938",
+            "1002/240": "b2c7cd177f1a0ea9d8c31c437407e0523b22379824f13f1f603b81cecaa2a5ce",
+            "1002/300": "5a51d5e2bcbb7bb096d962fa794dff638cf1094a2458f45b481cd54e50b56e68",
+            "1003/30": "ba19bf23e0e74acc9f0998a4c43f8c94097e2e476d369214fc0b13ba04e73171",
+            "1003/60": "2a38936337e2b500094816d484445cc6317ce29b150ec9ad8c0f1f9626aac336",
+            "1003/120": "96d7de37e63ab14f11c3f5a6f0cf70505936e3b7b24268ef9e9f128962241b55",
+            "1003/180": "8f8827dd46390e8cc4197352b71e9a466bae571f467433e3318cfbe3ac62aada",
+            "1003/240": "b2ec5aeea5d43ef33f7de6788d58ad5b46617f2e8b400afbe662ad65b98f998b",
+            "1003/300": "86a2d2a9a6c2945684a506b8209b8f5faf485cf4eb6b529fa37da56f6cf93b32"
+          },
+          "versions": {
+            "python": "3.12.6",
+            "simulator": "0.1.0",
+            "numpy": "2.2.6",
+            "gymnasium": "1.2.3",
+            "torch": "2.7.1+cpu",
+            "stable-baselines3": "2.7.1"
+          },
+          "source_tree": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-performance-v1\\src\\vs_sim\\__init__.py",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+          "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+          "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+          "encoder_version": 2,
+          "evaluation_schedule": "paired",
+          "observation_bytes_per_transition": 24800
+        }
+      },
+      {
+        "local_file": "painel-consolidado-12-r1.json",
+        "sha256": "a5061a9e81851ac92ad9513d2deee4164c3fb487331e6c30fa8d0edf3e69baf1",
+        "result": {
+          "mode": "panel",
+          "n_envs": 12,
+          "decisions_per_window": 16,
+          "repeats": 4,
+          "marks_s": [
+            30,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "controlled_hp": true,
+          "policy_mode": "deterministic_actor_and_critic",
+          "stages": 24,
+          "stop_reason": "transition_budget",
+          "transitions": 1536,
+          "active_seconds": 3.8740164997288957,
+          "wall_seconds": 44.65122929995414,
+          "active_transitions_per_second": 396.48772794527065,
+          "total_transitions_per_second": 34.399948760236654,
+          "vector": {
+            "batches": 128,
+            "critical_worker_seconds": 3.1287853001849726,
+            "measured_vector_seconds": 3.437314600101672,
+            "aggregate_worker_seconds": 18.581154400017112,
+            "vector_residue_seconds": 0.30852929991669953,
+            "aggregate_slack_vs_slowest_seconds": 18.96426920220256,
+            "slowest_minus_median_seconds": 1.6987533496576361,
+            "ticks": 6080,
+            "simulated_seconds": 101.33333333333331,
+            "max_episode_seconds": 301.0666666666666
+          },
+          "timed_parts_seconds": {
+            "thermal": 0.0022930006962269545,
+            "resource_sampling": 0.0017985997255891562,
+            "observation_to_tensor": 0.0035403998335823417,
+            "policy_forward": 0.42390199995134026,
+            "panel_digest": 0.024685100303031504
+          },
+          "timed_parts_calls": {
+            "thermal": 129,
+            "resource_sampling": 16,
+            "observation_to_tensor": 128,
+            "policy_forward": 128,
+            "panel_digest": 128
+          },
+          "resources": {
+            "sample_count": 17,
+            "logical_cpus": 12,
+            "aggregate_cpu_seconds": 20.046875,
+            "mean_cpu_percent_of_machine": 3.741381688383622,
+            "peak_sampled_sum_working_set_bytes": 3385823232,
+            "peak_sampled_sum_private_commit_bytes": 3057684480
+          },
+          "thermal": {
+            "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+            "initial_c": 66.2,
+            "current_c": 66.1,
+            "peak_c": 66.2,
+            "mean_c": 62.131818181818176,
+            "samples": 22,
+            "limit_c": 90.0
+          },
+          "panel_replay_sha256": {
+            "1000/30": "842b177eb7009668da339122f6bd7c79acd3eab37a11eb07b9f42bd724251dcd",
+            "1000/60": "ddcb9678ace8dda0e33e2ec7ddeaa55d03001be1975a438f1440e58f861238d5",
+            "1000/120": "ed2070d2484dc2f85e5508256e4b9a3c29cf97a3e7ee8c0d5b229e3dee3e8d84",
+            "1000/180": "082c238ff39fbfe7d96dd2eea9a4d14ad9fa665aa1bcb9f55f1fdb59753e9c72",
+            "1000/240": "31e912616c081d2a1b48f2b13dfddf9a6e585ff4239b94f684a802ad07676436",
+            "1000/300": "72d104872f021c40be93bf0e0b47ecf99023b7f60475c7954d18d883fb12394f",
+            "1001/30": "89b55edfb2e84f7259ecdb89309af92871959aeb87b6268aa0fbe066f4ee3cd1",
+            "1001/60": "a696beab297e2be488d2dc5abe0234e536948fb733f4e9b10cc3514b44e8ead6",
+            "1001/120": "d757f056d1695a1afd55c1a01d3b1a57b7981dce848761e72f91a6d0af6398fb",
+            "1001/180": "d6fc368bf6a9ad1cf256670e42b3f8ea0624915bb7df61f43380ead2342760ef",
+            "1001/240": "baf30fe1f67389fabec02c30c2e4c48c01ef269ea328d344a5e94f22b3962a54",
+            "1001/300": "e71286d4a1bb3738f6c3617c42c81d8f337689e6bc51546b45b60852773df430",
+            "1002/30": "0d742afb30e2b15b3ff95e24a2ca6071cd9829f3352361ba3bfa0cb8bb8399c1",
+            "1002/60": "a7b61d5de26cc9926264d39a4af1ed66e6c9578189e3c8a090a14f8c529ba64f",
+            "1002/120": "9519020c114fb703994177dd3028f34a8b0119661673b0ac7f986517a77771cc",
+            "1002/180": "b2067b4907c403a88167b83a3a972e78a9e2d339a384e107c7e0db41f8880938",
+            "1002/240": "b2c7cd177f1a0ea9d8c31c437407e0523b22379824f13f1f603b81cecaa2a5ce",
+            "1002/300": "5a51d5e2bcbb7bb096d962fa794dff638cf1094a2458f45b481cd54e50b56e68",
+            "1003/30": "ba19bf23e0e74acc9f0998a4c43f8c94097e2e476d369214fc0b13ba04e73171",
+            "1003/60": "2a38936337e2b500094816d484445cc6317ce29b150ec9ad8c0f1f9626aac336",
+            "1003/120": "96d7de37e63ab14f11c3f5a6f0cf70505936e3b7b24268ef9e9f128962241b55",
+            "1003/180": "8f8827dd46390e8cc4197352b71e9a466bae571f467433e3318cfbe3ac62aada",
+            "1003/240": "b2ec5aeea5d43ef33f7de6788d58ad5b46617f2e8b400afbe662ad65b98f998b",
+            "1003/300": "86a2d2a9a6c2945684a506b8209b8f5faf485cf4eb6b529fa37da56f6cf93b32"
+          },
+          "versions": {
+            "python": "3.12.6",
+            "simulator": "0.1.0",
+            "numpy": "2.2.6",
+            "gymnasium": "1.2.3",
+            "torch": "2.7.1+cpu",
+            "stable-baselines3": "2.7.1"
+          },
+          "source_tree": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\src\\vs_sim\\__init__.py",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+          "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+          "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+          "encoder_version": 2,
+          "evaluation_schedule": "paired",
+          "observation_bytes_per_transition": 24800,
+          "command_seconds_before_output": 47.21340450004209,
+          "transitions_per_command_second": 32.53313367814072,
+          "preparation_and_final_checks_seconds": 2.5621752000879496
+        }
+      },
+      {
+        "local_file": "painel-consolidado-4-r1.json",
+        "sha256": "2ba2558c65e94a073e789358368872d6da138f7871ebc003188efdbeaf2dd33b",
+        "result": {
+          "mode": "panel",
+          "n_envs": 4,
+          "decisions_per_window": 16,
+          "repeats": 4,
+          "marks_s": [
+            30,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "controlled_hp": true,
+          "policy_mode": "deterministic_actor_and_critic",
+          "stages": 24,
+          "stop_reason": "transition_budget",
+          "transitions": 1536,
+          "active_seconds": 7.081338799791411,
+          "wall_seconds": 23.520234000054188,
+          "active_transitions_per_second": 216.9081360780598,
+          "total_transitions_per_second": 65.30547272601375,
+          "vector": {
+            "batches": 384,
+            "critical_worker_seconds": 5.974672500626184,
+            "measured_vector_seconds": 6.154739099205472,
+            "aggregate_worker_seconds": 13.048617800930515,
+            "vector_residue_seconds": 0.18006659857928753,
+            "aggregate_slack_vs_slowest_seconds": 10.850072201574221,
+            "slowest_minus_median_seconds": 3.0168011012719944,
+            "ticks": 6080,
+            "simulated_seconds": 101.33333333333331,
+            "max_episode_seconds": 301.0666666666666
+          },
+          "timed_parts_seconds": {
+            "thermal": 0.003161599161103368,
+            "resource_sampling": 0.0019211997278034687,
+            "observation_to_tensor": 0.007211499381810427,
+            "policy_forward": 0.9033533001784235,
+            "panel_digest": 0.028255400247871876
+          },
+          "timed_parts_calls": {
+            "thermal": 385,
+            "resource_sampling": 29,
+            "observation_to_tensor": 384,
+            "policy_forward": 384,
+            "panel_digest": 384
+          },
+          "resources": {
+            "sample_count": 30,
+            "logical_cpus": 12,
+            "aggregate_cpu_seconds": 15.71875,
+            "mean_cpu_percent_of_machine": 5.569229597504496,
+            "peak_sampled_sum_working_set_bytes": 1357086720,
+            "peak_sampled_sum_private_commit_bytes": 1230499840
+          },
+          "thermal": {
+            "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+            "initial_c": 65.1,
+            "current_c": 65.6,
+            "peak_c": 65.6,
+            "mean_c": 63.76363636363636,
+            "samples": 11,
+            "limit_c": 90.0
+          },
+          "panel_replay_sha256": {
+            "1000/30": "842b177eb7009668da339122f6bd7c79acd3eab37a11eb07b9f42bd724251dcd",
+            "1000/60": "ddcb9678ace8dda0e33e2ec7ddeaa55d03001be1975a438f1440e58f861238d5",
+            "1000/120": "ed2070d2484dc2f85e5508256e4b9a3c29cf97a3e7ee8c0d5b229e3dee3e8d84",
+            "1000/180": "082c238ff39fbfe7d96dd2eea9a4d14ad9fa665aa1bcb9f55f1fdb59753e9c72",
+            "1000/240": "31e912616c081d2a1b48f2b13dfddf9a6e585ff4239b94f684a802ad07676436",
+            "1000/300": "72d104872f021c40be93bf0e0b47ecf99023b7f60475c7954d18d883fb12394f",
+            "1001/30": "89b55edfb2e84f7259ecdb89309af92871959aeb87b6268aa0fbe066f4ee3cd1",
+            "1001/60": "a696beab297e2be488d2dc5abe0234e536948fb733f4e9b10cc3514b44e8ead6",
+            "1001/120": "d757f056d1695a1afd55c1a01d3b1a57b7981dce848761e72f91a6d0af6398fb",
+            "1001/180": "d6fc368bf6a9ad1cf256670e42b3f8ea0624915bb7df61f43380ead2342760ef",
+            "1001/240": "baf30fe1f67389fabec02c30c2e4c48c01ef269ea328d344a5e94f22b3962a54",
+            "1001/300": "e71286d4a1bb3738f6c3617c42c81d8f337689e6bc51546b45b60852773df430",
+            "1002/30": "0d742afb30e2b15b3ff95e24a2ca6071cd9829f3352361ba3bfa0cb8bb8399c1",
+            "1002/60": "a7b61d5de26cc9926264d39a4af1ed66e6c9578189e3c8a090a14f8c529ba64f",
+            "1002/120": "9519020c114fb703994177dd3028f34a8b0119661673b0ac7f986517a77771cc",
+            "1002/180": "b2067b4907c403a88167b83a3a972e78a9e2d339a384e107c7e0db41f8880938",
+            "1002/240": "b2c7cd177f1a0ea9d8c31c437407e0523b22379824f13f1f603b81cecaa2a5ce",
+            "1002/300": "5a51d5e2bcbb7bb096d962fa794dff638cf1094a2458f45b481cd54e50b56e68",
+            "1003/30": "ba19bf23e0e74acc9f0998a4c43f8c94097e2e476d369214fc0b13ba04e73171",
+            "1003/60": "2a38936337e2b500094816d484445cc6317ce29b150ec9ad8c0f1f9626aac336",
+            "1003/120": "96d7de37e63ab14f11c3f5a6f0cf70505936e3b7b24268ef9e9f128962241b55",
+            "1003/180": "8f8827dd46390e8cc4197352b71e9a466bae571f467433e3318cfbe3ac62aada",
+            "1003/240": "b2ec5aeea5d43ef33f7de6788d58ad5b46617f2e8b400afbe662ad65b98f998b",
+            "1003/300": "86a2d2a9a6c2945684a506b8209b8f5faf485cf4eb6b529fa37da56f6cf93b32"
+          },
+          "versions": {
+            "python": "3.12.6",
+            "simulator": "0.1.0",
+            "numpy": "2.2.6",
+            "gymnasium": "1.2.3",
+            "torch": "2.7.1+cpu",
+            "stable-baselines3": "2.7.1"
+          },
+          "source_tree": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\src\\vs_sim\\__init__.py",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+          "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+          "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+          "encoder_version": 2,
+          "evaluation_schedule": "paired",
+          "observation_bytes_per_transition": 24800
+        }
+      },
+      {
+        "local_file": "painel-consolidado-6-r1.json",
+        "sha256": "67a392df877615b33cd8707249547609e0677b1ab4df5951b360dc078549466e",
+        "result": {
+          "mode": "panel",
+          "n_envs": 6,
+          "decisions_per_window": 16,
+          "repeats": 4,
+          "marks_s": [
+            30,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "controlled_hp": true,
+          "policy_mode": "deterministic_actor_and_critic",
+          "stages": 24,
+          "stop_reason": "transition_budget",
+          "transitions": 1536,
+          "active_seconds": 5.890646500163712,
+          "wall_seconds": 26.535046399920247,
+          "active_transitions_per_second": 260.75236393107474,
+          "total_transitions_per_second": 57.88570997202464,
+          "vector": {
+            "batches": 256,
+            "critical_worker_seconds": 5.045116800116375,
+            "measured_vector_seconds": 5.208437300170772,
+            "aggregate_worker_seconds": 14.154231301392429,
+            "vector_residue_seconds": 0.1633205000543967,
+            "aggregate_slack_vs_slowest_seconds": 16.116469499305822,
+            "slowest_minus_median_seconds": 2.9771546500269324,
+            "ticks": 6080,
+            "simulated_seconds": 101.33333333333331,
+            "max_episode_seconds": 301.0666666666666
+          },
+          "timed_parts_seconds": {
+            "thermal": 0.0025447997031733394,
+            "resource_sampling": 0.0019155998015776277,
+            "observation_to_tensor": 0.005340899107977748,
+            "policy_forward": 0.6639163010986522,
+            "panel_digest": 0.02700609981548041
+          },
+          "timed_parts_calls": {
+            "thermal": 258,
+            "resource_sampling": 24,
+            "observation_to_tensor": 256,
+            "policy_forward": 256,
+            "panel_digest": 256
+          },
+          "resources": {
+            "sample_count": 25,
+            "logical_cpus": 12,
+            "aggregate_cpu_seconds": 16.046875,
+            "mean_cpu_percent_of_machine": 5.0395223101526305,
+            "peak_sampled_sum_working_set_bytes": 1864953856,
+            "peak_sampled_sum_private_commit_bytes": 1686601728
+          },
+          "thermal": {
+            "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+            "initial_c": 66.4,
+            "current_c": 65.1,
+            "peak_c": 66.4,
+            "mean_c": 63.93333333333334,
+            "samples": 12,
+            "limit_c": 90.0
+          },
+          "panel_replay_sha256": {
+            "1000/30": "842b177eb7009668da339122f6bd7c79acd3eab37a11eb07b9f42bd724251dcd",
+            "1000/60": "ddcb9678ace8dda0e33e2ec7ddeaa55d03001be1975a438f1440e58f861238d5",
+            "1000/120": "ed2070d2484dc2f85e5508256e4b9a3c29cf97a3e7ee8c0d5b229e3dee3e8d84",
+            "1000/180": "082c238ff39fbfe7d96dd2eea9a4d14ad9fa665aa1bcb9f55f1fdb59753e9c72",
+            "1000/240": "31e912616c081d2a1b48f2b13dfddf9a6e585ff4239b94f684a802ad07676436",
+            "1000/300": "72d104872f021c40be93bf0e0b47ecf99023b7f60475c7954d18d883fb12394f",
+            "1001/30": "89b55edfb2e84f7259ecdb89309af92871959aeb87b6268aa0fbe066f4ee3cd1",
+            "1001/60": "a696beab297e2be488d2dc5abe0234e536948fb733f4e9b10cc3514b44e8ead6",
+            "1001/120": "d757f056d1695a1afd55c1a01d3b1a57b7981dce848761e72f91a6d0af6398fb",
+            "1001/180": "d6fc368bf6a9ad1cf256670e42b3f8ea0624915bb7df61f43380ead2342760ef",
+            "1001/240": "baf30fe1f67389fabec02c30c2e4c48c01ef269ea328d344a5e94f22b3962a54",
+            "1001/300": "e71286d4a1bb3738f6c3617c42c81d8f337689e6bc51546b45b60852773df430",
+            "1002/30": "0d742afb30e2b15b3ff95e24a2ca6071cd9829f3352361ba3bfa0cb8bb8399c1",
+            "1002/60": "a7b61d5de26cc9926264d39a4af1ed66e6c9578189e3c8a090a14f8c529ba64f",
+            "1002/120": "9519020c114fb703994177dd3028f34a8b0119661673b0ac7f986517a77771cc",
+            "1002/180": "b2067b4907c403a88167b83a3a972e78a9e2d339a384e107c7e0db41f8880938",
+            "1002/240": "b2c7cd177f1a0ea9d8c31c437407e0523b22379824f13f1f603b81cecaa2a5ce",
+            "1002/300": "5a51d5e2bcbb7bb096d962fa794dff638cf1094a2458f45b481cd54e50b56e68",
+            "1003/30": "ba19bf23e0e74acc9f0998a4c43f8c94097e2e476d369214fc0b13ba04e73171",
+            "1003/60": "2a38936337e2b500094816d484445cc6317ce29b150ec9ad8c0f1f9626aac336",
+            "1003/120": "96d7de37e63ab14f11c3f5a6f0cf70505936e3b7b24268ef9e9f128962241b55",
+            "1003/180": "8f8827dd46390e8cc4197352b71e9a466bae571f467433e3318cfbe3ac62aada",
+            "1003/240": "b2ec5aeea5d43ef33f7de6788d58ad5b46617f2e8b400afbe662ad65b98f998b",
+            "1003/300": "86a2d2a9a6c2945684a506b8209b8f5faf485cf4eb6b529fa37da56f6cf93b32"
+          },
+          "versions": {
+            "python": "3.12.6",
+            "simulator": "0.1.0",
+            "numpy": "2.2.6",
+            "gymnasium": "1.2.3",
+            "torch": "2.7.1+cpu",
+            "stable-baselines3": "2.7.1"
+          },
+          "source_tree": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\src\\vs_sim\\__init__.py",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+          "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+          "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+          "encoder_version": 2,
+          "evaluation_schedule": "paired",
+          "observation_bytes_per_transition": 24800
+        }
+      },
+      {
+        "local_file": "painel-consolidado-8-r1.json",
+        "sha256": "8bb5646b7409599fffa4664ddd52f2b4b9205363f0a50215a14914639f801c62",
+        "result": {
+          "mode": "panel",
+          "n_envs": 8,
+          "decisions_per_window": 16,
+          "repeats": 4,
+          "marks_s": [
+            30,
+            60,
+            120,
+            180,
+            240,
+            300
+          ],
+          "controlled_hp": true,
+          "policy_mode": "deterministic_actor_and_critic",
+          "stages": 24,
+          "stop_reason": "transition_budget",
+          "transitions": 1536,
+          "active_seconds": 4.6741903002839535,
+          "wall_seconds": 36.84824809990823,
+          "active_transitions_per_second": 328.61306479256723,
+          "total_transitions_per_second": 41.68447834576497,
+          "vector": {
+            "batches": 192,
+            "critical_worker_seconds": 3.9826883006608114,
+            "measured_vector_seconds": 4.1153207996394485,
+            "aggregate_worker_seconds": 16.003769001574256,
+            "vector_residue_seconds": 0.13263249897863716,
+            "aggregate_slack_vs_slowest_seconds": 15.857737403712235,
+            "slowest_minus_median_seconds": 2.1199208007892594,
+            "ticks": 6080,
+            "simulated_seconds": 101.33333333333331,
+            "max_episode_seconds": 301.0666666666666
+          },
+          "timed_parts_seconds": {
+            "thermal": 0.0031618003267794847,
+            "resource_sampling": 0.0017694997368380427,
+            "observation_to_tensor": 0.004699799465015531,
+            "policy_forward": 0.542767200851813,
+            "panel_digest": 0.025584699702449143
+          },
+          "timed_parts_calls": {
+            "thermal": 193,
+            "resource_sampling": 19,
+            "observation_to_tensor": 192,
+            "policy_forward": 192,
+            "panel_digest": 192
+          },
+          "resources": {
+            "sample_count": 20,
+            "logical_cpus": 12,
+            "aggregate_cpu_seconds": 17.71875,
+            "mean_cpu_percent_of_machine": 4.007144372227773,
+            "peak_sampled_sum_working_set_bytes": 2369904640,
+            "peak_sampled_sum_private_commit_bytes": 2141827072
+          },
+          "thermal": {
+            "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+            "initial_c": 66.4,
+            "current_c": 67.4,
+            "peak_c": 67.4,
+            "mean_c": 63.405555555555566,
+            "samples": 18,
+            "limit_c": 90.0
+          },
+          "panel_replay_sha256": {
+            "1000/30": "842b177eb7009668da339122f6bd7c79acd3eab37a11eb07b9f42bd724251dcd",
+            "1000/60": "ddcb9678ace8dda0e33e2ec7ddeaa55d03001be1975a438f1440e58f861238d5",
+            "1000/120": "ed2070d2484dc2f85e5508256e4b9a3c29cf97a3e7ee8c0d5b229e3dee3e8d84",
+            "1000/180": "082c238ff39fbfe7d96dd2eea9a4d14ad9fa665aa1bcb9f55f1fdb59753e9c72",
+            "1000/240": "31e912616c081d2a1b48f2b13dfddf9a6e585ff4239b94f684a802ad07676436",
+            "1000/300": "72d104872f021c40be93bf0e0b47ecf99023b7f60475c7954d18d883fb12394f",
+            "1001/30": "89b55edfb2e84f7259ecdb89309af92871959aeb87b6268aa0fbe066f4ee3cd1",
+            "1001/60": "a696beab297e2be488d2dc5abe0234e536948fb733f4e9b10cc3514b44e8ead6",
+            "1001/120": "d757f056d1695a1afd55c1a01d3b1a57b7981dce848761e72f91a6d0af6398fb",
+            "1001/180": "d6fc368bf6a9ad1cf256670e42b3f8ea0624915bb7df61f43380ead2342760ef",
+            "1001/240": "baf30fe1f67389fabec02c30c2e4c48c01ef269ea328d344a5e94f22b3962a54",
+            "1001/300": "e71286d4a1bb3738f6c3617c42c81d8f337689e6bc51546b45b60852773df430",
+            "1002/30": "0d742afb30e2b15b3ff95e24a2ca6071cd9829f3352361ba3bfa0cb8bb8399c1",
+            "1002/60": "a7b61d5de26cc9926264d39a4af1ed66e6c9578189e3c8a090a14f8c529ba64f",
+            "1002/120": "9519020c114fb703994177dd3028f34a8b0119661673b0ac7f986517a77771cc",
+            "1002/180": "b2067b4907c403a88167b83a3a972e78a9e2d339a384e107c7e0db41f8880938",
+            "1002/240": "b2c7cd177f1a0ea9d8c31c437407e0523b22379824f13f1f603b81cecaa2a5ce",
+            "1002/300": "5a51d5e2bcbb7bb096d962fa794dff638cf1094a2458f45b481cd54e50b56e68",
+            "1003/30": "ba19bf23e0e74acc9f0998a4c43f8c94097e2e476d369214fc0b13ba04e73171",
+            "1003/60": "2a38936337e2b500094816d484445cc6317ce29b150ec9ad8c0f1f9626aac336",
+            "1003/120": "96d7de37e63ab14f11c3f5a6f0cf70505936e3b7b24268ef9e9f128962241b55",
+            "1003/180": "8f8827dd46390e8cc4197352b71e9a466bae571f467433e3318cfbe3ac62aada",
+            "1003/240": "b2ec5aeea5d43ef33f7de6788d58ad5b46617f2e8b400afbe662ad65b98f998b",
+            "1003/300": "86a2d2a9a6c2945684a506b8209b8f5faf485cf4eb6b529fa37da56f6cf93b32"
+          },
+          "versions": {
+            "python": "3.12.6",
+            "simulator": "0.1.0",
+            "numpy": "2.2.6",
+            "gymnasium": "1.2.3",
+            "torch": "2.7.1+cpu",
+            "stable-baselines3": "2.7.1"
+          },
+          "source_tree": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\.worktrees\\rl-infrastructure-v2\\src\\vs_sim\\__init__.py",
+          "scenario_sha256": "103e3647830930f9568320f130e8517567feb7d2c9b9ef6fbca42cb6d28b90e6",
+          "checkpoint": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\runs\\rl-fresh-training\\F-v2g-dr-v1\\checkpoints\\step-02999808",
+          "model_sha256": "e1e60cb61b124a14cef22c6199eb9dbd46c4c1594a16288c1ce6d67e44e4d702",
+          "manifest_sha256": "98c23e032e3d5b540cfec5b75f63149449e93510839d2a19a7014888aa9f316e",
+          "encoder_version": 2,
+          "evaluation_schedule": "paired",
+          "observation_bytes_per_transition": 24800
+        }
+      }
+    ]
+  },
+  "checks": {
+    "ppo_8_exact_weights_adam_development_episodes": true,
+    "panel_exact_per_state": true
+  },
+  "consolidated_8": {
+    "median_active_tps": 538.1765131648247,
+    "median_pipeline_tps": 58.04047609784267,
+    "median_evaluation_seconds": 94.38829290005378,
+    "evaluation_reduction_vs_performance_v1": 0.40674589967454144,
+    "speedup_pipeline_vs_contact_fidelity_v1": 1.519979803230118,
+    "speedup_pipeline_vs_performance_v1": 1.2866793213976315
+  },
+  "forecast": {
+    "total_transitions_per_second_range": [
+      220,
+      280
+    ],
+    "scope": "planning_range_not_measured_full_v3"
+  }
+}
