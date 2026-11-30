@@ -141,6 +141,7 @@ class CombatProbe:
                                   "requested_damage": event.requested_damage,
                                   "hp_before": event.hp_before, "hp_after": event.hp_after,
                                   "hp_max": sim.player.max_hp, "hp_lost": event.hp_before - event.hp_after,
+                                  **({"block_reason": event.reason} if event.kind == "contact_blocked" else {}),
                                   "enemy_at_tick_end": _enemy(enemy, sim.player) if enemy is not None else None})
 
 
@@ -254,9 +255,14 @@ def _episode_record(episode, probe, contacts, decisions, marks=MARKS):
 
 def collect_episode(loaded, seed, mode, *, marks=MARKS, scope=nullcontext, on_decision=None,
                     before_decision=None, edit_input=None, poll=None, capture_replays=True, after_tick=None,
-                    physics=ORIGINAL_PHYSICS):
+                    physics=ORIGINAL_PHYSICS, defensive_geometry=False):
     started = perf_counter()
-    ep = Episode(loaded.config, loaded.experiment.environment, seed=seed, physics=physics)
+    options = {}
+    if physics != ORIGINAL_PHYSICS:
+        options["physics"] = physics
+    if defensive_geometry:
+        options["defensive_geometry"] = True
+    ep = Episode(loaded.config, loaded.experiment.environment, seed=seed, **options)
     sim = ep.sim
     generator = None if mode == "deterministic" else torch.Generator(device="cpu").manual_seed(seed)
     probe = CombatProbe(sim, marks, after_tick)

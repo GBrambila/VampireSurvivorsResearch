@@ -27,11 +27,17 @@ class EnemyPhysics:
         speed, radius = self.speed_multiplier, self.radius_multiplier
         if speed == radius == 1.0:
             return base
+        contact = base.contact_fidelity
+        if contact is not None and radius != 1.0:
+            contact = replace(contact, enemy_offset_samples={
+                kind: tuple((r * radius, x * radius, y * radius) for r, x, y in samples)
+                for kind, samples in contact.enemy_offset_samples.items()
+            })
         effective = replace(base, enemy_types={
             kind: replace(spec, speed=spec.speed * speed, radius=spec.radius * radius,
                           radius_max=None if spec.radius_max is None else spec.radius_max * radius)
             for kind, spec in base.enemy_types.items()
-        })
+        }, contact_fidelity=contact)
         validate_config(effective)
         return effective
 

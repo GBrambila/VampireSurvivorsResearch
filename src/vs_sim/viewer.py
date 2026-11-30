@@ -835,7 +835,7 @@ def main() -> None:
             else:
                 pygame.draw.circle(screen, palette.get(enemy.kind, (200, 100, 100)), (sx, sy), radius)
             if show_hitboxes:
-                _draw_hitbox(pygame, screen, sx, sy, radius)
+                _draw_hitbox(pygame, screen, *world_to_screen(*enemy.body_center), radius)
         if track_arrival:
             mx, my = world_to_screen(merchant.x, merchant.y)
             color = (110, 231, 185) if merchant.arrived_at is not None else (241, 178, 83)
@@ -879,7 +879,7 @@ def main() -> None:
         if show_magnet and sim.player.magnetic_radius > 0:
             pygame.draw.circle(screen, (133, 188, 128), (sx, sy), quantize(sim.player.magnetic_radius * scale), 1)
         if show_hitboxes:
-            _draw_hitbox(pygame, screen, sx, sy, physical_radius)
+            _draw_hitbox(pygame, screen, *world_to_screen(*sim.player.body_center), physical_radius)
 
         duration = min(playback.episode.settings.horizon_s, sim.cfg.duration) if playback else sim.cfg.duration
         lines = [f"tempo {sim.t:6.1f}/{duration:.0f}s", f"HP {sim.player.hp:6.1f}/{sim.player.max_hp:.0f}"]

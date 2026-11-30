@@ -77,14 +77,16 @@ class PhysicalWindow:
 
     def update(self, dt, motion, existing, global_cooldown):
         sim = self.ep.sim
-        px, py = sim.player.x, sim.player.y
-        before = [(e.x - px + motion[0], e.y - py + motion[1]) for e in sim.enemies]
+        px, py = sim.player.body_center
+        before = [(x - px + motion[0], y - py + motion[1]) for x, y in
+                  (enemy.body_center for enemy in sim.enemies)]
         if self.detailed:
             # Inimigos recém-gerados não percorrem o deslocamento anterior do jogador.
-            before[existing:] = [(e.x - px, e.y - py) for e in sim.enemies[existing:]]
+            before[existing:] = [(x - px, y - py) for x, y in (enemy.body_center for enemy in sim.enemies[existing:])]
         self._update(dt, motion, existing, global_cooldown)
         for (x, y), enemy in zip(before, sim.enemies, strict=True):
-            gap = _segment_clearance(x, y, enemy.x - px, enemy.y - py, sim.player.radius + enemy.radius)
+            ex, ey = enemy.body_center
+            gap = _segment_clearance(x, y, ex - px, ey - py, sim.player.radius + enemy.radius)
             if self.closest is None or gap < self.closest:
                 self.closest = gap
             if enemy.id == self.target_id and (self.target_closest is None or gap < self.target_closest):
@@ -97,6 +99,8 @@ class PhysicalWindow:
         for event in sim.combat_events[cursor:]:
             if event.kind == "contact_damage":
                 self.loss += event.hp_before - event.hp_after
+                self.contacts += 1
+            elif event.kind == "contact_blocked":
                 self.contacts += 1
             elif self.detailed and event.kind == "damage":
                 self.damage_dealt += event.hp_before - event.hp_after

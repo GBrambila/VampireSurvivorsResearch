@@ -1,4 +1,5 @@
 from __future__ import annotations
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from pathlib import Path
 import json
@@ -56,6 +57,14 @@ class SeparationSpec:
 
 
 @dataclass(frozen=True)
+class ContactFidelitySpec:
+    player_offset: tuple[float, float]
+    enemy_offset_samples: Mapping[int, tuple[tuple[float, float, float], ...]]
+    separation_slop: float
+    damage_lock: float
+
+
+@dataclass(frozen=True)
 class MerchantMarkerSpec:
     offset_x: float
     offset_y: float
@@ -102,6 +111,7 @@ class SimConfig:
     contact_timing: str = "legacy"
     encounter: EncounterSpec | None = None
     progression: ProgressionSpec | None = None
+    contact_fidelity: ContactFidelitySpec | None = None
 
 def default_config_path() -> Path:
     return _scenario_path("waves_0_5min.json")
@@ -154,12 +164,18 @@ def load_config(path: str | Path | None = None) -> SimConfig:
     return parse_config(read_config_data(path))
 
 
-def read_config_data(path: str | Path | None = None) -> dict:
+def read_config_data(path: str | Path | None = None, *, contact_base: dict | None = None) -> dict:
     """Resolve o cenário para que possa ser registrado e carregado sem o checkout."""
     config_path = Path(path) if path else default_config_path()
     raw = json.loads(config_path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
         raise ValueError("O cenário deve ser um objeto JSON")
+    if "contact_fidelity_profile" in raw:
+        base = contact_base if contact_base is not None else read_config_data(
+            config_path.with_name("forest_rl_315s.json"))
+        return _apply_contact_fidelity_profile(base, raw["contact_fidelity_profile"])
+    if contact_base is not None:
+        raise ValueError("O cenário arquivado exige um perfil explícito contact_fidelity_profile")
     if "experimental_rl" not in raw:
         return raw
 
@@ -195,6 +211,36 @@ def read_config_data(path: str | Path | None = None) -> dict:
         return base
     except (AttributeError, KeyError, StopIteration, TypeError) as exc:
         raise ValueError("Estrutura inválida no perfil base do experimento") from exc
+
+
+def _apply_contact_fidelity_profile(base: dict, profile: dict) -> dict:
+    if (not isinstance(profile, dict)
+            or set(profile) != {"contact_fidelity", "encirclement_hp_per_player_level"}):
+        raise ValueError("Perfil de fidelidade de contato inválido")
+    scenario = deepcopy(base)
+    events = [event for event in scenario.get("encounter", {}).get("events", ())
+              if (event["time"], event.get("formation"), event["count"]) == (300, "encirclement", 100)
+              and scenario["enemy_types"][event["kind"]].get("experimental_id") == 16]
+    if len(events) != 1 or "contact_fidelity" in scenario or "hp_per_player_level" in events[0]:
+        raise ValueError("O perfil exige o cerco original de 300 s e física de contato legada")
+    scenario["contact_fidelity"] = profile["contact_fidelity"]
+    events[0]["hp_per_player_level"] = profile["encirclement_hp_per_player_level"]
+    return scenario
+
+
+def _read_contact_fidelity(raw: dict) -> ContactFidelitySpec:
+    if (not isinstance(raw, dict)
+            or set(raw) != {"version", "player_offset_u", "enemy_offset_samples_u", "separation_slop_u", "damage_lock_s"}
+            or type(raw["version"]) is not int or raw["version"] != 1):
+        raise ValueError("Versão ou campos de contact_fidelity desconhecidos")
+    return ContactFidelitySpec(
+        experimental_to_world(*(_read_float(value, "player_offset_u") for value in raw["player_offset_u"])),
+        {int(kind): tuple((_read_float(radius, "enemy_offset_samples_u"), *experimental_to_world(
+            _read_float(x, "enemy_offset_samples_u"), _read_float(y, "enemy_offset_samples_u")))
+            for radius, x, y in samples) for kind, samples in raw["enemy_offset_samples_u"].items()},
+        _read_float(raw["separation_slop_u"], "separation_slop_u"),
+        _read_float(raw["damage_lock_s"], "damage_lock_s"),
+    )
 
 
 def parse_config(raw: dict) -> SimConfig:
@@ -254,6 +300,7 @@ def parse_config(raw: dict) -> SimConfig:
             contact_timing=combat.get("contact_timing", "legacy"),
             encounter=encounter,
             progression=_read_progression(raw["progression"], player) if "progression" in raw else None,
+            contact_fidelity=_read_contact_fidelity(raw["contact_fidelity"]) if "contact_fidelity" in raw else None,
         )
     except (AttributeError, KeyError, TypeError) as exc:
         raise ValueError(f"Estrutura de configuração inválida: {exc}") from exc
@@ -755,6 +802,10 @@ def _validate_encounter(config: SimConfig) -> None:
             raise ValueError("encounter.events exige datas ordenadas dentro da duração e contagens positivas")
         if event.formation not in ("periphery", "swarm", "encirclement"):
             raise ValueError("encounter.events.formation desconhecida")
+        if event.hp_per_player_level is not None:
+            _validate_number(event.hp_per_player_level, "encounter.events.hp_per_player_level", positive=True)
+            if event.formation != "encirclement":
+                raise ValueError("hp_per_player_level exige a formação de cerco")
         if event.formation == "periphery":
             peripheral.add(event.kind)
         last = event.time
@@ -768,6 +819,25 @@ def _validate_encounter(config: SimConfig) -> None:
 
 
 def _validate_spatial_config(config: SimConfig) -> None:
+    contact = config.contact_fidelity
+    if contact is not None:
+        if (not isinstance(contact, ContactFidelitySpec) or config.player_name != "Character01"
+                or config.player_radius != 0.09 or config.contact_timing != "inclusive"):
+            raise ValueError("A fidelidade de contato v1 exige Antonio com o corpo e o perfil de contato calibrados")
+        if len(contact.player_offset) != 2 or not all(map(_is_finite_number, contact.player_offset)):
+            raise ValueError("contact_fidelity exige um offset de jogador finito em dois eixos")
+        _validate_number(contact.separation_slop, "contact_fidelity.separation_slop_u", positive=True)
+        _validate_number(contact.damage_lock, "contact_fidelity.damage_lock_s", positive=True)
+        known_ids = {spec.experimental_id for spec in config.enemy_types.values()}
+        for kind, samples in contact.enemy_offset_samples.items():
+            if type(kind) is not int or kind not in known_ids or not samples:
+                raise ValueError("contact_fidelity exige tabela de offsets de um tipo conhecido")
+            previous = 0.0
+            for radius, x, y in samples:
+                if not all(map(_is_finite_number, (radius, x, y))) or radius <= previous:
+                    raise ValueError("contact_fidelity exige raios positivos crescentes e offsets finitos")
+                previous = radius
+
     viewport = config.viewport
     if viewport is not None:
         if not isinstance(viewport, ViewportSpec):

@@ -51,6 +51,7 @@ class SpawnEvent:
     kind: str
     count: int
     formation: str = "periphery"
+    hp_per_player_level: float | None = None
 
 
 @dataclass(frozen=True)
@@ -188,6 +189,7 @@ class Encounter:
                 )
         elif event.formation == "encirclement":
             formation = self.spec.encirclement
+            hp = sim.player.level * event.hp_per_player_level if event.hp_per_player_level is not None else None
             phase = sim.rng.random() * tau
             for index in range(event.count):
                 angle = phase + tau * index / event.count
@@ -195,6 +197,7 @@ class Encounter:
                 sim._add_enemy(
                     event.kind, px + x, py + y, special=True,
                     heading_degrees=degrees(atan2(-y, -x)), removable_at=sim.t + formation.removal_grace,
+                    initial_hp=hp,
                 )
         else:
             for _ in range(event.count):
@@ -252,6 +255,7 @@ class Encounter:
         return {
             **self.counts(),
             "starting_pending": self.starting_pending,
-            "events_executed": [asdict(event) for event in self.executed],
+            "events_executed": [{key: value for key, value in asdict(event).items() if value is not None}
+                                for event in self.executed],
             "next_pulse": self.next_pulse if self.next_pulse != inf else None,
         }

@@ -137,7 +137,8 @@ def _enemy_pin(enemy: Enemy, x: float, y: float, distance: float, visible: bool 
 
 
 def _enemy_census(sim: Simulation, regions: list[_Region], window: SpatialWindow,
-                   common_cap: int, property_cap: int) -> tuple[dict, list[dict], list[dict]]:
+                   common_cap: int, property_cap: int,
+                   defensive_centers: dict | None) -> tuple[dict, list[dict], list[dict]]:
     px, py = sim.player.x, sim.player.y
     vx, vy = world_vector(sim.player.velocity)
     listed = len(sim.enemies)
@@ -188,12 +189,21 @@ def _enemy_census(sim: Simulation, regions: list[_Region], window: SpatialWindow
             entries = priority if boss is True else common
             entries.append((x * x + y * y, enemy, x, y, distance, visible, boss))
 
-    def pins(entries: list, cap: int) -> list[dict]:
+    def pins(entries: list, cap: int, group: str) -> list[dict]:
         # A ordenação estável conserva o índice na enumeração em empates.
         entries.sort(key=lambda entry: entry[0])
-        return [_enemy_pin(*entry[1:]) for entry in entries[:cap]]
+        selected = entries[:cap]
+        if defensive_centers is not None:
+            cx, cy = sim.player.body_center
+            centers = []
+            for _, enemy, *_ in selected:
+                x, y = enemy.body_center
+                centers.append([x - cx, cy - y] if enemy.body_offset_samples else None)
+            defensive_centers[group] = centers
+        return [_enemy_pin(*entry[1:]) for entry in selected]
 
-    common_pins, priority_pins = pins(common, common_cap), pins(priority, PRIORITY_CAP)
+    common_pins = pins(common, common_cap, "enemies")
+    priority_pins = pins(priority, PRIORITY_CAP, "priority_enemies")
     population = {
         "listed": listed, "complete": invalid == 0, "positioned": positioned,
         "in_camera": sum(region.camera_count for region in regions) if window.size is not None else None,
@@ -249,9 +259,10 @@ def _gem_census(sim: Simulation, regions: list[_Region], radii: tuple[float, flo
             "outside": positioned - len(eligible), "omitted": len(eligible) - len(pins)}
 
 
-def observe_space(sim: Simulation, window: SpatialWindow, common_cap: int, property_cap: int) -> dict:
+def observe_space(sim: Simulation, window: SpatialWindow, common_cap: int, property_cap: int, *,
+                  defensive_centers: dict | None = None) -> dict:
     regions = [_Region() for _ in range(REGION_COUNT)]
-    population, common, priority = _enemy_census(sim, regions, window, common_cap, property_cap)
+    population, common, priority = _enemy_census(sim, regions, window, common_cap, property_cap, defensive_centers)
     gems = _gem_census(sim, regions, window.radii)
     return {
         "radii_u": list(window.radii), "radius_basis": window.basis, "camera": window.camera(),

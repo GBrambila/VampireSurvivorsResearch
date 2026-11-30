@@ -6,7 +6,7 @@ from math import isfinite
 from ..attacks import TIME_MARGIN
 from ..progression import xp_threshold
 from ..sim import Simulation
-from .contract import PASSIVE_TYPES, PROPERTY_CAP, WHIP_TYPE
+from .contract import DEFENSIVE_OBSERVATION_KIND, PASSIVE_TYPES, PROPERTY_CAP, WHIP_TYPE
 from .spatial_observation import SpatialWindow, circle_body, observe_space, world_vector
 
 
@@ -160,10 +160,14 @@ def _legacy_projection(sim: Simulation, sequence: int, player: dict, weapons: li
 class ObservationV2:
     """Projeta o estado atual sem histórico, rede ou dependências do bridge."""
 
-    def __init__(self, sim: Simulation, options: ObservationOptions = ObservationOptions()):
+    def __init__(self, sim: Simulation, options: ObservationOptions = ObservationOptions(), *,
+                 defensive_geometry: bool = False):
+        if defensive_geometry and sim.cfg.contact_fidelity is None:
+            raise ValueError("A projeção defensiva exige a física de contato calibrada")
         self._sim = sim
         self._options = options
         self._window = SpatialWindow.from_viewport(sim.cfg.viewport, options.detail_radius)
+        self._defensive_geometry = defensive_geometry
 
     def observe(self, sequence: int = 0) -> dict:
         sim = self._sim
@@ -187,11 +191,16 @@ class ObservationV2:
             "passives": passives, "weapons": weapons,
             "active_hitboxes": None, "whip_geometry_estimate": geometry,
         }
+        defensive_centers = {} if self._defensive_geometry else None
         perception = {
             "origin_world_u": origin,
-            **observe_space(sim, self._window, self._options.common_limit, self._options.property_limit),
+            **observe_space(sim, self._window, self._options.common_limit, self._options.property_limit,
+                            defensive_centers=defensive_centers),
             "merchant": {"present": None, "xy_u": None}, "context": context,
         }
         base = _legacy_projection(sim, sequence, _player(sim, origin, modifiers, magnet), legacy_weapons)
+        if defensive_centers is not None:
+            return {"kind": DEFENSIVE_OBSERVATION_KIND, "schema_version": 1,
+                    "base": base, "perception": perception, "defensive_xy_u": defensive_centers}
         return {"kind": "ai_observation", "schema_version": 2, "base": base, "perception": perception,
                 "perception_status": "observed", "transport": None, "processing_us": 0.0}

@@ -6,14 +6,14 @@ import math
 import random
 from typing import TYPE_CHECKING, Iterable
 from .attacks import CombatEvent, HorizontalSlash, TIME_MARGIN
-from .config import SimConfig
+from .config import ContactFidelitySpec, SimConfig
 from .config import WaveSpec
 from .config import load_config
 from .config import validate_config
 from .encounter import Encounter, SCHEDULE_MARGIN
 from .player_stats import PlayerStats
 from .progression import Progression, UpgradeOption
-from .spatial import separate_enemies
+from .spatial import body_offset, resolve_player_contact, separate_enemies
 from .weapons import TARGET_SELECTORS
 
 if TYPE_CHECKING:
@@ -57,6 +57,7 @@ class Player:
     horizontal_facing: int = 1
     magnetic_radius: float = 0.0
     visual_radius: float | None = None
+    body_offset: tuple[float, float] = (0.0, 0.0)
     velocity: tuple[float, float] = field(init=False, default=(0.0, 0.0))
     last_move_dir: tuple[float, float] = field(init=False, default=(0.0, 0.0))
 
@@ -76,6 +77,11 @@ class Player:
             length = math.hypot(x, y)
             value = x / length, y / length
         object.__setattr__(self, name, value)
+
+    @property
+    def body_center(self) -> tuple[float, float]:
+        return self.x + self.body_offset[0], self.y + self.body_offset[1]
+
 
 @dataclass
 class Enemy:
@@ -97,6 +103,7 @@ class Enemy:
     special: bool = False
     removable_at: float = 0.0
     expires_at: float | None = None
+    body_offset_samples: tuple[tuple[float, float, float], ...] = ()
     desired_velocity: tuple[float, float] | None = field(init=False, default=None)
     applied_velocity: tuple[float, float] | None = field(init=False, default=None)
     _heading: tuple[float, float] = field(init=False, default=(1.0, 0.0), repr=False)
@@ -105,6 +112,19 @@ class Enemy:
         if self.behavior == "linear":
             angle = math.radians(self.heading_degrees % 360.0)
             self._heading = math.cos(angle), math.sin(angle)
+
+    @property
+    def body_offset(self) -> tuple[float, float]:
+        return body_offset(self.radius, self.body_offset_samples)
+
+    @property
+    def body_center(self) -> tuple[float, float]:
+        ox, oy = self.body_offset
+        return self.x + ox, self.y + oy
+
+
+def _after_armor(power: float, armor: float, floor: float) -> float:
+    return max(min(power, floor), power - armor) if armor else power
 
 
 def _move_enemy(
@@ -197,6 +217,7 @@ class Simulation:
         self.t = 0.0
         self.done = False
         self.victory = False
+        contact = self.cfg.contact_fidelity
         self.player = Player(
             x=0.0,
             y=0.0,
@@ -212,6 +233,7 @@ class Simulation:
             ),
             magnetic_radius=self.cfg.player_magnetic_radius,
             visual_radius=self.cfg.player_visual_radius,
+            body_offset=contact.player_offset if contact is not None else (0.0, 0.0),
         )
         self.enemies: list[Enemy] = []
         self.orbs: list[Orb] = []
@@ -230,6 +252,7 @@ class Simulation:
         self.kills = 0
         self.damage_taken = 0.0
         self.player_hit_cooldown = 0.0
+        self.player_damage_lock_until = 0.0
         self.encounter = Encounter(self.cfg.encounter, self.cfg.duration) if self.cfg.encounter is not None else None
         if self.encounter is not None:
             self.encounter.advance(self, self.wave_at())
@@ -516,11 +539,14 @@ class Simulation:
     def _add_enemy(
         self, kind: str, x: float, y: float, *, special: bool = False,
         heading_degrees: float | None = None, removable_at: float = 0.0, expires_at: float | None = None,
+        initial_hp: float | None = None,
     ) -> None:
         spec = self.cfg.enemy_types[kind]
-        hp = spec.hp
-        if spec.hp_max is not None and hp < spec.hp_max:
-            hp = self.rng.uniform(hp, spec.hp_max)
+        hp = spec.hp if initial_hp is None else initial_hp
+        hp_max = spec.hp_max if initial_hp is None else initial_hp
+        if hp_max is not None and hp < hp_max:
+            hp = self.rng.uniform(hp, hp_max)
+        contact = self.cfg.contact_fidelity
         enemy = Enemy(
             id=self.next_enemy_id,
             kind=kind,
@@ -537,10 +563,11 @@ class Simulation:
             heading_degrees=spec.heading_degrees if heading_degrees is None else heading_degrees,
             radius_max=spec.radius_max,
             experimental_id=spec.experimental_id,
-            hp_max=spec.hp_max,
+            hp_max=hp_max,
             special=special,
             removable_at=removable_at,
             expires_at=expires_at,
+            body_offset_samples=contact.enemy_offset_samples.get(spec.experimental_id, ()) if contact else (),
         )
         if enemy.radius_max is not None and enemy.radius < enemy.radius_max:
             enemy.radius = self.rng.uniform(enemy.radius, enemy.radius_max)
@@ -564,6 +591,9 @@ class Simulation:
         stats = self.player_stats
         armor = self.cfg.player_armor if stats is None else stats.Armor
         floor = self.cfg.minimum_contact_damage
+        if (contact := self.cfg.contact_fidelity) is not None:
+            self._update_physical_contacts(dt, contact, armor, floor)
+            return
         separation = self.cfg.separation
         inclusive_contact = self.cfg.contact_timing == "inclusive"
         contact_deadline = dt + TIME_MARGIN if inclusive_contact else dt
@@ -623,9 +653,7 @@ class Simulation:
 
             if self.player_hit_cooldown > 1e-12:
                 continue
-            damage = enemy.contact_damage
-            if armor:
-                damage = max(min(damage, floor), damage - armor)
+            damage = _after_armor(enemy.contact_damage, armor, floor)
             previous_hp = self.player.hp
             metrics = self._dev_metrics
             if metrics is None or not metrics.invulnerable:
@@ -642,6 +670,52 @@ class Simulation:
             if damage > 0:
                 self.player_hit_cooldown = self.cfg.player_invulnerability
             enemy.touch_cd = self.cfg.contact_cooldown
+
+    def _update_physical_contacts(self, dt: float, contact: ContactFidelitySpec, armor: float, floor: float) -> None:
+        player = self.player
+        starts = [(enemy.x, enemy.y) for enemy in self.enemies]
+        offsets = {enemy.id: enemy.body_offset for enemy in self.enemies}
+        for enemy in self.enemies:
+            dx, dy = player.x - enemy.x, player.y - enemy.y
+            _move_enemy(enemy, dx, dy, math.hypot(dx, dy), 0.0, dt, track_velocity=True)
+
+        if self.cfg.separation is not None:
+            separate_enemies(self.enemies, None, self.cfg.separation, offsets=offsets)
+        px, py = player.body_center
+        now = self.t + dt
+        for enemy, (x, y) in zip(self.enemies, starts, strict=True):
+            ox, oy = offsets[enemy.id]
+            dx, dy = enemy.x + ox - px, enemy.y + oy - py
+            if resolve_player_contact(enemy, dx, dy, player.radius + enemy.radius, contact.separation_slop):
+                self._process_physical_contact(enemy, now, contact.damage_lock, armor, floor)
+            enemy.applied_velocity = (enemy.x - x) / dt, (enemy.y - y) / dt
+
+    def _process_physical_contact(self, enemy: Enemy, now: float, lock: float, armor: float, floor: float) -> None:
+        player = self.player
+        hp_before = player.hp
+        metrics = self._dev_metrics
+        reason = None
+        if enemy.hp <= 0 or hp_before <= 0:
+            reason = "dead"
+        elif self.player_hit_cooldown > 1e-12 or (metrics is not None and metrics.invulnerable):
+            reason = "invulnerability"
+        elif now + TIME_MARGIN < self.player_damage_lock_until:
+            reason = "receiving_damage"
+        else:
+            damage = _after_armor(enemy.contact_damage, armor, floor)
+            player.hp = max(0.0, hp_before - damage)
+            if player.hp < hp_before:
+                self.damage_taken += enemy.contact_damage
+                self.player_damage_lock_until = now + lock
+                self.player_hit_cooldown = self.cfg.player_invulnerability
+                if metrics is not None:
+                    metrics.damage_received += hp_before - player.hp
+            else:
+                reason = "no_hp_loss"
+        self.combat_events.append(CombatEvent(
+            "contact_damage" if reason is None else "contact_blocked", now, enemy_id=enemy.id,
+            requested_damage=enemy.contact_damage, hp_before=hp_before, hp_after=player.hp, reason=reason,
+        ))
 
     def _base_weapon_power(self, damage: float) -> float:
         bonus = min(self.cfg.might_bonus_cap, (self.player.level // 10) * self.cfg.might_per_10_levels)
@@ -854,6 +928,8 @@ class Simulation:
             state["slash"] = self.slash.snapshot()
         if self.cfg.player_invulnerability:
             state["player_hit_cooldown"] = self.player_hit_cooldown
+        if self.cfg.contact_fidelity is not None:
+            state["player_damage_lock_until"] = self.player_damage_lock_until
         if self.encounter is not None:
             state["encounter"] = self.encounter.snapshot()
             state["special_enemies"] = [

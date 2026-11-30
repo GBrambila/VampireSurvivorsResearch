@@ -6,7 +6,8 @@ from math import isfinite
 import numpy as np
 
 from .contract import (
-    ENEMY_STATS, ENEMY_TYPES, GEM_NEIGHBORS, HP_EDGES, MODIFIER_FIELDS, OBSERVATION_CONTRACT,
+    DEFENSIVE_OBSERVATION_CONTRACT, DEFENSIVE_OBSERVATION_KIND, ENEMY_STATS, ENEMY_TYPES,
+    GEM_NEIGHBORS, HP_EDGES, MODIFIER_FIELDS, OBSERVATION_CONTRACT,
     PASSIVE_TYPES, PRIORITY_CAP, REGION_COUNT, WHIP_TYPE,
 )
 from .geometry import ENEMY_GEOMETRY_FIELDS, EnemyGeometry
@@ -14,6 +15,7 @@ from .geometry import ENEMY_GEOMETRY_FIELDS, EnemyGeometry
 
 ENCODER_VERSION = 1
 GEOMETRY_ENCODER_VERSION = 2
+DEFENSIVE_ENCODER_VERSION = 3
 SPACE_SCALE = 4.65
 
 # None significa identidade com recorte para [-1, 1], usada para flags e face.
@@ -163,10 +165,11 @@ class Encoder:
     def __init__(self, common_limit: int = 32, *, version: int = ENCODER_VERSION):
         if type(common_limit) is not int or not 1 <= common_limit <= 128:
             raise ValueError("common_limit deve estar entre 1 e 128")
-        if type(version) is not int or version not in (ENCODER_VERSION, GEOMETRY_ENCODER_VERSION):
+        if type(version) is not int or version not in (ENCODER_VERSION, GEOMETRY_ENCODER_VERSION,
+                                                       DEFENSIVE_ENCODER_VERSION):
             raise ValueError(f"Versão do encoder desconhecida: {version}")
         self.version = version
-        enemy_fields = _ENEMY + ENEMY_GEOMETRY_FIELDS if version == GEOMETRY_ENCODER_VERSION else _ENEMY
+        enemy_fields = _ENEMY if version == ENCODER_VERSION else _ENEMY + ENEMY_GEOMETRY_FIELDS
         self.groups = {}
         offset = 0
         for name, rows, fields in (
@@ -179,8 +182,10 @@ class Encoder:
         self.shape = (offset,)
 
     def specification(self) -> dict:
+        contract = (DEFENSIVE_OBSERVATION_CONTRACT if self.version == DEFENSIVE_ENCODER_VERSION
+                    else OBSERVATION_CONTRACT)
         return {
-            "version": self.version, "observation_contract": OBSERVATION_CONTRACT,
+            "version": self.version, "observation_contract": contract,
             "dtype": "float32", "shape": list(self.shape), "hp_bin_upper_edges": list(HP_EDGES),
             "layout": "values, valid, present", "normalization": "x/(abs(x)+scale); clip(x,-1,1) if scale is null",
             "passive_types": dict(PASSIVE_TYPES),
@@ -194,8 +199,10 @@ class Encoder:
         return self.groups[name].view(vector)
 
     def encode(self, observation: dict) -> np.ndarray:
-        if observation.get("kind") != "ai_observation" or observation.get("schema_version") != 2:
-            raise ValueError("O encoder exige o objeto decodificado da Observação v2")
+        defensive = self.version == DEFENSIVE_ENCODER_VERSION
+        contract = (DEFENSIVE_OBSERVATION_KIND, 1) if defensive else ("ai_observation", 2)
+        if (observation.get("kind"), observation.get("schema_version")) != contract:
+            raise ValueError(f"O encoder exige o contrato de observação {contract}")
         values = np.zeros(self.shape, dtype=np.float32)
         base, pe = observation.get("base") or {}, observation.get("perception")
         context = (pe or {}).get("context") or {}
@@ -204,13 +211,17 @@ class Encoder:
         if pe is None:
             return values
 
-        geometry = EnemyGeometry(context) if self.version == GEOMETRY_ENCODER_VERSION else None
+        geometry = None if self.version == ENCODER_VERSION else EnemyGeometry(context)
         for group, key in (("common", "enemies"), ("priority", "priority_enemies")):
             fields = self.groups[group].fields
-            for row, enemy in zip(self.view(values, group), pe.get(key) or []):
+            enemies = pe.get(key) or []
+            centers = (observation.get("defensive_xy_u") or {}).get(key) if defensive else None
+            if defensive and (not isinstance(centers, list) or len(centers) != len(enemies)):
+                raise ValueError(f"Centros defensivos desalinhados com os pins de {key}")
+            for i, (row, enemy) in enumerate(zip(self.view(values, group), enemies)):
                 pin = _enemy(enemy)
                 if geometry is not None:
-                    pin += geometry.values(enemy)
+                    pin += geometry.values(enemy if centers is None else {**enemy, "xy_u": centers[i]})
                 _write(row, fields, pin)
 
         pop, camera = pe.get("population") or {}, pe.get("camera")
