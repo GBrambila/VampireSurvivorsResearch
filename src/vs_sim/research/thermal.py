@@ -22,8 +22,8 @@ MAX_SAMPLE_AGE_S = 2 * POLL_SECONDS
 class ThermalStop(RuntimeError):
     """A leitura atual confirma o limite de temperatura."""
 
-    def __init__(self, current_c: float):
-        super().__init__("thermal_limit")
+    def __init__(self, current_c: float | None):
+        super().__init__("thermal_limit" if current_c is not None else "sensor_unavailable")
         self.current_c = current_c
 
 
@@ -101,13 +101,16 @@ class HWiNFOLog:
 
 
 class ThermalMonitor:
-    def __init__(self, path: Path | None, hwinfo: HWiNFOLog | None = None):
+    def __init__(self, path: Path | None, hwinfo: HWiNFOLog | None = None, *, required: bool = False):
         self.path = path
         self.hwinfo = hwinfo
+        self.required = required
         self.sensor = None
         self.initial_c = None
         self.current_c = None
         self.peak_c = None
+        self.samples = 0
+        self.total_c = 0.0
         self.next_poll = 0.0
         self.hot_since = None
         self.last_sample_at = None
@@ -119,10 +122,13 @@ class ThermalMonitor:
 
     def summary(self) -> dict:
         return {"sensor": self.sensor, "initial_c": self.initial_c, "current_c": self.current_c,
-                "peak_c": self.peak_c, "limit_c": THERMAL_LIMIT_C}
+                "peak_c": self.peak_c, "mean_c": self.total_c / self.samples if self.samples else None,
+                "samples": self.samples, "limit_c": THERMAL_LIMIT_C}
 
     def poll(self) -> None:
         if self.source is None:
+            if self.required:
+                raise ThermalStop(None)
             return
         now = perf_counter()
         if now < self.next_poll:
@@ -135,12 +141,15 @@ class ThermalMonitor:
                 readings, new_log = [json.loads(self.path.read_bytes())], False
             sample = readings[-1]
             sensor, current, measured_at = (sample[name] for name in ("sensor", "temperature_c", "measured_at_unix"))
+            wall_time = time()
             if not (isinstance(sensor, str) and sensor.strip()
                     and all(type(v) in (int, float) and isfinite(v) for v in (current, measured_at))
-                    and 0 < current <= 150 and 0 <= time() - measured_at <= MAX_SAMPLE_AGE_S):
+                    and 0 < current <= 150 and 0 <= wall_time - measured_at <= MAX_SAMPLE_AGE_S):
                 raise ValueError("leitura inválida ou desatualizada")
         except (OSError, ValueError, TypeError, KeyError, OverflowError, csv.Error):
             self.current_c = self.hot_since = self.last_sample_at = None
+            if self.required:
+                raise ThermalStop(None) from None
             if not self.warned:
                 print(f"Aviso de temperatura. Leitura indisponível em {self.source}. A execução continua.",
                       file=sys.stderr, flush=True)
@@ -153,10 +162,16 @@ class ThermalMonitor:
         self.current_c = current
         if self.initial_c is None:
             self.initial_c = current
-        self.peak_c = current if self.peak_c is None else max(current, self.peak_c)
+        emergency = None
         for reading in readings:
             timestamp = reading["measured_at_unix"]
             temperature = reading["temperature_c"]
+            if timestamp != self.last_sample_at:
+                self.samples += 1
+                self.total_c += temperature
+                self.peak_c = temperature if self.peak_c is None else max(temperature, self.peak_c)
+            if 0 <= wall_time - timestamp <= MAX_SAMPLE_AGE_S and temperature >= THERMAL_LIMIT_C:
+                emergency = temperature
             if (self.last_sample_at is not None and not 0 <= timestamp - self.last_sample_at <= MAX_SAMPLE_AGE_S):
                 self.hot_since = None
             if temperature < SUSTAINED_LIMIT_C:
@@ -165,8 +180,9 @@ class ThermalMonitor:
                 self.hot_since = timestamp
             self.last_sample_at = timestamp
 
-        if (current >= THERMAL_LIMIT_C or
-                (self.hot_since is not None and measured_at - self.hot_since >= SUSTAINED_SECONDS)):
+        if emergency is not None:
+            raise ThermalStop(emergency)
+        if self.hot_since is not None and measured_at - self.hot_since >= SUSTAINED_SECONDS:
             raise ThermalStop(current)
 
 
@@ -175,6 +191,8 @@ def add_thermal_arguments(parser: argparse.ArgumentParser) -> None:
     source.add_argument("--thermal-sample", type=Path, help="JSON atualizado pelo leitor do sensor da CPU")
     source.add_argument("--hwinfo-csv", type=Path, help=f"CSV do HWiNFO. Padrão: {DEFAULT_HWINFO_CSV}")
     source.add_argument("--no-thermal-monitor", action="store_true", help="Desativa a leitura de temperatura")
+    parser.add_argument("--require-thermal", action="store_true",
+                        help="Exige leitura recente e encerra se o sensor ficar indisponível")
     parser.add_argument("--hwinfo-column", default="CPU (Tctl/Tdie) [°C]", help="Nome exato da coluna da CPU em °C")
     parser.add_argument("--hwinfo-separator", choices=(",", ";"), default=",", help="Separador do CSV do HWiNFO")
     parser.add_argument("--hwinfo-time-format", default="%d.%m.%Y %H:%M:%S.%f",
@@ -182,7 +200,8 @@ def add_thermal_arguments(parser: argparse.ArgumentParser) -> None:
 
 
 def thermal_from_args(args: argparse.Namespace) -> ThermalMonitor:
+    required = getattr(args, "require_thermal", False)
     if args.no_thermal_monitor or args.thermal_sample is not None:
-        return ThermalMonitor(args.thermal_sample)
+        return ThermalMonitor(args.thermal_sample, required=required)
     return ThermalMonitor(None, HWiNFOLog(args.hwinfo_csv or DEFAULT_HWINFO_CSV, args.hwinfo_separator,
-                                         args.hwinfo_column, args.hwinfo_time_format))
+                                         args.hwinfo_column, args.hwinfo_time_format), required=required)

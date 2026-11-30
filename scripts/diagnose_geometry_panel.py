@@ -64,7 +64,17 @@ def _recovery(action, safe, parents, groups):
     return results
 
 
-def compare_panel(paths, *, poll=lambda: None, panel_dir=PANEL):
+def _policy_drift(before, after, safe, groups):
+    p, q = before["probs"], after["probs"]
+    order = np.sort(q, axis=1)
+    margins = order[:, -1] - order[:, -2]
+    kl = (p.astype(np.float64) * (before["logits"].astype(np.float64) - after["logits"])).sum(1)
+    return {name: {**row, "kl_previous_to_current": stats(kl[groups[name]]),
+                   "current_top_two_probability_margin": stats(margins[groups[name]])}
+            for name, row in _effects(before, after, safe, groups).items()}
+
+
+def compare_panel(paths, *, poll=lambda: None, panel_dir=PANEL, ordered_drift=False):
     started = perf_counter()
     poll()
     files = (panel_dir / "dataset.npz", panel_dir / "dataset-transfer.npz")
@@ -100,12 +110,15 @@ def compare_panel(paths, *, poll=lambda: None, panel_dir=PANEL):
         setup.append((safe, groups, base, full, zero_geometry(full.copy(), expanded, columns)))
 
     result = {"source_sha256": hashes, "states": len(state_rows), "variants": len(variant_rows), "models": {}}
+    previous = {}
+    previous_name = None
     for name, path in paths.items():
         poll()
         loaded = load_policy(path)
         frozen = _inference_hashes(loaded)
         manifest, policy = loaded.checkpoint.manifest, loaded.model.policy
-        shared = {key: manifest[key] for key in ("timesteps", "scenario_sha256", "actions")}
+        fields = ("scenario_sha256", "actions") if ordered_drift else ("timesteps", "scenario_sha256", "actions")
+        shared = {key: manifest[key] for key in fields}
         if shared != result.setdefault("comparison", shared):
             raise ValueError("O painel exige o mesmo cenário, ações e orçamento em todos os checkpoints")
         geometric = loaded.experiment.ppo.architecture == GEOMETRY_ARCHITECTURE
@@ -115,7 +128,10 @@ def compare_panel(paths, *, poll=lambda: None, panel_dir=PANEL):
         metrics = {"checkpoint": str(path), "architecture": loaded.experiment.ppo.architecture,
                    "gamma": loaded.experiment.ppo.gamma, "in_memory": frozen,
                    "reward": manifest["experiment"]["environment"]["reward"],
-                   "weights": _weights(policy, columns) if geometric else None, "panels": {}}
+                   "weights": _weights(policy, columns) if geometric else None, "panels": {},
+                   "timesteps": manifest["timesteps"]}
+        if ordered_drift and previous_name is not None:
+            metrics["change_from"] = {"checkpoint": previous_name, "panels": {}}
         actions = {mode: [] for mode in (("full", "ablated") if geometric else ("full",))}
         for panel, (safe, groups, base, full, ablated) in zip(("states", "transfer"), setup, strict=True):
             p = policy_outputs(policy, full if geometric else base, poll)
@@ -126,10 +142,15 @@ def compare_panel(paths, *, poll=lambda: None, panel_dir=PANEL):
             if q is not None:
                 actions["ablated"].append(q["probs"].argmax(axis=1))
             metrics["panels"][panel] = _effects(p, q, safe, groups)
+            if ordered_drift:
+                if previous_name is not None:
+                    metrics["change_from"]["panels"][panel] = _policy_drift(previous[panel], p, safe, groups)
+                previous[panel] = p
         metrics["recovery"] = _recovery(actions, [row[0] for row in setup], parents, setup[1][1])
         if _inference_hashes(loaded) != frozen:
             raise ValueError(f"Pesos ou Adam alterados durante a inferência: {path}")
         result["models"][name] = metrics
+        previous_name = name
     if hashes != {name: file_sha256(Path(name)) for name in hashes}:
         raise ValueError("Um painel ou checkpoint mudou durante a inferência")
     return {**result, "wall_seconds": perf_counter() - started}
@@ -139,11 +160,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", nargs=2, action="append", required=True, metavar=("LABEL", "PATH"))
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--panel-dir", type=Path, default=PANEL)
+    parser.add_argument("--ordered-drift", action="store_true",
+                        help="Compara sucessores na ordem informada, inclusive com orçamentos distintos")
     args = parser.parse_args()
     paths = {name: Path(path) for name, path in args.checkpoint}
     if len(paths) < 2 or len(paths) != len(args.checkpoint):
         parser.error("Forneça ao menos dois checkpoints, com nomes únicos")
-    emit_report(compare_panel(paths), args.output)
+    emit_report(compare_panel(paths, panel_dir=args.panel_dir, ordered_drift=args.ordered_drift), args.output)
 
 
 if __name__ == "__main__":
