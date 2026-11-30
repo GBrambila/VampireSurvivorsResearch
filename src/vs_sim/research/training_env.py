@@ -11,7 +11,6 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecEnv
 
 from ..config import SimConfig
-from .architecture import observation_encoder
 from .domain_randomization import DomainRandomization, EnemyPhysics, domain_progress, empty_counts
 from .env import ResearchEnv
 from .experiment import Experiment, SeedPlan
@@ -163,8 +162,7 @@ def _make_env(config: SimConfig, experiment: Experiment, partition: tuple[range,
         torch.set_num_threads(1)
         torch.set_num_interop_threads(1)
     settings = experiment.environment
-    simulation = ResearchEnv(config, settings, encoder=observation_encoder(experiment.ppo.architecture,
-                                                                           settings.observation.common_limit))
+    simulation = ResearchEnv(config, settings, encoder=experiment.encoder())
     wrapper = Monitor(TrainingSeeds(simulation, experiment.seeds, partition, cursor,
                                    domain=experiment.domain_randomization, origin=origin, rank=rank))
     return _MeasuredEnv(wrapper) if measure else wrapper
@@ -223,6 +221,8 @@ class TrainingSubprocVecEnv(SubprocVecEnv):
 
 def training_env(config: SimConfig, experiment: Experiment, seeds: WorkerSeeds, *,
                  measure: bool = False, poll=None) -> VecEnv:
+    if experiment.encoder().defensive_geometry and config.contact_fidelity is None:
+        raise ValueError("O encoder defensivo exige um cenário com fidelidade de contato")
     if len(seeds.cursors) != experiment.ppo.n_envs:
         raise ValueError("Quantidade de cursores de seeds incompatível com os ambientes de treino")
     if (domain := experiment.domain_randomization) is not None and domain.original_probability < 1.0:

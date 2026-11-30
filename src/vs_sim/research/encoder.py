@@ -192,6 +192,10 @@ class Encoder:
             offset += rows * group.shape[1]
         self.shape = (offset,)
 
+    @property
+    def defensive_geometry(self) -> bool:
+        return self.version == DEFENSIVE_ENCODER_VERSION
+
     def specification(self) -> dict:
         contract = (DEFENSIVE_OBSERVATION_CONTRACT if self.version == DEFENSIVE_ENCODER_VERSION
                     else OBSERVATION_CONTRACT)
@@ -210,7 +214,7 @@ class Encoder:
         return self.groups[name].view(vector)
 
     def encode(self, observation: dict) -> np.ndarray:
-        defensive = self.version == DEFENSIVE_ENCODER_VERSION
+        defensive = self.defensive_geometry
         contract = (DEFENSIVE_OBSERVATION_KIND, 1) if defensive else ("ai_observation", 2)
         if (observation.get("kind"), observation.get("schema_version")) != contract:
             raise ValueError(f"O encoder exige o contrato de observação {contract}")

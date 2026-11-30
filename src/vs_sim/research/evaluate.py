@@ -13,7 +13,6 @@ import numpy as np
 
 from ..config import SimConfig, load_config
 from ..rl import Action
-from .architecture import observation_encoder
 from .defense import HP_MARKS_S, TIME_EPS
 from .encoder import Encoder
 from .episode import HORIZON_MARGIN, Episode, EpisodeSettings, RewardWeights
@@ -24,6 +23,7 @@ FIXED_DIRECTIONS = {action.name.lower(): action for action in Action if action !
 BASELINES = ("idle", "random", "circle", *FIXED_DIRECTIONS)
 MILESTONES_S = (60, 120, 180, 240, 300, 315)
 PREVIOUS_REWARD = RewardWeights()
+INDEPENDENT_SEEDS = tuple(range(2101, 2121))
 
 
 def circular_action(time_s: float) -> Action:
@@ -116,8 +116,8 @@ def _summary(rows: list[dict]) -> dict:
 def evaluate(config: SimConfig, settings: EpisodeSettings, seeds: tuple[int, ...], *,
              references=BASELINES, agent: Callable[[np.ndarray], int] | None = None,
              stochastic_agent: Callable[[int], Callable[[np.ndarray], int]] | None = None,
-             encoder: Encoder | None = None) -> dict:
-    episode = Episode(config, settings)
+             encoder: Encoder | None = None, poll: Callable | None = None) -> dict:
+    episode = Episode(config, settings, defensive_geometry=encoder is not None and encoder.defensive_geometry)
     learned = {}
     if agent is not None:
         learned["ppo"] = lambda _: agent
@@ -140,6 +140,8 @@ def evaluate(config: SimConfig, settings: EpisodeSettings, seeds: tuple[int, ...
             previous_action = None
             changes = 0
             while episode.termination is None:
+                if poll is not None:
+                    poll()
                 action = select(episode.sim.t) if policy is None else select(encoder.encode(episode.observe()))
                 if not settings.defense_metrics:
                     action_counts[Action(action).name] += 1
@@ -163,6 +165,8 @@ def evaluate(config: SimConfig, settings: EpisodeSettings, seeds: tuple[int, ...
 
 
 def main() -> None:
+    from .thermal import ThermalStop, add_thermal_arguments, thermal_from_args
+
     parser = argparse.ArgumentParser(description="Avalia referências e a política PPO em seeds reservadas")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--config", type=Path, help="Cenário explícito para avaliar as referências")
@@ -172,12 +176,14 @@ def main() -> None:
     parser.add_argument("--evaluation-config", type=Path, help="Cenário explícito para reavaliar --checkpoint ou --run")
     parser.add_argument("--evaluation-experiment", type=Path,
                         help="Horizonte e recompensa alternativos para --checkpoint ou --run")
-    parser.add_argument("--split", choices=("development", "evaluation"), default="evaluation")
+    parser.add_argument("--split", choices=("development", "independent", "evaluation"), default="evaluation")
+    parser.add_argument("--which", choices=("best", "latest"), default="best", help="Publicação selecionada com --run")
     parser.add_argument("--horizon", type=float, help="Horizonte alternativo comum a todas as políticas")
     parser.add_argument("--inference", choices=("deterministic", "stochastic", "both"), default="deterministic",
                         help="Modo de inferência da política PPO")
     parser.add_argument("--only-agent", action="store_true")
     parser.add_argument("--output", type=Path)
+    add_thermal_arguments(parser)
     args = parser.parse_args()
     if args.config is not None and (args.evaluation_config is not None or args.evaluation_experiment is not None
                                     or args.inference != "deterministic"):
@@ -188,7 +194,7 @@ def main() -> None:
         from .monitoring import published_checkpoint, read_status
 
         try:
-            args.checkpoint = published_checkpoint(args.run, read_status(args.run), "best")
+            args.checkpoint = published_checkpoint(args.run, read_status(args.run), args.which)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             parser.error(f"Melhor checkpoint indisponível: {exc}")
     if args.checkpoint is not None:
@@ -214,10 +220,25 @@ def main() -> None:
         settings = replace(settings, horizon_s=override.horizon_s, reward=override.reward)
     if args.horizon is not None:
         settings = replace(settings, horizon_s=args.horizon)
-    seeds = getattr(experiment.seeds, args.split)
-    result = evaluate(config, settings, seeds, references=() if args.only_agent else BASELINES, agent=agent,
-                      stochastic_agent=stochastic_agent,
-                      encoder=observation_encoder(experiment.ppo.architecture, settings.observation.common_limit))
+    if args.split == "independent":
+        plan = experiment.seeds
+        train_seeds = range(plan.train_start, plan.train_start + plan.train_count)
+        if any(seed in train_seeds or seed in (*plan.development, *plan.evaluation) for seed in INDEPENDENT_SEEDS):
+            parser.error("O painel independente conflita com as partições do experimento")
+        seeds = INDEPENDENT_SEEDS
+    else:
+        seeds = getattr(experiment.seeds, args.split)
+    thermal = (thermal_from_args(args)
+               if args.require_thermal or args.hwinfo_csv is not None or args.thermal_sample is not None else None)
+    try:
+        polling = {}
+        if thermal is not None:
+            thermal.poll()
+            polling["poll"] = thermal.poll
+        result = evaluate(config, settings, seeds, references=() if args.only_agent else BASELINES, agent=agent,
+                          stochastic_agent=stochastic_agent, encoder=experiment.encoder(), **polling)
+    except ThermalStop as exc:
+        parser.exit(2, f"Avaliação interrompida ({exc}).\n")
     profile = args.evaluation_config or args.config
     emit_report({"split": args.split, "checkpoint": str(args.checkpoint) if args.checkpoint else None,
                  "profile": str(profile) if profile else None,

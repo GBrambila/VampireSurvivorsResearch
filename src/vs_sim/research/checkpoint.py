@@ -21,7 +21,7 @@ from stable_baselines3.common.torch_layers import FlattenExtractor
 from .. import __version__
 from ..config import SimConfig, parse_config
 from ..rl import ACTION_KEYS, Action, discrete_direction
-from .architecture import DEFAULT_ARCHITECTURE, observation_encoder, policy_options
+from .architecture import DEFAULT_ARCHITECTURE, policy_options
 from .domain_randomization import validate_domain_progress
 from .encoder import Encoder
 from .experiment import Experiment
@@ -48,6 +48,28 @@ def _file_digest(path: Path) -> str:
         return file_digest(stream, "sha256").hexdigest()
 
 
+def optimizer_sha256(model: PPO) -> str:
+    """Hash estável dos grupos, opções, passos e momentos do otimizador."""
+    digest = sha256()
+
+    def update(value):
+        if isinstance(value, torch.Tensor):
+            array = value.detach().cpu().contiguous().numpy()
+            update([str(array.dtype), list(array.shape)])
+            digest.update(array.tobytes())
+        elif isinstance(value, dict):
+            update(sorted(value.items()))
+        elif isinstance(value, (list, tuple)):
+            digest.update(f"[{len(value)}]".encode())
+            for entry in value:
+                update(entry)
+        else:
+            digest.update(json.dumps(value).encode() + b"\n")
+
+    update(model.policy.optimizer.state_dict())
+    return digest.hexdigest()
+
+
 def runtime_versions() -> dict:
     return {"python": platform.python_version(), "simulator": __version__,
             **{name: version(name) for name in ("numpy", "gymnasium", "torch", "stable-baselines3")}}
@@ -72,10 +94,14 @@ def _publish_directory(staged: Path, directory: Path) -> None:
 def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Experiment,
                     seed_cursor: int, *, development_evaluation: dict | None = None,
                     reward_stage: dict | None = None, training_execution: dict | None = None,
-                    parallelism_change: dict | None = None, geometry_migration: dict | None = None) -> Path:
-    encoder = observation_encoder(experiment.ppo.architecture, experiment.environment.observation.common_limit)
+                    parallelism_change: dict | None = None, geometry_migration: dict | None = None,
+                    contact_transfer: dict | None = None, training_progress: dict | None = None) -> Path:
+    encoder = experiment.encoder()
     if model.observation_space.shape != encoder.shape:
         raise ValueError("Espaço do modelo incompatível com o encoder do checkpoint")
+    if encoder.defensive_geometry and (parse_config(scenario).contact_fidelity is None
+            or model.policy_kwargs["features_extractor_kwargs"]["encoder_spec"] != encoder.specification()):
+        raise ValueError("O checkpoint defensivo exige física corrigida e rede vinculada ao encoder v3")
     if experiment.domain_randomization is not None:
         validate_domain_progress(experiment.domain_randomization, training_execution, seed_cursor, model.num_timesteps)
     directory.parent.mkdir(parents=True, exist_ok=True)
@@ -103,6 +129,11 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
             manifest["parallelism_change"] = parallelism_change
         if geometry_migration is not None:
             manifest["geometry_migration"] = geometry_migration
+        if contact_transfer is not None:
+            manifest["contact_transfer"] = contact_transfer
+            manifest["new_transitions"] = int(model.num_timesteps) - contact_transfer["parent_timesteps"]
+        if training_progress is not None:
+            manifest["training_progress"] = training_progress
         (staged / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
                                               encoding="utf-8")
         _publish_directory(staged, directory)
@@ -129,7 +160,7 @@ def read_checkpoint(directory: Path) -> Checkpoint:
     experiment = Experiment.from_dict(manifest["experiment"])
     if manifest.get("architecture", DEFAULT_ARCHITECTURE) != experiment.ppo.architecture:
         raise ValueError("Arquitetura PPO incompatível com o experimento do checkpoint")
-    encoder = observation_encoder(experiment.ppo.architecture, experiment.environment.observation.common_limit)
+    encoder = experiment.encoder()
     if manifest.get("encoder") != encoder.specification() or manifest.get("actions") != _actions():
         raise ValueError("Layout do encoder ou mapa de ações incompatível com o checkpoint")
     scenario = manifest["scenario"]
@@ -142,7 +173,15 @@ def read_checkpoint(directory: Path) -> Checkpoint:
     if experiment.domain_randomization is not None:
         validate_domain_progress(experiment.domain_randomization, manifest.get("training_execution"),
                                  manifest["training_seed_cursor"], manifest["timesteps"])
-    return Checkpoint(directory, parse_config(scenario), experiment, encoder, manifest)
+    config = parse_config(scenario)
+    if encoder.defensive_geometry and config.contact_fidelity is None:
+        raise ValueError("O checkpoint defensivo exige um cenário com fidelidade de contato")
+    if transfer := manifest.get("contact_transfer"):
+        if (not encoder.defensive_geometry or manifest["scenario_sha256"] != transfer["scenario_sha256"]
+                or not 0 <= transfer["parent_timesteps"] <= manifest["timesteps"]
+                or manifest["new_transitions"] != manifest["timesteps"] - transfer["parent_timesteps"]):
+            raise ValueError("Proveniência da transferência de contato incompatível")
+    return Checkpoint(directory, config, experiment, encoder, manifest)
 
 
 @dataclass(frozen=True)
@@ -185,7 +224,8 @@ def load_checkpoint_model(checkpoint: Checkpoint, algorithm: type[PPOType], **ov
     if (model.observation_space.shape != checkpoint.encoder.shape or model.action_space.n != len(Action)
             or model.num_timesteps != checkpoint.manifest["timesteps"]):
         raise ValueError("Espaços ou contador do modelo incompatíveis com o manifesto")
-    _, options = policy_options(checkpoint.experiment.ppo, checkpoint.manifest["encoder"])
+    _, options = policy_options(checkpoint.experiment.ppo, checkpoint.manifest["encoder"],
+                                encoder_version=checkpoint.experiment.encoder_version)
     if (model.policy.features_extractor_class is not options.get("features_extractor_class", FlattenExtractor)
             or any(model.policy_kwargs.get(name) != value for name, value in options.items())):
         raise ValueError("Arquitetura ou opções neurais do modelo incompatíveis com o manifesto")

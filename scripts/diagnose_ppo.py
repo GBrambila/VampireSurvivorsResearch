@@ -16,7 +16,7 @@ if __name__ == "__main__":
 import numpy as np
 import torch
 
-from vs_sim.research.checkpoint import load_policy, runtime_versions
+from vs_sim.research.checkpoint import load_policy, optimizer_sha256, runtime_versions
 from vs_sim.research.contract import GEM_NEIGHBORS
 from vs_sim.research.episode import Episode
 from vs_sim.research.evaluate import baseline
@@ -45,27 +45,6 @@ REMAINING = ("whip_native_remaining_s",)
 def file_sha256(path):
     with path.open("rb") as stream:
         return file_digest(stream, "sha256").hexdigest()
-
-
-def optimizer_sha256(model):
-    digest = sha256()
-
-    def update(value):
-        if isinstance(value, torch.Tensor):
-            array = value.detach().cpu().contiguous().numpy()
-            update([str(array.dtype), list(array.shape)])
-            digest.update(array.tobytes())
-        elif isinstance(value, dict):
-            update(sorted(value.items()))
-        elif isinstance(value, (list, tuple)):
-            digest.update(f"[{len(value)}]".encode())
-            for entry in value:
-                update(entry)
-        else:
-            digest.update(json.dumps(value).encode() + b"\n")
-
-    update(model.policy.optimizer.state_dict())
-    return digest.hexdigest()
 
 
 @torch.inference_mode()

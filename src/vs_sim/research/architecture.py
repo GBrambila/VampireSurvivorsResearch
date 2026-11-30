@@ -44,22 +44,30 @@ def validate_architecture(name: str) -> None:
         raise ValueError(f"Arquitetura PPO desconhecida: {name!r}")
 
 
-def _encoder_version(architecture: str) -> int:
-    from .encoder import ENCODER_VERSION, GEOMETRY_ENCODER_VERSION
-
-    return GEOMETRY_ENCODER_VERSION if architecture == GEOMETRY_ARCHITECTURE else ENCODER_VERSION
-
-
-def observation_encoder(architecture: str, common_limit: int):
-    from .encoder import Encoder
+def _encoder_version(architecture: str, version: int | None) -> int:
+    from .encoder import DEFENSIVE_ENCODER_VERSION, ENCODER_VERSION, GEOMETRY_ENCODER_VERSION
 
     validate_architecture(architecture)
-    return Encoder(common_limit, version=_encoder_version(architecture))
+    legacy = GEOMETRY_ENCODER_VERSION if architecture == GEOMETRY_ARCHITECTURE else ENCODER_VERSION
+    if version is None:
+        return legacy
+    if type(version) is not int or (version != legacy and
+            (architecture != GEOMETRY_ARCHITECTURE or version != DEFENSIVE_ENCODER_VERSION)):
+        raise ValueError("Versão do encoder incompatível com a arquitetura PPO")
+    return version
 
 
-def policy_options(settings: PPOSettings, observation_layout: dict) -> tuple[str | type, dict]:
+def observation_encoder(architecture: str, common_limit: int, *, version: int | None = None):
+    from .encoder import Encoder
+
+    return Encoder(common_limit, version=_encoder_version(architecture, version))
+
+
+def policy_options(settings: PPOSettings, observation_layout: dict, *,
+                   encoder_version: int | None = None) -> tuple[str | type, dict]:
     """Seleciona o alias ou a classe SB3 e seus argumentos com base no encoder."""
-    if observation_layout.get("version") != _encoder_version(settings.architecture):
+    expected = _encoder_version(settings.architecture, encoder_version)
+    if observation_layout.get("version") != expected:
         raise ValueError("Versão do encoder incompatível com a arquitetura PPO")
     return _POLICIES[settings.architecture](settings, observation_layout)
 

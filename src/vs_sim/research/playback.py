@@ -14,6 +14,7 @@ from ..config import SimConfig
 from ..rl import ACTION_KEYS, Action
 from ..validation import DT
 from .domain_randomization import EnemyPhysics, ORIGINAL_PHYSICS
+from .encoder import DEFENSIVE_ENCODER_VERSION
 from .episode import Episode
 from .monitoring import checkpoint_files_present, checkpoint_history, published_checkpoint, read_status
 
@@ -39,8 +40,9 @@ class Playback:
         self.policy = policy
         self.seed = seed
         self.checkpoint = checkpoint.resolve() if checkpoint is not None else None
+        defensive = getattr(policy.experiment, "encoder_version", None) == DEFENSIVE_ENCODER_VERSION
         self.episode = Episode(policy.config if config is None else config, policy.experiment.environment,
-                               seed=seed, physics=physics)
+                               seed=seed, physics=physics, defensive_geometry=defensive)
         self._decision_ms = self.episode.settings.action_ticks * DT * 1000
         self._speed_index = PLAYBACK_SPEEDS.index(speed)
         self.restart()
@@ -271,12 +273,13 @@ class CheckpointFollower:
         lines = [f"{self.mode} | {self.status()}"]
         if self._active is not None:
             entry = self._active.entry
-            summary = entry["summary"]
-            lines.extend([
-                f"{entry['timesteps']} transições | treino {entry['training_seconds']:.1f} s | "
-                f"sobrevida {summary['time_s']['mean']:.1f} s",
-                f"Desenv. retorno médio {summary['return']['mean']:+.2f} | XP médio {summary['xp_collected']['mean']:.1f}",
-            ])
+            lines.append(f"{entry['timesteps']} transições | treino {entry['training_seconds']:.1f} s")
+            if summary := entry.get("summary"):
+                lines[-1] += f" | sobrevida {summary['time_s']['mean']:.1f} s"
+                lines.append(f"Desenv. retorno médio {summary['return']['mean']:+.2f} | "
+                             f"XP médio {summary['xp_collected']['mean']:.1f}")
+            else:
+                lines.append("Checkpoint salvo entre avaliações")
         lines.append("L último | B melhor | [ ] histórico | T métricas")
         if self.show_progress and self._state is not None and self._state["recent"] and self._state["latest"] is not None:
             lines.append("Passo   Retorno   Sobrevida   XP")
@@ -284,7 +287,8 @@ class CheckpointFollower:
                 stats = row["summary"]
                 lines.append(f"{row['timesteps']:>5} {stats['return']['mean']:>+9.2f} "
                              f"{stats['time_s']['mean']:>9.1f}s {stats['xp_collected']['mean']:>5.1f}")
-            shares = self._state["latest"]["summary"]["action_frequencies"]
+            summary = self._state["recent"][-1]["summary"]
+            shares = summary["action_frequencies"]
             actions = [f"{label} {shares[action.name]:.0%}" for label, action in zip(_ACTION_LABELS, Action)]
             lines.extend(["Ações (última)  " + " | ".join(actions[:4]), " | ".join(actions[4:])])
         return lines

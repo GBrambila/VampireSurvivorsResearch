@@ -10,6 +10,7 @@ from time import sleep
 
 STATUS_FILE = "monitor.json"
 METRICS_FILE = "development.jsonl"
+CHECKPOINT_FILE = "checkpoint-publications.jsonl"
 STATUS_VERSION = 1
 
 
@@ -91,17 +92,18 @@ def checkpoint_history(run: Path, status: dict | None) -> list[tuple[Path, dict]
         except (ValueError, KeyError, TypeError):
             pass
 
-    try:
-        with (run / METRICS_FILE).open("rb") as log:
-            for line in log:
-                if not line.endswith(b"\n"):
-                    break  # O treinador ainda pode estar escrevendo a última avaliação.
-                try:
-                    add(json.loads(line))
-                except ValueError:
-                    continue
-    except OSError:
-        pass
+    for name in (METRICS_FILE, CHECKPOINT_FILE):
+        try:
+            with (run / name).open("rb") as log:
+                for line in log:
+                    if not line.endswith(b"\n"):
+                        break  # O escritor ainda pode estar publicando a última linha.
+                    try:
+                        add(json.loads(line))
+                    except ValueError:
+                        continue
+        except OSError:
+            pass
     if status is not None:
         for record in (status["best"], *status["recent"], status["latest"]):
             add(record)
@@ -140,3 +142,10 @@ class RunJournal:
             reference["domain_randomization"] = evaluation["domain_randomization"]
         best = reference if evaluation["selected_as_best"] else self.state["best"]
         self._publish(latest=reference, best=best, recent=[*self.state["recent"][-2:], reference])
+
+    def record_checkpoint(self, reference: dict) -> None:
+        """Avança latest após a publicação atômica de um ponto sem avaliação."""
+        line = json.dumps(reference, ensure_ascii=False, allow_nan=False) + "\n"
+        with (self.run / CHECKPOINT_FILE).open("a", encoding="utf-8") as log:
+            log.write(line)
+        self._publish(latest=reference)

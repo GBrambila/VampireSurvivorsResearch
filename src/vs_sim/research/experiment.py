@@ -5,7 +5,7 @@ import json
 from math import isfinite
 from pathlib import Path
 
-from .architecture import DEFAULT_ARCHITECTURE, validate_architecture
+from .architecture import DEFAULT_ARCHITECTURE, observation_encoder, validate_architecture
 from .domain_randomization import DomainRandomization
 from .episode import EpisodeSettings
 
@@ -87,6 +87,10 @@ class Experiment:
     evaluation_interval_seconds: float | None = None
     evaluation_timesteps: tuple[int, ...] = ()
     domain_randomization: DomainRandomization | None = None
+    encoder_version: int | None = None
+    evaluation_workers: int = 1
+    save_interval_seconds: float | None = None
+    stability_every_rollouts: int = 0
 
     def __post_init__(self) -> None:
         if self.ppo.n_envs > self.seeds.train_count:
@@ -100,6 +104,19 @@ class Experiment:
             raise ValueError("Os passos de avaliação devem ser inteiros positivos e crescentes")
         if steps and interval is None:
             raise ValueError("Marcos de avaliação exigem um treino acompanhado")
+        if self.encoder_version is not None:
+            self.encoder()
+        if type(self.evaluation_workers) is not int or not 1 <= self.evaluation_workers <= 4:
+            raise ValueError("Use entre um e quatro processos na avaliação")
+        save = self.save_interval_seconds
+        if save is not None and (interval is None or type(save) not in (float, int) or not isfinite(save) or save <= 0):
+            raise ValueError("O intervalo de salvamento exige um treino acompanhado e um valor positivo e finito")
+        if type(self.stability_every_rollouts) is not int or self.stability_every_rollouts < 0:
+            raise ValueError("A cadência de métricas PPO deve ser um inteiro não negativo")
+
+    def encoder(self):
+        return observation_encoder(self.ppo.architecture, self.environment.observation.common_limit,
+                                   version=self.encoder_version)
 
     @classmethod
     def from_dict(cls, data: dict) -> "Experiment":
@@ -111,7 +128,9 @@ class Experiment:
         domain = data.get("domain_randomization")
         return cls(EpisodeSettings.from_dict(data["environment"]), SeedPlan(**seeds), PPOSettings(**ppo),
                    data.get("evaluation_interval_seconds"), tuple(data.get("evaluation_timesteps", ())),
-                   None if domain is None else DomainRandomization(**domain))
+                   None if domain is None else DomainRandomization(**domain),
+                   data.get("encoder_version"), data.get("evaluation_workers", 1),
+                   data.get("save_interval_seconds"), data.get("stability_every_rollouts", 0))
 
     @classmethod
     def read(cls, path: Path) -> "Experiment":

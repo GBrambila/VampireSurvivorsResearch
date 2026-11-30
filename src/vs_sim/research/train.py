@@ -1,7 +1,7 @@
 """Treinamento PPO em CPU com orçamento e checkpoints reproduzíveis."""
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import asdict, replace
 from hashlib import sha256
 from math import isfinite
@@ -17,25 +17,51 @@ if __name__ == "__main__":
     limit_numeric_threads()
 
 import torch
+from gymnasium.spaces import Box
 from stable_baselines3 import PPO
+from stable_baselines3.common.buffers import RolloutBuffer
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.utils import update_learning_rate
 from stable_baselines3.common.vec_env import VecCheckNan
 
 from ..config import SimConfig, parse_config, read_config_data
-from .architecture import ARCHITECTURES, observation_encoder, policy_options, transfer_actor
+from .architecture import ARCHITECTURES, policy_options, transfer_actor
 from .checkpoint import Checkpoint, load_checkpoint_model, load_policy, read_checkpoint, runtime_versions, save_checkpoint
+from .contact_transfer import rebind_model, transfer_plan
+from .development import evaluate_development
 from .domain_randomization import DomainRandomization
-from .evaluate import evaluate
 from .experiment import Experiment, emit_report
 from .monitoring import STATUS_FILE, RunJournal, atomic_json, published_checkpoint, read_status, writer_lock
+from .stability import record_update
 from .thermal import ThermalMonitor, ThermalStop, add_thermal_arguments, thermal_from_args
 from .training_env import TrainingSubprocVecEnv, WorkerSeeds, execution_settings, training_env
+
+
+class CpuRolloutBuffer(RolloutBuffer):
+    """Reaproveita em CPU o lote independente que o SB3 já copia ao indexar."""
+
+    def to_torch(self, array, copy=True):
+        return super().to_torch(array, copy=False)
 
 
 class TimedPPO(PPO):
     collection_seconds = 0.0
     optimization_seconds = 0.0
+    stability_every = 0
+    stability_path = None
+    session_rollouts = 0
+
+    def _setup_model(self):
+        if (self.device.type == "cpu" and isinstance(self.observation_space, Box)
+                and self.rollout_buffer_class in (None, RolloutBuffer)):
+            self.rollout_buffer_class = CpuRolloutBuffer
+        super()._setup_model()
+
+    def _excluded_save_params(self):
+        excluded = [*super()._excluded_save_params(), "stability_path", "stability_every", "session_rollouts"]
+        if self.rollout_buffer_class is CpuRolloutBuffer:
+            excluded.append("rollout_buffer_class")
+        return excluded
 
     def collect_rollouts(self, env, callback, rollout_buffer, n_rollout_steps) -> bool:
         started = perf_counter()
@@ -46,8 +72,11 @@ class TimedPPO(PPO):
 
     def train(self) -> None:
         started = perf_counter()
+        self.session_rollouts += 1
+        sampled = self.stability_every and self.session_rollouts % self.stability_every == 0
         try:
-            super().train()
+            with record_update(self, self.stability_path) if sampled else nullcontext():
+                super().train()
         finally:
             self.optimization_seconds += perf_counter() - started
 
@@ -101,6 +130,7 @@ class TrainingLog(BaseCallback):
         self.reward_stage = reward_stage
         self.parallelism_change = parallelism_change
         self.geometry_migration = geometry_migration
+        self.contact_transfer = None
         self.previous_domain_counts = previous_domain_counts
         self.thermal = thermal
         self.deadline = started + experiment.ppo.wall_seconds
@@ -128,7 +158,8 @@ class TrainingLog(BaseCallback):
         seed_cursor = self.seeds.origin + sum(execution["worker_episode_cursors"])
         save_checkpoint(path, model, self.scenario, self.experiment, seed_cursor,
                         reward_stage=self.reward_stage, training_execution=execution,
-                        parallelism_change=self.parallelism_change, geometry_migration=self.geometry_migration, **metadata)
+                        parallelism_change=self.parallelism_change, geometry_migration=self.geometry_migration,
+                        contact_transfer=self.contact_transfer, **metadata)
         self.checkpoints.append(str(path))
         self.checkpoint_step = model.num_timesteps
 
@@ -178,13 +209,16 @@ class DevelopmentTrainingLog(TrainingLog):
         self.journal = journal
         self.stop_requested = stop_requested
         previous = resume.manifest.get("development_evaluation", {}) if resume is not None else {}
+        if resume is not None:
+            previous = resume.manifest.get("training_progress", previous)
         self.seconds_before = previous.get("training_seconds", 0.0)
         self.clock_start_step = previous.get("clock_start_step", self.initial_step)
         self.overhead_seconds = 0.0
+        self.development_seconds = 0.0
         self.last_eval_seconds = 0.0
+        self.last_save_seconds = 0.0
         self.last_eval_step = self.initial_step
-        self.encoder = observation_encoder(self.experiment.ppo.architecture,
-                                           self.experiment.environment.observation.common_limit)
+        self.encoder = self.experiment.encoder()
 
     def _continue_rollout(self) -> bool:
         # O lote em andamento ainda será usado na otimização após um pedido de parada.
@@ -204,6 +238,7 @@ class DevelopmentTrainingLog(TrainingLog):
         completed = self.model.num_timesteps
         milestone = self._milestones(completed)
         periodic = seconds - self.last_eval_seconds >= self.experiment.evaluation_interval_seconds
+        interval = self.experiment.save_interval_seconds
         if completed > self.initial_step and (milestone or periodic):
             started = perf_counter()
             self.save_evaluated(self.model, "periodic", seconds)
@@ -211,41 +246,60 @@ class DevelopmentTrainingLog(TrainingLog):
             self.overhead_seconds += perf_counter() - started
             if self.stop_requested():
                 raise _RolloutStop("interrupt")
+        elif completed > self.initial_step and interval is not None and seconds - self.last_save_seconds >= interval:
+            started = perf_counter()
+            progress = self._progress(self.model, seconds)
+            directory = self._destination(completed)
+            reference = {**progress, "checkpoint": directory.relative_to(self.output).as_posix(),
+                         "phase": "checkpoint", "summary": None}
+            self._save(directory, self.model, training_progress=progress)
+            self.journal.record_checkpoint(reference)
+            print(f"Checkpoint publicado em {directory}", flush=True)
+            self.last_save_seconds = seconds
+            self.overhead_seconds += perf_counter() - started
 
     def _milestones(self, completed: int) -> list[int]:
         return [step for step in self.experiment.evaluation_timesteps if self.last_eval_step < step <= completed]
 
-    def save_evaluated(self, model: PPO, phase: str, seconds: float) -> Path:
-        self.journal.set_status("evaluating")
-
-        def action(observation) -> int:
-            self._poll_thermal()
-            value, _ = model.predict(observation, deterministic=True)
-            return int(value.item())
-
-        started = perf_counter()
-        evaluation = evaluate(self.config, self.experiment.environment, self.experiment.seeds.development,
-                              references=(), agent=action, encoder=self.encoder)
-        evaluation_seconds = perf_counter() - started
-        result = evaluation["policies"]["ppo"]
-        summary = result["summary"]
-        timesteps = model.num_timesteps
+    def _destination(self, timesteps: int) -> Path:
         directory = self.output / "checkpoints" / f"step-{timesteps:08d}"
         if directory.exists():
             directory = directory.with_name(f"{directory.name}-{uuid4().hex[:8]}")
+        return directory
+
+    def _progress(self, model: PPO, seconds: float) -> dict:
+        timesteps = model.num_timesteps
         total_seconds = self.seconds_before + seconds
         rate = (timesteps - self.clock_start_step) / total_seconds if total_seconds > 0 else 0.0
+        return {"timesteps": timesteps, "training_seconds": total_seconds, "clock_start_step": self.clock_start_step,
+                "target_step": self.initial_step + self.experiment.ppo.scheduled_transitions,
+                "transitions_per_second": rate}
+
+    def save_evaluated(self, model: PPO, phase: str, seconds: float) -> Path:
+        self.journal.set_status("evaluating")
+        started = perf_counter()
+        evaluation = evaluate_development(model.policy, self.config, self.experiment, self.encoder, self._poll_thermal)
+        evaluation_seconds = perf_counter() - started
+        self.development_seconds += evaluation_seconds
+        result = evaluation["policies"]["ppo"]
+        summary = result["summary"]
+        progress = self._progress(model, seconds)
+        timesteps, total_seconds, rate = (progress[key] for key in ("timesteps", "training_seconds",
+                                                                    "transitions_per_second"))
+        directory = self._destination(timesteps)
         selected = self.journal.would_select(summary["return"]["mean"])
-        row = {**result, "split": "development", "seeds": evaluation["seeds"], "settings": evaluation["settings"],
-               "phase": phase, "checkpoint": directory.relative_to(self.output).as_posix(), "timesteps": timesteps,
-               "training_seconds": total_seconds, "clock_start_step": self.clock_start_step,
-               "target_step": self.initial_step + self.experiment.ppo.transitions,
-               "transitions_per_second": rate, "evaluation_seconds": evaluation_seconds, "selected_as_best": selected}
+        row = {**result, **progress, "split": "development", "seeds": evaluation["seeds"],
+               "settings": evaluation["settings"], "phase": phase, "checkpoint": directory.relative_to(self.output).as_posix(),
+               "evaluation_seconds": evaluation_seconds, "selected_as_best": selected,
+               "evaluation_workers": min(self.experiment.evaluation_workers, len(self.experiment.seeds.development))}
+        for metric in ("worker_cpu_seconds", "sum_worker_peak_rss_bytes"):
+            if metric in evaluation:
+                row[metric] = evaluation[metric]
         if milestones := self._milestones(timesteps):
             row["milestones"] = milestones
         self._save(directory, model, development_evaluation=row)
         self.journal.record(row)
-        self.last_eval_seconds = seconds
+        self.last_eval_seconds = self.last_save_seconds = seconds
         self.last_eval_step = timesteps
         actions = " ".join(f"{name}={share:.0%}" for name, share in summary["action_frequencies"].items())
         label = {"initial": "inicial", "periodic": "periódica", "final": "final"}[phase]
@@ -273,6 +327,8 @@ def _resume_stage(scenario: dict, experiment: Experiment, resume: Checkpoint, ne
     learning_rate = original.ppo.learning_rate if allow_learning_rate_change else experiment.ppo.learning_rate
     comparable = replace(experiment, evaluation_interval_seconds=original.evaluation_interval_seconds,
                          evaluation_timesteps=original.evaluation_timesteps,
+                         evaluation_workers=original.evaluation_workers, save_interval_seconds=original.save_interval_seconds,
+                         stability_every_rollouts=original.stability_every_rollouts,
                          ppo=replace(experiment.ppo, transitions=original.ppo.transitions,
                                      wall_seconds=original.ppo.wall_seconds, n_envs=n_envs,
                                      learning_rate=learning_rate))
@@ -294,13 +350,18 @@ def _resume_stage(scenario: dict, experiment: Experiment, resume: Checkpoint, ne
 
 def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Checkpoint | None = None,
           new_reward_stage: bool = False, allow_learning_rate_change: bool = False,
-          thermal: ThermalMonitor | None = None) -> dict:
+          thermal: ThermalMonitor | None = None, contact_optimizer: str | None = None) -> dict:
+    transfer = None
+    if contact_optimizer is not None:
+        if resume is None or new_reward_stage or allow_learning_rate_change or experiment.evaluation_interval_seconds is None:
+            raise ValueError("A transferência de contato exige origem, saída nova e desenvolvimento acompanhado")
+        transfer = transfer_plan(scenario, experiment, resume, output, contact_optimizer)
     if new_reward_stage and (resume is None or output.exists()):
         raise ValueError("Uma nova etapa de recompensa exige um checkpoint e uma pasta de saída nova")
     if allow_learning_rate_change and (resume is None or new_reward_stage or output.exists()):
         raise ValueError("A alteração da taxa exige retomar um checkpoint em uma pasta de saída nova")
     reward_stage = (_resume_stage(scenario, experiment, resume, new_reward_stage, allow_learning_rate_change)
-                    if resume is not None else None)
+                    if resume is not None and transfer is None else None)
     if thermal is not None:
         thermal.poll()
     if experiment.evaluation_interval_seconds is None:
@@ -319,30 +380,39 @@ def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Check
         journal.set_status("starting")
         try:
             report = _train(scenario, experiment, output, resume, journal=journal, stop_requested=stop_requested,
-                            reward_stage=reward_stage, new_reward_stage=new_reward_stage, thermal=thermal)
+                            reward_stage=reward_stage, new_reward_stage=new_reward_stage, thermal=thermal,
+                            new_contact_transfer=transfer)
         except (Exception, KeyboardInterrupt) as exc:
             journal.set_status("interrupted" if isinstance(exc, KeyboardInterrupt) else "failed")
             raise
         reason = report["stop_reason"]
-        interrupted = reason in ("interrupt", "thermal_limit")
+        interrupted = reason in ("interrupt", "thermal_limit", "sensor_unavailable")
         journal.set_status("interrupted" if interrupted else "completed", reason)
         return report
 
 
 def _training_model(wrapped: VecCheckNan, experiment: Experiment, resume: Checkpoint | None,
-                    new_reward_stage: bool) -> TimedPPO:
+                    new_reward_stage: bool, contact_transfer: dict | None = None) -> TimedPPO:
     ppo = experiment.ppo
     if resume is not None and not new_reward_stage:
         model = load_checkpoint_model(resume, TimedPPO, env=wrapped, force_reset=True,
                                       n_steps=ppo.steps_per_env, learning_rate=ppo.learning_rate)
-        if ppo.learning_rate != resume.experiment.ppo.learning_rate:
+        if contact_transfer is not None:
+            contact_transfer["parent_weights_sha256"] = _weights_sha256(model)
+            contact_transfer["parent_ppo_updates"] = model._n_updates
+            rebind_model(model, experiment, contact_transfer)
+            if (_weights_sha256(model) != contact_transfer["parent_weights_sha256"]
+                    or model.num_timesteps != contact_transfer["parent_timesteps"]
+                    or model._n_updates != contact_transfer["parent_ppo_updates"]):
+                raise ValueError("Pesos ou contadores do PPO divergiram na transferência de contato")
+        elif ppo.learning_rate != resume.experiment.ppo.learning_rate:
             # A carga do state_dict do Adam restaura o lr antigo após a criação do schedule.
             update_learning_rate(model.policy.optimizer, ppo.learning_rate)
         return model
 
     source = load_policy(resume.directory) if resume is not None else None
-    layout = observation_encoder(ppo.architecture, experiment.environment.observation.common_limit).specification()
-    policy, kwargs = policy_options(ppo, layout)
+    layout = experiment.encoder().specification()
+    policy, kwargs = policy_options(ppo, layout, encoder_version=experiment.encoder_version)
     model = TimedPPO(
         policy, wrapped, device="cpu", seed=ppo.policy_seed, learning_rate=ppo.learning_rate,
         n_steps=ppo.steps_per_env, batch_size=ppo.batch_size, n_epochs=ppo.epochs, gamma=ppo.gamma,
@@ -371,7 +441,7 @@ def _write_training_report(output: Path, report: dict, journal: RunJournal | Non
 
 def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpoint | None,
            *, reward_stage: dict | None, new_reward_stage: bool, thermal: ThermalMonitor | None,
-           journal: RunJournal | None = None, stop_requested=None) -> dict:
+           journal: RunJournal | None = None, stop_requested=None, new_contact_transfer: dict | None = None) -> dict:
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     config = parse_config(scenario)
@@ -383,6 +453,7 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
     initial_step = resume.manifest["timesteps"] if resume is not None else 0
     previous = resume.experiment.ppo if resume is not None else ppo
     geometry_migration = resume.manifest.get("geometry_migration") if resume is not None else None
+    contact_transfer = new_contact_transfer or (resume.manifest.get("contact_transfer") if resume is not None else None)
     parallelism_change = None
     if previous.n_envs != ppo.n_envs:
         parallelism_change = {
@@ -399,9 +470,12 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         if thermal is not None:
             thermal.poll()
         wrapped = VecCheckNan(vec, raise_exception=True, warn_once=False)
-        model = _training_model(wrapped, experiment, resume, new_reward_stage)
+        model = (_training_model(wrapped, experiment, resume, new_reward_stage, new_contact_transfer)
+                 if new_contact_transfer is not None else _training_model(wrapped, experiment, resume, new_reward_stage))
         model.collection_seconds = 0.0
         model.optimization_seconds = 0.0
+        model.stability_every = experiment.stability_every_rollouts
+        model.stability_path = output / "ppo-stability.jsonl"
         weights_before = _weights_sha256(model)
         initial_step = model.num_timesteps
         started = perf_counter()
@@ -411,8 +485,11 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
             callback = TrainingLog(*log_args, previous_domain_counts=previous_domain_counts)
         else:
             callback = DevelopmentTrainingLog(*log_args, config=config, journal=journal,
-                                              resume=None if new_reward_stage else resume, stop_requested=stop_requested,
+                                              resume=None if new_reward_stage or new_contact_transfer else resume,
+                                              stop_requested=stop_requested,
                                               previous_domain_counts=previous_domain_counts)
+        callback.contact_transfer = contact_transfer
+        if journal is not None:
             if journal.state["latest"] is None:
                 callback.save_evaluated(model, "initial", 0.0)
             journal.set_status("training")
@@ -453,6 +530,9 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
             "scheduled_transitions": ppo.scheduled_transitions, "stop_reason": stop_reason,
             "ended_by_wall_limit": stop_reason == "wall_limit", "training_seconds": training_seconds,
             "wall_seconds": wall, "optimization_seconds": model.optimization_seconds,
+            "collection_seconds_including_callbacks": model.collection_seconds,
+            "development_evaluation_seconds": callback.development_seconds if journal is not None else 0.0,
+            "session_seconds_before_worker_close": perf_counter() - session_started,
             "transitions_per_second": transitions / training_seconds if training_seconds > 0 else 0.0,
             "peak_rss_bytes": peak_rss_bytes(),
             "policy_sha256_before": weights_before, "policy_sha256_after": weights_after,
@@ -466,6 +546,9 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
             report["parallelism_change"] = parallelism_change
         if geometry_migration is not None:
             report["geometry_migration"] = geometry_migration
+        if contact_transfer is not None:
+            report["contact_transfer"] = contact_transfer
+            report["new_transitions"] = model.num_timesteps - contact_transfer["parent_timesteps"]
         return _write_training_report(output, report, journal)
     except ThermalStop as exc:
         interruption = exc
@@ -500,6 +583,9 @@ def _train(scenario: dict, experiment: Experiment, output: Path, resume: Checkpo
         report["parallelism_change"] = parallelism_change
     if geometry_migration is not None:
         report["geometry_migration"] = geometry_migration
+    if contact_transfer is not None:
+        report["contact_transfer"] = contact_transfer
+        report["new_transitions"] = stopped_at - contact_transfer["parent_timesteps"]
     return _write_training_report(output, report, journal)
 
 
@@ -508,6 +594,9 @@ def main() -> None:
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--config", type=Path, help="Cenário explícito para iniciar um treino")
     source.add_argument("--resume", type=Path, help="Checkpoint local para continuar o treinamento")
+    source.add_argument("--transfer-contact-from", type=Path, help="Checkpoint V2-G histórico para uma nova run v3")
+    parser.add_argument("--contact-profile", type=Path, help="Calibração de contato aplicada ao cenário de origem")
+    parser.add_argument("--contact-optimizer", choices=("preserve", "reset"), help="Política explícita de transferência do Adam")
     parser.add_argument("--experiment", type=Path, help="JSON do experimento junto com --config")
     parser.add_argument("--domain-randomization", type=Path, help="JSON opcional de variação física para treino novo")
     parser.add_argument("--output", type=Path, help="Diretório da execução. Opcional ao retomar um treino acompanhado")
@@ -530,13 +619,24 @@ def main() -> None:
     add_thermal_arguments(parser)
     args = parser.parse_args()
 
+    transferring = args.transfer_contact_from is not None
+    if transferring and any(value is None for value in (args.contact_profile, args.contact_optimizer, args.experiment, args.output)):
+        parser.error("--transfer-contact-from exige --contact-profile, --contact-optimizer, --experiment e --output")
+    if not transferring and (args.contact_profile is not None or args.contact_optimizer is not None):
+        parser.error("As opções de transferência exigem --transfer-contact-from")
     if args.new_reward_stage and (args.resume is None or args.experiment is None or args.output is None):
         parser.error("--new-reward-stage exige --resume, --experiment e --output")
     retune = args.resume is not None and args.learning_rate is not None
     if retune and (args.output is None or args.output.exists() or args.new_reward_stage):
         parser.error("--learning-rate exige --resume e --output com pasta nova em uma retomada normal")
     resume = None
-    if args.resume is not None:
+    if transferring:
+        if args.smoke or args.domain_randomization is not None or args.horizon is not None:
+            parser.error("A transferência define o experimento de destino explicitamente no JSON")
+        resume = read_checkpoint(args.transfer_contact_from)
+        scenario = read_config_data(args.contact_profile, contact_base=resume.manifest["scenario"])
+        experiment = Experiment.read(args.experiment)
+    elif args.resume is not None:
         if args.smoke or any(value is not None
                              for value in (args.horizon, args.rollout_transitions, args.batch_size, args.architecture,
                                            args.domain_randomization)):
@@ -566,8 +666,8 @@ def main() -> None:
                          checkpoint_rollouts=1, wall_seconds=min(ppo.wall_seconds, 60))
     if args.transitions is not None:
         overrides["transitions"] = args.transitions
-    elif resume is not None and not args.new_reward_stage:
-        target = resume.manifest.get("development_evaluation", {}).get("target_step")
+    elif args.resume is not None and not args.new_reward_stage:
+        target = resume.manifest.get("training_progress", resume.manifest.get("development_evaluation", {})).get("target_step")
         if target is not None:
             remaining = target - resume.manifest["timesteps"]
             if remaining < ppo.rollout_steps:
@@ -578,7 +678,7 @@ def main() -> None:
                         ("learning_rate", args.learning_rate), ("architecture", args.architecture)):
         if value is not None:
             overrides[name] = value
-    if resume is not None:
+    if args.resume is not None:
         overrides.setdefault("n_envs", resume.experiment.ppo.n_envs)
     try:
         experiment = replace(
@@ -593,11 +693,11 @@ def main() -> None:
         parser.error(str(exc))
     try:
         report = train(scenario, experiment, args.output, resume=resume, new_reward_stage=args.new_reward_stage,
-                       allow_learning_rate_change=retune,
-                       thermal=thermal if thermal.source is not None else None)
+                       allow_learning_rate_change=retune, contact_optimizer=args.contact_optimizer,
+                       thermal=thermal if thermal.source is not None or thermal.required else None)
     except ThermalStop as exc:
-        parser.exit(2, f"Parada térmica antes do treino ({exc.current_c:g} °C).\n")
-    if report["stop_reason"] == "thermal_limit":
+        parser.exit(2, f"Parada antes do treino ({exc}).\n")
+    if report["stop_reason"] in ("thermal_limit", "sensor_unavailable"):
         checkpoint = report["checkpoint"] or "interrupção antes do primeiro checkpoint"
         parser.exit(2, f"Parada térmica ({report['stop_reason']}) | {checkpoint}\n")
     if args.smoke and not report["weights_changed"]:

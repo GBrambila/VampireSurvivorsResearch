@@ -115,13 +115,13 @@ class BenchmarkLog(BaseCallback):
 
 def benchmark(scenario: dict, experiment: Experiment, *, thermal_sample: Path | None = None,
               hwinfo: HWiNFOLog | None = None, checkpoint_output: Path | None = None,
-              resume: Checkpoint | None = None) -> dict:
+              resume: Checkpoint | None = None, require_thermal: bool = False) -> dict:
     if checkpoint_output is not None and checkpoint_output.exists():
         raise ValueError(f"Use uma pasta nova para o checkpoint: {checkpoint_output}")
     if resume is not None:
         _resume_stage(scenario, experiment, resume, new_reward_stage=False, allow_learning_rate_change=False)
     ppo = experiment.ppo
-    thermal = ThermalMonitor(thermal_sample, hwinfo)
+    thermal = ThermalMonitor(thermal_sample, hwinfo, required=require_thermal)
     thermal.poll()
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
@@ -233,11 +233,12 @@ def main() -> None:
         if experiment.ppo.scheduled_transitions != transitions:
             raise ValueError("Use um orçamento múltiplo do total por rollout para comparar os mesmos números de transições")
         report = benchmark(scenario, experiment, thermal_sample=thermal.path, hwinfo=thermal.hwinfo,
-                           checkpoint_output=args.checkpoint_output, resume=resume)
+                           checkpoint_output=args.checkpoint_output, resume=resume, require_thermal=thermal.required)
     except ValueError as exc:
         parser.error(str(exc))
     except ThermalStop as exc:
-        parser.exit(2, f"Parada térmica antes do benchmark ({exc.current_c:g} °C).\n")
+        detail = f"{exc.current_c:g} °C" if exc.current_c is not None else str(exc)
+        parser.exit(2, f"Parada térmica antes do benchmark ({detail}).\n")
     report.update(config=str(args.config) if args.config is not None else None,
                   experiment_file=str(args.experiment) if args.experiment is not None else None,
                   checkpoint=str(args.checkpoint) if args.checkpoint is not None else None)

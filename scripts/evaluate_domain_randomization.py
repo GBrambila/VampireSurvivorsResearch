@@ -251,7 +251,8 @@ def run(paths, conditions, modes, output, jobs, root, panel_dir, thermal, *,
             output.mkdir(parents=True, exist_ok=False)
             emit_report(inputs, inputs_path)
         if scenario is None and panel_dir is not None and not (output / "archived-panel.json").exists():
-            emit_report(compare_panel(paths, panel_dir=panel_dir, poll=thermal.poll), output / "archived-panel.json")
+            emit_report(compare_panel(paths, panel_dir=panel_dir, poll=thermal.poll,
+                                      ordered_drift=selected_checkpoints), output / "archived-panel.json")
         elif scenario is not None:
             scenario_path = output / "evaluation-scenario.json"
             if not scenario_path.exists():

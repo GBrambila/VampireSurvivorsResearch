@@ -12,7 +12,6 @@ import numpy as np
 
 from ..config import SimConfig, load_config
 from ..validation import DT, set_controlled_hp
-from .architecture import observation_encoder
 from .encoder import Encoder
 from .episode import Episode, EpisodeSettings
 from .evaluate import circular_action
@@ -128,7 +127,7 @@ def main() -> None:
         report = benchmark(config, settings, tuple(range(args.seed, args.seed + args.instances)),
                            controlled=args.controlled, mechanics_only=args.mechanics_only, log=log,
                            buffer_steps=experiment.ppo.rollout_steps,
-                           encoder=observation_encoder(experiment.ppo.architecture, settings.observation.common_limit))
+                           encoder=experiment.encoder())
     emit_report(report, args.output)
 
 
