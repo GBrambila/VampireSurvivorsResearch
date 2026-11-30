@@ -1,6 +1,7 @@
 """Executa a fila serial de PPO, retomando apenas checkpoints publicados e validados."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
@@ -114,15 +115,29 @@ def _require_finished(run, before, after, target):
         raise ValueError(f"O relatório final não confirma {before.step} → {target} em {run}")
 
 
-def _execute(arguments, log):
-    with log.open("xb") as stream, subprocess.Popen(arguments, stdout=stream, stderr=subprocess.STDOUT,
+def _echo_log(pipe, stream):
+    with pipe:
+        for line in pipe:
+            stream.write(line)
+            stream.flush()
+            print(line.decode("utf-8", errors="replace").rstrip("\r\n"), flush=True)
+
+
+def _execute(arguments, log, *, echo=False):
+    with log.open("xb") as stream, subprocess.Popen(arguments, stdout=subprocess.PIPE if echo else stream,
+                                                    stderr=subprocess.STDOUT,
                                                     env={**os.environ, "PYTHONIOENCODING": "utf-8"}) as child:
-        try:
-            return child.wait()
-        except KeyboardInterrupt:
-            # O Ctrl+C do console chega também ao treinador, que publica a parada.
-            child.wait()
-            raise
+        # Drena a saída mesmo quando a fila aguarda a publicação após Ctrl+C.
+        with ThreadPoolExecutor(max_workers=1) if echo else nullcontext() as executor:
+            relay = executor.submit(_echo_log, child.stdout, stream) if echo else None
+            try:
+                return child.wait()
+            except KeyboardInterrupt:
+                child.wait()
+                raise
+            finally:
+                if relay is not None:
+                    relay.result()
 
 
 def run_queue(root, arms, nominal, *, plan_only=False, recover_failed=False, control=None, hwinfo_csv=None):

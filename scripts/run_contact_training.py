@@ -27,7 +27,8 @@ from .fresh_training_queue import STOPPED, _execute
 
 PROFILE = Path("config/forest_rl_contact_fidelity_v1.json")
 DEFAULT_PLAN = Path("reports/rl-infrastructure-v2/training-configurations.json")
-ARMS = ("long", "rollout")
+DEFAULT_ARMS = ("long", "rollout")
+ARMS = (*DEFAULT_ARMS, "contact-v3-rollout2048-lr005")
 COMPLETE = ("completed", "transition_budget")
 
 
@@ -46,7 +47,8 @@ def _experiment(source, specification, budget):
     holdout = (*original.seeds.development, *original.seeds.evaluation)
     if holdout != (*range(2001, 2006), *range(3001, 3011)):
         raise ValueError("Partições de desenvolvimento ou avaliação final inesperadas")
-    ppo = replace(original.ppo, transitions=target, rollout_steps=rollout, wall_seconds=operational["wall_seconds"])
+    ppo = replace(original.ppo, transitions=target, rollout_steps=rollout, wall_seconds=operational["wall_seconds"],
+                  learning_rate=specification.get("learning_rate", original.ppo.learning_rate))
     return replace(original, ppo=ppo, encoder_version=DEFENSIVE_ENCODER_VERSION,
                    domain_randomization=original.domain_randomization if specification["keep_domain_randomization"] else None,
                    evaluation_interval_seconds=operational["evaluation_interval_seconds"],
@@ -122,7 +124,7 @@ def _run_arm(args, name, source, common, thermal):
         cmd.extend(("--hwinfo-column", args.hwinfo_column, "--hwinfo-separator", args.hwinfo_separator,
                     "--hwinfo-time-format", args.hwinfo_time_format))
         print(f"Log em {log}", flush=True)
-        code = _execute(cmd, log)
+        code = _execute(cmd, log, echo=True)
     if code != 0:
         reason = read_status(run).get("stop_reason") if (run / "monitor.json").is_file() else None
         raise RuntimeError(f"{name} encerrou com código {code} ({reason or 'consulte o log'}). {log}")
@@ -138,7 +140,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True, help="Checkout principal com os braços históricos")
     parser.add_argument("--plan", type=Path, default=DEFAULT_PLAN)
-    parser.add_argument("--arm", choices=ARMS, action="append", help="Braço a operar. Pode incluir ambos em ordem explícita")
+    parser.add_argument("--arm", choices=ARMS, action="append", help="Braço a operar. Repita para definir a ordem da fila")
     parser.add_argument("--until-new", type=int, help="Meta de novas transições a partir do checkpoint herdado")
     parser.add_argument("--output-root", type=Path, help="Pasta das novas runs e dos logs")
     parser.add_argument("--contact-profile", type=Path, default=PROFILE)
@@ -148,7 +150,7 @@ def main():
     args = parser.parse_args()
     args.output_root = args.output_root or args.project / "runs/rl-infrastructure-v2"
     queue = args.project / "runs/rl-fresh-training"
-    arms = tuple(dict.fromkeys(args.arm or ARMS))
+    arms = tuple(dict.fromkeys(args.arm or DEFAULT_ARMS))
     if args.recover_failed and len(arms) != 1:
         parser.error("Selecione somente o braço que será recuperado")
     if args.execute and args.no_thermal_monitor:

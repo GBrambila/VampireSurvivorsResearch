@@ -33,7 +33,7 @@ from .domain_randomization import DomainRandomization
 from .evaluate import evaluate
 from .experiment import Experiment, emit_report
 from .monitoring import STATUS_FILE, RunJournal, atomic_json, published_checkpoint, read_status, writer_lock
-from .stability import record_update
+from .stability import learning_rate_diagnostics, record_update
 from .thermal import ThermalMonitor, ThermalStop, add_thermal_arguments, thermal_from_args
 from .training_env import TrainingSubprocVecEnv, WorkerSeeds, execution_settings, training_env
 
@@ -148,7 +148,7 @@ class TrainingLog(BaseCallback):
                                        previous_domain_counts=self.previous_domain_counts)
         if self.seeds.history:
             execution["seed_partition_history"] = [list(stage) for stage in self.seeds.history]
-        execution["optimizer_learning_rates"] = [float(group["lr"]) for group in model.policy.optimizer.param_groups]
+        execution.update(learning_rate_diagnostics(model))
         return execution
 
     def _save(self, path: Path, model: PPO, **metadata) -> None:
@@ -407,8 +407,8 @@ def _training_model(wrapped: VecCheckNan, experiment: Experiment, resume: Checkp
                     or model.num_timesteps != contact_transfer["parent_timesteps"]
                     or model._n_updates != contact_transfer["parent_ppo_updates"]):
                 raise ValueError("Pesos ou contadores do PPO divergiram na transferência de contato")
-        elif ppo.learning_rate != resume.experiment.ppo.learning_rate:
-            # A carga do state_dict do Adam restaura o lr antigo após a criação do schedule.
+        else:
+            # O state_dict do Adam restaura o lr salvo depois que o SB3 cria o schedule.
             update_learning_rate(model.policy.optimizer, ppo.learning_rate)
         return model
 

@@ -32,6 +32,12 @@
       "directory": "contact-v3-rollout2048",
       "new_transitions": 2000000,
       "rollout_transitions": 2048
+    },
+    "contact-v3-rollout2048-lr005": {
+      "directory": "contact-v3-rollout2048-lr005",
+      "new_transitions": 499712,
+      "rollout_transitions": 2048,
+      "learning_rate": 0.00005
     }
   }
 }
