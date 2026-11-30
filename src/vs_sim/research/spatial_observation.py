@@ -11,6 +11,7 @@ from .contract import ENEMY_STATS, ENEMY_TYPES, GEM_NEIGHBORS, HP_EDGES, PRIORIT
 
 # Tipos medidos nas sessões de 25 e 27/11. Formações especiais não definem chefes.
 BOSS_BY_TYPE = {kind: kind in (3, 53) for kind in ENEMY_TYPES}
+_REGION_STATS = (*ENEMY_STATS, "gem_value_raw")
 
 
 def world_vector(vector: tuple[float, float]) -> list[float]:
@@ -78,8 +79,10 @@ class _Stats:
 
     def add(self, value: float) -> None:
         self.samples += 1
-        self.low = min(self.low, value)
-        self.high = max(self.high, value)
+        if value < self.low:
+            self.low = value
+        if value > self.high:
+            self.high = value
         self.total += value
 
     def report(self) -> dict:
@@ -113,7 +116,7 @@ class _Region:
             "boss_samples": self.boss_samples, "boss_count": self.boss_count, "elite_count": None,
             "hp_bins": self.hp_bins if "hp" in self.stats else None, "gem_count": self.gem_count,
             **{key: self.stats[key].report() if key in self.stats else None
-               for key in (*ENEMY_STATS, "gem_value_raw")},
+               for key in _REGION_STATS},
         }
 
 
@@ -142,6 +145,7 @@ def _enemy_census(sim: Simulation, regions: list[_Region], window: SpatialWindow
     px, py = sim.player.x, sim.player.y
     vx, vy = world_vector(sim.player.velocity)
     listed = len(sim.enemies)
+    sample_all = property_cap >= listed
     common, priority = [], []
     seen = set()
     positioned = far = invalid = duplicates = property_samples = 0
@@ -168,7 +172,7 @@ def _enemy_census(sim: Simulation, regions: list[_Region], window: SpatialWindow
         boss = BOSS_BY_TYPE.get(enemy.experimental_id)
         region.boss_samples += boss is not None
         region.boss_count += boss is True
-        if ((index + 1) * property_cap // listed) != (index * property_cap // listed):
+        if sample_all or (index + 1) * property_cap // listed != index * property_cap // listed:
             property_samples += 1
             hp = _nonnegative(enemy.hp)
             if hp is not None:

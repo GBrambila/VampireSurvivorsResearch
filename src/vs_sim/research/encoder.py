@@ -42,8 +42,12 @@ _ENEMY = (
     ("body_active", None), ("body_circle", None), ("radius_u", 0.1), ("width_u", 0.2), ("height_u", 0.2),
     ("boss", None), *((f"type_{kind}", None) for kind in ENEMY_TYPES), ("type_other", None),
 )
+_CATEGORIES = (*ENEMY_TYPES, "other")
+_CATEGORY_FLAGS = {kind: tuple(kind == field for field in _CATEGORIES) for kind in _CATEGORIES}
+_UNKNOWN_CATEGORY = (None,) * len(_CATEGORIES)
 _REGION_STATS = (*ENEMY_STATS, "gem_value_raw")
 _MOMENTS = ("samples", "min", "max", "sum", "mean")
+_UNKNOWN_MOMENTS = (None,) * len(_MOMENTS)
 _REGION_COUNTS = (("enemy_count", 16), ("camera_count", 16), ("boss_samples", 16), ("boss_count", 4))
 _REGION = (
     *_REGION_COUNTS, ("nearest_u", SPACE_SCALE), ("gem_count", 16),
@@ -75,15 +79,6 @@ class _Group:
         return values[..., self.offset:self.offset + rows * columns].reshape(*values.shape[:-1], rows, columns)
 
 
-def _number(value) -> float | None:
-    if type(value) not in (int, float, bool):
-        return None
-    try:
-        return float(value) if isfinite(value) else None
-    except OverflowError:
-        return None
-
-
 def _vector(value, width: int = 2) -> tuple:
     return tuple(value) if isinstance(value, (list, tuple)) and len(value) == width else (None,) * width
 
@@ -95,12 +90,25 @@ def _get(source: dict, fields: tuple) -> tuple:
 def _write(row: np.ndarray, fields: tuple, values, *, present: bool = True) -> None:
     width = len(fields)
     for column, ((_, scale), value) in enumerate(zip(fields, values, strict=True)):
-        if value is None:
+        kind = type(value)
+        if kind is float:
+            if not isfinite(value):
+                continue
+        elif kind is int or kind is bool:
+            try:
+                value = float(value)
+            except OverflowError:
+                continue
+        else:
             continue
-        value = _number(value)
-        if value is not None:
-            row[column] = value / (abs(value) + scale) if scale is not None else min(1.0, max(-1.0, value))
-            row[width + column] = 1
+        if scale is not None:
+            value = value / (abs(value) + scale)
+        elif value < -1.0:
+            value = -1.0
+        elif value > 1.0:
+            value = 1.0
+        row[column] = value
+        row[width + column] = 1
     row[-1] = present
 
 
@@ -133,14 +141,13 @@ def _global(base: dict, pe: dict | None, context: dict, gems: dict) -> tuple:
 def _enemy(enemy: dict) -> tuple:
     body = enemy.get("body") or {}
     kind = enemy.get("type_raw")
-    types = (*ENEMY_TYPES, "other")
-    category = kind if kind in ENEMY_TYPES else "other"
+    category = _CATEGORY_FLAGS.get(kind, _CATEGORY_FLAGS["other"]) if type(kind) is int else _UNKNOWN_CATEGORY
     return (
         *_vector(enemy.get("xy_u")), enemy.get("distance_u"), enemy.get("in_camera"),
         *_vector(enemy.get("velocity_u_s")), enemy.get("hp"), enemy.get("attack_power_raw"),
         body.get("active"), body["shape"] == "circle" if body.get("shape") is not None else None,
         body.get("radius_u"), *_vector(body.get("size_u")), enemy.get("boss"),
-        *(category == known if type(kind) is int else None for known in types),
+        *category,
     )
 
 
@@ -151,11 +158,15 @@ def _region(region: dict, pop: dict, camera: dict | None, gems: dict) -> tuple:
     counts = (region.get("enemy_count", empty_enemies), region.get("camera_count",
               empty_enemies if camera is not None else None),
               region.get("boss_samples", empty_enemies), region.get("boss_count", empty_enemies))
+    moments = []
+    for key in _REGION_STATS:
+        stats = region.get(key)
+        moments.extend(map(stats.get, _MOMENTS) if stats else _UNKNOWN_MOMENTS)
     return (
         *(counts if scan_available else (None,) * len(_REGION_COUNTS)),
         region.get("nearest_u"), region.get("gem_count", empty_gems) if _gems_available(gems) else None,
         *_vector(region.get("hp_bins"), len(HP_EDGES) + 1),
-        *((region.get(key) or {}).get(moment) for key in _REGION_STATS for moment in _MOMENTS),
+        *moments,
     )
 
 

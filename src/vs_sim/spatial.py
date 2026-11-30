@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
 from math import floor, sqrt
 from typing import TYPE_CHECKING
 
@@ -33,32 +32,42 @@ _ADJACENT_CELLS = ((0, 1), (1, -1), (1, 0), (1, 1))
 _COINCIDENT_NORMALS = ((1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0))
 
 
-def _separate_pair(first: Enemy, second: Enemy, clearance: float, half_relaxation: float,
-                   offsets: dict[int, tuple[float, float]] | None) -> bool:
-    dx = second.x - first.x
-    dy = second.y - first.y
-    if offsets is not None:
-        ax, ay = offsets[first.id]
-        bx, by = offsets[second.id]
-        dx += bx - ax
-        dy += by - ay
-    distance_sq = dx * dx + dy * dy
-    limit = (first.radius + second.radius) * clearance
-    if distance_sq >= limit * limit:
-        return False
+def _separate_candidates(left: tuple[Enemy, float, float], candidates: list[tuple[Enemy, float, float]],
+                         clearance: float, half_relaxation: float, centered: bool) -> bool:
+    first, ax, ay = left
+    x, y, radius = first.x, first.y, first.radius
+    changed = False
+    for second, bx, by in candidates:
+        same = second is first
+        dx = (x if same else second.x) - x
+        dy = (y if same else second.y) - y
+        if centered:
+            dx += bx - ax
+            dy += by - ay
+        distance_sq = dx * dx + dy * dy
+        limit = (radius + second.radius) * clearance
+        if distance_sq >= limit * limit:
+            continue
 
-    if distance_sq:
-        distance = sqrt(distance_sq)
-        scale = (limit - distance) * half_relaxation / distance
-        shift_x, shift_y = dx * scale, dy * scale
-    else:
-        nx, ny = _COINCIDENT_NORMALS[(first.id + second.id) % 4]
-        shift_x, shift_y = nx * limit * half_relaxation, ny * limit * half_relaxation
-    first.x -= shift_x
-    first.y -= shift_y
-    second.x += shift_x
-    second.y += shift_y
-    return True
+        if distance_sq:
+            distance = sqrt(distance_sq)
+            scale = (limit - distance) * half_relaxation / distance
+            shift_x, shift_y = dx * scale, dy * scale
+        else:
+            nx, ny = _COINCIDENT_NORMALS[(first.id + second.id) % 4]
+            shift_x, shift_y = nx * limit * half_relaxation, ny * limit * half_relaxation
+        x -= shift_x
+        y -= shift_y
+        if same:
+            x += shift_x
+            y += shift_y
+        else:
+            second.x += shift_x
+            second.y += shift_y
+        changed = True
+    if changed:
+        first.x, first.y = x, y
+    return changed
 
 
 def separate_enemies(enemies: list[Enemy], player: Player | None, config: SeparationSpec, *,
@@ -68,28 +77,41 @@ def separate_enemies(enemies: list[Enemy], player: Player | None, config: Separa
     cell_size = 2 * max(enemy.radius for enemy in enemies)
     clearance = 1 - config.allowed_overlap
     half_relaxation = config.relaxation / 2
+    centered = offsets is not None
+    use_grid = cell_size > 0 and len(enemies) > 1
+    entries = []
+    if use_grid:
+        entries = ([(enemy, *offsets[enemy.id]) for enemy in enemies] if centered
+                   else [(enemy, 0.0, 0.0) for enemy in enemies])
+    previous_cells = []
+    neighborhoods = []
     for _ in range(config.iterations):
         changed = False
-        if cell_size > 0 and len(enemies) > 1:
-            grid: dict[tuple[int, int], list[Enemy]] = defaultdict(list)
-            for enemy in enemies:
-                x, y = enemy.x, enemy.y
-                if offsets is not None:
-                    ox, oy = offsets[enemy.id]
-                    x, y = x + ox, y + oy
-                grid[floor(x / cell_size), floor(y / cell_size)].append(enemy)
+        if use_grid:
+            if centered:
+                cells = [(floor((enemy.x + ox) / cell_size), floor((enemy.y + oy) / cell_size))
+                         for enemy, ox, oy in entries]
+            else:
+                cells = [(floor(enemy.x / cell_size), floor(enemy.y / cell_size)) for enemy in enemies]
+            # Reutiliza a vizinhança somente se cada inimigo permanecer exatamente na mesma célula.
+            if cells != previous_cells:
+                grid = {}
+                for cell, entry in zip(cells, entries, strict=True):
+                    grid.setdefault(cell, []).append(entry)
+                neighborhoods = []
+                for (x, y), cell in grid.items():
+                    adjacent = [other for dx, dy in _ADJACENT_CELLS
+                                if (other := grid.get((x + dx, y + dy))) is not None]
+                    neighborhoods.append((cell, adjacent))
+                previous_cells = cells
 
             # Cada par é visitado uma vez por iteração, na ordem de inserção.
-            for (cell_x, cell_y), cell in grid.items():
-                for index, first in enumerate(cell):
-                    for second in cell[index + 1:]:
-                        changed |= _separate_pair(first, second, clearance, half_relaxation, offsets)
-                for offset_x, offset_y in _ADJACENT_CELLS:
-                    adjacent = grid.get((cell_x + offset_x, cell_y + offset_y))
-                    if adjacent is not None:
-                        for first in cell:
-                            for second in adjacent:
-                                changed |= _separate_pair(first, second, clearance, half_relaxation, offsets)
+            for cell, neighbors in neighborhoods:
+                for index, first in enumerate(cell[:-1], 1):
+                    changed |= _separate_candidates(first, cell[index:], clearance, half_relaxation, centered)
+                for adjacent in neighbors:
+                    for first in cell:
+                        changed |= _separate_candidates(first, adjacent, clearance, half_relaxation, centered)
 
         if player is None:
             if not changed:
