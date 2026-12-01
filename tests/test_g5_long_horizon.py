@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from vs_sim import Simulation, load_config
+from vs_sim.config import read_config_data
 from vs_sim.rl import Action
 from vs_sim.validation import DT, set_controlled_hp
 from vs_sim.research.domain_randomization import EnemyPhysics
@@ -20,6 +21,47 @@ PROFILE = Path("config/forest_rl_487s_v1.json")
 @pytest.fixture(scope="module")
 def extended():
     return load_config(PROFILE)
+
+
+def test_xp010_transfer_changes_only_raw_xp_and_preserves_optimizer(extended, tmp_path):
+    pytest.importorskip("stable_baselines3")
+    from vs_sim.research.checkpoint import Checkpoint, _scenario_digest
+    from vs_sim.research.contact_transfer import long_horizon_plan
+
+    scenario = read_config_data(PROFILE)
+    original = Experiment.read(Path("config/rl_ppo_487s_defensive_v1.json"))
+    experiment = Experiment.read(Path("config/rl_ppo_487s_defensive_xp010_v1.json"))
+    parent = 6_038_016
+    directory = tmp_path / "origin" / "checkpoints" / f"step-{parent:08d}"
+    directory.mkdir(parents=True)
+    (directory / "manifest.json").write_text("{}", encoding="utf-8")
+    manifest = {"timesteps": parent, "scenario": scenario, "scenario_sha256": _scenario_digest(scenario),
+                "model_sha256": "a" * 64}
+    source = Checkpoint(directory, extended, original, original.encoder(), manifest)
+    output = tmp_path / "xp010"
+
+    for budget, target in ((249_856, 6_287_872), (999_424, 7_037_440)):
+        stage = replace(experiment, ppo=replace(experiment.ppo, transitions=budget))
+        plan = long_horizon_plan(scenario, stage, source, output)
+        assert plan["kind"] == "long_horizon_xp010_v1"
+        assert plan["actor"] == plan["critic"] == "preserved"
+        assert plan["optimizer"] == "preserve"
+        assert plan["parent_timesteps"] + stage.ppo.scheduled_transitions == target
+        assert plan["reward_changes"] == {"raw_xp": {"before": .05, "after": .10}}
+        assert plan["scenario_sha256"] == manifest["scenario_sha256"]
+
+    changed_reward = replace(experiment.environment.reward, death_penalty=3)
+    with pytest.raises(ValueError, match="somente a recompensa de XP bruto"):
+        long_horizon_plan(scenario, replace(experiment, environment=replace(experiment.environment, reward=changed_reward)),
+                          source, output)
+    with pytest.raises(ValueError, match="somente a recompensa de XP bruto"):
+        long_horizon_plan(scenario, replace(experiment, ppo=replace(experiment.ppo, learning_rate=.0001)),
+                          source, output)
+    changed_scenario = {**scenario, "meta": {**scenario["meta"], "notes": "Outro cenário"}}
+    with pytest.raises(ValueError, match="mesmo cenário"):
+        long_horizon_plan(changed_scenario, experiment, source, output)
+    with pytest.raises(ValueError, match="fora da execução de origem"):
+        long_horizon_plan(scenario, experiment, source, directory.parent.parent / "xp010")
 
 
 def test_potential_endpoints_monotonicity_and_discounted_cycle():

@@ -72,12 +72,27 @@ def long_horizon_plan(scenario: dict, experiment: Experiment, source: Checkpoint
             or experiment.domain_randomization is None or experiment.domain_randomization != original.domain_randomization
             or experiment.seeds != original.seeds):
         raise ValueError("Horizonte longo exige preservar encoder defensivo v3, seeds e Domain Randomization")
+    defensive_reward = RewardWeights(0.1, 0.05, 2, hp_potential_v1_gamma=0.9998)
+    if old.horizon_s == 487:
+        comparable = replace(
+            experiment, environment=replace(new, reward=old.reward),
+            ppo=replace(experiment.ppo, transitions=original.ppo.transitions),
+            panel_timesteps=original.panel_timesteps,
+        )
+        if (scenario != source.manifest["scenario"] or new.horizon_s >= parsed.duration
+                or old.reward != defensive_reward or new.reward != replace(defensive_reward, raw_xp=0.10)
+                or comparable != original or not experiment.training_window_transitions
+                or experiment.panel_timesteps[:1] != (source.manifest["timesteps"],)):
+            raise ValueError("A etapa XP 0,10 exige o mesmo cenário de 487 s e altera somente a recompensa de XP bruto")
+        return {**_provenance(scenario, experiment, source, "preserve", from_physics="contact_fidelity_v1"),
+                "kind": "long_horizon_xp010_v1", "actor": "preserved", "critic": "preserved",
+                "reward_changes": {"raw_xp": {"before": old.reward.raw_xp, "after": new.reward.raw_xp}}}
     if (original.ppo.gamma != 0.999 or experiment.ppo.gamma != 0.9998
             or replace(experiment.ppo, gamma=original.ppo.gamma, transitions=original.ppo.transitions,
                        wall_seconds=original.ppo.wall_seconds) != original.ppo):
         raise ValueError("O desconto é o único hiperparâmetro PPO alterado nesta etapa")
     if (old.horizon_s != 315 or new.horizon_s != 487 or new.horizon_s >= parsed.duration
-            or new.reward != RewardWeights(0.1, 0.05, 2, hp_potential_v1_gamma=0.9998)
+            or new.reward != defensive_reward
             or replace(new, reward=old.reward, horizon_s=old.horizon_s,
                        defense_hp_marks_s=old.defense_hp_marks_s) != old
             or parsed.waves[:len(source.config.waves)] != source.config.waves

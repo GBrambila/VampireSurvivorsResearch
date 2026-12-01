@@ -124,7 +124,9 @@ def _run_arm(args, name, source, common, thermal):
     specification = {**common, **common["arms"][name]}
     budget = args.until_new if args.until_new is not None else specification["new_transitions"]
     run = args.output_root / specification.get("directory", name)
-    scenario = read_config_data(args.contact_profile, contact_base=source.manifest["scenario"])
+    scenario = source.manifest["scenario"]
+    if args.contact_profile is not None:
+        scenario = read_config_data(args.contact_profile, contact_base=scenario)
     experiment = _experiment(source, specification, budget)
     existing = run.exists()
     stage = common.get("long_horizon")
@@ -165,7 +167,9 @@ def _run_arm(args, name, source, common, thermal):
             arguments = ["--resume", str(cp)]
         else:
             flag = "--continue-long-horizon-from" if stage else "--transfer-contact-from"
-            arguments = [flag, str(source.directory), "--contact-profile", str(args.contact_profile)]
+            arguments = [flag, str(source.directory)]
+            if args.contact_profile is not None:
+                arguments.extend(("--contact-profile", str(args.contact_profile)))
             if not stage:
                 arguments.extend(("--contact-optimizer", specification["optimizer"]))
         cmd = [sys.executable, "-B", "-m", "vs_sim.research.train", *arguments, "--experiment", str(snapshot),
@@ -220,7 +224,7 @@ def main():
         battery = bool(common.get("training_window_transitions"))
         stage = common.get("long_horizon")
         if stage:
-            args.contact_profile = Path(stage["profile"])
+            args.contact_profile = Path(stage["profile"]) if "profile" in stage else None
         track = battery or stage is not None
         args.output_root = args.output_root or (battery_root(common) if track else args.project / "runs/rl-infrastructure-v2")
         arms = tuple(dict.fromkeys(args.arm or (tuple(common["arms"]) if track else DEFAULT_ARMS)))

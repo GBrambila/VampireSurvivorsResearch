@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "policy_panel": "reports/rl-representation-diagnostics",
+  "policy_panel_manifest_sha256": "a53369acb1713bd4775313aadfdada890a750e8145d838783c5631ca4922dbbd",
+  "source": "runs/.worktrees/g5-long-horizon-v1/runs/rl-g5-long-horizon-v1/G5-long-horizon-v1/checkpoints/step-06038016",
+  "source_manifest_sha256": "5fe1650e125953c9aa1d9cfbcbf69fd661b1802ceae0de0e4192e264de1e1744",
+  "source_model_sha256": "564956924672689feb5a2a318b1f089f637993ca7b54679d9fae3ab6ab350930",
+  "output_directory": "rl-g5-long-horizon-xp010-v1",
+  "long_horizon": {
+    "experiment": "config/rl_ppo_487s_defensive_xp010_v1.json",
+    "scenario_sha256": "7b526dcc33ac9e7098bab73567c461656b5878a14d1d9d42faa7badab117b9cd"
+  },
+  "arms": {
+    "G5-long-horizon-xp010-v1": {
+      "new_transitions": 999424,
+      "optimizer": "preserve"
+    }
+  }
+}

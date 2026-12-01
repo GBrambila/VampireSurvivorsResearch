@@ -535,7 +535,7 @@ def _training_model(wrapped: VecCheckNan, experiment: Experiment, resume: Checkp
         if contact_transfer is not None:
             contact_transfer["parent_weights_sha256"] = _weights_sha256(model)
             contact_transfer["parent_ppo_updates"] = model._n_updates
-            if contact_transfer.get("kind") == "long_horizon_v1":
+            if contact_transfer.get("kind") in ("long_horizon_v1", "long_horizon_xp010_v1"):
                 digest = optimizer_sha256(model)
                 contact_transfer.update(parent_optimizer_sha256=digest, initial_optimizer_sha256=digest,
                                         parent_adam_steps=adam_steps(model, check_tensors=True))
@@ -768,7 +768,7 @@ def main() -> None:
     source.add_argument("--config", type=Path, help="Cenário explícito para iniciar um treino")
     source.add_argument("--resume", type=Path, help="Checkpoint local para continuar o treinamento")
     source.add_argument("--transfer-contact-from", type=Path, help="Checkpoint V2-G histórico para uma nova run v3")
-    source.add_argument("--continue-long-horizon-from", type=Path, help="Checkpoint defensivo para a etapa de 487 s")
+    source.add_argument("--continue-long-horizon-from", type=Path, help="Checkpoint defensivo para iniciar ou continuar a etapa de 487 s")
     parser.add_argument("--contact-profile", type=Path, help="Calibração de contato aplicada ao cenário de origem")
     parser.add_argument("--contact-optimizer", choices=("preserve", "reset"), help="Política explícita de transferência do Adam")
     parser.add_argument("--policy-panel", type=Path, help="Diretório do painel congelado nos marcos diagnósticos")
@@ -798,8 +798,8 @@ def main() -> None:
 
     long_horizon = args.continue_long_horizon_from is not None
     transferring = args.transfer_contact_from is not None or long_horizon
-    if transferring and any(value is None for value in (args.contact_profile, args.experiment, args.output)):
-        parser.error("A transferência exige --contact-profile, --experiment e --output")
+    if transferring and (args.experiment is None or args.output is None):
+        parser.error("A transferência exige --experiment e --output")
     if args.transfer_contact_from is not None and args.contact_optimizer is None:
         parser.error("--transfer-contact-from exige --contact-optimizer")
     if long_horizon and args.contact_optimizer is not None:
@@ -816,7 +816,12 @@ def main() -> None:
         if args.smoke or args.domain_randomization is not None or args.horizon is not None:
             parser.error("A transferência define o experimento de destino explicitamente no JSON")
         resume = read_checkpoint(args.continue_long_horizon_from if long_horizon else args.transfer_contact_from)
-        scenario = read_config_data(args.contact_profile, contact_base=resume.manifest["scenario"])
+        if args.contact_profile is None:
+            if not long_horizon or resume.experiment.environment.horizon_s != 487:
+                parser.error("Informe --contact-profile para expandir ou corrigir o cenário de origem")
+            scenario = resume.manifest["scenario"]
+        else:
+            scenario = read_config_data(args.contact_profile, contact_base=resume.manifest["scenario"])
         experiment = Experiment.read(args.experiment)
     elif args.resume is not None:
         if args.smoke or any(value is not None
