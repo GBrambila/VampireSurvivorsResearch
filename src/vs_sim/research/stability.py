@@ -65,7 +65,8 @@ def effective_ppo(model, settings) -> dict:
             or buffer.n_envs != settings.n_envs or buffer.gae_lambda != settings.gae_lambda
             or buffer.gamma != settings.gamma or buffer.full):
         raise ValueError(f"PPO carregado diverge do plano ou buffer inicial incompatível. {effective}")
-    return {**effective, **rate, "rollout_transitions": settings.rollout_steps, "buffer_observation_shape": shape,
+    return {**effective, **rate, "rollout_transitions": settings.rollout_steps,
+            "buffer_gamma": buffer.gamma, "buffer_observation_shape": shape,
             "buffer_array_bytes": sum(value.nbytes for value in vars(buffer).values() if isinstance(value, np.ndarray))}
 
 

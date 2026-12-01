@@ -97,6 +97,9 @@ class Experiment:
     def __post_init__(self) -> None:
         if self.ppo.n_envs > self.seeds.train_count:
             raise ValueError("Cada ambiente de treino precisa de pelo menos uma seed exclusiva")
+        shaping_gamma = self.environment.reward.hp_potential_v1_gamma
+        if shaping_gamma is not None and shaping_gamma != self.ppo.gamma:
+            raise ValueError("O potencial de HP precisa usar o mesmo gamma do PPO")
         interval = self.evaluation_interval_seconds
         if interval is not None and (type(interval) not in (float, int) or not isfinite(interval) or interval <= 0):
             raise ValueError("O intervalo de avaliação deve ser positivo e finito")

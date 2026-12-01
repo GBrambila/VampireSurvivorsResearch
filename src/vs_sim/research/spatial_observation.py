@@ -9,8 +9,8 @@ from ..sim import Enemy, Simulation
 from .contract import ENEMY_STATS, ENEMY_TYPES, GEM_NEIGHBORS, HP_EDGES, PRIORITY_CAP, REGION_COUNT
 
 
-# Tipos medidos nas sessões de 25 e 27/11. Formações especiais não definem chefes.
-BOSS_BY_TYPE = {kind: kind in (3, 53) for kind in ENEMY_TYPES}
+# Tipos confirmados por telemetria. 17 e 51 usam a categoria other do encoder v3.
+BOSS_BY_TYPE = {kind: kind in (3, 51, 53) for kind in (*ENEMY_TYPES, 17, 51)}
 _REGION_STATS = (*ENEMY_STATS, "gem_value_raw")
 
 

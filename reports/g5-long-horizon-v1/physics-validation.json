@@ -1,0 +1,577 @@
+{
+  "workload": "controlled_hp_fixed_actions_no_policy",
+  "thermal": {
+    "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+    "initial_c": 55.1,
+    "current_c": 64.8,
+    "peak_c": 65.1,
+    "mean_c": 63.27272727272727,
+    "samples": 11,
+    "limit_c": 90.0
+  },
+  "traces": [
+    {
+      "seed": 2001,
+      "physics": {
+        "speed_multiplier": 1.0,
+        "radius_multiplier": 1.0
+      },
+      "initial_hp": 1000000000,
+      "ticks": 29220,
+      "decisions": 7308,
+      "active_seconds": 486.9999999999991,
+      "wall_seconds": 11.343636699999479,
+      "wall_decisions_per_s": 644.237839528159,
+      "termination": "horizon",
+      "waves": [
+        {
+          "start_s": 0,
+          "decisions": 900,
+          "wall_seconds": 0.26197100005083485
+        },
+        {
+          "start_s": 60,
+          "decisions": 901,
+          "wall_seconds": 0.534296399961022
+        },
+        {
+          "start_s": 120,
+          "decisions": 900,
+          "wall_seconds": 2.274983900042571
+        },
+        {
+          "start_s": 180,
+          "decisions": 900,
+          "wall_seconds": 0.8302953000165871
+        },
+        {
+          "start_s": 240,
+          "decisions": 901,
+          "wall_seconds": 0.9536526999581838
+        },
+        {
+          "start_s": 300,
+          "decisions": 225,
+          "wall_seconds": 0.7834942000081355
+        },
+        {
+          "start_s": 315,
+          "decisions": 675,
+          "wall_seconds": 0.920836799985409
+        },
+        {
+          "start_s": 360,
+          "decisions": 901,
+          "wall_seconds": 0.46017689999280265
+        },
+        {
+          "start_s": 420,
+          "decisions": 900,
+          "wall_seconds": 4.022343099964928
+        },
+        {
+          "start_s": 480,
+          "decisions": 105,
+          "wall_seconds": 0.2703994999756105
+        }
+      ],
+      "marks": [
+        {
+          "requested_s": 319,
+          "time_s": 319,
+          "wave_start_s": 315,
+          "living_counts": {
+            "EncirclementEnemy01": 100,
+            "HeavyEnemy01": 11
+          }
+        },
+        {
+          "requested_s": 331,
+          "time_s": 331,
+          "wave_start_s": 315,
+          "living_counts": {
+            "HeavyEnemy01": 11
+          }
+        },
+        {
+          "requested_s": 362,
+          "time_s": 362.0,
+          "wave_start_s": 360,
+          "living_counts": {
+            "GroundEnemy01": 7,
+            "HeavyEnemy01": 16
+          }
+        },
+        {
+          "requested_s": 425,
+          "time_s": 425.01666666666665,
+          "wave_start_s": 420,
+          "living_counts": {
+            "EliteEnemy01Late": 1,
+            "FlyingEnemy02": 26,
+            "FlyingEnemy03": 28,
+            "GroundEnemy01": 3,
+            "HeavyEnemy01": 4,
+            "HeavyEnemy02": 23,
+            "SwarmEnemy01": 50
+          }
+        },
+        {
+          "requested_s": 482,
+          "time_s": 482.0166666666662,
+          "wave_start_s": 480,
+          "living_counts": {
+            "EliteEnemy01Late": 1,
+            "EliteEnemy03": 1,
+            "FlyingEnemy02": 20,
+            "FlyingEnemy03": 19,
+            "GroundEnemy01": 40,
+            "HeavyEnemy02": 19
+          }
+        },
+        {
+          "requested_s": 487,
+          "time_s": 486.9999999999991,
+          "wave_start_s": 480,
+          "living_counts": {
+            "EliteEnemy01Late": 1,
+            "EliteEnemy03": 1,
+            "FlyingEnemy02": 6,
+            "FlyingEnemy03": 5,
+            "GroundEnemy01": 69,
+            "HeavyEnemy02": 7
+          }
+        }
+      ],
+      "events": [
+        {
+          "time": 60,
+          "kind": "EliteEnemy01",
+          "count": 1,
+          "formation": "periphery",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 125,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 130,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 135,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 180,
+          "kind": "EliteEnemy01",
+          "count": 1,
+          "formation": "periphery",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 245,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 300,
+          "kind": "EncirclementEnemy01",
+          "count": 100,
+          "formation": "encirclement",
+          "hp_per_player_level": 3,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 300,
+          "kind": "EliteEnemy02",
+          "count": 1,
+          "formation": "periphery",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 420,
+          "kind": "EliteEnemy01Late",
+          "count": 1,
+          "formation": "periphery",
+          "hp_per_player_level": 5,
+          "probability": null,
+          "persist_offscreen": true
+        },
+        {
+          "time": 425,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": 0.8,
+          "persist_offscreen": null
+        },
+        {
+          "time": 430,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": 0.8,
+          "persist_offscreen": null
+        },
+        {
+          "time": 435,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": 0.8,
+          "persist_offscreen": null
+        },
+        {
+          "time": 440,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": 0.8,
+          "persist_offscreen": null
+        },
+        {
+          "time": 445,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": 0.8,
+          "persist_offscreen": null
+        },
+        {
+          "time": 480,
+          "kind": "EliteEnemy03",
+          "count": 1,
+          "formation": "periphery",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": true
+        }
+      ],
+      "counts": {
+        "regular_spawned": 3234,
+        "special_spawned": 555,
+        "removed": 3334,
+        "peak_alive": 185
+      }
+    },
+    {
+      "seed": 2001,
+      "physics": {
+        "speed_multiplier": 1.2,
+        "radius_multiplier": 0.8
+      },
+      "initial_hp": 1000000000,
+      "ticks": 29220,
+      "decisions": 7306,
+      "active_seconds": 486.9999999999991,
+      "wall_seconds": 12.024100599999656,
+      "wall_decisions_per_s": 607.6130134839532,
+      "termination": "horizon",
+      "waves": [
+        {
+          "start_s": 0,
+          "decisions": 900,
+          "wall_seconds": 0.2742810999698122
+        },
+        {
+          "start_s": 60,
+          "decisions": 900,
+          "wall_seconds": 0.490426699998352
+        },
+        {
+          "start_s": 120,
+          "decisions": 901,
+          "wall_seconds": 2.3074847999596386
+        },
+        {
+          "start_s": 180,
+          "decisions": 900,
+          "wall_seconds": 0.8036162000607874
+        },
+        {
+          "start_s": 240,
+          "decisions": 900,
+          "wall_seconds": 1.0954298999567982
+        },
+        {
+          "start_s": 300,
+          "decisions": 225,
+          "wall_seconds": 0.7887516999908257
+        },
+        {
+          "start_s": 315,
+          "decisions": 675,
+          "wall_seconds": 0.8558695999927295
+        },
+        {
+          "start_s": 360,
+          "decisions": 900,
+          "wall_seconds": 0.48140029994101496
+        },
+        {
+          "start_s": 420,
+          "decisions": 900,
+          "wall_seconds": 4.644385500068893
+        },
+        {
+          "start_s": 480,
+          "decisions": 105,
+          "wall_seconds": 0.2532115000067279
+        }
+      ],
+      "marks": [
+        {
+          "requested_s": 319,
+          "time_s": 319,
+          "wave_start_s": 315,
+          "living_counts": {
+            "EncirclementEnemy01": 100,
+            "HeavyEnemy01": 11
+          }
+        },
+        {
+          "requested_s": 331,
+          "time_s": 331,
+          "wave_start_s": 315,
+          "living_counts": {
+            "HeavyEnemy01": 12
+          }
+        },
+        {
+          "requested_s": 362,
+          "time_s": 362.0,
+          "wave_start_s": 360,
+          "living_counts": {
+            "GroundEnemy01": 6,
+            "HeavyEnemy01": 16
+          }
+        },
+        {
+          "requested_s": 425,
+          "time_s": 425.0,
+          "wave_start_s": 420,
+          "living_counts": {
+            "EliteEnemy01Late": 1,
+            "FlyingEnemy02": 23,
+            "FlyingEnemy03": 27,
+            "GroundEnemy01": 4,
+            "HeavyEnemy01": 6,
+            "HeavyEnemy02": 24,
+            "SwarmEnemy01": 50
+          }
+        },
+        {
+          "requested_s": 482,
+          "time_s": 481.99999999999955,
+          "wave_start_s": 480,
+          "living_counts": {
+            "EliteEnemy01Late": 1,
+            "EliteEnemy03": 1,
+            "FlyingEnemy02": 26,
+            "FlyingEnemy03": 20,
+            "GroundEnemy01": 33,
+            "HeavyEnemy02": 21
+          }
+        },
+        {
+          "requested_s": 487,
+          "time_s": 486.9999999999991,
+          "wave_start_s": 480,
+          "living_counts": {
+            "EliteEnemy01Late": 1,
+            "EliteEnemy03": 1,
+            "FlyingEnemy02": 9,
+            "FlyingEnemy03": 12,
+            "GroundEnemy01": 62,
+            "HeavyEnemy02": 7
+          }
+        }
+      ],
+      "events": [
+        {
+          "time": 60,
+          "kind": "EliteEnemy01",
+          "count": 1,
+          "formation": "periphery",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 125,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 130,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 135,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 180,
+          "kind": "EliteEnemy01",
+          "count": 1,
+          "formation": "periphery",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 245,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 300,
+          "kind": "EncirclementEnemy01",
+          "count": 100,
+          "formation": "encirclement",
+          "hp_per_player_level": 3,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 300,
+          "kind": "EliteEnemy02",
+          "count": 1,
+          "formation": "periphery",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": null
+        },
+        {
+          "time": 420,
+          "kind": "EliteEnemy01Late",
+          "count": 1,
+          "formation": "periphery",
+          "hp_per_player_level": 5,
+          "probability": null,
+          "persist_offscreen": true
+        },
+        {
+          "time": 425,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": 0.8,
+          "persist_offscreen": null
+        },
+        {
+          "time": 430,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": 0.8,
+          "persist_offscreen": null
+        },
+        {
+          "time": 435,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": 0.8,
+          "persist_offscreen": null
+        },
+        {
+          "time": 440,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": 0.8,
+          "persist_offscreen": null
+        },
+        {
+          "time": 445,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": 0.8,
+          "persist_offscreen": null
+        },
+        {
+          "time": 450,
+          "kind": "SwarmEnemy01",
+          "count": 50,
+          "formation": "swarm",
+          "hp_per_player_level": null,
+          "probability": 0.8,
+          "persist_offscreen": null
+        },
+        {
+          "time": 480,
+          "kind": "EliteEnemy03",
+          "count": 1,
+          "formation": "periphery",
+          "hp_per_player_level": null,
+          "probability": null,
+          "persist_offscreen": true
+        }
+      ],
+      "counts": {
+        "regular_spawned": 2943,
+        "special_spawned": 605,
+        "removed": 3164,
+        "peak_alive": 187
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "static": {
+    "version": "1.16.111",
+    "steam_build": 25984009,
+    "files": {
+      "VampireSurvivors_Data/globalgamemanagers": "d565453beef593a7c439ef53d485e9a067b9cd498a562e42bd89e65e4d31807e",
+      "VampireSurvivors_Data/resources.assets": "f5af384c6db4c4df5875fd2fbb4b267ad311118f7434001650f26ee1608800c7"
+    },
+    "textassets": [
+      "STAGE_DATA:FOREST, minutes 5-8",
+      "ENEMY_DATA:BAT2,BAT3,BAT4,BATSWARM,ZOMBIE,MUDMAN1,MUDMAN2,XLMANTIS,XLBAT"
+    ]
+  },
+  "captures": [
+    {
+      "path": "C:\\Projetos\\VampireSurvivorsResearch\\vs-simulator\\recordings\\human-benchmark\\20261129-232911-15700c47fdee44539c15ac853ace40e0-r000001",
+      "active_seconds": 456.070573925972,
+      "weapons_at_late_observation": [
+        "WHIP"
+      ],
+      "header_footers": {
+        "input_frames": 27960,
+        "events": 16446,
+        "entity_snapshots": 4259,
+        "drops": 0
+      },
+      "sha256": {
+        "run.closed.json": "ff13795d3e288119a9e883377111fb2191d8daa1f2862911a43a75e36861094c",
+        "input-replay.jsonl": "fa58e5cb64f1e76c014099fb16981c3bc528675a1b1ed44b05cbea4705aceefd",
+        "events.jsonl": "f5ee0684273acf32168c0e9f0b7ceaccb1d7f468d8af526d29527c3b5e20e53f",
+        "entities.jsonl": "0edc27eef0b479dcc9b835e114fb8c6dee5c6f61367d23b686dbdd2b9b12d07a",
+        "game-state.v3.jsonl": "6183e4f7dc074dabeafa5dedeecb36d7db8687e3cd5208900f1904d1a6fba3a7"
+      }
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Vampire Survivors\\BepInEx\\recordings\\20261127-010144-a94929d457004d66a824705d68a60efb-r000003",
+      "active_seconds": 565.838142991066,
+      "weapons_at_late_observation": [
+        "WHIP",
+        "KNIFE",
+        "HOLYBOOK"
+      ],
+      "header_footers": {
+        "input_frames": 34091,
+        "events": 16765,
+        "entity_snapshots": 5205,
+        "drops": 0
+      },
+      "sha256": {
+        "run.closed.json": "6ca16ae001716e9851a6a67ef1940f7a4daebb15ef93244280024faa344cc853",
+        "input-replay.jsonl": "de9debf73544a47565a3f7741d29fc878d0cd9abc58e8ff1d09e9db50110977c",
+        "events.jsonl": "cedbc1d09e11b1fb35cc8a681ecb34dcc72ba2d2f824ee2b1a19a461ada9033a",
+        "entities.jsonl": "93ffb75d0a4c3828d127ab7dfed123b0a8f21fb143fccd19a5b1268d8a682609",
+        "game-state.v3.jsonl": "bc158caea2c9ac1fd7ab7c59208a94edcf2a1b7a23840291856ffbba39295711"
+      }
+    }
+  ],
+  "time_alignment": "Join events and positions by Unity frame and run with input-replay.game_time_s. Prefer SpawnEnemyUnit to first appearance.",
+  "observed_long_run_after_480": {
+    "giant_bat": {
+      "id": 9227,
+      "type": 51,
+      "born_s": 480.00407814979553,
+      "first_snapshot_s": 480.0374116525054,
+      "hp": 27,
+      "power": 10,
+      "radius_u": 0.15,
+      "speed_u_s": 0.35574
+    },
+    "regular_zombie_births_by_pulse_s": [
+      [
+        481.50409,
+        2
+      ],
+      [
+        483.004103,
+        2
+      ],
+      [
+        484.504108,
+        2
+      ],
+      [
+        486.004112,
+        6
+      ]
+    ],
+    "bat_swarms_after_horizon_s": [
+      495,
+      510,
+      525
+    ]
+  },
+  "reference_315s": {
+    "path": "runs/.worktrees/rl-infrastructure-v2/runs/rl-battery-g/independent-extended-20261201-063621/G5-final.json",
+    "sha256": "51d3e972904f5bb99aa0c5e6e28b102be31f692bd2179d174f3185bb8cfc17ea"
+  }
+}

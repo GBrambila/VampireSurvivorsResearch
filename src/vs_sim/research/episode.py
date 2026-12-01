@@ -9,7 +9,7 @@ from ..config import SimConfig
 from ..progression import UpgradeOption, xp_threshold
 from ..rl import Action, SimulationEnv, discrete_direction
 from ..validation import DT
-from .defense import DefenseMetrics
+from .defense import DefenseMetrics, HP_MARKS_S
 from .domain_randomization import EnemyPhysics, ORIGINAL_PHYSICS
 from .observation import ObservationOptions, ObservationV2
 
@@ -21,16 +21,25 @@ def _valid_weight(value: float) -> bool:
     return type(value) in (int, float) and isfinite(value) and value >= 0
 
 
+def hp_potential(h: float) -> float:
+    h = min(1.0, max(0.0, h))
+    return 0.5 * (1.0 - 0.2 * (1.0 - h) - 0.8 * max(0.0, (0.7 - h) / 0.7) ** 2)
+
+
 @dataclass(frozen=True)
 class RewardWeights:
     survival_per_second: float = 0.10
     raw_xp: float = 0.20
     death_penalty: float = 2.0
     xp_by_level: tuple[tuple[int, float], ...] = ()
+    hp_potential_v1_gamma: float | None = None
 
     def __post_init__(self) -> None:
         if not all(_valid_weight(weight) for weight in (self.survival_per_second, self.raw_xp, self.death_penalty)):
             raise ValueError("Os coeficientes da recompensa devem ser finitos e não negativos")
+        gamma = self.hp_potential_v1_gamma
+        if gamma is not None and (not _valid_weight(gamma) or not 0 < gamma <= 1):
+            raise ValueError("O desconto do potencial de HP precisa estar em (0, 1]")
         if not isinstance(self.xp_by_level, (list, tuple)):
             raise ValueError("xp_by_level deve ser uma lista de pares [nível inicial, coeficiente]")
         schedule = []
@@ -73,6 +82,7 @@ class EpisodeSettings:
     reward: RewardWeights = RewardWeights()
     observation: ObservationOptions = ObservationOptions()
     defense_metrics: bool = False
+    defense_hp_marks_s: tuple[float, ...] = HP_MARKS_S
 
     def __post_init__(self) -> None:
         if (type(self.horizon_s) not in (int, float) or not isfinite(self.horizon_s)
@@ -84,6 +94,13 @@ class EpisodeSettings:
             raise ValueError("Política de melhorias desconhecida")
         if type(self.defense_metrics) is not bool:
             raise ValueError("defense_metrics precisa ser booleano")
+        if not isinstance(self.defense_hp_marks_s, (list, tuple)):
+            raise ValueError("defense_hp_marks_s deve listar os marcos de HP")
+        marks = tuple(self.defense_hp_marks_s)
+        if (any(not _valid_weight(mark) or mark <= 0 for mark in marks)
+                or any(a >= b for a, b in zip(marks, marks[1:]))):
+            raise ValueError("Os marcos de HP precisam ser positivos, finitos e crescentes")
+        object.__setattr__(self, "defense_hp_marks_s", marks)
 
     @classmethod
     def from_dict(cls, values: dict) -> "EpisodeSettings":
@@ -125,7 +142,10 @@ class Episode:
         self.termination = None
         self.hp_lost = 0.0
         self.reward_components = {"survival": 0.0, "xp": 0.0, "death": 0.0}
-        self._defense = DefenseMetrics(self.sim) if self.settings.defense_metrics else None
+        if self.settings.reward.hp_potential_v1_gamma is not None:
+            self.reward_components["hp_potential"] = 0.0
+        self._defense = (DefenseMetrics(self.sim, self.settings.defense_hp_marks_s)
+                         if self.settings.defense_metrics else None)
 
     def reset(self, seed: int | None = None, *, physics: EnemyPhysics | None = None) -> None:
         if physics is not None and physics != self.physics:
@@ -154,6 +174,10 @@ class Episode:
             raise RuntimeError("Reinicie o episódio antes de avançar")
         movement = discrete_direction(action)
         sim, settings = self.sim, self.settings
+        weights = settings.reward
+        gamma = weights.hp_potential_v1_gamma
+        if gamma is not None:
+            phi_before = hp_potential(sim.player.hp / sim.player.max_hp)
         progression = sim.progression
         start = sim.t
         first_event = len(sim.combat_events)
@@ -171,7 +195,6 @@ class Episode:
                 self._defense.sample_hp(sim)
 
         xp = progression.collected_xp - previous_xp
-        weights = settings.reward
         xp_reward = weights.collected_reward(xp, previous_effective_xp, progression.total_xp)
         # O tempo restante do lote é descartado ao pedir melhoria. Ofertas em cascata
         # são resolvidas na mesma transição, antes da próxima amostra para a política.
@@ -196,6 +219,9 @@ class Episode:
             self._defense.record(sim, int(action), events)
         terms = {"survival": weights.survival_per_second * active, "xp": xp_reward,
                  "death": -weights.death_penalty if self.termination == "death" else 0.0}
+        if gamma is not None:
+            phi_next = 0.0 if terminated else hp_potential(sim.player.hp / sim.player.max_hp)
+            terms["hp_potential"] = gamma * phi_next - phi_before
         for name, value in terms.items():
             self.reward_components[name] += value
         info = {
@@ -228,4 +254,10 @@ class Episode:
         if self._defense is not None:
             result["defense"] = self._defense.metrics(sim, self.termination)
             result["defense"]["xp_per_hp_lost"] = progression.collected_xp / self.hp_lost if self.hp_lost else None
+            marks = self.settings.defense_hp_marks_s
+            if marks != HP_MARKS_S:
+                for wave in result["defense"]["waves"]:
+                    end = min(wave["end_s"], self.settings.horizon_s)
+                    if wave["start_s"] < end and end in marks:
+                        wave["hp_end_mark_s"] = end
         return result

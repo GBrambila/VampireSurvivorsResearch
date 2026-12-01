@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 from .checkpoint import _file_digest
-from .encoder import Encoder
+from .encoder import Encoder, GEOMETRY_ENCODER_VERSION
 from .geometry_migration import ENEMY_GROUPS, enemy_columns
 
 
@@ -119,6 +119,10 @@ class FrozenPolicyPanel:
         self.hashes = {}
         self.parts = {}
         manifest = json.loads((directory / "dataset-metadata.json").read_bytes())
+        common_limit = encoder.groups["common"].rows
+        legacy, archived = Encoder(common_limit), Encoder(common_limit, version=GEOMETRY_ENCODER_VERSION)
+        if encoder.shape != archived.shape:
+            raise ValueError("A política precisa aceitar o layout geométrico do painel congelado")
         for name, count in (("dataset.npz", 4096), ("dataset-transfer.npz", 557)):
             poll()
             path = directory / name
@@ -126,7 +130,7 @@ class FrozenPolicyPanel:
             if self.hashes[name] != manifest["files"][name]["sha256"]:
                 raise ValueError(f"Hash divergente no painel congelado. {path}")
             with np.load(path, allow_pickle=False) as data:
-                vectors = expand_vectors(data["vector"], data["geometry"], Encoder(encoder.groups["common"].rows), encoder)
+                vectors = expand_vectors(data["vector"], data["geometry"], legacy, archived)
                 safe = (data["loss"] <= 1e-8) & ~data["death"]
                 rows = [json.loads(line) for line in data["rows"]]
             if len(rows) != count or safe.shape != (count, source_policy.action_space.n):

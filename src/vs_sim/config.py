@@ -170,6 +170,8 @@ def read_config_data(path: str | Path | None = None, *, contact_base: dict | Non
     raw = json.loads(config_path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
         raise ValueError("O cenário deve ser um objeto JSON")
+    if "horizon_extension" in raw:
+        return _read_horizon_extension(config_path, raw["horizon_extension"], contact_base)
     if "contact_fidelity_profile" in raw:
         base = contact_base if contact_base is not None else read_config_data(
             config_path.with_name("forest_rl_315s.json"))
@@ -225,6 +227,40 @@ def _apply_contact_fidelity_profile(base: dict, profile: dict) -> dict:
         raise ValueError("O perfil exige o cerco original de 300 s e física de contato legada")
     scenario["contact_fidelity"] = profile["contact_fidelity"]
     events[0]["hp_per_player_level"] = profile["encirclement_hp_per_player_level"]
+    return scenario
+
+
+def _read_horizon_extension(path: Path, extension: dict, base: dict | None) -> dict:
+    fields = {"base_profile", "after_s", "waves", "events", "enemies", "offset_samples_u", "drops",
+              "encirclement_lifetime_s"}
+    if not isinstance(extension, dict) or set(extension) != fields:
+        raise ValueError("Campos desconhecidos ou ausentes na extensão de cenário")
+    profile = extension["base_profile"]
+    if not isinstance(profile, str) or Path(profile).name != profile or Path(profile).suffix != ".json":
+        raise ValueError("base_profile deve identificar um JSON na pasta do perfil")
+    if base is None:
+        path_base = path.with_name(profile)
+        if "contact_fidelity_profile" not in json.loads(path_base.read_bytes()):
+            raise ValueError("A extensão exige um perfil de fidelidade de contato como base")
+        base = read_config_data(path_base)
+    scenario = deepcopy(base)
+    after = extension["after_s"]
+    waves, events = extension["waves"], extension["events"]
+    offsets, enemies, drops = extension["offset_samples_u"], extension["enemies"], extension["drops"]
+    contact = scenario["contact_fidelity"]["enemy_offset_samples_u"]
+    gems = scenario["progression"]["gems"]["drops"]
+    if (after != scenario["meta"]["window_seconds"] or not waves or waves[0]["start"] != after
+            or any(event["time"] < after for event in events) or contact.keys() & offsets.keys()
+            or scenario["enemy_types"].keys() & enemies.keys() or not drops.keys() <= enemies.keys()
+            or gems.keys() & drops.keys()):
+        raise ValueError("A extensão precisa preservar os tipos, as ondas e os eventos do prefixo")
+    scenario["meta"]["window_seconds"] = waves[-1]["end"]
+    scenario["waves"].extend(waves)
+    scenario["encounter"]["encirclement"]["lifetime_s"] = extension["encirclement_lifetime_s"]
+    scenario["encounter"]["events"].extend(events)
+    scenario["enemy_types"].update(enemies)
+    contact.update(offsets)
+    gems.update(drops)
     return scenario
 
 
@@ -773,6 +809,10 @@ def _validate_encounter(config: SimConfig) -> None:
         _validate_number(formation.width, f"encounter.{name}.width", positive=True)
         _validate_number(formation.height, f"encounter.{name}.height", positive=True)
     _validate_number(spec.encirclement.removal_grace, "encounter.encirclement.removal_grace")
+    if spec.encirclement.lifetime_s is not None:
+        _validate_number(spec.encirclement.lifetime_s, "encounter.encirclement.lifetime_s", positive=True)
+        if spec.encirclement.lifetime_s < spec.encirclement.removal_grace:
+            raise ValueError("A vida do cerco deve cobrir a janela de proteção espacial")
     if isinstance(spec.swarm, SwarmArc):
         _validate_number(spec.swarm.arc_degrees, "encounter.swarm.arc_degrees", positive=True)
         _validate_number(spec.swarm.lifetime_s, "encounter.swarm.lifetime_s", positive=True)
@@ -804,8 +844,15 @@ def _validate_encounter(config: SimConfig) -> None:
             raise ValueError("encounter.events.formation desconhecida")
         if event.hp_per_player_level is not None:
             _validate_number(event.hp_per_player_level, "encounter.events.hp_per_player_level", positive=True)
-            if event.formation != "encirclement":
-                raise ValueError("hp_per_player_level exige a formação de cerco")
+            if event.formation == "swarm":
+                raise ValueError("hp_per_player_level está disponível no cerco ou na periferia")
+        if event.probability is not None:
+            _validate_number(event.probability, "encounter.events.probability")
+            if event.probability > 1:
+                raise ValueError("encounter.events.probability deve estar em [0, 1]")
+        if event.persist_offscreen is not None and (
+                type(event.persist_offscreen) is not bool or event.formation != "periphery"):
+            raise ValueError("persist_offscreen exige evento periférico e valor booleano")
         if event.formation == "periphery":
             peripheral.add(event.kind)
         last = event.time

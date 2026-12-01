@@ -98,6 +98,9 @@ class Playback:
         if weights.xp_by_level:
             overrides = " | ".join(f"nível {level}+ → {weight:g}/XP" for level, weight in weights.xp_by_level)
             messages.append(f"XP por nível | {overrides}")
+        if weights.hp_potential_v1_gamma is not None:
+            hp_reward = self.episode.reward_components["hp_potential"]
+            messages.append(f"Potencial de HP v1 | γ {weights.hp_potential_v1_gamma:g} | acumulado {hp_reward:+.3f}")
         if (physics := self.episode.physics) != ORIGINAL_PHYSICS:
             messages.append(f"Inimigos | velocidade ×{physics.speed_multiplier:g} | raio ×{physics.radius_multiplier:g}")
         if self.last_upgrade is not None:

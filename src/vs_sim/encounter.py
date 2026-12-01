@@ -43,6 +43,7 @@ class EncirclementFormation:
     width: float
     height: float
     removal_grace: float
+    lifetime_s: float | None = None
 
 
 @dataclass(frozen=True)
@@ -52,6 +53,8 @@ class SpawnEvent:
     count: int
     formation: str = "periphery"
     hp_per_player_level: float | None = None
+    probability: float | None = None
+    persist_offscreen: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -73,6 +76,7 @@ class Encounter:
         self.spec = spec
         self.events = tuple(event for event in spec.events if event.time < duration)
         self.executed: list[SpawnEvent] = []
+        self._skipped_events = 0
         self.starting_pending = spec.starting_spawns > 0
         self.wave: WaveSpec | None = None
         self.pulse_index = 1
@@ -81,11 +85,11 @@ class Encounter:
         self.special_spawned = 0
         self.removed = 0
         self.peak_alive = 0
-        self._next_swarm_expiry = inf
+        self._next_expiry = inf
 
     @property
     def next_event(self) -> SpawnEvent | None:
-        index = len(self.executed)
+        index = len(self.executed) + self._skipped_events
         return self.events[index] if index < len(self.events) else None
 
     def boundary(self, wave: WaveSpec | None, limit: float) -> float:
@@ -95,7 +99,7 @@ class Encounter:
             self._set_pulse()
         event = self.next_event
         return min(
-            limit, self.next_pulse, self._next_swarm_expiry,
+            limit, self.next_pulse, self._next_expiry,
             self.spec.starting_at if self.starting_pending else inf,
             event.time if event is not None else inf,
         )
@@ -126,8 +130,11 @@ class Encounter:
             self._set_pulse()
 
         while (event := self.next_event) is not None and event.time <= sim.t:
-            self.spawn_special(sim, event)
-            self.executed.append(event)
+            if event.probability is None or event.probability == 1 or sim.rng.random() < event.probability:
+                self.spawn_special(sim, event)
+                self.executed.append(event)
+            else:
+                self._skipped_events += 1
         self.peak_alive = max(self.peak_alive, len(sim.enemies))
 
     def spawn_special(self, sim: Simulation, event: SpawnEvent) -> None:
@@ -148,7 +155,8 @@ class Encounter:
             self._spawn_peripheral(sim, kinds[index % len(kinds)])
         self.regular_spawned += count
 
-    def _spawn_peripheral(self, sim: Simulation, kind: str, *, special: bool = False) -> None:
+    def _spawn_peripheral(self, sim: Simulation, kind: str, *, special: bool = False,
+                          initial_hp: float | None = None, removable_at: float = 0.0) -> None:
         spec = sim.cfg.enemy_types[kind]
         radius = spec.radius if spec.radius_max is None else spec.radius_max
         view = sim.cfg.viewport
@@ -166,10 +174,12 @@ class Encounter:
         else:
             x = rng.uniform(-outer_x, outer_x)
             y = sign * rng.uniform(clear_y, outer_y)
-        sim._add_enemy(kind, sim.player.x + x, sim.player.y + y, special=special)
+        sim._add_enemy(kind, sim.player.x + x, sim.player.y + y, special=special,
+                       initial_hp=initial_hp, removable_at=removable_at)
 
     def _spawn_event(self, sim: Simulation, event: SpawnEvent) -> None:
         px, py = sim.player.x, sim.player.y
+        hp = sim.player.level * event.hp_per_player_level if event.hp_per_player_level is not None else None
         if event.formation == "swarm":
             formation = self.spec.swarm
             if isinstance(formation, SwarmArc):
@@ -189,7 +199,7 @@ class Encounter:
                 )
         elif event.formation == "encirclement":
             formation = self.spec.encirclement
-            hp = sim.player.level * event.hp_per_player_level if event.hp_per_player_level is not None else None
+            expiry = self._schedule_expiry(sim.t, formation.lifetime_s) if formation.lifetime_s is not None else None
             phase = sim.rng.random() * tau
             for index in range(event.count):
                 angle = phase + tau * index / event.count
@@ -197,18 +207,23 @@ class Encounter:
                 sim._add_enemy(
                     event.kind, px + x, py + y, special=True,
                     heading_degrees=degrees(atan2(-y, -x)), removable_at=sim.t + formation.removal_grace,
-                    initial_hp=hp,
+                    initial_hp=hp, expires_at=expiry,
                 )
         else:
             for _ in range(event.count):
-                self._spawn_peripheral(sim, event.kind, special=True)
+                self._spawn_peripheral(sim, event.kind, special=True, initial_hp=hp,
+                                       removable_at=sim.cfg.duration if event.persist_offscreen else 0.0)
+
+    def _schedule_expiry(self, time: float, lifetime: float) -> float:
+        expiry = max(time + lifetime, nextafter(time, inf))
+        self._next_expiry = min(self._next_expiry, expiry)
+        return expiry
 
     def _spawn_swarm_arc(self, sim: Simulation, event: SpawnEvent, formation: SwarmArc) -> None:
         phase = radians(sim.rng.choice(formation.centers_degrees))
         spacing = radians(formation.arc_degrees) / event.count
         start = phase - spacing * (event.count - 1) / 2
-        expires_at = max(sim.t + formation.lifetime_s, nextafter(sim.t, inf))
-        self._next_swarm_expiry = min(self._next_swarm_expiry, expires_at)
+        expires_at = self._schedule_expiry(sim.t, formation.lifetime_s)
         px, py = sim.player.x, sim.player.y
         for index in range(event.count):
             angle = start + index * spacing
@@ -237,7 +252,7 @@ class Encounter:
             elif sim.t >= enemy.removable_at and not (left <= enemy.x <= right and top <= enemy.y <= bottom):
                 continue
             kept.append(enemy)
-        self._next_swarm_expiry = next_expiry
+        self._next_expiry = next_expiry
         removed = len(sim.enemies) - len(kept)
         if removed:
             sim.enemies[:] = kept

@@ -16,9 +16,10 @@ if __name__ == "__main__":
 
 from vs_sim.config import read_config_data
 from vs_sim.research.checkpoint import _file_digest, load_policy, read_checkpoint
-from vs_sim.research.contact_transfer import transfer_plan, verify_transfer_binding
+from vs_sim.research.contact_transfer import long_horizon_plan, transfer_plan, verify_transfer_binding
 from vs_sim.research.encoder import DEFENSIVE_ENCODER_VERSION
 from vs_sim.research.evaluate import INDEPENDENT_SEEDS
+from vs_sim.research.experiment import Experiment
 from vs_sim.research.monitoring import published_checkpoint, read_status, writer_lock
 from vs_sim.research.stability import effective_ppo, update_counts
 from vs_sim.research.thermal import ThermalStop, add_thermal_arguments, thermal_from_args
@@ -39,6 +40,9 @@ def battery_root(common):
 
 
 def _experiment(source, specification, budget):
+    if stage := specification.get("long_horizon"):
+        configured = Experiment.read(Path(stage["experiment"]))
+        return replace(configured, ppo=replace(configured.ppo, transitions=budget))
     original = source.experiment
     operational = specification["operation"]
     rollout = specification["rollout_transitions"]
@@ -75,7 +79,8 @@ def _experiment(source, specification, budget):
 
 
 def plan_source(project, common):
-    source = read_checkpoint(project / "runs/rl-fresh-training" / common["source"])
+    root = project if "long_horizon" in common else project / "runs/rl-fresh-training"
+    source = read_checkpoint(root / common["source"])
     if (_file_digest(source.directory / "manifest.json") != common["source_manifest_sha256"]
             or source.manifest["model_sha256"] != common["source_model_sha256"]):
         raise ValueError("O checkpoint de origem diverge dos hashes do plano")
@@ -102,6 +107,7 @@ def _latest(run, source, scenario, experiment, transfer, *, recover_failed):
         added = published - source.manifest["timesteps"]
         if (any(metadata.get(key) != transfer[key] for key in (
                 "parent_model_sha256", "parent_manifest_sha256", "parent_timesteps", "scenario_sha256", "optimizer"))
+                or metadata.get("kind") != transfer.get("kind")
                 or added < 0 or added % experiment.ppo.rollout_steps
                 or published != status["latest"]["timesteps"] or cp.manifest["scenario"] != scenario
                 or cp.manifest["new_transitions"] != added or comparable != experiment
@@ -121,7 +127,13 @@ def _run_arm(args, name, source, common, thermal):
     scenario = read_config_data(args.contact_profile, contact_base=source.manifest["scenario"])
     experiment = _experiment(source, specification, budget)
     existing = run.exists()
-    transfer = transfer_plan(scenario, experiment, source, run, specification["optimizer"], allow_existing=existing)
+    stage = common.get("long_horizon")
+    if stage:
+        transfer = long_horizon_plan(scenario, experiment, source, run, allow_existing=existing)
+        if transfer["scenario_sha256"] != stage["scenario_sha256"] or specification["optimizer"] != "preserve":
+            raise ValueError("O cenário resolvido ou o Adam diverge do plano de horizonte longo")
+    else:
+        transfer = transfer_plan(scenario, experiment, source, run, specification["optimizer"], allow_existing=existing)
     cp, before = None, 0
     if existing:
         cp, before, _ = _latest(run, source, scenario, experiment, transfer, recover_failed=args.recover_failed)
@@ -136,7 +148,7 @@ def _run_arm(args, name, source, common, thermal):
         ppo = experiment.ppo
         steps = ppo.epochs * (ppo.rollout_steps // ppo.batch_size)
         info["nominal_adam_steps"] = {"per_rollout": steps, "per_million_transitions": steps * 1_000_000 / ppo.rollout_steps}
-        info["initial_evaluation"] = str(args.project / common["initial_evaluation"])
+        info["initial_evaluation"] = (str(args.project / common["initial_evaluation"]) if not stage else "fresh")
         info["policy_panel"] = str(args.project / common["policy_panel"])
         info["thermal"] = thermal.summary()
     print(json.dumps(info, ensure_ascii=False, indent=2), flush=True)
@@ -149,17 +161,21 @@ def _run_arm(args, name, source, common, thermal):
     with TemporaryDirectory(prefix=".contact-plan-", dir=logs) as temp:
         snapshot = Path(temp) / "experiment.json"
         snapshot.write_text(json.dumps(asdict(experiment), allow_nan=False), encoding="utf-8")
-        arguments = (["--resume", str(cp)] if cp is not None else
-                     ["--transfer-contact-from", str(source.directory), "--contact-profile", str(args.contact_profile),
-                      "--contact-optimizer", specification["optimizer"]])
+        if cp is not None:
+            arguments = ["--resume", str(cp)]
+        else:
+            flag = "--continue-long-horizon-from" if stage else "--transfer-contact-from"
+            arguments = [flag, str(source.directory), "--contact-profile", str(args.contact_profile)]
+            if not stage:
+                arguments.extend(("--contact-optimizer", specification["optimizer"]))
         cmd = [sys.executable, "-B", "-m", "vs_sim.research.train", *arguments, "--experiment", str(snapshot),
                "--output", str(run), "--transitions", str(target - before), "--require-thermal"]
         if experiment.training_window_transitions:
             cmd.extend(("--policy-panel", info["policy_panel"]))
-            if cp is None:
+            if cp is None and not stage:
                 cmd.extend(("--reuse-initial-evaluation", info["initial_evaluation"]))
-                if existing:
-                    cmd.append("--recover-initial-contact")
+            if cp is None and existing:
+                cmd.append("--recover-initial-contact")
         if args.hwinfo_csv is not None:
             cmd.extend(("--hwinfo-csv", str(args.hwinfo_csv)))
         if args.thermal_sample is not None:
@@ -202,16 +218,23 @@ def main():
     try:
         common = json.loads(args.plan.read_bytes())
         battery = bool(common.get("training_window_transitions"))
-        args.output_root = args.output_root or (battery_root(common) if battery else args.project / "runs/rl-infrastructure-v2")
-        arms = tuple(dict.fromkeys(args.arm or (tuple(common["arms"]) if battery else DEFAULT_ARMS)))
+        stage = common.get("long_horizon")
+        if stage:
+            args.contact_profile = Path(stage["profile"])
+        track = battery or stage is not None
+        args.output_root = args.output_root or (battery_root(common) if track else args.project / "runs/rl-infrastructure-v2")
+        arms = tuple(dict.fromkeys(args.arm or (tuple(common["arms"]) if track else DEFAULT_ARMS)))
         if any(arm not in common["arms"] for arm in arms):
             parser.error(f"Braços disponíveis no plano: {', '.join(common['arms'])}")
         if args.recover_failed and len(arms) != 1:
             parser.error("Selecione somente o braço que será recuperado")
-        if battery:
+        if track:
             if args.thermal_sample is not None or args.no_thermal_monitor:
                 parser.error("A bateria exige o CSV do HWiNFO")
-            for key, filename in (("initial_evaluation", "manifest.json"), ("policy_panel", "dataset-metadata.json")):
+            artifacts = [("policy_panel", "dataset-metadata.json")]
+            if not stage:
+                artifacts.append(("initial_evaluation", "manifest.json"))
+            for key, filename in artifacts:
                 if _file_digest(args.project / common[key] / filename) != common[key + "_manifest_sha256"]:
                     raise ValueError(f"O manifesto de {key} diverge dos hashes do plano")
             panel = args.project / common["policy_panel"]
@@ -219,11 +242,12 @@ def main():
             for name in ("dataset.npz", "dataset-transfer.npz"):
                 if _file_digest(panel / name) != files[name]["sha256"]:
                     raise ValueError(f"O painel congelado diverge do manifesto. {name}")
-            read_checkpoint(args.project / common["initial_evaluation"])
+            if not stage:
+                read_checkpoint(args.project / common["initial_evaluation"])
         source = plan_source(args.project, common)
         args.require_thermal = True
         thermal = thermal_from_args(args)
-        if battery:
+        if track:
             thermal.poll()
         if args.execute:
             thermal.poll()

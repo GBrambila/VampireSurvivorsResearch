@@ -1,0 +1,20 @@
+{
+  "format_version": 1,
+  "policy_panel": "reports/rl-representation-diagnostics",
+  "policy_panel_manifest_sha256": "a53369acb1713bd4775313aadfdada890a750e8145d838783c5631ca4922dbbd",
+  "source": "runs/.worktrees/rl-infrastructure-v2/runs/rl-battery-g/G5-lr005-b256/checkpoints/step-05788160",
+  "source_manifest_sha256": "3aa66ffd1aa4afaafbf1ed565470da0fd31de3433ab36a04d5707dbfb0ff27c5",
+  "source_model_sha256": "5e01929591840ed8188fc6b8a0e20ae3a88ca76995a83e38a4cc5180c5d816f8",
+  "output_directory": "rl-g5-long-horizon-v1",
+  "long_horizon": {
+    "profile": "config/forest_rl_487s_v1.json",
+    "experiment": "config/rl_ppo_487s_defensive_v1.json",
+    "scenario_sha256": "7b526dcc33ac9e7098bab73567c461656b5878a14d1d9d42faa7badab117b9cd"
+  },
+  "arms": {
+    "G5-long-horizon-v1": {
+      "new_transitions": 2998272,
+      "optimizer": "preserve"
+    }
+  }
+}

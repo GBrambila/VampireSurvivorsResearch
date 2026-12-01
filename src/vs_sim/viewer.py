@@ -31,6 +31,9 @@ _ENCOUNTER_COLORS = {
     "EncirclementEnemy01": (193, 117, 169),
     "HeavyEnemy01": (160, 167, 185),
     "EliteEnemy02": (234, 116, 97),
+    "HeavyEnemy02": (134, 142, 151),
+    "EliteEnemy01Late": (238, 141, 88),
+    "EliteEnemy03": (222, 111, 186),
 }
 
 
@@ -100,7 +103,7 @@ def _draw_encounter_enemy(pygame, screen, kind, x, y, radius, facing_left):
         points = [(x, y - radius), (x + radius, y + radius // 2), (x - radius, y + radius // 2)]
     elif kind.startswith("Elite"):
         points = [(x, y - radius), (x + radius, y), (x, y + radius), (x - radius, y)]
-    elif kind == "HeavyEnemy01":
+    elif kind in ("HeavyEnemy01", "HeavyEnemy02"):
         points = [(x - radius // 2, y - radius), (x + radius // 2, y - radius), (x + radius, y),
                   (x + radius // 2, y + radius), (x - radius // 2, y + radius), (x - radius, y)]
     else:

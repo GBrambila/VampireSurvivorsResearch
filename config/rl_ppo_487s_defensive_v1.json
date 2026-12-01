@@ -1,0 +1,115 @@
+{
+  "environment": {
+    "horizon_s": 487,
+    "action_ticks": 4,
+    "upgrades": "prefer_slash",
+    "reward": {
+      "survival_per_second": 0.1,
+      "raw_xp": 0.05,
+      "death_penalty": 2,
+      "xp_by_level": [],
+      "hp_potential_v1_gamma": 0.9998
+    },
+    "observation": {
+      "common_limit": 32,
+      "property_limit": 512,
+      "detail_radius": null
+    },
+    "defense_metrics": true,
+    "defense_hp_marks_s": [
+      15,
+      30,
+      45,
+      60,
+      90,
+      120,
+      180,
+      240,
+      300,
+      315,
+      360,
+      420,
+      456.07,
+      487
+    ]
+  },
+  "seeds": {
+    "train_start": 1000,
+    "train_count": 1000,
+    "development": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2005
+    ],
+    "evaluation": [
+      3001,
+      3002,
+      3003,
+      3004,
+      3005,
+      3006,
+      3007,
+      3008,
+      3009,
+      3010
+    ]
+  },
+  "ppo": {
+    "policy_seed": 7123,
+    "transitions": 2998272,
+    "rollout_steps": 2048,
+    "batch_size": 256,
+    "epochs": 4,
+    "hidden_layers": [
+      64,
+      64
+    ],
+    "learning_rate": 5e-05,
+    "gamma": 0.9998,
+    "gae_lambda": 0.95,
+    "entropy_coefficient": 0.01,
+    "wall_seconds": 64800,
+    "checkpoint_rollouts": 8,
+    "n_envs": 8,
+    "architecture": "deep_sets_contextual_geometry"
+  },
+  "evaluation_interval_seconds": 600,
+  "evaluation_timesteps": [
+    5886464,
+    6038016,
+    6287872,
+    6787584,
+    7787008,
+    8786432
+  ],
+  "domain_randomization": {
+    "seed": 41280927,
+    "original_probability": 0.5,
+    "speed_range": [
+      0.8,
+      1.2
+    ],
+    "radius_range": [
+      0.8,
+      1.2
+    ],
+    "version": 1
+  },
+  "encoder_version": 3,
+  "evaluation_workers": 4,
+  "save_interval_seconds": 300,
+  "stability_every_rollouts": 8,
+  "training_window_transitions": 32768,
+  "panel_timesteps": [
+    5788160,
+    5796352,
+    5820928,
+    5886464,
+    6287872,
+    6787584,
+    7787008,
+    8786432
+  ]
+}

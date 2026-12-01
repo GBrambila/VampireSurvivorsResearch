@@ -11,7 +11,7 @@ from time import perf_counter
 
 import numpy as np
 
-from ..config import SimConfig, load_config
+from ..config import SimConfig, parse_config, read_config_data
 from ..rl import Action
 from .defense import HP_MARKS_S, TIME_EPS
 from .encoder import Encoder
@@ -21,7 +21,8 @@ from .experiment import Experiment, emit_report
 
 FIXED_DIRECTIONS = {action.name.lower(): action for action in Action if action != Action.IDLE}
 BASELINES = ("idle", "random", "circle", *FIXED_DIRECTIONS)
-MILESTONES_S = (60, 120, 180, 240, 300, 315)
+MILESTONES_S = (60, 120, 180, 240, 300, 315, 360, 420, 456.07, 487)
+EARLY_DEATH_S = (60, 90, 120, 180)
 PREVIOUS_REWARD = RewardWeights()
 INDEPENDENT_SEEDS = tuple(range(2101, 2121))
 
@@ -56,13 +57,14 @@ def _defense_summary(rows: list[dict]) -> dict:
 
     defense = [row["defense"] for row in rows]
     marks = {}
-    for mark in map(str, HP_MARKS_S):
+    for mark in defense[0]["hp_marks"]:
         samples = [row["hp_marks"][mark] for row in defense]
         marks[mark] = {
             "unconditional": available(sample["unconditional_hp"] for sample in samples),
             "survivors": available(sample["hp"] for sample in samples if sample["status"] == "observed_alive"),
         }
     waves = {}
+    numeric_marks = {float(key): value for key, value in marks.items()}
     for wave_rows in zip(*(row["waves"] for row in defense), strict=True):
         exposure = sum(row["exposure_s"] for row in wave_rows)
         damage = sum(row["hp_lost"] for row in wave_rows)
@@ -72,6 +74,12 @@ def _defense_summary(rows: list[dict]) -> dict:
             "hp_lost": damage, "hp_lost_per_minute": 60 * damage / exposure if exposure else None,
             "contacts": contacts, "contacts_per_minute": 60 * contacts / exposure if exposure else None,
         }
+        wave = waves[str(wave_rows[0]["wave"])]
+        if "physical_contacts" in wave_rows[0]:
+            total = sum(row["physical_contacts"] for row in wave_rows)
+            wave.update(physical_contacts=total, physical_contacts_per_minute=60 * total / exposure if exposure else None)
+        if (end_mark := wave_rows[0].get("hp_end_mark_s")) in numeric_marks:
+            wave["hp_at_end"] = {"time_s": end_mark, **numeric_marks[end_mark]}
     lower_tail = {}
     for key in ("time_s", "xp_collected"):
         p05, p10 = np.quantile([row[key] for row in rows], (0.05, 0.10))
@@ -97,6 +105,9 @@ def _summary(rows: list[dict]) -> dict:
     change_opportunities = sum(max(row["decisions"] - 1, 0) for row in rows)
     if "defense" in rows[0]:
         report["defense"] = _defense_summary(rows)
+    if "reward_components" in rows[0]:
+        report["reward_components"] = {name: _stats([row["reward_components"][name] for row in rows])
+                                       for name in rows[0]["reward_components"]}
     return {
         **report,
         "actions": counts,
@@ -107,6 +118,8 @@ def _summary(rows: list[dict]) -> dict:
         "milestone_rates": {str(seconds): mean(row["time_s"] >= seconds - HORIZON_MARGIN for row in rows)
                             for seconds in MILESTONES_S},
         "horizon_rate": mean(row["reached_horizon"] for row in rows),
+        "early_death_rates": {str(seconds): mean(row["termination"] == "death" and row["time_s"] < seconds - TIME_EPS
+                                                for row in rows) for seconds in EARLY_DEATH_S},
         "wall_seconds": sum(row["wall_seconds"] for row in rows),
         "terminations": {reason: sum(row["termination"] == reason for row in rows)
                          for reason in ("death", "horizon", "scenario_end")},
@@ -124,6 +137,8 @@ def add_episode_quantiles(result: dict) -> None:
             minutes = wave["exposure_s"] / 60
             wave["hp_lost_per_minute"] = wave["hp_lost"] / minutes if minutes else None
             wave["contacts_per_minute"] = wave["contacts"] / minutes if minutes else None
+            if "physical_contacts" in wave:
+                wave["physical_contacts_per_minute"] = wave["physical_contacts"] / minutes if minutes else None
 
 
 def evaluate(config: SimConfig, settings: EpisodeSettings, seeds: tuple[int, ...], *,
@@ -195,14 +210,19 @@ def main() -> None:
     parser.add_argument("--inference", choices=("deterministic", "stochastic", "both"), default="deterministic",
                         help="Modo de inferência da política PPO")
     parser.add_argument("--only-agent", action="store_true")
+    parser.add_argument("--jobs", type=int, choices=range(1, 5), default=1,
+                        help="Processos para avaliar somente o agente")
     parser.add_argument("--output", type=Path)
     add_thermal_arguments(parser)
     args = parser.parse_args()
+    if args.jobs > 1 and not args.only_agent:
+        parser.error("--jobs exige --only-agent")
     if args.config is not None and (args.evaluation_config is not None or args.evaluation_experiment is not None
                                     or args.inference != "deterministic"):
         parser.error("As substituições de avaliação e a inferência PPO exigem --checkpoint ou --run")
     agent = None
     stochastic_agent = None
+    identity = {}
     if args.run is not None:
         from .monitoring import published_checkpoint, read_status
 
@@ -221,16 +241,29 @@ def main() -> None:
             agent = loaded.action
         if args.inference != "deterministic":
             stochastic_agent = loaded.stochastic_action
+        scenario = None
         if args.evaluation_config is not None:
-            config = load_config(args.evaluation_config)
+            scenario = read_config_data(args.evaluation_config)
+            config = parse_config(scenario)
+        if args.jobs > 1:
+            from .checkpoint import _file_digest, _scenario_digest
+
+            manifest = loaded.checkpoint.manifest
+            identity = {"checkpoint_model_sha256": manifest["model_sha256"],
+                        "checkpoint_manifest_sha256": _file_digest(args.checkpoint / "manifest.json"),
+                        "scenario_sha256": _scenario_digest(manifest["scenario"] if scenario is None else scenario)}
     else:
         if args.experiment is None or args.only_agent:
             parser.error("--config exige --experiment e avalia as referências")
-        config, experiment = load_config(args.config), Experiment.read(args.experiment)
+        scenario = read_config_data(args.config)
+        config, experiment = parse_config(scenario), Experiment.read(args.experiment)
     settings = experiment.environment
     if args.evaluation_experiment is not None:
         override = Experiment.read(args.evaluation_experiment).environment
         settings = replace(settings, horizon_s=override.horizon_s, reward=override.reward)
+        if override.defense_hp_marks_s != HP_MARKS_S:
+            settings = replace(settings, defense_metrics=override.defense_metrics,
+                               defense_hp_marks_s=override.defense_hp_marks_s)
     if args.horizon is not None:
         settings = replace(settings, horizon_s=args.horizon)
     if args.split == "independent":
@@ -248,12 +281,24 @@ def main() -> None:
         if thermal is not None:
             thermal.poll()
             polling["poll"] = thermal.poll
-        result = evaluate(config, settings, seeds, references=() if args.only_agent else BASELINES, agent=agent,
-                          stochastic_agent=stochastic_agent, encoder=experiment.encoder(), **polling)
+        encoder = experiment.encoder()
+        if args.jobs > 1:
+            from .development import INFERENCE_KEYS, evaluate_policy_panel
+
+            modes = tuple(INFERENCE_KEYS) if args.inference == "both" else (args.inference,)
+            result = evaluate_policy_panel(loaded.model.policy, config, settings, seeds, encoder, args.jobs,
+                                           polling.get("poll", lambda: None), modes=modes)
+        else:
+            result = evaluate(config, settings, seeds, references=() if args.only_agent else BASELINES, agent=agent,
+                              stochastic_agent=stochastic_agent, encoder=encoder, **polling)
     except ThermalStop as exc:
         parser.exit(2, f"Avaliação interrompida ({exc}).\n")
     profile = args.evaluation_config or args.config
+    if args.jobs > 1 or settings.defense_hp_marks_s != HP_MARKS_S:
+        for policy in result["policies"].values():
+            add_episode_quantiles(policy)
     emit_report({"split": args.split, "checkpoint": str(args.checkpoint) if args.checkpoint else None,
+                 **identity, "jobs": args.jobs,
                  "profile": str(profile) if profile else None,
                  "evaluation_experiment": str(args.evaluation_experiment) if args.evaluation_experiment else None,
                  "inference": args.inference if args.checkpoint else None,

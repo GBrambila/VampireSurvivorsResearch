@@ -26,8 +26,13 @@ from stable_baselines3.common.vec_env import VecCheckNan
 
 from ..config import SimConfig, parse_config, read_config_data
 from .architecture import ARCHITECTURES, policy_options, transfer_actor
-from .checkpoint import Checkpoint, _file_digest, load_checkpoint_model, load_policy, read_checkpoint, runtime_versions, save_checkpoint
-from .contact_transfer import TRANSFER_PLAN_FILE, rebind_model, transfer_binding, transfer_plan, verify_transfer_binding
+from .checkpoint import (
+    Checkpoint, _file_digest, load_checkpoint_model, load_policy, optimizer_sha256, read_checkpoint,
+    runtime_versions, save_checkpoint,
+)
+from .contact_transfer import (
+    TRANSFER_PLAN_FILE, long_horizon_plan, rebind_model, transfer_binding, transfer_plan, verify_transfer_binding,
+)
 from .development import evaluate_development
 from .domain_randomization import DomainRandomization
 from .episode import EpisodeSettings
@@ -35,7 +40,7 @@ from .evaluate import add_episode_quantiles, evaluate
 from .experiment import Experiment, emit_report
 from .monitoring import EXPERIMENT_PROGRESS, STATUS_FILE, RunJournal, atomic_json, published_checkpoint, read_status, writer_lock
 from .policy_panel import FrozenPolicyPanel, preserve_training_rng
-from .stability import effective_ppo, learning_rate_diagnostics, record_update, update_counts
+from .stability import adam_steps, effective_ppo, learning_rate_diagnostics, record_update, update_counts
 from .thermal import ThermalMonitor, ThermalStop, add_thermal_arguments, thermal_from_args
 from .training_env import TrainingSubprocVecEnv, WorkerSeeds, execution_settings, training_env
 from .training_windows import TrainingWindows
@@ -456,16 +461,22 @@ def train(scenario: dict, experiment: Experiment, output: Path, *, resume: Check
           new_reward_stage: bool = False, allow_learning_rate_change: bool = False,
           thermal: ThermalMonitor | None = None, contact_optimizer: str | None = None,
           policy_panel: Path | None = None, reuse_initial_evaluation: Path | None = None,
-          recover_initial_contact: bool = False) -> dict:
-    if recover_initial_contact and (contact_optimizer is None or not experiment.training_window_transitions
+          recover_initial_contact: bool = False, continue_long_horizon: bool = False) -> dict:
+    transferring = contact_optimizer is not None or continue_long_horizon
+    if recover_initial_contact and (not transferring or not experiment.training_window_transitions
                                     or not output.is_dir() or not (output / STATUS_FILE).is_file()):
         raise ValueError("A recuperação inicial exige uma transferência da bateria em uma pasta existente")
     transfer = None
-    if contact_optimizer is not None:
+    if transferring:
         if resume is None or new_reward_stage or allow_learning_rate_change or experiment.evaluation_interval_seconds is None:
             raise ValueError("A transferência de contato exige origem, saída nova e desenvolvimento acompanhado")
-        transfer = transfer_plan(scenario, experiment, resume, output, contact_optimizer,
-                                 allow_existing=recover_initial_contact)
+        if continue_long_horizon:
+            if contact_optimizer is not None or reuse_initial_evaluation is not None:
+                raise ValueError("Horizonte longo preserva o Adam e exige avaliação inicial no novo ambiente")
+            transfer = long_horizon_plan(scenario, experiment, resume, output, allow_existing=recover_initial_contact)
+        else:
+            transfer = transfer_plan(scenario, experiment, resume, output, contact_optimizer,
+                                     allow_existing=recover_initial_contact)
     if new_reward_stage and (resume is None or output.exists()):
         raise ValueError("Uma nova etapa de recompensa exige um checkpoint e uma pasta de saída nova")
     if allow_learning_rate_change and (resume is None or new_reward_stage or output.exists()):
@@ -524,7 +535,12 @@ def _training_model(wrapped: VecCheckNan, experiment: Experiment, resume: Checkp
         if contact_transfer is not None:
             contact_transfer["parent_weights_sha256"] = _weights_sha256(model)
             contact_transfer["parent_ppo_updates"] = model._n_updates
-            rebind_model(model, experiment, contact_transfer)
+            if contact_transfer.get("kind") == "long_horizon_v1":
+                digest = optimizer_sha256(model)
+                contact_transfer.update(parent_optimizer_sha256=digest, initial_optimizer_sha256=digest,
+                                        parent_adam_steps=adam_steps(model, check_tensors=True))
+            else:
+                rebind_model(model, experiment, contact_transfer)
             if (_weights_sha256(model) != contact_transfer["parent_weights_sha256"]
                     or model.num_timesteps != contact_transfer["parent_timesteps"]
                     or model._n_updates != contact_transfer["parent_ppo_updates"]):
@@ -752,6 +768,7 @@ def main() -> None:
     source.add_argument("--config", type=Path, help="Cenário explícito para iniciar um treino")
     source.add_argument("--resume", type=Path, help="Checkpoint local para continuar o treinamento")
     source.add_argument("--transfer-contact-from", type=Path, help="Checkpoint V2-G histórico para uma nova run v3")
+    source.add_argument("--continue-long-horizon-from", type=Path, help="Checkpoint defensivo para a etapa de 487 s")
     parser.add_argument("--contact-profile", type=Path, help="Calibração de contato aplicada ao cenário de origem")
     parser.add_argument("--contact-optimizer", choices=("preserve", "reset"), help="Política explícita de transferência do Adam")
     parser.add_argument("--policy-panel", type=Path, help="Diretório do painel congelado nos marcos diagnósticos")
@@ -779,9 +796,14 @@ def main() -> None:
     add_thermal_arguments(parser)
     args = parser.parse_args()
 
-    transferring = args.transfer_contact_from is not None
-    if transferring and any(value is None for value in (args.contact_profile, args.contact_optimizer, args.experiment, args.output)):
-        parser.error("--transfer-contact-from exige --contact-profile, --contact-optimizer, --experiment e --output")
+    long_horizon = args.continue_long_horizon_from is not None
+    transferring = args.transfer_contact_from is not None or long_horizon
+    if transferring and any(value is None for value in (args.contact_profile, args.experiment, args.output)):
+        parser.error("A transferência exige --contact-profile, --experiment e --output")
+    if args.transfer_contact_from is not None and args.contact_optimizer is None:
+        parser.error("--transfer-contact-from exige --contact-optimizer")
+    if long_horizon and args.contact_optimizer is not None:
+        parser.error("--continue-long-horizon-from preserva o Adam")
     if not transferring and (args.contact_profile is not None or args.contact_optimizer is not None):
         parser.error("As opções de transferência exigem --transfer-contact-from")
     if args.new_reward_stage and (args.resume is None or args.experiment is None or args.output is None):
@@ -793,7 +815,7 @@ def main() -> None:
     if transferring:
         if args.smoke or args.domain_randomization is not None or args.horizon is not None:
             parser.error("A transferência define o experimento de destino explicitamente no JSON")
-        resume = read_checkpoint(args.transfer_contact_from)
+        resume = read_checkpoint(args.continue_long_horizon_from if long_horizon else args.transfer_contact_from)
         scenario = read_config_data(args.contact_profile, contact_base=resume.manifest["scenario"])
         experiment = Experiment.read(args.experiment)
     elif args.resume is not None:
@@ -856,7 +878,7 @@ def main() -> None:
                        allow_learning_rate_change=retune, contact_optimizer=args.contact_optimizer,
                        thermal=thermal if thermal.source is not None or thermal.required else None,
                        policy_panel=args.policy_panel, reuse_initial_evaluation=args.reuse_initial_evaluation,
-                       recover_initial_contact=args.recover_initial_contact)
+                       recover_initial_contact=args.recover_initial_contact, continue_long_horizon=long_horizon)
     except ThermalStop as exc:
         parser.exit(2, f"Parada antes do treino ({exc}).\n")
     if report["stop_reason"] in ("thermal_limit", "sensor_unavailable"):

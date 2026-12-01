@@ -1,0 +1,39 @@
+{
+  "horizon_extension": {
+    "base_profile": "forest_rl_contact_fidelity_v1.json",
+    "after_s": 315,
+    "encirclement_lifetime_s": 30,
+    "waves": [
+      {"start": 315, "end": 360, "spawn_rate": 0, "max_alive": 300, "mix": {"HeavyEnemy01": 1}, "min_alive": 10, "refill_interval": 1},
+      {"start": 360, "end": 420, "spawn_rate": 0, "max_alive": 300, "mix": {"GroundEnemy01": 1, "HeavyEnemy01": 1}, "min_alive": 20, "refill_interval": 0.5},
+      {"start": 420, "end": 480, "spawn_rate": 0, "max_alive": 300, "mix": {"FlyingEnemy02": 1, "FlyingEnemy03": 1, "HeavyEnemy02": 1}, "min_alive": 80, "refill_interval": 0.5},
+      {"start": 480, "end": 488, "spawn_rate": 0, "max_alive": 300, "mix": {"GroundEnemy01": 1}, "min_alive": 100, "refill_interval": 1.5}
+    ],
+    "enemies": {
+      "HeavyEnemy02": {"experimental_id": 17, "hp": 7, "speed": 0.2541, "contact_damage": 10, "radius": 0.136, "radius_max": 0.148, "xp": 2},
+      "EliteEnemy01Late": {"experimental_id": 3, "hp": 5, "speed": 0.35574, "contact_damage": 10, "radius": 0.092, "radius_max": 0.108, "xp": 30},
+      "EliteEnemy03": {"experimental_id": 51, "hp": 27, "speed": 0.35574, "contact_damage": 10, "radius": 0.15, "radius_max": 0.153, "xp": 2}
+    },
+    "offset_samples_u": {
+      "17": [[0.136, 0.029, 0.146], [0.140, 0.035, 0.140], [0.148, 0.047, 0.128]],
+      "51": [[0.150, -0.025, 0.225], [0.153, -0.0205, 0.2205]]
+    },
+    "drops": {
+      "HeavyEnemy02": {"xp": 2, "appearance": "BlueGem"},
+      "EliteEnemy01Late": {"xp": 30, "appearance": "RedGem"},
+      "EliteEnemy03": {"xp": 2, "appearance": "BlueGem"}
+    },
+    "events": [
+      {"time": 365, "kind": "SwarmEnemy01", "count": 50, "formation": "swarm", "probability": 0.10},
+      {"time": 370, "kind": "SwarmEnemy01", "count": 50, "formation": "swarm", "probability": 0.10},
+      {"time": 420, "kind": "EliteEnemy01Late", "count": 1, "hp_per_player_level": 5, "persist_offscreen": true},
+      {"time": 425, "kind": "SwarmEnemy01", "count": 50, "formation": "swarm", "probability": 0.80},
+      {"time": 430, "kind": "SwarmEnemy01", "count": 50, "formation": "swarm", "probability": 0.80},
+      {"time": 435, "kind": "SwarmEnemy01", "count": 50, "formation": "swarm", "probability": 0.80},
+      {"time": 440, "kind": "SwarmEnemy01", "count": 50, "formation": "swarm", "probability": 0.80},
+      {"time": 445, "kind": "SwarmEnemy01", "count": 50, "formation": "swarm", "probability": 0.80},
+      {"time": 450, "kind": "SwarmEnemy01", "count": 50, "formation": "swarm", "probability": 0.80},
+      {"time": 480, "kind": "EliteEnemy03", "count": 1, "persist_offscreen": true}
+    ]
+  }
+}
