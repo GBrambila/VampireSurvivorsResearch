@@ -16,7 +16,7 @@ python -B -m vs_sim.benchmark --config config/research_demo.json --episodes 10 -
 
 A Etapa 5.1 registrou **424 testes aprovados**. O replay de referência tem 3.533 atualizações físicas. Os erros máximo e final devem ficar abaixo de 0,0002 unidade de mundo. [Resultados da Etapa 5.1](ATTRIBUTE_MODEL.md)
 
-Rode a suíte antes e depois de alterações. Para uma correção de mecânica, reproduza a falha num caso pequeno e cubra o comportamento esperado em pytest. Os primeiros casos são alvo após período sem inimigos, dano letal no mesmo passo de um ataque ou coleta, tangência, travessia de orbes, passo cruzando uma onda, entradas não finitas e frame de 0 ms. Use configurações controladas para atingir as últimas ondas e testar seus limites.
+Rode a suíte antes e depois de alterações de código. Para uma correção de mecânica, reproduza a falha num caso pequeno e cubra o comportamento esperado em pytest. Os primeiros casos são alvo após período sem inimigos, dano letal no mesmo passo de um ataque ou coleta, tangência, travessia de orbes, passo cruzando uma onda, entradas não finitas e frame de 0 ms. Use configurações controladas para atingir as últimas ondas e testar seus limites.
 
 ## Determinismo
 
@@ -46,13 +46,19 @@ Cada comando emite JSON com hash da configuração, seed, política circular, pa
 | Inimigos no início da fase Normal | 0 | 10 spawns iniciais na [ficha de Mad Forest](https://vampire.survivors.wiki/w/Mad_Forest) |
 | XP necessário do nível 1 ao 2 | 9 | 5 XP na [ficha de progressão](https://vampire.survivors.wiki/w/Level_up) |
 
-A comparação externa se limita a esses dois pontos documentados. Faltam séries observadas de partidas do jogo de referência em condições equivalentes para comparar as trajetórias de 300 s. A carga com HP elevado serve para desempenho e cobertura temporal. As diferenças documentadas aqui não alteram parâmetros do simulador.
+Essa bancada inicial comparou dois pontos documentados e registrou a necessidade de séries observadas em condições equivalentes para comparar trajetórias de 300 s. A carga com HP elevado serve para desempenho e cobertura temporal. Consulte as medições posteriores nos relatórios do perfil correspondente.
 
 ## Desempenho headless
 
 Registre hardware, versão de Python, configuração, seed ou intervalo de seeds, `dt`, política, passos, segundos simulados, tempo de parede e motivo de encerramento. Compare execuções com a mesma carga. Use tempo por passo, passos por segundo e pico de objetos ativos para localizar regressões. Métricas de renderização como FPS usam o visualizador.
 
-Identifique o benchmark com parâmetros padrão e o cenário controlado que força cobertura de 300 s. O benchmark padrão para se o jogador morre. Uma rodada com HP aumentado em memória serve para verificar as últimas ondas e deve registrar essa diferença. A linha de base inicial está em [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
+Identifique o benchmark com parâmetros padrão e o cenário controlado que força cobertura de 300 s. O benchmark padrão termina em caso de morte do jogador. Uma rodada com HP aumentado em memória serve para verificar as últimas ondas e deve registrar essa diferença.
+
+### Linha de base histórica do MVP
+
+A primeira suíte registrou seis testes aprovados em 0,23 s. Com as seeds 1–10, política circular e `dt = 1/60 s`, o benchmark inicial executou 39.345 passos e 655,750 s simulados em 1,231 s de parede, ou 532,8× o tempo real. As partidas duraram de 52,82 s a 81,58 s e alcançaram no máximo a segunda onda.
+
+No cenário controlado com HP elevado, duas execuções com seed 1 chegaram a 300 s em 18.000 passos, com igualdade dos resultados por passo e dos snapshots finais. [Perfil MVP](config/waves_0_5min.json)
 
 Na modularização do combate, a comparação controlada usou a seed 1, HP elevado, política circular e `dt = 1/60 s`. O MVP completou os mesmos 18.000 passos com resultados por passo e snapshot final idênticos antes e depois. Em duas execuções intercaladas por versão, o intervalo foi de 227,7–266,9× o tempo real antes e 226,2–249,9× depois. O cenário sintético de 12 s é uma carga complementar para medir a arma direcional e os comportamentos configuráveis.
 

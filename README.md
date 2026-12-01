@@ -1,12 +1,13 @@
-# VS Mad Forest Simulator — MVP 0..5 min
+# Simulador de pesquisa para Vampire Survivors
 
-Este projeto contém um simulador computacional independente para pesquisa.
-Os primeiros cinco minutos de Mad Forest servem como referência externa
-para comparação.
+Este simulador independente permite desenvolver, treinar e avaliar políticas
+para Vampire Survivors. Os primeiros cinco minutos de Mad Forest foram o
+recorte inicial de calibração. O JEV fornece dados do jogo original e opera
+a execução das políticas nesse ambiente. [Contexto do projeto](PROJECT_CONTEXT.md)
 
-O experimento opcional de PPO usa `config/forest_rl_315s.json` e a percepção v2. O
-[relatório de RL](RL_IMPLEMENTATION_REPORT.md) reúne comandos de treino, retomada,
-avaliação e reprodução do checkpoint no visualizador.
+O primeiro experimento de PPO usou `config/forest_rl_315s.json` e a percepção v2.
+O relatório reúne comandos de treino, retomada, avaliação e reprodução do checkpoint
+no visualizador. [Primeiro experimento de RL](RL_IMPLEMENTATION_REPORT.md)
 O [guia do PPO de 180 segundos](RL_MONITORING.md) descreve o treino acompanhado,
 a comparação com direções fixas e a reprodução simultânea do melhor checkpoint.
 O [guia de paralelismo em CPU](RL_CPU_PARALLEL.md) reúne a configuração opcional,
@@ -42,6 +43,8 @@ lógica de contato continuam provisórias. O perfil não cobre os cinco minutos
 completos nem escolhas de upgrades. Para as bancadas antigas, informe
 `--config config/calibration_demo.json` ou `--config config/waves_0_5min.json`.
 O padrão headless legado continua disponível e inalterado como configuração.
+O visualizador usa passos fixos. Em perfis sem câmera calibrada e fora do
+modo de desenvolvimento, ele limita a 50 ms o tempo acumulado por frame.
 
 ## Calibração espacial do primeiro minuto
 
@@ -155,6 +158,10 @@ quando seu raio de contato cruza a borda.
 
 ## Interface para integração com aprendizado por reforço
 
+A interface de baixo nível serve para simulação e diagnóstico. Para
+treinar ou avaliar políticas destinadas à transferência, use a observação
+estruturada e o encoder de `vs_sim.research`. [Contratos Sim-to-Real](PROJECT_CONTEXT.md#contratos-sim-to-real)
+
 ```python
 from vs_sim.rl import Action, SimulationEnv
 
@@ -184,28 +191,15 @@ interno do RNG. A interface é opcional e preserva a API de `Simulation`.
 
 ## Parâmetros do MVP
 
-Os valores aproximados da configuração legada ficam em:
-
-config/waves_0_5min.json
-
-Isso inclui:
-
-
-- composição das ondas;
-- taxa de spawn;
-- limite de inimigos;
-- HP;
-- velocidade;
-- dano de contato;
-- raio de colisão;
-- XP;
-- raio de spawn;
-- dano da arma;
-- cooldown;
-- alcance;
-- curva de XP.
-
-O objetivo desta versão é estabilizar a arquitetura do simulador primeiro.
+O perfil legado usa cinco ondas de 60 s e termina por morte ou ao atingir 300 s.
+O jogador começa em `(0, 0)` em um plano aberto. A arma provisória
+`nearest_target_proxy` atinge instantaneamente o inimigo mais próximo dentro
+do alcance. Os inimigos seguem o jogador em linha reta, com cooldown de
+contato individual. O spawn usa orçamento acumulado de `taxa × dt`,
+posições radiais ao redor do jogador e sorteio ponderado por onda sob um teto
+de vivos. Inimigos mortos deixam orbes imóveis, com coleta por distância e
+limiar de XP de `5 + 4 × nível`. Os valores provisórios de atributos, combate,
+spawn e coleta estão no perfil. [waves_0_5min.json](config/waves_0_5min.json) · [Bancada inicial](VALIDATION.md#linha-de-base-histórica-do-mvp)
 
 ## Estrutura
 

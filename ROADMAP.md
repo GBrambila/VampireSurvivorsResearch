@@ -1,16 +1,16 @@
 # Roadmap de desenvolvimento
 
-O [roadmap de fidelidade](FIDELITY_ROADMAP.md) registra os próximos experimentos de personagem, ataque horizontal e primeira onda.
+Este roteiro registra a formação do núcleo e o primeiro ciclo de aprendizado por reforço. Os experimentos iniciais de personagem, ataque horizontal e primeira onda têm um histórico próprio. [Roadmap de fidelidade](FIDELITY_ROADMAP.md) · [Contexto permanente](PROJECT_CONTEXT.md)
 
-1. **Estabilizar o combate (concluído).** Corrigidos o acúmulo de ataques sem inimigos e o ataque e a coleta do jogador após dano letal, com [testes de regressão](tests/test_sim.py). O dano nominal dos contatos do passo continua sendo registrado em `damage_taken`.
-2. **Estabilizar tempo, entradas e colisões (concluído).** Dividir passos nas fronteiras das ondas, validar entradas, detectar tangência e interseções no trajeto e usar passos fixos de 1/60 s no visualizador. A API `step(ação, dt)` continua aceitando passos variáveis.
+1. **Estabilizar o combate (concluído).** Corrigidos o acúmulo de ataques sem inimigos e o ataque e a coleta do jogador após dano letal. No perfil legado, `damage_taken` soma o dano nominal dos contatos processados, inclusive o excedente acima do HP restante. [Testes de regressão](tests/test_sim.py)
+2. **Estabilizar tempo, entradas e colisões (concluído).** Dividir passos nas fronteiras das ondas, validar entradas, detectar tangência e interseções no trajeto e usar passos fixos de 1/60 s no visualizador. A detecção de contato e coleta do perfil legado usa o trajeto dentro de cada subpasso. Inimigos e orbes recém-criados passam a interagir a partir do surgimento. A ordem de contato, ataque e coleta foi preservada. A API `step(ação, dt)` continua aceitando passos variáveis.
 3. **Modularizar combate, inimigos e ondas (concluído).** Implementar armas configuráveis, ataque direcional em área, orientação por movimento e comportamentos de inimigos. Exercitar as regras com testes isolados e um cenário original em JSON. Calibração empírica de geometria, timings e distribuições de ondas segue como trabalho de validação.
 4. **Validar progressão (concluído).** A coleta, o XP e a subida de nível do modelo atual têm [testes reproduzíveis](tests/test_progression.py) para os dois perfis de configuração. Escolhas de melhoria, passivos e evoluções seguem como mudanças próprias.
 5. **Medir fidelidade e desempenho a cada etapa.** Telemetria reproduzível, comparação com dois pontos públicos documentados, carga headless de 300 s, profiling e instalação por wheel foram verificados. A comparação completa das trajetórias com partidas de referência depende de séries observadas em condições equivalentes. Procedimentos e resultados em [VALIDATION.md](VALIDATION.md).
 6. **Preparar integração externa (concluído).** O adaptador `vs_sim.rl.SimulationEnv` expõe observações imutáveis e ações discretas ou contínuas para replays determinísticos.
 7. **Validar o primeiro ciclo neural (concluído).** O perfil experimental, a projeção v2, o ambiente Gymnasium, o PPO e a reprodução visual compõem um ciclo offline verificável. O [relatório de RL](RL_IMPLEMENTATION_REPORT.md) registra compatibilidade, resultados e lacunas para transferência.
 
-Em cada alteração de código, registre a evidência ou o teste que a motivou e execute a suíte antes e depois. Quando o projeto estiver num repositório Git, use branches de trabalho e commits descritivos, com checkpoints para mudanças amplas.
+Os procedimentos de trabalho, validação e registro de alterações estão nas diretrizes do projeto. [AGENTS.md](AGENTS.md)
 
 A revisão da etapa 3 estabeleceu o contrato de retorno dos seletores e cobriu as oito direções, as bordas da área e as entradas inválidas. A adoção de novas hitboxes e padrões de ataque depende de cenários e evidências específicos.
 
