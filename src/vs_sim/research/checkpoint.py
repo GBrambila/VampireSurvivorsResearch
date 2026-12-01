@@ -99,7 +99,8 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
                     seed_cursor: int, *, development_evaluation: dict | None = None,
                     reward_stage: dict | None = None, training_execution: dict | None = None,
                     parallelism_change: dict | None = None, geometry_migration: dict | None = None,
-                    contact_transfer: dict | None = None, training_progress: dict | None = None) -> Path:
+                    contact_transfer: dict | None = None, training_progress: dict | None = None,
+                    experiment_run: dict | None = None) -> Path:
     encoder = experiment.encoder()
     if model.observation_space.shape != encoder.shape:
         raise ValueError("Espaço do modelo incompatível com o encoder do checkpoint")
@@ -107,7 +108,10 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
             or model.policy_kwargs["features_extractor_kwargs"]["encoder_spec"] != encoder.specification()):
         raise ValueError("O checkpoint defensivo exige física corrigida e rede vinculada ao encoder v3")
     if experiment.domain_randomization is not None:
-        validate_domain_progress(experiment.domain_randomization, training_execution, seed_cursor, model.num_timesteps)
+        provenance = experiment_run or {}
+        validate_domain_progress(experiment.domain_randomization, training_execution, seed_cursor, model.num_timesteps,
+                                 inherited_cursor=provenance.get("parent_seed_cursor", 0),
+                                 inherited_timesteps=provenance.get("parent_timesteps", 0))
     directory.parent.mkdir(parents=True, exist_ok=True)
     # Um bloqueio persistente no temporário não deve ocultar a falha de publicação.
     with TemporaryDirectory(prefix=".checkpoint-", dir=directory.parent, ignore_cleanup_errors=True) as temporary:
@@ -136,6 +140,10 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
         if contact_transfer is not None:
             manifest["contact_transfer"] = contact_transfer
             manifest["new_transitions"] = int(model.num_timesteps) - contact_transfer["parent_timesteps"]
+        if experiment_run is not None:
+            manifest["experiment_run"] = experiment_run
+            manifest["new_transitions"] = int(model.num_timesteps) - experiment_run["parent_timesteps"]
+            _validate_experiment_run(experiment_run, manifest)
         if training_progress is not None:
             manifest["training_progress"] = training_progress
         (staged / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
@@ -174,9 +182,15 @@ def read_checkpoint(directory: Path) -> Checkpoint:
         raise ValueError("Hash do modelo diverge do manifesto")
     if type(manifest.get("training_seed_cursor")) is not int or manifest["training_seed_cursor"] < 0:
         raise ValueError("Cursor de seeds inválido")
+    run = manifest.get("experiment_run")
+    if run is not None:
+        _validate_experiment_run(run, manifest)
     if experiment.domain_randomization is not None:
+        provenance = run or {}
         validate_domain_progress(experiment.domain_randomization, manifest.get("training_execution"),
-                                 manifest["training_seed_cursor"], manifest["timesteps"])
+                                 manifest["training_seed_cursor"], manifest["timesteps"],
+                                 inherited_cursor=provenance.get("parent_seed_cursor", 0),
+                                 inherited_timesteps=provenance.get("parent_timesteps", 0))
     config = parse_config(scenario)
     if encoder.defensive_geometry and config.contact_fidelity is None:
         raise ValueError("O checkpoint defensivo exige um cenário com fidelidade de contato")
@@ -186,6 +200,24 @@ def read_checkpoint(directory: Path) -> Checkpoint:
                 or manifest["new_transitions"] != manifest["timesteps"] - transfer["parent_timesteps"]):
             raise ValueError("Proveniência da transferência de contato incompatível")
     return Checkpoint(directory, config, experiment, encoder, manifest)
+
+
+def _validate_experiment_run(run, manifest: dict) -> None:
+    if (not isinstance(run, dict) or run.get("format_version") != 1 or "contact_transfer" in manifest
+            or type(run.get("parent_timesteps")) is not int
+            or not 0 <= run["parent_timesteps"] <= manifest["timesteps"]
+            or type(run.get("parent_seed_cursor")) is not int
+            or not 0 <= run["parent_seed_cursor"] <= manifest["training_seed_cursor"]
+            or type(run.get("new_transitions_budget")) is not int or run["new_transitions_budget"] <= 0
+            or run.get("target_step") != run["parent_timesteps"] + run["new_transitions_budget"]
+            or manifest["timesteps"] > run["target_step"]
+            or manifest.get("new_transitions") != manifest["timesteps"] - run["parent_timesteps"]
+            or not isinstance(run.get("plan_sha256"), str) or len(run["plan_sha256"]) != 64
+            or not isinstance(run.get("initial_checkpoint"), str)):
+        raise ValueError("Proveniência do experimento declarativo incompatível")
+    reference = Path(run["initial_checkpoint"])
+    if reference.parent != Path("checkpoints") or not reference.name.startswith("step-"):
+        raise ValueError("Proveniência do experimento declarativo incompatível")
 
 
 @dataclass(frozen=True)

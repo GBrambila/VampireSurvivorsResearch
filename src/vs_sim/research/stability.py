@@ -7,6 +7,8 @@ from math import isfinite, sqrt
 import numpy as np
 import torch
 
+from .architecture import DEFAULT_ARCHITECTURE
+
 
 def _distribution(values) -> dict:
     return {"mean": float(np.mean(values)), "std": float(np.std(values)),
@@ -18,10 +20,12 @@ def learning_rate_diagnostics(model) -> dict:
             "optimizer_learning_rates": [float(group["lr"]) for group in model.policy.optimizer.param_groups]}
 
 
-def adam_steps(model, *, check_tensors=False) -> int:
+def adam_steps(model, *, check_tensors=False, allow_empty=False) -> int:
     optimizer = model.policy.optimizer
     state = optimizer.state
     parameters = tuple(p for group in optimizer.param_groups for p in group["params"])
+    if allow_empty and isinstance(optimizer, torch.optim.Adam) and not state:
+        return 0
     if not isinstance(optimizer, torch.optim.Adam) or len(state) != len(parameters):
         raise ValueError("A bateria exige estado Adam para cada parâmetro")
     steps = set()
@@ -55,7 +59,7 @@ def effective_ppo(model, settings) -> dict:
                     n_epochs=settings.epochs, gae_lambda=settings.gae_lambda, gamma=settings.gamma,
                     ent_coef=settings.entropy_coefficient, vf_coef=0.5, normalize_advantage=True,
                     clip_range=0.2, clip_range_vf=None, max_grad_norm=0.5, target_kl=None, use_sde=False,
-                    share_features_extractor=False)
+                    share_features_extractor=settings.architecture == DEFAULT_ARCHITECTURE)
     shape = (settings.steps_per_env, settings.n_envs, *model.observation_space.shape)
     if (effective != expected or model.clip_range(0.0) != 0.2
             or any(model.lr_schedule(progress) != settings.learning_rate for progress in (0.0, 0.5, 1.0))
@@ -71,11 +75,12 @@ def effective_ppo(model, settings) -> dict:
 
 
 def update_counts(model, transfer, *, check_tensors=False) -> dict:
-    steps = adam_steps(model, check_tensors=check_tensors)
-    new_steps = steps - transfer["parent_adam_steps"]
+    collected = model.num_timesteps - transfer["parent_timesteps"]
+    start_adam = transfer.get("initial_adam_steps", transfer["parent_adam_steps"])
+    steps = adam_steps(model, check_tensors=check_tensors, allow_empty=collected == 0 and start_adam == 0)
+    new_steps = steps - start_adam
     epochs = model._n_updates - transfer["parent_ppo_updates"]
     rollouts, remainder = divmod(epochs, model.n_epochs)
-    collected = model.num_timesteps - transfer["parent_timesteps"]
     transitions = model.n_steps * model.n_envs
     if (remainder or rollouts < 0 or collected != rollouts * transitions
             or new_steps != epochs * (transitions // model.batch_size)):

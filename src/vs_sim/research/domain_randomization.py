@@ -103,7 +103,8 @@ def domain_progress(counts: dict, worker_episodes: list) -> dict:
     return {"counts": counts, "varied_fraction": fractions, "worker_episodes": worker_episodes}
 
 
-def validate_domain_progress(randomization: DomainRandomization, execution: dict, cursor: int, timesteps: int) -> None:
+def validate_domain_progress(randomization: DomainRandomization, execution: dict, cursor: int, timesteps: int, *,
+                             inherited_cursor: int = 0, inherited_timesteps: int = 0) -> None:
     """Confere os totais publicados e reproduz o sorteio de cada episódio registrado."""
     try:
         progress = execution["domain_randomization"]
@@ -120,8 +121,8 @@ def validate_domain_progress(randomization: DomainRandomization, execution: dict
                     or any(type(value) is not int or value < 0 for value in row.values())
                     or row["episodes_completed"] > min(row["episodes_started"], row["transitions"])):
                 raise ValueError
-        if (sum(row["episodes_started"] for row in counts.values()) != cursor
-                or sum(row["transitions"] for row in counts.values()) != timesteps
+        if (sum(row["episodes_started"] for row in counts.values()) + inherited_cursor != cursor
+                or sum(row["transitions"] for row in counts.values()) + inherited_timesteps != timesteps
                 or progress != domain_progress(counts, episodes)):
             raise ValueError
         for worker, (episode, count) in enumerate(zip(episodes, cursors, strict=True)):

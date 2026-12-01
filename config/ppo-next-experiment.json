@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "name": "g5-xp010-lr00001-declarativo",
+  "description": "Exemplo de ramificação declarativa do G5 defensivo. Valide antes de executar.",
+  "hypothesis": "Uma taxa de aprendizado menor pode estabilizar a continuação com XP 0,10.",
+  "source_checkpoint": "runs/.worktrees/g5-long-horizon-xp010-v1/runs/rl-g5-long-horizon-xp010-v1/G5-long-horizon-xp010-v1/checkpoints/step-06248960",
+  "source_hashes": {
+    "manifest_sha256": "8a7f99854b5eebf770e447d99a26350d79be7c8bc972108b55094f1eff12b004",
+    "model_sha256": "60c4e0e80bc6c8d386e3156b9ae4ece128c25b0a4351c38db1a46d78389553d1"
+  },
+  "transfer": "preserve",
+  "output": "runs/ppo-experiments/g5-xp010-lr00001-declarativo",
+  "overrides": {
+    "ppo": {
+      "learning_rate": 0.00001,
+      "transitions": 249856
+    }
+  },
+  "operation": {
+    "policy_panel": "reports/rl-representation-diagnostics"
+  }
+}

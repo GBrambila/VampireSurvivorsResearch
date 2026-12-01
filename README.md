@@ -11,6 +11,8 @@ O [guia do PPO de 180 segundos](RL_MONITORING.md) descreve o treino acompanhado,
 a comparação com direções fixas e a reprodução simultânea do melhor checkpoint.
 O [guia de paralelismo em CPU](RL_CPU_PARALLEL.md) reúne a configuração opcional,
 o procedimento térmico e a bancada curta de PPO.
+O [guia de experimentos PPO declarativos](RL_PPO_EXPERIMENTS.md) descreve o fluxo
+por JSON no PyCharm e no PowerShell, inclusive ramificação e retomada.
 O [relatório da Deep Sets V1](RL_DEEP_SETS.md) descreve a arquitetura, a
 comparação com a MLP e os comandos do experimento de 315 segundos.
 O [relatório da Deep Sets V2 contextualizada](RL_DEEP_SETS_V2.md) registra a
