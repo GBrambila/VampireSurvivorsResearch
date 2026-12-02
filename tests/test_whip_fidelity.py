@@ -102,3 +102,63 @@ def test_whip_profile_only_adds_versioned_settings():
     assert raw == baseline
     with pytest.raises(ValueError, match="whip_fidelity"):
         parse_config(raw | {"whip_fidelity": {"version": 2, "level_1_growth_s": .1}})
+
+
+@pytest.mark.parametrize(
+    "weapon_level,player,attack_center,target_center",
+    [
+        # JEV v0.19.2, frames 2851 e 4984, projéteis 18 e 57.
+        (1, (11.533633, -15.15022), (12.173634, -14.99022), (12.165908, -14.903668)),
+        (2, (13.968809, -16.291836), (14.608809, -16.131836), (14.543586, -16.127983)),
+    ],
+)
+def test_whip_point_hit_matches_native_emission(weapon_level, player, attack_center, target_center):
+    config = load_config(CONFIG / "forest_rl_487s_whip_emission_v1.json")
+    for enabled in (False, True):
+        sim = _isolated(replace(config, whip_fidelity=replace(config.whip_fidelity, emission_contact=enabled)))
+        sim.player.x, sim.player.y = experimental_to_world(*player)
+        sim.progression.inventory["HorizontalSlash"].level = weapon_level
+        sim.progression._refresh_modifiers(sim)
+        sim._add_enemy("FlyingEnemy03", 0, 0, initial_hp=4)
+        enemy, = sim.enemies
+        enemy.radius, enemy.speed = .108, 0
+        x, y = experimental_to_world(*target_center)
+        ox, oy = enemy.body_offset
+        enemy.x, enemy.y = x - ox, y - oy
+
+        sim.advance_ticks((0, 0), 81)
+        attack, = sim.slash.attacks
+        assert (attack.body.x, attack.body.y) == pytest.approx(experimental_to_world(*attack_center), abs=2e-6)
+        assert attack.body.width == attack.body.height == 0
+        assert bool(attack.hit_times) is enabled
+        sim.advance_ticks((0, 0), 4)
+        assert len([event for event in sim.combat_events if event.kind == "damage"]) == 1
+        assert attack.hit_times[enemy.id] == pytest.approx(1.35 + (0 if enabled else 1 / 60))
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_whip_second_emission_reads_current_facing_and_stays_at_its_origin(reverse):
+    sim = _isolated(load_config(CONFIG / "forest_rl_487s_whip_emission_v1.json"))
+    sim.progression.inventory["HorizontalSlash"].level = 2
+    sim.progression._refresh_modifiers(sim)
+    sim.advance_ticks((-1, 0), 81)
+    first, = sim.slash.attacks
+    first_center = first.body.x, first.body.y
+    sim.advance_ticks((1 if reverse else -1, 0), 6)
+    _, second = sim.slash.attacks
+    second_center = second.body.x, second.body.y
+    assert second.created_at - first.created_at == pytest.approx(.1)
+    assert (first.side, second.side) == (-1, -1 if reverse else 1)
+    assert second_center == pytest.approx((sim.player.x + second.side * .64, sim.player.y - .32))
+    sim.advance_ticks((0, 1), 4)
+    assert (first.body.x, first.body.y) == first_center
+    assert (second.body.x, second.body.y) == second_center
+
+
+def test_emission_profile_adds_a_version_without_changes_to_the_combined_profile():
+    baseline = read_config_data(CONFIG / "forest_rl_487s_whip_relocation_v1.json")
+    resolved = read_config_data(CONFIG / "forest_rl_487s_whip_emission_v1.json")
+    assert resolved.pop("whip_emission_contact") == {"version": 1}
+    assert resolved == baseline
+    with pytest.raises(ValueError, match="whip_emission_contact"):
+        parse_config(resolved | {"whip_emission_contact": {"version": 2}})

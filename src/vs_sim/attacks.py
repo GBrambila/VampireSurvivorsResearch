@@ -39,6 +39,7 @@ class HorizontalSlashSpec:
 @dataclass(frozen=True)
 class WhipFidelitySpec:
     level_1_growth: float
+    emission_contact: bool = False
 
 
 @dataclass(frozen=True)
@@ -276,11 +277,13 @@ class HorizontalSlash(WeaponRuntime):
 
     def _hit(self, sim: Simulation, attack: Attack, time: float) -> None:
         body = attack.body
+        physical_targets = self.fidelity is not None
         if not body.width or not body.height:
-            return
+            # O ponto no centro da hitbox também pode tocar o corpo na emissão.
+            if not (physical_targets and self.fidelity.emission_contact and body.width == body.height == 0):
+                return
         dead = []
         spec = attack.emission.spec if isinstance(attack, PatternAttack) else self.spec
-        physical_targets = self.fidelity is not None
         for enemy in sim.enemies:
             if physical_targets and enemy.body_offset_samples:
                 x, y = enemy.body_center

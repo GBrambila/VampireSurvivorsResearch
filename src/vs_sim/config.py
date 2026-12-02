@@ -18,7 +18,7 @@ from .spatial import experimental_to_world
 from .weapon_stats import OFFENSIVE_STATS, WeaponDefinition, WeaponLevelDelta
 from .weapons import TARGET_SELECTORS
 
-SCENARIO_FIDELITY_FIELDS = frozenset({"whip_fidelity", "enemy_relocation"})
+SCENARIO_FIDELITY_FIELDS = frozenset({"whip_fidelity", "enemy_relocation", "whip_emission_contact"})
 
 @dataclass(frozen=True)
 class EnemySpec:
@@ -331,6 +331,13 @@ def parse_config(raw: dict) -> SimConfig:
             if encounter is None:
                 raise ValueError("enemy_relocation exige encounter")
             encounter = replace(encounter, relocation_kinds=_read_enemy_relocation(raw["enemy_relocation"]))
+        whip_fidelity = _read_whip_fidelity(raw["whip_fidelity"]) if "whip_fidelity" in raw else None
+        if "whip_emission_contact" in raw:
+            contact = raw["whip_emission_contact"]
+            if (whip_fidelity is None or not isinstance(contact, dict) or set(contact) != {"version"}
+                    or type(contact["version"]) is not int or contact["version"] != 1):
+                raise ValueError("whip_emission_contact exige a versão 1 e uma configuração whip_fidelity")
+            whip_fidelity = replace(whip_fidelity, emission_contact=True)
         spawn = raw.get("spawn", {}) if encounter is not None else raw["spawn"]
         combat = raw["combat"]
         xp = raw["xp"]
@@ -383,7 +390,7 @@ def parse_config(raw: dict) -> SimConfig:
             encounter=encounter,
             progression=_read_progression(raw["progression"], player) if "progression" in raw else None,
             contact_fidelity=_read_contact_fidelity(raw["contact_fidelity"]) if "contact_fidelity" in raw else None,
-            whip_fidelity=_read_whip_fidelity(raw["whip_fidelity"]) if "whip_fidelity" in raw else None,
+            whip_fidelity=whip_fidelity,
         )
     except (AttributeError, KeyError, TypeError) as exc:
         raise ValueError(f"Estrutura de configuração inválida: {exc}") from exc
@@ -660,6 +667,8 @@ def validate_config(config: SimConfig, *, require_full_coverage: bool = False) -
                     for item in config.progression.equipment)):
             raise ValueError("whip_fidelity exige geometria de contato e Whip no modelo de atributos")
         _validate_number(fidelity.level_1_growth, "whip_fidelity.level_1_growth_s", positive=True)
+        if type(fidelity.emission_contact) is not bool:
+            raise ValueError("whip_fidelity.emission_contact deve ser booleano")
 
 
 def _validate_progression(config: SimConfig) -> None:
