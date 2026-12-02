@@ -1,0 +1,7 @@
+{
+  "fidelity_profile": {
+    "base_profile": "forest_rl_487s_v1.json",
+    "whip_fidelity": {"version": 1, "level_1_growth_s": 0.10},
+    "enemy_relocation": {"version": 1, "kinds": ["EliteEnemy01", "EliteEnemy02"]}
+  }
+}

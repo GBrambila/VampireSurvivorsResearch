@@ -1,0 +1,799 @@
+{
+  "profiles": {
+    "legacy": "forest_rl_487s_v1.json",
+    "whip": "forest_rl_487s_whip_v1.json",
+    "relocation": "forest_rl_487s_relocation_v1.json",
+    "both": "forest_rl_487s_whip_relocation_v1.json"
+  },
+  "seeds": [
+    1101,
+    1102,
+    1103
+  ],
+  "dt": 0.016666666666666666,
+  "action_ticks": 4,
+  "horizon_s": 487,
+  "threads": 1,
+  "controlled_hp": true,
+  "samples": {
+    "legacy": [
+      {
+        "seed": 1101,
+        "wall_s": 23.95781790000001,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7309,
+        "decisions_per_s": 305.07786771348646,
+        "ticks_per_s": 1219.6436303992439,
+        "termination": "horizon",
+        "mean_enemies": 55.39786564509509,
+        "xp": 543,
+        "kills": 632,
+        "encounter": {
+          "regular_spawned": 2606,
+          "special_spawned": 605,
+          "removed": 2496,
+          "peak_alive": 192
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.13290210000013758,
+            "decisions_per_s": 451.460134940967,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.07114469999760331,
+            "observation_seconds": 0.02164880000600533,
+            "encoder_seconds": 0.04000419999101723
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.4327518999998574,
+            "decisions_per_s": 138.647571506953,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.3433740999953443,
+            "observation_seconds": 0.03646119999757502,
+            "encoder_seconds": 0.05279280000831932
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.0764082000005146,
+            "decisions_per_s": 55.74093545550035,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 0.9231678000032844,
+            "observation_seconds": 0.09378370000558789,
+            "encoder_seconds": 0.05878019998272066
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 0,
+          "microseconds_per_pass": 20.040550006797275
+        }
+      },
+      {
+        "seed": 1102,
+        "wall_s": 23.743477699999858,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7308,
+        "decisions_per_s": 307.78978936181886,
+        "ticks_per_s": 1230.6537554943004,
+        "termination": "horizon",
+        "mean_enemies": 53.42829775588396,
+        "xp": 542,
+        "kills": 678,
+        "encounter": {
+          "regular_spawned": 2702,
+          "special_spawned": 505,
+          "removed": 2443,
+          "peak_alive": 185
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.13307700000041223,
+            "decisions_per_s": 450.8667914050823,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.07270580000476912,
+            "observation_seconds": 0.021260800009258674,
+            "encoder_seconds": 0.03812189998825488
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.43183630000021367,
+            "decisions_per_s": 138.94153872652743,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.3456938000108494,
+            "observation_seconds": 0.03682219999427616,
+            "encoder_seconds": 0.04918960000213701
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.0900181000015436,
+            "decisions_per_s": 55.04495751026064,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 0.932007600000361,
+            "observation_seconds": 0.09708839999984775,
+            "encoder_seconds": 0.060766700000385754
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 0,
+          "microseconds_per_pass": 20.103125001242006
+        }
+      },
+      {
+        "seed": 1103,
+        "wall_s": 26.140802100000656,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7309,
+        "decisions_per_s": 279.60121391989793,
+        "ticks_per_s": 1117.7927857079515,
+        "termination": "horizon",
+        "mean_enemies": 52.846764263237105,
+        "xp": 528,
+        "kills": 663,
+        "encounter": {
+          "regular_spawned": 2701,
+          "special_spawned": 505,
+          "removed": 2456,
+          "peak_alive": 186
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.15557210000042687,
+            "decisions_per_s": 385.6732666065147,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.08152190000328119,
+            "observation_seconds": 0.02592999999615131,
+            "encoder_seconds": 0.04799819999971078
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.4693628000004537,
+            "decisions_per_s": 127.83288321942429,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.37547839999751886,
+            "observation_seconds": 0.03952540001228044,
+            "encoder_seconds": 0.05421969998315035
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.2086050999987492,
+            "decisions_per_s": 49.64400696311979,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 1.0353079000124126,
+            "observation_seconds": 0.10689329999331676,
+            "encoder_seconds": 0.06623890000810206
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 0,
+          "microseconds_per_pass": 22.388825014331815
+        }
+      }
+    ],
+    "whip": [
+      {
+        "seed": 1101,
+        "wall_s": 24.805492499999673,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7309,
+        "decisions_per_s": 294.65248472692474,
+        "ticks_per_s": 1177.9649204707541,
+        "termination": "horizon",
+        "mean_enemies": 55.876453687234914,
+        "xp": 553,
+        "kills": 670,
+        "encounter": {
+          "regular_spawned": 2644,
+          "special_spawned": 605,
+          "removed": 2492,
+          "peak_alive": 189
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.13763289999951667,
+            "decisions_per_s": 435.9422783375974,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.07553080000070622,
+            "observation_seconds": 0.021750399997472414,
+            "encoder_seconds": 0.04025250000267988
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.4246573000000353,
+            "decisions_per_s": 141.29040051824143,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.33914870000080555,
+            "observation_seconds": 0.034883100001025014,
+            "encoder_seconds": 0.05051149999962945
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.0763580999991973,
+            "decisions_per_s": 55.74352996465093,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 0.9167487999948207,
+            "observation_seconds": 0.0982135000085691,
+            "encoder_seconds": 0.06125050000628107
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 0,
+          "microseconds_per_pass": 20.21362498635426
+        }
+      },
+      {
+        "seed": 1102,
+        "wall_s": 22.707809100000304,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7309,
+        "decisions_per_s": 321.87165075295184,
+        "ticks_per_s": 1286.7819995897187,
+        "termination": "horizon",
+        "mean_enemies": 52.46162265699822,
+        "xp": 529,
+        "kills": 652,
+        "encounter": {
+          "regular_spawned": 2706,
+          "special_spawned": 455,
+          "removed": 2425,
+          "peak_alive": 186
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.14786429999912798,
+            "decisions_per_s": 405.77745947029706,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.08145430000149645,
+            "observation_seconds": 0.023088899990398204,
+            "encoder_seconds": 0.04320360000747314
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.4090438000002905,
+            "decisions_per_s": 146.68355809318558,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.3259398000063811,
+            "observation_seconds": 0.033987999991950346,
+            "encoder_seconds": 0.049000399998476496
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.1124333999996452,
+            "decisions_per_s": 53.935813146224426,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 0.9525477999995928,
+            "observation_seconds": 0.09737579998909496,
+            "encoder_seconds": 0.06235270000615856
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 0,
+          "microseconds_per_pass": 20.83789998823704
+        }
+      },
+      {
+        "seed": 1103,
+        "wall_s": 24.581690799999706,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7310,
+        "decisions_per_s": 297.3758013423587,
+        "ticks_per_s": 1188.6895916858718,
+        "termination": "horizon",
+        "mean_enemies": 53.797400820793435,
+        "xp": 612,
+        "kills": 687,
+        "encounter": {
+          "regular_spawned": 2751,
+          "special_spawned": 505,
+          "removed": 2488,
+          "peak_alive": 187
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.13753159999942,
+            "decisions_per_s": 436.263375109815,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.07202670000151556,
+            "observation_seconds": 0.02240480000000389,
+            "encoder_seconds": 0.04300070000135747
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.4104934000006324,
+            "decisions_per_s": 146.1655656337168,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.3303568000010273,
+            "observation_seconds": 0.03349220000018249,
+            "encoder_seconds": 0.046539200004190207
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.1450702999991336,
+            "decisions_per_s": 52.39852959250222,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 0.9747306000008393,
+            "observation_seconds": 0.1038408000003983,
+            "encoder_seconds": 0.06634260000282666
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 0,
+          "microseconds_per_pass": 20.299624993640464
+        }
+      }
+    ],
+    "relocation": [
+      {
+        "seed": 1101,
+        "wall_s": 28.21002309999858,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7310,
+        "decisions_per_s": 259.1277566164194,
+        "ticks_per_s": 1035.802058595318,
+        "termination": "horizon",
+        "mean_enemies": 57.58632010943912,
+        "xp": 587,
+        "kills": 618,
+        "encounter": {
+          "regular_spawned": 2603,
+          "special_spawned": 605,
+          "removed": 2505,
+          "peak_alive": 192,
+          "relocated": 62
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.15009029999964696,
+            "decisions_per_s": 399.75934487532595,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.08138189999772294,
+            "observation_seconds": 0.02377620000152092,
+            "encoder_seconds": 0.0448249000000942
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.4351693000007799,
+            "decisions_per_s": 137.8773732427643,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.3469351000021561,
+            "observation_seconds": 0.03727689999868744,
+            "encoder_seconds": 0.050831600003220956
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.1138520999993489,
+            "decisions_per_s": 53.86711575085693,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 0.949411700008568,
+            "observation_seconds": 0.09934939997947367,
+            "encoder_seconds": 0.06492610001805588
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 8000,
+          "microseconds_per_pass": 23.990924992631335
+        }
+      },
+      {
+        "seed": 1102,
+        "wall_s": 28.77099089999865,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7310,
+        "decisions_per_s": 254.07536450196935,
+        "ticks_per_s": 1015.606313371757,
+        "termination": "horizon",
+        "mean_enemies": 58.16922024623803,
+        "xp": 481,
+        "kills": 604,
+        "encounter": {
+          "regular_spawned": 2655,
+          "special_spawned": 655,
+          "removed": 2623,
+          "peak_alive": 190,
+          "relocated": 60
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.17086559999916062,
+            "decisions_per_s": 351.15318706805084,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.0924860000031913,
+            "observation_seconds": 0.027551500003028195,
+            "encoder_seconds": 0.050696400001470465
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.40895090000049095,
+            "decisions_per_s": 146.71687970347534,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.32722970000213536,
+            "observation_seconds": 0.03393339999820455,
+            "encoder_seconds": 0.047676999998657266
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.0808562000001984,
+            "decisions_per_s": 55.51154723448779,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 0.924146400000609,
+            "observation_seconds": 0.09629389999463456,
+            "encoder_seconds": 0.06027530000756087
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 8000,
+          "microseconds_per_pass": 22.905750026893656
+        }
+      },
+      {
+        "seed": 1103,
+        "wall_s": 29.02609350000057,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7310,
+        "decisions_per_s": 251.84236383720932,
+        "ticks_per_s": 1006.6804201536602,
+        "termination": "horizon",
+        "mean_enemies": 56.578112175102596,
+        "xp": 533,
+        "kills": 699,
+        "encounter": {
+          "regular_spawned": 2776,
+          "special_spawned": 605,
+          "removed": 2589,
+          "peak_alive": 190,
+          "relocated": 53
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.1595668999998452,
+            "decisions_per_s": 376.0178332728041,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.0835839999926975,
+            "observation_seconds": 0.026145000005271868,
+            "encoder_seconds": 0.049718800002665375
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.4984368999994331,
+            "decisions_per_s": 120.37632045313708,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.39950629999475495,
+            "observation_seconds": 0.04202919999443111,
+            "encoder_seconds": 0.056746900008874945
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.2481783000002906,
+            "decisions_per_s": 48.070055375891435,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 1.0729569000086485,
+            "observation_seconds": 0.10619289999522152,
+            "encoder_seconds": 0.0688358999996126
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 8000,
+          "microseconds_per_pass": 29.46654999277598
+        }
+      }
+    ],
+    "both": [
+      {
+        "seed": 1101,
+        "wall_s": 25.0665098999998,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7309,
+        "decisions_per_s": 291.5842703734379,
+        "ticks_per_s": 1165.6987796294782,
+        "termination": "horizon",
+        "mean_enemies": 54.83294568340402,
+        "xp": 498,
+        "kills": 652,
+        "encounter": {
+          "regular_spawned": 2651,
+          "special_spawned": 505,
+          "removed": 2425,
+          "peak_alive": 190,
+          "relocated": 58
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.13769159999901603,
+            "decisions_per_s": 435.75642958923254,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.07373789999837754,
+            "observation_seconds": 0.022026000002369983,
+            "encoder_seconds": 0.04182830000536342
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.4114773999990575,
+            "decisions_per_s": 145.8160278064784,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.3297428999958356,
+            "observation_seconds": 0.03461770000467368,
+            "encoder_seconds": 0.04700549999142822
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.0864377000016248,
+            "decisions_per_s": 55.226360425370245,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 0.9301148000140529,
+            "observation_seconds": 0.09655279999606137,
+            "encoder_seconds": 0.05961329999990994
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 8000,
+          "microseconds_per_pass": 25.290825001775374
+        }
+      },
+      {
+        "seed": 1102,
+        "wall_s": 25.442152100000385,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7310,
+        "decisions_per_s": 287.31846155419726,
+        "ticks_per_s": 1148.487749194753,
+        "termination": "horizon",
+        "mean_enemies": 54.70807113543091,
+        "xp": 594,
+        "kills": 632,
+        "encounter": {
+          "regular_spawned": 2644,
+          "special_spawned": 505,
+          "removed": 2431,
+          "peak_alive": 180,
+          "relocated": 57
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.15001310000116064,
+            "decisions_per_s": 399.9650697141502,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.0821092000023782,
+            "observation_seconds": 0.023796700006641913,
+            "encoder_seconds": 0.04399169999123842
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.4271370000005845,
+            "decisions_per_s": 140.47015360392075,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.34021980000943586,
+            "observation_seconds": 0.037077799997859984,
+            "encoder_seconds": 0.04875270000411547
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.1053563000004942,
+            "decisions_per_s": 54.28113993648308,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 0.9421948000053817,
+            "observation_seconds": 0.10159219999695779,
+            "encoder_seconds": 0.06141099999695143
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 8000,
+          "microseconds_per_pass": 22.97662499586295
+        }
+      },
+      {
+        "seed": 1103,
+        "wall_s": 29.418143499999132,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7310,
+        "decisions_per_s": 248.48610858126435,
+        "ticks_per_s": 993.2645817707994,
+        "termination": "horizon",
+        "mean_enemies": 55.61545827633379,
+        "xp": 607,
+        "kills": 721,
+        "encounter": {
+          "regular_spawned": 2768,
+          "special_spawned": 555,
+          "removed": 2518,
+          "peak_alive": 189,
+          "relocated": 61
+        },
+        "controlled_windows": [
+          {
+            "phase_s": 30,
+            "enemies": 32,
+            "wall_s": 0.16443299999991723,
+            "decisions_per_s": 364.8902592547129,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.08740660000512435,
+            "observation_seconds": 0.02610729999105388,
+            "encoder_seconds": 0.0508016999992833
+          },
+          {
+            "phase_s": 120,
+            "enemies": 80,
+            "wall_s": 0.47729509999953734,
+            "decisions_per_s": 125.7083929838336,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.9999999999997726,
+            "physics_seconds": 0.38169310000012047,
+            "observation_seconds": 0.04099500000666012,
+            "encoder_seconds": 0.054469099995912984
+          },
+          {
+            "phase_s": 300,
+            "enemies": 301,
+            "wall_s": 1.176344199999221,
+            "decisions_per_s": 51.005479518698465,
+            "decisions": 60,
+            "ticks": 240,
+            "simulated_seconds": 3.999999999996362,
+            "physics_seconds": 1.0038316999889503,
+            "observation_seconds": 0.10466140002063185,
+            "encoder_seconds": 0.06767689999105642
+          }
+        ],
+        "removal_pass": {
+          "enemies": 158,
+          "repetitions": 4000,
+          "relocations": 8000,
+          "microseconds_per_pass": 28.343450007469073
+        }
+      }
+    ]
+  },
+  "thermal": {
+    "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+    "initial_c": 58.9,
+    "current_c": 72.0,
+    "peak_c": 74.6,
+    "mean_c": 71.31204819277112,
+    "samples": 166,
+    "limit_c": 90.0
+  }
+}

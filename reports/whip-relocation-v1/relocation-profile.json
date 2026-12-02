@@ -1,0 +1,226 @@
+{
+  "seed": 1102,
+  "dt": 0.016666666666666666,
+  "horizon_s": 487,
+  "workload": "same script trajectory, with scoped timers",
+  "thermal": {
+    "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+    "initial_c": 55.0,
+    "current_c": 71.8,
+    "peak_c": 71.8,
+    "mean_c": 68.5923076923077,
+    "samples": 26,
+    "limit_c": 90.0
+  },
+  "results": {
+    "legacy": {
+      "benchmark": {
+        "seed": 1102,
+        "wall_s": 23.569803200000024,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7308,
+        "decisions_per_s": 310.05774371505964,
+        "ticks_per_s": 1239.7218488442861,
+        "termination": "horizon",
+        "mean_enemies": 53.42829775588396,
+        "xp": 542,
+        "kills": 678,
+        "encounter": {
+          "regular_spawned": 2702,
+          "special_spawned": 505,
+          "removed": 2443,
+          "peak_alive": 185
+        }
+      },
+      "phases": {
+        "0": {
+          "decisions": 900,
+          "step_s": 0.33339709998654143,
+          "separation_s": 0.14863950003018545,
+          "removal_s": 0.011498599918922991,
+          "mantichana_present": 0,
+          "max_radius_sum": 105.92656398692479,
+          "enemy_count_sum": 13593
+        },
+        "1": {
+          "decisions": 901,
+          "step_s": 0.7403112999891164,
+          "separation_s": 0.4420840000220778,
+          "removal_s": 0.01934799998161907,
+          "mantichana_present": 0,
+          "max_radius_sum": 121.3237920010291,
+          "enemy_count_sum": 27888
+        },
+        "2": {
+          "decisions": 900,
+          "step_s": 2.4280381000025955,
+          "separation_s": 1.8569285000266973,
+          "removal_s": 0.04129250003279594,
+          "mantichana_present": 0,
+          "max_radius_sum": 108.00842597316354,
+          "enemy_count_sum": 68850
+        },
+        "3": {
+          "decisions": 900,
+          "step_s": 1.0168037999465014,
+          "separation_s": 0.6567354000089836,
+          "removal_s": 0.026442399986990495,
+          "mantichana_present": 0,
+          "max_radius_sum": 124.51258673278805,
+          "enemy_count_sum": 38426
+        },
+        "4": {
+          "decisions": 901,
+          "step_s": 1.2212814000067738,
+          "separation_s": 0.8801393999965512,
+          "removal_s": 0.024637099906613003,
+          "mantichana_present": 0,
+          "max_radius_sum": 124.91766081170803,
+          "enemy_count_sum": 38142
+        },
+        "5": {
+          "decisions": 901,
+          "step_s": 2.0676079999993817,
+          "separation_s": 1.6366363000033743,
+          "removal_s": 0.031859300024734694,
+          "mantichana_present": 394,
+          "max_radius_sum": 149.55500781416825,
+          "enemy_count_sum": 59023
+        },
+        "6": {
+          "decisions": 900,
+          "step_s": 0.8339141000178643,
+          "separation_s": 0.5216916999706882,
+          "removal_s": 0.021121199986737338,
+          "mantichana_present": 0,
+          "max_radius_sum": 132.49092159867388,
+          "enemy_count_sum": 29433
+        },
+        "7": {
+          "decisions": 900,
+          "step_s": 4.863441399980729,
+          "separation_s": 4.027044699978433,
+          "removal_s": 0.06355790003726725,
+          "mantichana_present": 0,
+          "max_radius_sum": 132.82382215824418,
+          "enemy_count_sum": 105244
+        },
+        "8": {
+          "decisions": 105,
+          "step_s": 0.4041923999957362,
+          "separation_s": 0.32089499999892723,
+          "removal_s": 0.006254299987631384,
+          "mantichana_present": 0,
+          "max_radius_sum": 15.989820429059918,
+          "enemy_count_sum": 9855
+        }
+      }
+    },
+    "relocation": {
+      "benchmark": {
+        "seed": 1102,
+        "wall_s": 27.55899110000064,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7310,
+        "decisions_per_s": 265.24918758727097,
+        "ticks_per_s": 1060.2710343775727,
+        "termination": "horizon",
+        "mean_enemies": 58.16922024623803,
+        "xp": 481,
+        "kills": 604,
+        "encounter": {
+          "regular_spawned": 2655,
+          "special_spawned": 655,
+          "removed": 2623,
+          "peak_alive": 190,
+          "relocated": 60
+        }
+      },
+      "phases": {
+        "0": {
+          "decisions": 900,
+          "step_s": 0.3444297000187362,
+          "separation_s": 0.15360059996055497,
+          "removal_s": 0.011829499977466185,
+          "mantichana_present": 0,
+          "max_radius_sum": 105.92656398692479,
+          "enemy_count_sum": 13593
+        },
+        "1": {
+          "decisions": 901,
+          "step_s": 0.743154500003584,
+          "separation_s": 0.4176418000351987,
+          "removal_s": 0.020880900010524783,
+          "mantichana_present": 0,
+          "max_radius_sum": 121.10459264956272,
+          "enemy_count_sum": 28926
+        },
+        "2": {
+          "decisions": 901,
+          "step_s": 2.8505710999488656,
+          "separation_s": 2.241046999944956,
+          "removal_s": 0.0443861999665387,
+          "mantichana_present": 0,
+          "max_radius_sum": 108.47500257890056,
+          "enemy_count_sum": 74327
+        },
+        "3": {
+          "decisions": 901,
+          "step_s": 1.0721331000222563,
+          "separation_s": 0.7116766000017378,
+          "removal_s": 0.026525800025410717,
+          "mantichana_present": 0,
+          "max_radius_sum": 124.80016844254871,
+          "enemy_count_sum": 39801
+        },
+        "4": {
+          "decisions": 901,
+          "step_s": 1.3242989999835117,
+          "separation_s": 0.9603055999559729,
+          "removal_s": 0.026843300027394434,
+          "mantichana_present": 0,
+          "max_radius_sum": 124.25452676744167,
+          "enemy_count_sum": 40718
+        },
+        "5": {
+          "decisions": 900,
+          "step_s": 2.2730020000108198,
+          "separation_s": 1.8181683999700908,
+          "removal_s": 0.03309439999975439,
+          "mantichana_present": 900,
+          "max_radius_sum": 172.79999999999944,
+          "enemy_count_sum": 61382
+        },
+        "6": {
+          "decisions": 900,
+          "step_s": 2.211705899992012,
+          "separation_s": 1.817045700030576,
+          "removal_s": 0.026968099968144088,
+          "mantichana_present": 900,
+          "max_radius_sum": 172.79999999999944,
+          "enemy_count_sum": 42163
+        },
+        "7": {
+          "decisions": 901,
+          "step_s": 6.242946500007747,
+          "separation_s": 5.35519869995187,
+          "removal_s": 0.06655740000132937,
+          "mantichana_present": 901,
+          "max_radius_sum": 172.99199999999945,
+          "enemy_count_sum": 114245
+        },
+        "8": {
+          "decisions": 105,
+          "step_s": 0.5179878000217286,
+          "separation_s": 0.43142320001788903,
+          "removal_s": 0.006497100010165013,
+          "mantichana_present": 105,
+          "max_radius_sum": 20.160000000000014,
+          "enemy_count_sum": 10062
+        }
+      }
+    }
+  }
+}

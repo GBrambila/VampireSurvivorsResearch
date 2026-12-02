@@ -69,6 +69,7 @@ class EncounterSpec:
     swarm: SwarmFormation | SwarmArc
     encirclement: EncirclementFormation
     events: tuple[SpawnEvent, ...] = ()
+    relocation_kinds: frozenset[str] = frozenset()
 
 
 class Encounter:
@@ -84,6 +85,7 @@ class Encounter:
         self.regular_spawned = 0
         self.special_spawned = 0
         self.removed = 0
+        self.relocated = 0
         self.peak_alive = 0
         self._next_expiry = inf
 
@@ -159,6 +161,10 @@ class Encounter:
                           initial_hp: float | None = None, removable_at: float = 0.0) -> None:
         spec = sim.cfg.enemy_types[kind]
         radius = spec.radius if spec.radius_max is None else spec.radius_max
+        x, y = self._peripheral_position(sim, radius)
+        sim._add_enemy(kind, x, y, special=special, initial_hp=initial_hp, removable_at=removable_at)
+
+    def _peripheral_position(self, sim: Simulation, radius: float) -> tuple[float, float]:
         view = sim.cfg.viewport
         outer_x, outer_y = self.spec.outer.width / 2, self.spec.outer.height / 2
         clear_x = max(self.spec.inner.width / 2, view.width / 2 + radius)
@@ -174,8 +180,7 @@ class Encounter:
         else:
             x = rng.uniform(-outer_x, outer_x)
             y = sign * rng.uniform(clear_y, outer_y)
-        sim._add_enemy(kind, sim.player.x + x, sim.player.y + y, special=special,
-                       initial_hp=initial_hp, removable_at=removable_at)
+        return sim.player.x + x, sim.player.y + y
 
     def _spawn_event(self, sim: Simulation, event: SpawnEvent) -> None:
         px, py = sim.player.x, sim.player.y
@@ -241,6 +246,7 @@ class Encounter:
         top, bottom = py - half_y, py + half_y
         kept = []
         next_expiry = inf
+        relocation_kinds = self.spec.relocation_kinds
         for enemy in sim.enemies:
             expiry = enemy.expires_at
             if expiry is not None:
@@ -250,7 +256,10 @@ class Encounter:
                 if expiry < next_expiry:
                     next_expiry = expiry
             elif sim.t >= enemy.removable_at and not (left <= enemy.x <= right and top <= enemy.y <= bottom):
-                continue
+                if enemy.kind not in relocation_kinds or enemy.behavior != "chase":
+                    continue
+                enemy.x, enemy.y = self._peripheral_position(sim, enemy.radius)
+                self.relocated += 1
             kept.append(enemy)
         self._next_expiry = next_expiry
         removed = len(sim.enemies) - len(kept)
@@ -259,12 +268,15 @@ class Encounter:
             self.removed += removed
 
     def counts(self) -> dict[str, int]:
-        return {
+        counts = {
             "regular_spawned": self.regular_spawned,
             "special_spawned": self.special_spawned,
             "removed": self.removed,
             "peak_alive": self.peak_alive,
         }
+        if self.spec.relocation_kinds:
+            counts["relocated"] = self.relocated
+        return counts
 
     def snapshot(self) -> dict:
         return {

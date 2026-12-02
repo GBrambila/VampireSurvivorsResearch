@@ -1,0 +1,6 @@
+{
+  "fidelity_profile": {
+    "base_profile": "forest_rl_487s_v1.json",
+    "enemy_relocation": {"version": 1, "kinds": ["EliteEnemy01", "EliteEnemy02"]}
+  }
+}

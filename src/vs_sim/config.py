@@ -18,7 +18,7 @@ from .spatial import experimental_to_world
 from .weapon_stats import OFFENSIVE_STATS, WeaponDefinition, WeaponLevelDelta
 from .weapons import TARGET_SELECTORS
 
-SCENARIO_FIDELITY_FIELDS = frozenset({"whip_fidelity"})
+SCENARIO_FIDELITY_FIELDS = frozenset({"whip_fidelity", "enemy_relocation"})
 
 @dataclass(frozen=True)
 class EnemySpec:
@@ -295,6 +295,17 @@ def _read_whip_fidelity(raw: dict) -> WhipFidelitySpec:
     return WhipFidelitySpec(_read_float(raw["level_1_growth_s"], "whip_fidelity.level_1_growth_s"))
 
 
+def _read_enemy_relocation(raw: dict) -> frozenset[str]:
+    if (not isinstance(raw, dict) or set(raw) != {"version", "kinds"}
+            or type(raw["version"]) is not int or raw["version"] != 1):
+        raise ValueError("Versão ou campos de enemy_relocation desconhecidos")
+    kinds = raw["kinds"]
+    if (not isinstance(kinds, list) or not kinds or any(not isinstance(kind, str) for kind in kinds)
+            or len(set(kinds)) != len(kinds)):
+        raise ValueError("enemy_relocation.kinds exige uma lista de tipos distintos")
+    return frozenset(kinds)
+
+
 def _read_contact_fidelity(raw: dict) -> ContactFidelitySpec:
     if (not isinstance(raw, dict)
             or set(raw) != {"version", "player_offset_u", "enemy_offset_samples_u", "separation_slop_u", "damage_lock_s"}
@@ -316,6 +327,10 @@ def parse_config(raw: dict) -> SimConfig:
         weapon = raw["weapon"]
         mode = weapon.get("mode", "nearest")
         encounter = _read_encounter(raw["encounter"]) if "encounter" in raw else None
+        if "enemy_relocation" in raw:
+            if encounter is None:
+                raise ValueError("enemy_relocation exige encounter")
+            encounter = replace(encounter, relocation_kinds=_read_enemy_relocation(raw["enemy_relocation"]))
         spawn = raw.get("spawn", {}) if encounter is not None else raw["spawn"]
         combat = raw["combat"]
         xp = raw["xp"]
@@ -841,6 +856,10 @@ def _validate_encounter(config: SimConfig) -> None:
     if not (spec.inner.width < spec.outer.width < spec.removal.width
             and spec.inner.height < spec.outer.height < spec.removal.height):
         raise ValueError("encounter exige retângulos de geração e remoção em ordem crescente")
+    if (not isinstance(spec.relocation_kinds, frozenset)
+            or not spec.relocation_kinds <= config.enemy_types.keys()
+            or any(config.enemy_types[kind].behavior != "chase" for kind in spec.relocation_kinds)):
+        raise ValueError("enemy_relocation.kinds exige tipos de perseguição cadastrados")
 
     if not isinstance(spec.swarm, (SwarmFormation, SwarmArc)) or not isinstance(spec.encirclement, EncirclementFormation):
         raise ValueError("encounter exige as configurações de swarm e encirclement")
@@ -896,7 +915,7 @@ def _validate_encounter(config: SimConfig) -> None:
             peripheral.add(event.kind)
         last = event.time
 
-    for kind in peripheral:
+    for kind in peripheral | spec.relocation_kinds:
         enemy = config.enemy_types[kind]
         radius = enemy.radius if enemy.radius_max is None else enemy.radius_max
         if (config.viewport.width / 2 + radius >= spec.outer.width / 2
