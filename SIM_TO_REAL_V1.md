@@ -6,6 +6,8 @@
 
 A seleção de adaptador usa a dupla versão do encoder e contrato de observação. A primeira implementação atende ao encoder 3 e a `sim_defensive_observation.v1`. Um checkpoint de outra arquitetura usa esse adaptador se a arquitetura for aceita pelo carregador oficial e compartilhar o contrato. Um novo contrato exige um adaptador explícito. Essa interface funciona com dicionários Python e tem o jogo, o UDP e a entrada de teclado fora de suas dependências.
 
+O encoder 4 usa `sim_defensive_observation.v2` e aceita o argumento opcional `obstacles` em `transform`. O complemento ausente gera máscaras zero para as distâncias. O adaptador mantém a projeção defensiva de contato e as ações existentes. [Formato e requisitos do complemento](reports/obstacle-encoder-v4/REPORT.md#requisitos-para-a-observação-futura-do-jev)
+
 O adaptador recebe a projeção v2 para campos de contexto, pins e regiões. O objeto `transfer` de versão 1 acrescenta `player`, `enemies` e `priority`. Cada linha física contém centro mundial e semi-eixos. As linhas seguem a ordem dos pins v2. O adaptador acrescenta os deslocamentos de centros físicos em `defensive_xy_u` e fornece o tamanho dos corpos observado nesse instante. O encoder oficial calcula folga, velocidade relativa, velocidade radial e máscaras. Replays v2 históricos aceitam `contato=None` e deixam a folga e a projeção radial por pin indisponíveis. O jogo publica as velocidades nativas no mesmo ponto dos centros e conserva as posições dos Transforms para o censo visual.
 
 Execute as verificações com o ambiente RL existente. Indique um checkpoint defensivo publicado para ativar a comparação com a política oficial.

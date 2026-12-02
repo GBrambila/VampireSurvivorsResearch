@@ -45,14 +45,14 @@ def validate_architecture(name: str) -> None:
 
 
 def _encoder_version(architecture: str, version: int | None) -> int:
-    from .encoder import DEFENSIVE_ENCODER_VERSION, ENCODER_VERSION, GEOMETRY_ENCODER_VERSION
+    from .encoder import DEFENSIVE_ENCODER_VERSION, ENCODER_VERSION, GEOMETRY_ENCODER_VERSION, OBSTACLE_ENCODER_VERSION
 
     validate_architecture(architecture)
     legacy = GEOMETRY_ENCODER_VERSION if architecture == GEOMETRY_ARCHITECTURE else ENCODER_VERSION
     if version is None:
         return legacy
     if type(version) is not int or (version != legacy and
-            (architecture != GEOMETRY_ARCHITECTURE or version != DEFENSIVE_ENCODER_VERSION)):
+            (architecture != GEOMETRY_ARCHITECTURE or version not in (DEFENSIVE_ENCODER_VERSION, OBSTACLE_ENCODER_VERSION))):
         raise ValueError("Versão do encoder incompatível com a arquitetura PPO")
     return version
 

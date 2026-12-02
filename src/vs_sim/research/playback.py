@@ -14,7 +14,7 @@ from ..config import SimConfig
 from ..rl import ACTION_KEYS, Action
 from ..validation import DT
 from .domain_randomization import EnemyPhysics, ORIGINAL_PHYSICS
-from .encoder import DEFENSIVE_ENCODER_VERSION
+from .encoder import DEFENSIVE_ENCODER_VERSION, OBSTACLE_ENCODER_VERSION
 from .episode import Episode
 from .monitoring import checkpoint_files_present, checkpoint_history, published_checkpoint, read_status
 
@@ -40,9 +40,10 @@ class Playback:
         self.policy = policy
         self.seed = seed
         self.checkpoint = checkpoint.resolve() if checkpoint is not None else None
-        defensive = getattr(policy.experiment, "encoder_version", None) == DEFENSIVE_ENCODER_VERSION
+        version = getattr(policy.experiment, "encoder_version", None)
         self.episode = Episode(policy.config if config is None else config, policy.experiment.environment,
-                               seed=seed, physics=physics, defensive_geometry=defensive)
+                               seed=seed, physics=physics, defensive_geometry=version == DEFENSIVE_ENCODER_VERSION,
+                               obstacle_clearance=version == OBSTACLE_ENCODER_VERSION)
         self._decision_ms = self.episode.settings.action_ticks * DT * 1000
         self._speed_index = PLAYBACK_SPEEDS.index(speed)
         self.restart()

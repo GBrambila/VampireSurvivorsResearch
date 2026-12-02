@@ -104,6 +104,10 @@ começam do zero. O manifesto informa os contadores da origem e os iniciais da e
   [Whip V1](config/forest_rl_487s_whip_v1.json). O hash do restante do cenário deve
   coincidir com o cenário de origem. O manifesto registra o hash de origem e as
   adições em `experiment_run.scenario_transfer`. A avaliação inicial usa o novo cenário.
+- O encoder v4 acrescenta distâncias de obstáculos ao encoder defensivo v3.
+  Publique uma cópia com `vs_sim.research.obstacle_migration` e use essa cópia como
+  origem da ramificação. O cenário V2 pode ser selecionado explicitamente.
+  [Comandos e validação](reports/obstacle-encoder-v4/REPORT.md#comandos)
 - O intervalo de seeds de treinamento é mantido na ramificação para preservar os
   cursores. Ao mudar `n_envs`, a partição é reconstruída com o histórico de consumo.
   Isso altera os segmentos temporais usados pelo GAE. O desenvolvimento pode mudar.

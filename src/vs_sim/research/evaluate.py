@@ -145,7 +145,8 @@ def evaluate(config: SimConfig, settings: EpisodeSettings, seeds: tuple[int, ...
              references=BASELINES, agent: Callable[[np.ndarray], int] | None = None,
              stochastic_agent: Callable[[int], Callable[[np.ndarray], int]] | None = None,
              encoder: Encoder | None = None, poll: Callable | None = None) -> dict:
-    episode = Episode(config, settings, defensive_geometry=encoder is not None and encoder.defensive_geometry)
+    episode = Episode(config, settings, defensive_geometry=encoder is not None and encoder.defensive_geometry,
+                      obstacle_clearance=encoder is not None and encoder.obstacle_clearance)
     learned = {}
     if agent is not None:
         learned["ppo"] = lambda _: agent

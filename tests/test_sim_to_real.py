@@ -85,7 +85,7 @@ def test_action_ids_and_world_directions_match_wasd():
 def test_real_checkpoint_matches_official_inference(tmp_path):
     source = os.environ.get("VS_SIM_TRANSFER_TEST_CHECKPOINT")
     if not source:
-        pytest.skip("defina VS_SIM_TRANSFER_TEST_CHECKPOINT para um checkpoint publicado do encoder v3")
+        pytest.skip("defina VS_SIM_TRANSFER_TEST_CHECKPOINT para um checkpoint defensivo publicado")
     directory = Path(source)
     files = [directory / name for name in ("manifest.json", "model.zip")]
     before = [(_file_digest(path), path.stat().st_mtime_ns) for path in files]
@@ -97,7 +97,7 @@ def test_real_checkpoint_matches_official_inference(tmp_path):
     assert not any(parameter.requires_grad for parameter in runner.policy.parameters())
     assert runner.action_keys == ACTION_KEYS and len(Action) == 9
     episode = Episode(reference.config, reference.experiment.environment, seed=2001,
-                      defensive_geometry=True)
+                      defensive_geometry=True, obstacle_clearance=reference.checkpoint.encoder.obstacle_clearance)
     visited = set()
     for _ in range(100):
         simulated = episode.observe()

@@ -106,7 +106,7 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
         raise ValueError("Espaço do modelo incompatível com o encoder do checkpoint")
     if encoder.defensive_geometry and (parse_config(scenario).contact_fidelity is None
             or model.policy_kwargs["features_extractor_kwargs"]["encoder_spec"] != encoder.specification()):
-        raise ValueError("O checkpoint defensivo exige física corrigida e rede vinculada ao encoder v3")
+        raise ValueError("O checkpoint defensivo exige física corrigida e rede vinculada ao layout do encoder")
     if experiment.domain_randomization is not None:
         provenance = experiment_run or {}
         validate_domain_progress(experiment.domain_randomization, training_execution, seed_cursor, model.num_timesteps,

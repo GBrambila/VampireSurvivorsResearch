@@ -7,15 +7,18 @@ import numpy as np
 
 from .contract import (
     DEFENSIVE_OBSERVATION_CONTRACT, DEFENSIVE_OBSERVATION_KIND, ENEMY_STATS, ENEMY_TYPES,
-    GEM_NEIGHBORS, HP_EDGES, MODIFIER_FIELDS, OBSERVATION_CONTRACT,
+    GEM_NEIGHBORS, HP_EDGES, MODIFIER_FIELDS, OBSERVATION_CONTRACT, OBSTACLE_OBSERVATION_CONTRACT,
+    OBSTACLE_OBSERVATION_SCHEMA_VERSION,
     PASSIVE_TYPES, PRIORITY_CAP, REGION_COUNT, WHIP_TYPE,
 )
 from .geometry import ENEMY_GEOMETRY_FIELDS, EnemyGeometry
+from .obstacle_observation import OBSTACLE_FIELDS, obstacle_values
 
 
 ENCODER_VERSION = 1
 GEOMETRY_ENCODER_VERSION = 2
 DEFENSIVE_ENCODER_VERSION = 3
+OBSTACLE_ENCODER_VERSION = 4
 SPACE_SCALE = 4.65
 
 # None significa identidade com recorte para [-1, 1], usada para flags e face.
@@ -177,14 +180,15 @@ class Encoder:
         if type(common_limit) is not int or not 1 <= common_limit <= 128:
             raise ValueError("common_limit deve estar entre 1 e 128")
         if type(version) is not int or version not in (ENCODER_VERSION, GEOMETRY_ENCODER_VERSION,
-                                                       DEFENSIVE_ENCODER_VERSION):
+                                                       DEFENSIVE_ENCODER_VERSION, OBSTACLE_ENCODER_VERSION):
             raise ValueError(f"Versão do encoder desconhecida: {version}")
         self.version = version
         enemy_fields = _ENEMY if version == ENCODER_VERSION else _ENEMY + ENEMY_GEOMETRY_FIELDS
+        global_fields = _GLOBAL + OBSTACLE_FIELDS if self.obstacle_clearance else _GLOBAL
         self.groups = {}
         offset = 0
         for name, rows, fields in (
-            ("global", 1, _GLOBAL), ("common", common_limit, enemy_fields), ("priority", PRIORITY_CAP, enemy_fields),
+            ("global", 1, global_fields), ("common", common_limit, enemy_fields), ("priority", PRIORITY_CAP, enemy_fields),
             ("regions", REGION_COUNT, _REGION), ("gems", GEM_NEIGHBORS + 1, _GEM),
             ("weapons", 1, _WEAPON), ("whip_geometry", 3, _RECTANGLE), ("passives", len(PASSIVE_TYPES), _PASSIVE),
         ):
@@ -194,11 +198,15 @@ class Encoder:
 
     @property
     def defensive_geometry(self) -> bool:
-        return self.version == DEFENSIVE_ENCODER_VERSION
+        return self.version in (DEFENSIVE_ENCODER_VERSION, OBSTACLE_ENCODER_VERSION)
+
+    @property
+    def obstacle_clearance(self) -> bool:
+        return self.version == OBSTACLE_ENCODER_VERSION
 
     def specification(self) -> dict:
-        contract = (DEFENSIVE_OBSERVATION_CONTRACT if self.version == DEFENSIVE_ENCODER_VERSION
-                    else OBSERVATION_CONTRACT)
+        contract = {DEFENSIVE_ENCODER_VERSION: DEFENSIVE_OBSERVATION_CONTRACT,
+                    OBSTACLE_ENCODER_VERSION: OBSTACLE_OBSERVATION_CONTRACT}.get(self.version, OBSERVATION_CONTRACT)
         return {
             "version": self.version, "observation_contract": contract,
             "dtype": "float32", "shape": list(self.shape), "hp_bin_upper_edges": list(HP_EDGES),
@@ -215,14 +223,18 @@ class Encoder:
 
     def encode(self, observation: dict) -> np.ndarray:
         defensive = self.defensive_geometry
-        contract = (DEFENSIVE_OBSERVATION_KIND, 1) if defensive else ("ai_observation", 2)
+        schema = OBSTACLE_OBSERVATION_SCHEMA_VERSION if self.obstacle_clearance else 1
+        contract = (DEFENSIVE_OBSERVATION_KIND, schema) if defensive else ("ai_observation", 2)
         if (observation.get("kind"), observation.get("schema_version")) != contract:
             raise ValueError(f"O encoder exige o contrato de observação {contract}")
         values = np.zeros(self.shape, dtype=np.float32)
         base, pe = observation.get("base") or {}, observation.get("perception")
         context = (pe or {}).get("context") or {}
         gems = ((pe or {}).get("resources") or {}).get("gems") or {}
-        _write(self.view(values, "global")[0], _GLOBAL, _global(base, pe, context, gems))
+        global_values = _global(base, pe, context, gems)
+        if self.obstacle_clearance:
+            global_values += obstacle_values(observation.get("obstacle_clearance"))
+        _write(self.view(values, "global")[0], self.groups["global"].fields, global_values)
         if pe is None:
             return values
 

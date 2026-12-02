@@ -27,7 +27,7 @@ def _columns(group: dict) -> tuple:
     columns = tuple((block, *field) for block in _SEMANTIC_BLOCKS for field in fields) + (
         ("present", None, None),)
     if len(columns) != group["shape"][1] or len({name for name, _ in fields}) != len(fields):
-        raise ValueError("Layout de colunas de inimigos inválido")
+        raise ValueError("Layout de colunas inválido")
     return columns
 
 
@@ -53,8 +53,9 @@ def enemy_columns(original: Encoder, expanded: Encoder) -> tuple[tuple[int, ...]
     return tuple(current.index(item) for item in legacy), tuple(current.index(item) for item in geometry)
 
 
-def enemy_input_weights(policy) -> dict:
-    weights = (policy.pi_features_extractor.enemy_encoder[0].weight, policy.vf_features_extractor.enemy_encoder[0].weight)
+def input_weights(policy, encoder_name: str) -> dict:
+    weights = tuple(getattr(extractor, encoder_name)[0].weight
+                    for extractor in (policy.pi_features_extractor, policy.vf_features_extractor))
     identities = {id(weight) for weight in weights}
     result = {name: parameter for name, parameter in policy.named_parameters() if id(parameter) in identities}
     if len(result) != 2:
@@ -62,21 +63,25 @@ def enemy_input_weights(policy) -> dict:
     return result
 
 
+def enemy_input_weights(policy) -> dict:
+    return input_weights(policy, "enemy_encoder")
+
+
 def _expand(tensor, shape, legacy_columns):
     if tensor.ndim != 2 or tensor.shape != (shape[0], len(legacy_columns)) or shape[1] <= len(legacy_columns):
-        raise ValueError("Forma inesperada na projeção dos inimigos")
+        raise ValueError("Forma inesperada na projeção expandida")
     target = tensor.new_zeros(shape)
     target[:, legacy_columns] = tensor
     return target
 
 
-def expanded_policy_state(source, target, legacy_columns):
+def expanded_policy_state(source, target, legacy_columns, *, select_weights=enemy_input_weights):
     """Constrói um state_dict completo, inclusive os aliases SB3 do extrator do ator."""
     before, after = source.state_dict(keep_vars=True), target.state_dict(keep_vars=True)
     if before.keys() != after.keys():
         raise ValueError("Os nomes dos tensores da política não correspondem")
-    old_weights = {id(p) for p in enemy_input_weights(source).values()}
-    new_weights = {id(p) for p in enemy_input_weights(target).values()}
+    old_weights = {id(p) for p in select_weights(source).values()}
+    new_weights = {id(p) for p in select_weights(target).values()}
     result = {}
     for name, reference in after.items():
         tensor = before[name].detach()
@@ -104,7 +109,7 @@ def _optimizer_layout(policy):
     return portable, ids, groups
 
 
-def expanded_adam_state(source, target, legacy_columns):
+def expanded_adam_state(source, target, legacy_columns, *, select_weights=enemy_input_weights):
     """Remapeia o Adam pelo nome do parâmetro, mantendo grupos, opções e passos."""
     if (type(source.optimizer) is not torch.optim.Adam or type(target.optimizer) is not torch.optim.Adam
             or source.optimizer.defaults != target.optimizer.defaults):
@@ -115,7 +120,7 @@ def expanded_adam_state(source, target, legacy_columns):
         raise ValueError("Os grupos de parâmetros do Adam mudaram")
     old_parameters = dict(source.named_parameters())
     new_parameters = dict(target.named_parameters())
-    resized = set(enemy_input_weights(target))
+    resized = set(select_weights(target))
     states, groups = {}, []
     for names, old_group, new_group in zip(new_groups, old["param_groups"], new["param_groups"], strict=True):
         groups.append({**deepcopy(old_group), "params": new_group["params"]})
@@ -140,46 +145,58 @@ def expanded_adam_state(source, target, legacy_columns):
     return {"state": states, "param_groups": groups}
 
 
-def migrate(checkpoint: Checkpoint, output: Path) -> Path:
-    """Publica um novo checkpoint. A retomada normal continua exigindo a mesma arquitetura."""
-    if output.exists():
+def migration_source(checkpoint: Checkpoint, output: Path) -> Path:
+    if output.exists() or output.is_symlink():
         raise FileExistsError(f"Use uma pasta nova para a migração: {output}")
     source_dir = checkpoint.directory.resolve()
     source_run = source_dir.parent.parent if source_dir.parent.name == "checkpoints" else source_dir
     if output.resolve().is_relative_to(source_run):
         raise ValueError("O destino da migração deve ficar fora da execução de origem")
+    return source_dir
+
+
+def expand_model(checkpoint: Checkpoint, experiment, legacy, *, select_weights=enemy_input_weights):
+    encoder = experiment.encoder()
+    WorkerSeeds.restore(experiment.ppo.n_envs, checkpoint.manifest)
+    torch.set_num_threads(1)
+    model = load_checkpoint_model(checkpoint, PPO)
+    if model.n_envs != experiment.ppo.n_envs:
+        raise ValueError("Paralelismo do modelo incompatível com a migração")
+    source = model.policy
+    initial_updates = model._n_updates
+    # Reconstrói somente os objetos dependentes do espaço no modelo em memória. Os hiperparâmetros
+    # e contadores vêm do PPO carregado, inclusive os que o manifesto do experimento não expõe.
+    _, options = policy_options(experiment.ppo, encoder.specification(), encoder_version=experiment.encoder_version)
+    model.policy_kwargs = {**model.policy_kwargs, **options}
+    model.observation_space = gym.spaces.Box(-1.0, 1.0, shape=encoder.shape, dtype=np.float32)
+    model._last_obs = model._last_original_obs = model._last_episode_starts = None
+    model._setup_model()
+    model.policy.load_state_dict(expanded_policy_state(source, model.policy, legacy, select_weights=select_weights),
+                                 strict=True)
+    model.policy.optimizer.load_state_dict(expanded_adam_state(source, model.policy, legacy,
+                                                               select_weights=select_weights))
+    if model._n_updates != initial_updates or model.num_timesteps != checkpoint.manifest["timesteps"]:
+        raise ValueError("Os contadores do PPO mudaram durante a migração")
+    return model
+
+
+def migrate(checkpoint: Checkpoint, output: Path) -> Path:
+    """Publica um novo checkpoint. A retomada normal continua exigindo a mesma arquitetura."""
+    source_dir = migration_source(checkpoint, output)
     original = checkpoint.experiment
     if original.ppo.architecture != SOURCE_ARCHITECTURE:
         raise ValueError("A migração geométrica exige um checkpoint Deep Sets V2")
     experiment = replace(original, ppo=replace(original.ppo, architecture=GEOMETRY_ARCHITECTURE))
     encoder = observation_encoder(GEOMETRY_ARCHITECTURE, experiment.environment.observation.common_limit)
     legacy, added = enemy_columns(checkpoint.encoder, encoder)
-    WorkerSeeds.restore(original.ppo.n_envs, checkpoint.manifest)
-
-    torch.set_num_threads(1)
-    model = load_checkpoint_model(checkpoint, PPO)
-    if model.n_envs != original.ppo.n_envs:
-        raise ValueError("Paralelismo do modelo incompatível com a migração")
-    source = model.policy
-    initial_updates = model._n_updates
-    # Reconstrói somente os objetos dependentes do espaço no modelo em memória. Os hiperparâmetros
-    # e contadores vêm do PPO carregado, inclusive os que o manifesto do experimento não expõe.
-    _, options = policy_options(experiment.ppo, encoder.specification())
-    model.policy_kwargs = {**model.policy_kwargs, **options}
-    model.observation_space = gym.spaces.Box(-1.0, 1.0, shape=encoder.shape, dtype=np.float32)
-    model._last_obs = model._last_original_obs = model._last_episode_starts = None
-    model._setup_model()
-    model.policy.load_state_dict(expanded_policy_state(source, model.policy, legacy), strict=True)
-    model.policy.optimizer.load_state_dict(expanded_adam_state(source, model.policy, legacy))
-    if model._n_updates != initial_updates or model.num_timesteps != checkpoint.manifest["timesteps"]:
-        raise ValueError("Os contadores do PPO mudaram durante a migração")
+    model = expand_model(checkpoint, experiment, legacy)
     metadata = {
         "parent_checkpoint": source_dir.as_posix(),
         "parent_timesteps": model.num_timesteps, "parent_model_sha256": checkpoint.manifest["model_sha256"],
         "from_architecture": SOURCE_ARCHITECTURE, "to_architecture": GEOMETRY_ARCHITECTURE,
         "from_encoder_version": checkpoint.encoder.version, "to_encoder_version": encoder.version,
         "legacy_columns_in_target": list(legacy), "geometry_columns": list(added),
-        "optimizer": "adam_state_transferred", "ppo_updates": initial_updates,
+        "optimizer": "adam_state_transferred", "ppo_updates": model._n_updates,
     }
     return save_checkpoint(
         output, model, checkpoint.manifest["scenario"], experiment, checkpoint.manifest["training_seed_cursor"],

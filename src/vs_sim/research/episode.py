@@ -122,7 +122,8 @@ def _prefer_slash(offers: tuple[UpgradeOption, ...]) -> str:
 class Episode:
     def __init__(self, config: SimConfig, settings: EpisodeSettings, *, seed: int = 1,
                  upgrade_selector: Callable[[tuple[UpgradeOption, ...]], str] | None = None,
-                 physics: EnemyPhysics = ORIGINAL_PHYSICS, defensive_geometry: bool = False):
+                 physics: EnemyPhysics = ORIGINAL_PHYSICS, defensive_geometry: bool = False,
+                 obstacle_clearance: bool = False):
         progression = config.progression
         if (progression is None or progression.player_stats is None or config.viewport is None
                 or config.contact_timing != "inclusive" or progression.starting_equipment != ("HorizontalSlash",)
@@ -133,7 +134,8 @@ class Episode:
         self.physics = physics
         self._adapter = SimulationEnv(physics.apply(config), seed=seed, dt=DT)
         self.sim = self._adapter.simulation
-        self._observer = ObservationV2(self.sim, settings.observation, defensive_geometry=defensive_geometry)
+        self._observer = ObservationV2(self.sim, settings.observation, defensive_geometry=defensive_geometry,
+                                       obstacle_clearance=obstacle_clearance)
         self._upgrade = upgrade_selector or (_prefer_slash if settings.upgrades == "prefer_slash" else _first_offer)
         self._clear_metrics()
 

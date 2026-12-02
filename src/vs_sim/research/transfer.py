@@ -12,8 +12,11 @@ from stable_baselines3 import PPO
 from ..rl import ACTION_KEYS, Action
 from ..validation import DT
 from .checkpoint import Checkpoint, _file_digest, load_checkpoint_model, read_checkpoint
-from .contract import DEFENSIVE_OBSERVATION_CONTRACT, DEFENSIVE_OBSERVATION_KIND
-from .encoder import DEFENSIVE_ENCODER_VERSION
+from .contract import (
+    DEFENSIVE_OBSERVATION_CONTRACT, DEFENSIVE_OBSERVATION_KIND, OBSTACLE_OBSERVATION_CONTRACT,
+    OBSTACLE_OBSERVATION_SCHEMA_VERSION,
+)
+from .encoder import DEFENSIVE_ENCODER_VERSION, OBSTACLE_ENCODER_VERSION
 from .geometry import ENEMY_GEOMETRY_FIELDS
 
 
@@ -70,8 +73,18 @@ def defensive_observation(observation: dict, contact: dict | None) -> dict:
             "perception": perception, "defensive_xy_u": centers}
 
 
+def defensive_observation_with_obstacles(observation: dict, contact: dict | None, *, obstacles: dict | None = None) -> dict:
+    converted = defensive_observation(observation, contact)
+    converted["schema_version"] = OBSTACLE_OBSERVATION_SCHEMA_VERSION
+    converted["obstacle_clearance"] = obstacles
+    return converted
+
+
 # A arquitetura continua a cargo do carregador de checkpoints. Adaptadores são escolhidos pelo contrato.
-_ADAPTERS = {(DEFENSIVE_ENCODER_VERSION, DEFENSIVE_OBSERVATION_CONTRACT): defensive_observation}
+_ADAPTERS = {
+    (DEFENSIVE_ENCODER_VERSION, DEFENSIVE_OBSERVATION_CONTRACT): defensive_observation,
+    (OBSTACLE_ENCODER_VERSION, OBSTACLE_OBSERVATION_CONTRACT): defensive_observation_with_obstacles,
+}
 
 
 @dataclass(frozen=True)
@@ -124,7 +137,9 @@ class MovementPolicy:
     def period_s(self) -> float:
         return self.checkpoint.experiment.environment.action_ticks * DT
 
-    def transform(self, observation: dict, contact: dict | None):
+    def transform(self, observation: dict, contact: dict | None, *, obstacles: dict | None = None):
+        if self.encoder.obstacle_clearance:
+            return self.encoder.encode(self.adapter(observation, contact, obstacles=obstacles))
         return self.encoder.encode(self.adapter(observation, contact))
 
     def decide(self, vector: np.ndarray) -> MovementDecision:

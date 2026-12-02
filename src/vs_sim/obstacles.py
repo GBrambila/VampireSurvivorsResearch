@@ -99,9 +99,9 @@ class ObstacleMap:
             return None
         return (x if cx == ex else x0 + (cx - sx), y if cy == ey else y0 + (cy - sy))
 
-    def visible_cells(self, left: float, top: float, right: float, bottom: float
-                      ) -> Iterator[tuple[float, float, float, bool]]:
-        """Enumera retângulos ocupados na região pedida, em coordenadas do simulador."""
+    def cells_in_window(self, left: float, top: float, right: float, bottom: float
+                        ) -> Iterator[tuple[float, float, int, bool]]:
+        """Enumera cantos mínimos, faces e categoria das células na região pedida."""
         spec = self.spec
         ox, oy = spec.origin
         size = spec.cell_size
@@ -109,7 +109,14 @@ class ObstacleMap:
         for row in range(floor((top - oy) / period), floor((bottom - oy) / period) + 1):
             for col in range(floor((left - ox) / period), floor((right - ox) / period) + 1):
                 for player_only, cells in self._visible:
-                    for x, y, _ in cells:
+                    for x, y, faces in cells:
                         xmin, ymin = ox + col * period + x * size, oy + row * period + y * size
                         if xmin < right and xmin + size > left and ymin < bottom and ymin + size > top:
-                            yield xmin, ymin, size, player_only
+                            yield xmin, ymin, faces, player_only
+
+    def visible_cells(self, left: float, top: float, right: float, bottom: float
+                      ) -> Iterator[tuple[float, float, float, bool]]:
+        """Enumera retângulos ocupados na região pedida, em coordenadas do simulador."""
+        size = self.spec.cell_size
+        for x, y, _, player_only in self.cells_in_window(left, top, right, bottom):
+            yield x, y, size, player_only

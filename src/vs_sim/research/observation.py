@@ -6,7 +6,8 @@ from math import isfinite
 from ..attacks import TIME_MARGIN
 from ..progression import xp_threshold
 from ..sim import Simulation
-from .contract import DEFENSIVE_OBSERVATION_KIND, PASSIVE_TYPES, PROPERTY_CAP, WHIP_TYPE
+from .contract import DEFENSIVE_OBSERVATION_KIND, OBSTACLE_OBSERVATION_SCHEMA_VERSION, PASSIVE_TYPES, PROPERTY_CAP, WHIP_TYPE
+from .obstacle_observation import observe_obstacles
 from .spatial_observation import SpatialWindow, circle_body, observe_space, world_vector
 
 
@@ -162,13 +163,14 @@ class ObservationV2:
     """Projeta o estado atual sem histórico, rede ou dependências do bridge."""
 
     def __init__(self, sim: Simulation, options: ObservationOptions = ObservationOptions(), *,
-                 defensive_geometry: bool = False):
-        if defensive_geometry and sim.cfg.contact_fidelity is None:
+                 defensive_geometry: bool = False, obstacle_clearance: bool = False):
+        if (defensive_geometry or obstacle_clearance) and sim.cfg.contact_fidelity is None:
             raise ValueError("A projeção defensiva exige a física de contato calibrada")
         self._sim = sim
         self._options = options
         self._window = SpatialWindow.from_viewport(sim.cfg.viewport, options.detail_radius)
-        self._defensive_geometry = defensive_geometry
+        self._defensive_geometry = defensive_geometry or obstacle_clearance
+        self._obstacle_clearance = obstacle_clearance
 
     def observe(self, sequence: int = 0) -> dict:
         sim = self._sim
@@ -201,7 +203,11 @@ class ObservationV2:
         }
         base = _legacy_projection(sim, sequence, _player(sim, origin, modifiers, magnet), legacy_weapons)
         if defensive_centers is not None:
-            return {"kind": DEFENSIVE_OBSERVATION_KIND, "schema_version": 1,
-                    "base": base, "perception": perception, "defensive_xy_u": defensive_centers}
+            result = {"kind": DEFENSIVE_OBSERVATION_KIND, "schema_version": 1,
+                      "base": base, "perception": perception, "defensive_xy_u": defensive_centers}
+            if self._obstacle_clearance:
+                result["schema_version"] = OBSTACLE_OBSERVATION_SCHEMA_VERSION
+                result["obstacle_clearance"] = observe_obstacles(sim)
+            return result
         return {"kind": "ai_observation", "schema_version": 2, "base": base, "perception": perception,
                 "perception_status": "observed", "transport": None, "processing_us": 0.0}

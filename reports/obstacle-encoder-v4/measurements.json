@@ -1,0 +1,312 @@
+{
+  "benchmark": {
+    "scenario": "config/forest_rl_487s_fidelity_v2.json",
+    "dt": 0.016666666666666666,
+    "threads": 1,
+    "controlled_hp": true,
+    "source_files": {
+      "runs/ppo-experiments/g5-fidelity-xp020-lr000025/checkpoints/step-08464896/manifest.json": [
+        "8eec561cdfa6191e3c2e1020b281276df27920ecd2a6612ca7fa19efcc75f9ee",
+        1796220873814727700
+      ],
+      "runs/ppo-experiments/g5-fidelity-xp020-lr000025/checkpoints/step-08464896/model.zip": [
+        "0467c049c45a6733b3a21d76b563d77dfdf376a2f4efbf582fe92e6f8410a315",
+        1796220873798556000
+      ],
+      "runs/ppo-experiments/g5-fidelity-xp020-lr000025-encoder-v4/checkpoints/step-08464896/manifest.json": [
+        "d235f1b1e5cc4df2dead80750d730cedd3e40abfbcd3d3c769ac89624f6eaf12",
+        1796248555081171600
+      ],
+      "runs/ppo-experiments/g5-fidelity-xp020-lr000025-encoder-v4/checkpoints/step-08464896/model.zip": [
+        "c3e7c897d87380de94bb7dbc492c74b2a8b24df57fb04b67d949a2943a4f1e2f",
+        1796248555063415900
+      ]
+    },
+    "migration": {
+      "timesteps": 8464896,
+      "training_seed_cursor": 3342,
+      "ppo_updates": 32880,
+      "adam_steps": 175856,
+      "parameter_counts": [
+        268698,
+        272794
+      ],
+      "observation_shapes": [
+        [
+          6200
+        ],
+        [
+          6232
+        ]
+      ],
+      "global_shapes": [
+        [
+          1,
+          127
+        ],
+        [
+          1,
+          159
+        ]
+      ],
+      "expanded_columns": 32,
+      "ppo_original": {
+        "batch_size": 256,
+        "n_steps": 256,
+        "n_envs": 8,
+        "n_epochs": 4,
+        "gae_lambda": 0.95,
+        "gamma": 0.9998,
+        "ent_coef": 0.01,
+        "vf_coef": 0.5,
+        "normalize_advantage": true,
+        "clip_range": 0.2,
+        "clip_range_vf": null,
+        "max_grad_norm": 0.5,
+        "target_kl": null,
+        "use_sde": false,
+        "share_features_extractor": false,
+        "scheduled_learning_rate": 2.5e-05,
+        "optimizer_learning_rates": [
+          2.5e-05
+        ],
+        "rollout_transitions": 2048,
+        "buffer_gamma": 0.9998,
+        "buffer_observation_shape": [
+          256,
+          8,
+          6200
+        ],
+        "buffer_array_bytes": 50855936
+      },
+      "ppo_expanded": {
+        "batch_size": 256,
+        "n_steps": 256,
+        "n_envs": 8,
+        "n_epochs": 4,
+        "gae_lambda": 0.95,
+        "gamma": 0.9998,
+        "ent_coef": 0.01,
+        "vf_coef": 0.5,
+        "normalize_advantage": true,
+        "clip_range": 0.2,
+        "clip_range_vf": null,
+        "max_grad_norm": 0.5,
+        "target_kl": null,
+        "use_sde": false,
+        "share_features_extractor": false,
+        "scheduled_learning_rate": 2.5e-05,
+        "optimizer_learning_rates": [
+          2.5e-05
+        ],
+        "rollout_transitions": 2048,
+        "buffer_gamma": 0.9998,
+        "buffer_observation_shape": [
+          256,
+          8,
+          6232
+        ],
+        "buffer_array_bytes": 51118080
+      }
+    },
+    "samples": [
+      {
+        "seed": 1101,
+        "ticks": 29220,
+        "decisions": 7310,
+        "simulated_s": 486.9999999999991,
+        "elapsed_both_s": 59.26867360000324,
+        "physics_s": 18.471016599884024,
+        "mean_enemies": 60.11326949384405,
+        "near_obstacle_decisions": 4296,
+        "termination": "horizon",
+        "timings": {
+          "v3": {
+            "observe_s": 5.517834800062701,
+            "encode_s": 5.630196900121518,
+            "actor_s": 8.98621940013254,
+            "decisions_per_s_by_phase_sum": 189.35239762531114
+          },
+          "v4": {
+            "observe_s": 5.824538199798553,
+            "encode_s": 5.733168900216697,
+            "actor_s": 9.011892099864781,
+            "decisions_per_s_by_phase_sum": 187.2408990035495
+          }
+        },
+        "equivalence": {
+          "states": 457,
+          "max_absolute_delta": {
+            "probs": 0.0,
+            "raw_logits": 0.0,
+            "logits": 0.0,
+            "value": 0.0,
+            "entropy": 0.0
+          },
+          "argmax_changes": 0,
+          "min_first_second_probability_gap": 0.0005540996789932251
+        },
+        "all_deterministic_actions_equal": true
+      },
+      {
+        "seed": 1102,
+        "ticks": 29220,
+        "decisions": 7310,
+        "simulated_s": 486.9999999999991,
+        "elapsed_both_s": 58.6435335999995,
+        "physics_s": 17.842055300199718,
+        "mean_enemies": 57.52284541723666,
+        "near_obstacle_decisions": 3614,
+        "termination": "horizon",
+        "timings": {
+          "v3": {
+            "observe_s": 5.27195360053156,
+            "encode_s": 5.6580322998052,
+            "actor_s": 9.24693530001241,
+            "decisions_per_s_by_phase_sum": 192.27240375328
+          },
+          "v4": {
+            "observe_s": 5.50378270031797,
+            "encode_s": 5.738035499787657,
+            "actor_s": 9.288145500060637,
+            "decisions_per_s_by_phase_sum": 190.5033977995862
+          }
+        },
+        "equivalence": {
+          "states": 457,
+          "max_absolute_delta": {
+            "probs": 0.0,
+            "raw_logits": 0.0,
+            "logits": 0.0,
+            "value": 0.0,
+            "entropy": 0.0
+          },
+          "argmax_changes": 0,
+          "min_first_second_probability_gap": 0.001123189926147461
+        },
+        "all_deterministic_actions_equal": true
+      },
+      {
+        "seed": 1103,
+        "ticks": 29220,
+        "decisions": 7310,
+        "simulated_s": 486.9999999999991,
+        "elapsed_both_s": 59.72316310000315,
+        "physics_s": 17.85926990009466,
+        "mean_enemies": 59.2452804377565,
+        "near_obstacle_decisions": 4289,
+        "termination": "horizon",
+        "timings": {
+          "v3": {
+            "observe_s": 5.592373000101361,
+            "encode_s": 5.763123599681421,
+            "actor_s": 9.265357199932623,
+            "decisions_per_s_by_phase_sum": 189.96820428714167
+          },
+          "v4": {
+            "observe_s": 5.9804992000208586,
+            "encode_s": 5.871157099973061,
+            "actor_s": 9.291105299795163,
+            "decisions_per_s_by_phase_sum": 187.42613445717026
+          }
+        },
+        "equivalence": {
+          "states": 457,
+          "max_absolute_delta": {
+            "probs": 0.0,
+            "raw_logits": 0.0,
+            "logits": 0.0,
+            "value": 0.0,
+            "entropy": 0.0
+          },
+          "argmax_changes": 0,
+          "min_first_second_probability_gap": 0.0006588399410247803
+        },
+        "all_deterministic_actions_equal": true
+      }
+    ],
+    "thermal": {
+      "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+      "initial_c": 54.9,
+      "current_c": 66.8,
+      "peak_c": 68.1,
+      "mean_c": 65.3483146067416,
+      "samples": 89,
+      "limit_c": 90.0
+    }
+  },
+  "one_rollout_smoke": {
+    "start_step": 8464896,
+    "final_step": 8466944,
+    "rollout_steps": 2048,
+    "cursor_before": 3342,
+    "cursor_after": 3350,
+    "wall_seconds": 7.603711000003386,
+    "new_weights_nonzero": {
+      "features_extractor.global_encoder.0.weight": 2048,
+      "vf_features_extractor.global_encoder.0.weight": 2048
+    },
+    "max_abs_grad_new_values": {
+      "features_extractor.global_encoder.0.weight": 0.001635847263969481,
+      "vf_features_extractor.global_encoder.0.weight": 0.004640533123165369
+    },
+    "obstacle_feature_ablation_with_validity_fixed": {
+      "raw_logits": 0.007171630859375,
+      "probs": 0.0011826157569885254,
+      "value": 0.10809326171875
+    },
+    "update_counts": {
+      "rollouts": 1,
+      "epochs": 4,
+      "minibatches": 32,
+      "adam_steps": 32,
+      "adam_steps_total": 175888,
+      "ppo_epochs_total": 32884
+    },
+    "thermal": {
+      "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+      "initial_c": 55.1,
+      "current_c": 64.2,
+      "peak_c": 64.2,
+      "mean_c": 60.05,
+      "samples": 4,
+      "limit_c": 90.0
+    },
+    "timings_this_rollout_s": {
+      "collection": 3.7902506999962498,
+      "optimization": 2.096767799994268
+    }
+  },
+  "evaluation_smoke": {
+    "seeds": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2005
+    ],
+    "horizon_s": 6,
+    "results": [
+      [
+        6,
+        "horizon"
+      ],
+      [
+        6,
+        "horizon"
+      ],
+      [
+        6,
+        "horizon"
+      ],
+      [
+        6,
+        "horizon"
+      ],
+      [
+        6,
+        "horizon"
+      ]
+    ]
+  }
+}
