@@ -83,8 +83,12 @@ def _start(project, definition):
     return runner.execute("start", project, project, config=_json(project / DEFINITION_FILE, definition))
 
 
-def test_checkpoint_branch_only_adds_versioned_fidelity(project):
-    scenario = read_config_data("config/forest_rl_487s_v1.json")
+@pytest.mark.parametrize("source_name,target_name,keys", [
+    ("v1", "whip_v1", ("whip_fidelity",)),
+    ("whip_relocation_v1", "fidelity_v2", ("forest_obstacles", "whip_emission_contact")),
+])
+def test_checkpoint_branch_only_adds_versioned_fidelity(project, source_name, target_name, keys):
+    scenario = read_config_data(f"config/forest_rl_487s_{source_name}.json")
     experiment = _settings(geometry=True)
     encoder = experiment.encoder()
     model = SimpleNamespace(observation_space=SimpleNamespace(shape=encoder.shape), num_timesteps=8,
@@ -93,13 +97,13 @@ def test_checkpoint_branch_only_adds_versioned_fidelity(project):
     source = save_checkpoint(project / "runs/origin/checkpoints/step-00000008", model, scenario, experiment, 1)
     manifest_digest = _file_digest(source / "manifest.json")
     definition = {**_branch(source), "scenario": "corrected.json", "overrides": {"ppo": {"transitions": 8}}}
-    target = read_config_data("config/forest_rl_487s_whip_v1.json")
+    target = read_config_data(f"config/forest_rl_487s_{target_name}.json")
     _json(project / "corrected.json", target)
     plan, _ = resolve_plan(definition, project, project)
     assert plan["encoder"] == encoder.specification()
     assert plan["scenario_transfer"] == {"parent_sha256": _scenario_digest(scenario),
-                                         "added_fidelity": {"whip_fidelity": target["whip_fidelity"]}}
-    assert plan["critic_target_changes"] == ["scenario.whip_fidelity"]
+                                         "added_fidelity": {name: target[name] for name in keys}}
+    assert plan["critic_target_changes"] == [f"scenario.{name}" for name in keys]
     run = runner._run_metadata(plan, _scenario_digest(plan))
     run["initial_checkpoint"] = "checkpoints/step-00000008"
     published = save_checkpoint(project / "runs/branch" / run["initial_checkpoint"], model, target,

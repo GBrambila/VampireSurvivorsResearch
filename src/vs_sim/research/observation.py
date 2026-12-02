@@ -105,7 +105,8 @@ def _player(sim: Simulation, origin: list[float], modifiers: dict, magnet: float
         "last_move_dir": [round(value, 3) for value in world_vector(player.last_move_dir)],
         "speed_raw": 0.015 if modifiers["move_speed_raw"] == 1.0 else None,
         "body_radius_factor_raw": None, "pickup_radius_u": None, "collision_body": None,
-        "blocked_sides": None, "invulnerable": None, "invulnerability_remaining_s": None,
+        "blocked_sides": list(sim.wall_blocked_sides) if sim.obstacles is not None else None,
+        "invulnerable": None, "invulnerability_remaining_s": None,
         "character": None,
         "attributes": {
             "max_health_hp": player.max_hp, "might_raw": modifiers["might_raw"],

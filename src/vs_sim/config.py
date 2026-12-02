@@ -9,6 +9,7 @@ from .attacks import HORIZONTAL_SLASH, HorizontalSlashSpec, SlashKeyframe, Slash
 from .circular_weapons import CIRCULAR_BEHAVIORS, CircularWeaponSpec
 from .encounter import EncirclementFormation, EncounterSpec, SpawnEvent, SpawnRectangle, SwarmArc, SwarmFormation
 from .gems import GEM_APPEARANCES, GemDrop, GemSpec
+from .obstacles import ObstacleTileSpec
 from .player_stats import (
     RESERVED_STATS, STAT_NAMES, PlayerStats, PlayerStatsSpec, StatBounds, StatModifier,
     resolve_player_stats, validate_stat_modifier, validate_stat_value,
@@ -18,7 +19,7 @@ from .spatial import experimental_to_world
 from .weapon_stats import OFFENSIVE_STATS, WeaponDefinition, WeaponLevelDelta
 from .weapons import TARGET_SELECTORS
 
-SCENARIO_FIDELITY_FIELDS = frozenset({"whip_fidelity", "enemy_relocation", "whip_emission_contact"})
+SCENARIO_FIDELITY_FIELDS = frozenset({"whip_fidelity", "enemy_relocation", "whip_emission_contact", "forest_obstacles"})
 
 @dataclass(frozen=True)
 class EnemySpec:
@@ -115,6 +116,7 @@ class SimConfig:
     progression: ProgressionSpec | None = None
     contact_fidelity: ContactFidelitySpec | None = None
     whip_fidelity: WhipFidelitySpec | None = None
+    forest_obstacles: ObstacleTileSpec | None = None
 
 def default_config_path() -> Path:
     return _scenario_path("waves_0_5min.json")
@@ -285,7 +287,24 @@ def _read_fidelity_profile(path: Path, profile: dict) -> dict:
     base = read_config_data(base_path)
     if changes & base.keys():
         raise ValueError("fidelity_profile só pode adicionar correções ao cenário-base")
-    return base | {key: profile[key] for key in changes}
+    additions = {key: profile[key] for key in changes}
+    source = additions.get("forest_obstacles")
+    if isinstance(source, str):
+        if Path(source).name != source or Path(source).suffix != ".json":
+            raise ValueError("forest_obstacles deve identificar um JSON na pasta do perfil")
+        additions["forest_obstacles"] = json.loads(path.with_name(source).read_bytes())
+    return base | additions
+
+
+def _read_forest_obstacles(raw: dict) -> ObstacleTileSpec:
+    keys = {"version", "origin_u", "cell_size_u", "cells_per_side", "walls", "player_walls"}
+    if (not isinstance(raw, dict) or set(raw) != keys or type(raw["version"]) is not int or raw["version"] != 1):
+        raise ValueError("Versão ou campos de forest_obstacles desconhecidos")
+    return ObstacleTileSpec(
+        tuple(_read_float(v, "forest_obstacles.origin_u") for v in raw["origin_u"]),
+        _read_float(raw["cell_size_u"], "forest_obstacles.cell_size_u"),
+        raw["cells_per_side"], tuple(map(tuple, raw["walls"])), tuple(map(tuple, raw["player_walls"])),
+    )
 
 
 def _read_whip_fidelity(raw: dict) -> WhipFidelitySpec:
@@ -391,6 +410,7 @@ def parse_config(raw: dict) -> SimConfig:
             progression=_read_progression(raw["progression"], player) if "progression" in raw else None,
             contact_fidelity=_read_contact_fidelity(raw["contact_fidelity"]) if "contact_fidelity" in raw else None,
             whip_fidelity=whip_fidelity,
+            forest_obstacles=_read_forest_obstacles(raw["forest_obstacles"]) if "forest_obstacles" in raw else None,
         )
     except (AttributeError, KeyError, TypeError) as exc:
         raise ValueError(f"Estrutura de configuração inválida: {exc}") from exc
@@ -669,6 +689,10 @@ def validate_config(config: SimConfig, *, require_full_coverage: bool = False) -
         _validate_number(fidelity.level_1_growth, "whip_fidelity.level_1_growth_s", positive=True)
         if type(fidelity.emission_contact) is not bool:
             raise ValueError("whip_fidelity.emission_contact deve ser booleano")
+    if config.forest_obstacles is not None and (
+        not isinstance(config.forest_obstacles, ObstacleTileSpec) or config.contact_fidelity is None
+    ):
+        raise ValueError("forest_obstacles exige geometria física de contato")
 
 
 def _validate_progression(config: SimConfig) -> None:

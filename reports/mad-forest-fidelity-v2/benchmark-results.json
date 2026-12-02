@@ -1,0 +1,1492 @@
+{
+  "baseline_before_changes": {
+    "commit": "8fd0fe6",
+    "episodes": [
+      {
+        "seed": 1101,
+        "wall_s": 25.41227169999911,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7309,
+        "decisions_per_s": 287.6169468942147,
+        "ticks_per_s": 1149.8381705088186,
+        "termination": "horizon",
+        "mean_enemies": 54.83294568340402,
+        "xp": 498,
+        "kills": 652,
+        "encounter": {
+          "regular_spawned": 2651,
+          "special_spawned": 505,
+          "removed": 2425,
+          "peak_alive": 190,
+          "relocated": 58
+        }
+      },
+      {
+        "seed": 1102,
+        "wall_s": 24.270254600000044,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7310,
+        "decisions_per_s": 301.19173121488336,
+        "ticks_per_s": 1203.9428708753615,
+        "termination": "horizon",
+        "mean_enemies": 54.70807113543091,
+        "xp": 594,
+        "kills": 632,
+        "encounter": {
+          "regular_spawned": 2644,
+          "special_spawned": 505,
+          "removed": 2431,
+          "peak_alive": 180,
+          "relocated": 57
+        }
+      },
+      {
+        "seed": 1103,
+        "wall_s": 24.756795900000725,
+        "simulated_s": 486.9999999999991,
+        "ticks": 29220,
+        "decisions": 7310,
+        "decisions_per_s": 295.27245890490155,
+        "ticks_per_s": 1180.2819766349144,
+        "termination": "horizon",
+        "mean_enemies": 55.61545827633379,
+        "xp": 607,
+        "kills": 721,
+        "encounter": {
+          "regular_spawned": 2768,
+          "special_spawned": 555,
+          "removed": 2518,
+          "peak_alive": 189,
+          "relocated": 61
+        }
+      }
+    ],
+    "thermal": {
+      "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+      "initial_c": 57.1,
+      "current_c": 62.6,
+      "peak_c": 64.0,
+      "mean_c": 62.93055555555557,
+      "samples": 36,
+      "limit_c": 90.0
+    }
+  },
+  "first_collision_implementation": {
+    "baseline": "8fd0fe6",
+    "profiles": {
+      "base": "forest_rl_487s_whip_relocation_v1.json",
+      "whip": "forest_rl_487s_whip_emission_v1.json",
+      "obstacles": "forest_rl_487s_obstacles_v1.json",
+      "both": "forest_rl_487s_fidelity_v2.json"
+    },
+    "seeds": [
+      1101,
+      1102,
+      1103
+    ],
+    "dt": 0.016666666666666666,
+    "horizon_s": 487,
+    "action_ticks": 4,
+    "threads": 1,
+    "controlled_hp": true,
+    "samples": {
+      "base": [
+        {
+          "seed": 1101,
+          "wall_s": 24.9555687999964,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7309,
+          "decisions_per_s": 292.88052132079855,
+          "ticks_per_s": 1170.8809458193641,
+          "termination": "horizon",
+          "mean_enemies": 54.83294568340402,
+          "xp": 498,
+          "kills": 652,
+          "encounter": {
+            "regular_spawned": 2651,
+            "special_spawned": 505,
+            "removed": 2425,
+            "peak_alive": 190,
+            "relocated": 58
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.1448758999686106,
+              "observation_seconds": 0.04091619997052476,
+              "encoder_seconds": 0.0767242000438273
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6597147000429686,
+              "observation_seconds": 0.06538449999789009,
+              "encoder_seconds": 0.08615219997591339
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 477,
+              "simulated_seconds": 7.9499999999927695,
+              "physics_seconds": 1.8997853000182658,
+              "observation_seconds": 0.18332200001896126,
+              "encoder_seconds": 0.11018770002556266
+            }
+          ]
+        },
+        {
+          "seed": 1102,
+          "wall_s": 25.849561600000015,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 282.7900957515657,
+          "ticks_per_s": 1130.3866754939465,
+          "termination": "horizon",
+          "mean_enemies": 54.70807113543091,
+          "xp": 594,
+          "kills": 632,
+          "encounter": {
+            "regular_spawned": 2644,
+            "special_spawned": 505,
+            "removed": 2431,
+            "peak_alive": 180,
+            "relocated": 57
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.1577489000337664,
+              "observation_seconds": 0.043893699963518884,
+              "encoder_seconds": 0.08480490002693841
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.7276172000056249,
+              "observation_seconds": 0.07134180004504742,
+              "encoder_seconds": 0.09677379995991942
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999992724,
+              "physics_seconds": 2.13362319998123,
+              "observation_seconds": 0.20651170000928687,
+              "encoder_seconds": 0.1236941999886767
+            }
+          ]
+        },
+        {
+          "seed": 1103,
+          "wall_s": 24.721466300004977,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 295.69443459745463,
+          "ticks_per_s": 1181.9687248888679,
+          "termination": "horizon",
+          "mean_enemies": 55.61545827633379,
+          "xp": 607,
+          "kills": 721,
+          "encounter": {
+            "regular_spawned": 2768,
+            "special_spawned": 555,
+            "removed": 2518,
+            "peak_alive": 189,
+            "relocated": 61
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.14963349998288322,
+              "observation_seconds": 0.0430975000053877,
+              "encoder_seconds": 0.08101120004721452
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6699828000200796,
+              "observation_seconds": 0.06723279998550424,
+              "encoder_seconds": 0.0880624000201351
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 479,
+              "simulated_seconds": 7.9833333333260725,
+              "physics_seconds": 1.940497600044182,
+              "observation_seconds": 0.1855505999410525,
+              "encoder_seconds": 0.11324270000477554
+            }
+          ]
+        }
+      ],
+      "whip": [
+        {
+          "seed": 1101,
+          "wall_s": 24.232382499998494,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7309,
+          "decisions_per_s": 301.6211880940908,
+          "ticks_per_s": 1205.824478876636,
+          "termination": "horizon",
+          "mean_enemies": 54.83239841291558,
+          "xp": 498,
+          "kills": 652,
+          "encounter": {
+            "regular_spawned": 2651,
+            "special_spawned": 505,
+            "removed": 2425,
+            "peak_alive": 190,
+            "relocated": 58
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.1496832999473554,
+              "observation_seconds": 0.04364640008134302,
+              "encoder_seconds": 0.08238279997749487
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6718687999673421,
+              "observation_seconds": 0.06765359999553766,
+              "encoder_seconds": 0.09012430004077032
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 477,
+              "simulated_seconds": 7.9499999999927695,
+              "physics_seconds": 1.928212099999655,
+              "observation_seconds": 0.18443189999379683,
+              "encoder_seconds": 0.11253180002677254
+            }
+          ]
+        },
+        {
+          "seed": 1102,
+          "wall_s": 26.09556330000487,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 280.1242462544825,
+          "ticks_per_s": 1119.7305712114883,
+          "termination": "horizon",
+          "mean_enemies": 56.62298221614227,
+          "xp": 575,
+          "kills": 648,
+          "encounter": {
+            "regular_spawned": 2637,
+            "special_spawned": 605,
+            "removed": 2507,
+            "peak_alive": 191,
+            "relocated": 60
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.15567860001465306,
+              "observation_seconds": 0.043857399963599164,
+              "encoder_seconds": 0.08009810001385631
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6762624000402866,
+              "observation_seconds": 0.06737989999965066,
+              "encoder_seconds": 0.08964639998885104
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999992724,
+              "physics_seconds": 1.9828951000017696,
+              "observation_seconds": 0.18832690003182506,
+              "encoder_seconds": 0.11657259998901282
+            }
+          ]
+        },
+        {
+          "seed": 1103,
+          "wall_s": 24.33735730000626,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 300.36128861033404,
+          "ticks_per_s": 1200.6233725299535,
+          "termination": "horizon",
+          "mean_enemies": 55.45061559507524,
+          "xp": 586,
+          "kills": 718,
+          "encounter": {
+            "regular_spawned": 2794,
+            "special_spawned": 555,
+            "removed": 2547,
+            "peak_alive": 189,
+            "relocated": 61
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.14888800004700897,
+              "observation_seconds": 0.04293149995646672,
+              "encoder_seconds": 0.08123799999884795
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.7122841999735101,
+              "observation_seconds": 0.07196770003793063,
+              "encoder_seconds": 0.09077439997781767
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 479,
+              "simulated_seconds": 7.9833333333260725,
+              "physics_seconds": 2.0370046999596525,
+              "observation_seconds": 0.19155699999828357,
+              "encoder_seconds": 0.11639109998941422
+            }
+          ]
+        }
+      ],
+      "obstacles": [
+        {
+          "seed": 1101,
+          "wall_s": 27.47084519999771,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 266.1002945770525,
+          "ticks_per_s": 1063.673133726604,
+          "termination": "horizon",
+          "mean_enemies": 60.11751025991792,
+          "xp": 644,
+          "kills": 1011,
+          "encounter": {
+            "regular_spawned": 2376,
+            "special_spawned": 605,
+            "removed": 1887,
+            "peak_alive": 193,
+            "relocated": 19
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.15682060004473897,
+              "observation_seconds": 0.041875099996104836,
+              "encoder_seconds": 0.07811549997131806
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6923845000419533,
+              "observation_seconds": 0.0660945999334217,
+              "encoder_seconds": 0.08820780004316475
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 477,
+              "simulated_seconds": 7.9499999999927695,
+              "physics_seconds": 2.015328600034991,
+              "observation_seconds": 0.1826842999944347,
+              "encoder_seconds": 0.11416849998931866
+            }
+          ]
+        },
+        {
+          "seed": 1102,
+          "wall_s": 28.449860100001388,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7311,
+          "decisions_per_s": 256.9784165652064,
+          "ticks_per_s": 1027.0700768753015,
+          "termination": "horizon",
+          "mean_enemies": 59.51867049651211,
+          "xp": 698,
+          "kills": 886,
+          "encounter": {
+            "regular_spawned": 2397,
+            "special_spawned": 605,
+            "removed": 2028,
+            "peak_alive": 189,
+            "relocated": 24
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.16239980001410004,
+              "observation_seconds": 0.042375400007585995,
+              "encoder_seconds": 0.07765209999342915
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6840258000156609,
+              "observation_seconds": 0.06507570003304863,
+              "encoder_seconds": 0.08690679998107953
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999992724,
+              "physics_seconds": 2.1579619999829447,
+              "observation_seconds": 0.20402809997904114,
+              "encoder_seconds": 0.1197007999944617
+            }
+          ]
+        },
+        {
+          "seed": 1103,
+          "wall_s": 27.89601599999878,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 262.0445872987856,
+          "ticks_per_s": 1047.461400939879,
+          "termination": "horizon",
+          "mean_enemies": 58.78112175102599,
+          "xp": 783,
+          "kills": 981,
+          "encounter": {
+            "regular_spawned": 2387,
+            "special_spawned": 555,
+            "removed": 1881,
+            "peak_alive": 186,
+            "relocated": 5
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.15591589996620314,
+              "observation_seconds": 0.04175590002705576,
+              "encoder_seconds": 0.08088470000802772
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6869044999475591,
+              "observation_seconds": 0.06517499999608845,
+              "encoder_seconds": 0.08715990004566265
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 479,
+              "simulated_seconds": 7.9833333333260725,
+              "physics_seconds": 2.0342739000188885,
+              "observation_seconds": 0.18395710000186227,
+              "encoder_seconds": 0.11429219999263296
+            }
+          ]
+        }
+      ],
+      "both": [
+        {
+          "seed": 1101,
+          "wall_s": 27.77451740000106,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 263.19089166243157,
+          "ticks_per_s": 1052.043482130814,
+          "termination": "horizon",
+          "mean_enemies": 60.11326949384405,
+          "xp": 644,
+          "kills": 1011,
+          "encounter": {
+            "regular_spawned": 2376,
+            "special_spawned": 605,
+            "removed": 1887,
+            "peak_alive": 193,
+            "relocated": 19
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.15852600002108375,
+              "observation_seconds": 0.042515500041190535,
+              "encoder_seconds": 0.07837890001974301
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6851630000237492,
+              "observation_seconds": 0.06604919998062542,
+              "encoder_seconds": 0.08710860001156107
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 477,
+              "simulated_seconds": 7.9499999999927695,
+              "physics_seconds": 2.014342599977681,
+              "observation_seconds": 0.1833318000062718,
+              "encoder_seconds": 0.11264489999302896
+            }
+          ]
+        },
+        {
+          "seed": 1102,
+          "wall_s": 26.716421299999638,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 273.6144904257854,
+          "ticks_per_s": 1093.7093584461627,
+          "termination": "horizon",
+          "mean_enemies": 57.52284541723666,
+          "xp": 675,
+          "kills": 847,
+          "encounter": {
+            "regular_spawned": 2509,
+            "special_spawned": 555,
+            "removed": 2134,
+            "peak_alive": 192,
+            "relocated": 22
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.1740365000005113,
+              "observation_seconds": 0.04463089998171199,
+              "encoder_seconds": 0.08474309997836826
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.8127416000061203,
+              "observation_seconds": 0.07930469995335443,
+              "encoder_seconds": 0.10746330003166804
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999992724,
+              "physics_seconds": 2.246534900084953,
+              "observation_seconds": 0.21793049995903857,
+              "encoder_seconds": 0.12696720003441442
+            }
+          ]
+        },
+        {
+          "seed": 1103,
+          "wall_s": 28.084010200000193,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 260.29046236423704,
+          "ticks_per_s": 1040.4497004491118,
+          "termination": "horizon",
+          "mean_enemies": 59.2452804377565,
+          "xp": 772,
+          "kills": 1007,
+          "encounter": {
+            "regular_spawned": 2398,
+            "special_spawned": 455,
+            "removed": 1747,
+            "peak_alive": 189,
+            "relocated": 10
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.19370289998187218,
+              "observation_seconds": 0.05171009999321541,
+              "encoder_seconds": 0.10027420002006693
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.7245913999577169,
+              "observation_seconds": 0.06930770007602405,
+              "encoder_seconds": 0.0902712999668438
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 479,
+              "simulated_seconds": 7.9833333333260725,
+              "physics_seconds": 2.22417040001892,
+              "observation_seconds": 0.205768200023158,
+              "encoder_seconds": 0.13298719997692388
+            }
+          ]
+        }
+      ]
+    },
+    "thermal": {
+      "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+      "initial_c": 54.9,
+      "current_c": 61.9,
+      "peak_c": 69.8,
+      "mean_c": 63.91061452513968,
+      "samples": 179,
+      "limit_c": 90.0
+    }
+  },
+  "final_comparison": {
+    "baseline": "8fd0fe6",
+    "profiles": {
+      "base": "forest_rl_487s_whip_relocation_v1.json",
+      "whip": "forest_rl_487s_whip_emission_v1.json",
+      "obstacles": "forest_rl_487s_obstacles_v1.json",
+      "both": "forest_rl_487s_fidelity_v2.json"
+    },
+    "seeds": [
+      1101,
+      1102,
+      1103
+    ],
+    "dt": 0.016666666666666666,
+    "horizon_s": 487,
+    "action_ticks": 4,
+    "threads": 1,
+    "controlled_hp": true,
+    "samples": {
+      "base": [
+        {
+          "seed": 1101,
+          "wall_s": 26.222927700000582,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7309,
+          "decisions_per_s": 278.7255520671644,
+          "ticks_per_s": 1114.2920551925768,
+          "termination": "horizon",
+          "mean_enemies": 54.83294568340402,
+          "xp": 498,
+          "kills": 652,
+          "encounter": {
+            "regular_spawned": 2651,
+            "special_spawned": 505,
+            "removed": 2425,
+            "peak_alive": 190,
+            "relocated": 58
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.15003109998360742,
+              "observation_seconds": 0.042995500029064715,
+              "encoder_seconds": 0.07971199997700751
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.7384216000064043,
+              "observation_seconds": 0.07661219995497959,
+              "encoder_seconds": 0.09897730003285687
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 477,
+              "simulated_seconds": 7.9499999999927695,
+              "physics_seconds": 2.218749799991201,
+              "observation_seconds": 0.21864580004330492,
+              "encoder_seconds": 0.13107489995309152
+            }
+          ]
+        },
+        {
+          "seed": 1102,
+          "wall_s": 25.241695100005018,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 289.6002020085627,
+          "ticks_per_s": 1157.6084682202738,
+          "termination": "horizon",
+          "mean_enemies": 54.70807113543091,
+          "xp": 594,
+          "kills": 632,
+          "encounter": {
+            "regular_spawned": 2644,
+            "special_spawned": 505,
+            "removed": 2431,
+            "peak_alive": 180,
+            "relocated": 57
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.161490499995125,
+              "observation_seconds": 0.04457900000852533,
+              "encoder_seconds": 0.083573299983982
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.7193541000087862,
+              "observation_seconds": 0.07266529998742044,
+              "encoder_seconds": 0.09714010002062423
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999992724,
+              "physics_seconds": 2.0978275000306894,
+              "observation_seconds": 0.209826799989969,
+              "encoder_seconds": 0.12515300000086427
+            }
+          ]
+        },
+        {
+          "seed": 1103,
+          "wall_s": 25.96217600000091,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 281.5634560061431,
+          "ticks_per_s": 1125.4834725717512,
+          "termination": "horizon",
+          "mean_enemies": 55.61545827633379,
+          "xp": 607,
+          "kills": 721,
+          "encounter": {
+            "regular_spawned": 2768,
+            "special_spawned": 555,
+            "removed": 2518,
+            "peak_alive": 189,
+            "relocated": 61
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.1489967000161414,
+              "observation_seconds": 0.04234019992145477,
+              "encoder_seconds": 0.08061970004928298
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.7646078000034322,
+              "observation_seconds": 0.07452339999872493,
+              "encoder_seconds": 0.09830860003421549
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 479,
+              "simulated_seconds": 7.9833333333260725,
+              "physics_seconds": 2.0062969999635243,
+              "observation_seconds": 0.19394830006785924,
+              "encoder_seconds": 0.11778879998746561
+            }
+          ]
+        }
+      ],
+      "whip": [
+        {
+          "seed": 1101,
+          "wall_s": 26.27721819999715,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7309,
+          "decisions_per_s": 278.1496863317439,
+          "ticks_per_s": 1111.989852868184,
+          "termination": "horizon",
+          "mean_enemies": 54.83239841291558,
+          "xp": 498,
+          "kills": 652,
+          "encounter": {
+            "regular_spawned": 2651,
+            "special_spawned": 505,
+            "removed": 2425,
+            "peak_alive": 190,
+            "relocated": 58
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.16047640004399,
+              "observation_seconds": 0.049061199970310554,
+              "encoder_seconds": 0.08577589997730684
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6958807000410161,
+              "observation_seconds": 0.0728298999965773,
+              "encoder_seconds": 0.09277929996460443
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 477,
+              "simulated_seconds": 7.9499999999927695,
+              "physics_seconds": 2.061278499990294,
+              "observation_seconds": 0.20310250002512475,
+              "encoder_seconds": 0.12412549999135081
+            }
+          ]
+        },
+        {
+          "seed": 1102,
+          "wall_s": 26.981715200003237,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 270.9242146325495,
+          "ticks_per_s": 1082.9556158089051,
+          "termination": "horizon",
+          "mean_enemies": 56.62298221614227,
+          "xp": 575,
+          "kills": 648,
+          "encounter": {
+            "regular_spawned": 2637,
+            "special_spawned": 605,
+            "removed": 2507,
+            "peak_alive": 191,
+            "relocated": 60
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.1594050000203424,
+              "observation_seconds": 0.045162000016716775,
+              "encoder_seconds": 0.08488719999877503
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6801099000149406,
+              "observation_seconds": 0.06784389997483231,
+              "encoder_seconds": 0.09166320000076666
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999992724,
+              "physics_seconds": 1.9766231999965385,
+              "observation_seconds": 0.19345460001204628,
+              "encoder_seconds": 0.11775050000869669
+            }
+          ]
+        },
+        {
+          "seed": 1103,
+          "wall_s": 25.519929399997636,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 286.44279870149944,
+          "ticks_per_s": 1144.9874935783603,
+          "termination": "horizon",
+          "mean_enemies": 55.45061559507524,
+          "xp": 586,
+          "kills": 718,
+          "encounter": {
+            "regular_spawned": 2794,
+            "special_spawned": 555,
+            "removed": 2547,
+            "peak_alive": 189,
+            "relocated": 61
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.17636250001669396,
+              "observation_seconds": 0.048402799999166746,
+              "encoder_seconds": 0.0949997000352596
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6907574998986092,
+              "observation_seconds": 0.06634410008700797,
+              "encoder_seconds": 0.09071569997468032
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 479,
+              "simulated_seconds": 7.9833333333260725,
+              "physics_seconds": 2.0436074000099325,
+              "observation_seconds": 0.2053589999995893,
+              "encoder_seconds": 0.12206440001318697
+            }
+          ]
+        }
+      ],
+      "obstacles": [
+        {
+          "seed": 1101,
+          "wall_s": 29.596006200001284,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 246.99278512786913,
+          "ticks_per_s": 987.2953736575015,
+          "termination": "horizon",
+          "mean_enemies": 60.11751025991792,
+          "xp": 644,
+          "kills": 1011,
+          "encounter": {
+            "regular_spawned": 2376,
+            "special_spawned": 605,
+            "removed": 1887,
+            "peak_alive": 193,
+            "relocated": 19
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.1669814999695518,
+              "observation_seconds": 0.04486480002378812,
+              "encoder_seconds": 0.08382390000042506
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.8024509999813745,
+              "observation_seconds": 0.08399220003047958,
+              "encoder_seconds": 0.10545840001577744
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 477,
+              "simulated_seconds": 7.9499999999927695,
+              "physics_seconds": 2.188861700000416,
+              "observation_seconds": 0.206925400030741,
+              "encoder_seconds": 0.12631859997782158
+            }
+          ]
+        },
+        {
+          "seed": 1102,
+          "wall_s": 29.09004769999592,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7311,
+          "decisions_per_s": 251.3230667545803,
+          "ticks_per_s": 1004.4672425890899,
+          "termination": "horizon",
+          "mean_enemies": 59.51867049651211,
+          "xp": 698,
+          "kills": 886,
+          "encounter": {
+            "regular_spawned": 2397,
+            "special_spawned": 605,
+            "removed": 2028,
+            "peak_alive": 189,
+            "relocated": 24
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.15572369997244095,
+              "observation_seconds": 0.04108270006690873,
+              "encoder_seconds": 0.07537189997674432
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6672706999670481,
+              "observation_seconds": 0.0645241000020178,
+              "encoder_seconds": 0.08514460004516877
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999992724,
+              "physics_seconds": 1.9835632999675,
+              "observation_seconds": 0.18435859998862725,
+              "encoder_seconds": 0.11326260005444055
+            }
+          ]
+        },
+        {
+          "seed": 1103,
+          "wall_s": 27.922098000002734,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 261.79981174764464,
+          "ticks_per_s": 1046.4829684358654,
+          "termination": "horizon",
+          "mean_enemies": 58.78112175102599,
+          "xp": 783,
+          "kills": 981,
+          "encounter": {
+            "regular_spawned": 2387,
+            "special_spawned": 555,
+            "removed": 1881,
+            "peak_alive": 186,
+            "relocated": 5
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.1590856999537209,
+              "observation_seconds": 0.041527800043695606,
+              "encoder_seconds": 0.08104120001371484
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.7149225999892224,
+              "observation_seconds": 0.0685691000035149,
+              "encoder_seconds": 0.08987220000562957
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 479,
+              "simulated_seconds": 7.9833333333260725,
+              "physics_seconds": 2.195171000013943,
+              "observation_seconds": 0.2037218999612378,
+              "encoder_seconds": 0.12106180003320333
+            }
+          ]
+        }
+      ],
+      "both": [
+        {
+          "seed": 1101,
+          "wall_s": 28.66756329999771,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 254.9920243832019,
+          "ticks_per_s": 1019.2704449353159,
+          "termination": "horizon",
+          "mean_enemies": 60.11326949384405,
+          "xp": 644,
+          "kills": 1011,
+          "encounter": {
+            "regular_spawned": 2376,
+            "special_spawned": 605,
+            "removed": 1887,
+            "peak_alive": 193,
+            "relocated": 19
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.15298629994504154,
+              "observation_seconds": 0.040610600051877555,
+              "encoder_seconds": 0.07598050000524381
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6911037999961991,
+              "observation_seconds": 0.06696270000975346,
+              "encoder_seconds": 0.09041819998674328
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 477,
+              "simulated_seconds": 7.9499999999927695,
+              "physics_seconds": 2.0912831999885384,
+              "observation_seconds": 0.1951672999712173,
+              "encoder_seconds": 0.11907169998448808
+            }
+          ]
+        },
+        {
+          "seed": 1102,
+          "wall_s": 27.589013700002397,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 264.96054115915587,
+          "ticks_per_s": 1059.117238395422,
+          "termination": "horizon",
+          "mean_enemies": 57.52284541723666,
+          "xp": 675,
+          "kills": 847,
+          "encounter": {
+            "regular_spawned": 2509,
+            "special_spawned": 555,
+            "removed": 2134,
+            "peak_alive": 192,
+            "relocated": 22
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.1666359999580891,
+              "observation_seconds": 0.04370070000004489,
+              "encoder_seconds": 0.08058739997068187
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.6933347999292891,
+              "observation_seconds": 0.06670800004940247,
+              "encoder_seconds": 0.08848769996257033
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999992724,
+              "physics_seconds": 2.0775454000395257,
+              "observation_seconds": 0.1937286999891512,
+              "encoder_seconds": 0.1156841999545577
+            }
+          ]
+        },
+        {
+          "seed": 1103,
+          "wall_s": 27.81315230000473,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 262.82529650545064,
+          "ticks_per_s": 1050.5821017632377,
+          "termination": "horizon",
+          "mean_enemies": 59.2452804377565,
+          "xp": 772,
+          "kills": 1007,
+          "encounter": {
+            "regular_spawned": 2398,
+            "special_spawned": 455,
+            "removed": 1747,
+            "peak_alive": 189,
+            "relocated": 10
+          },
+          "fixed_populations": [
+            {
+              "phase_s": 30,
+              "population": 32,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.1626999000145588,
+              "observation_seconds": 0.04555780004739063,
+              "encoder_seconds": 0.08354929991764948
+            },
+            {
+              "phase_s": 120,
+              "population": 80,
+              "decisions": 120,
+              "ticks": 480,
+              "simulated_seconds": 7.999999999999545,
+              "physics_seconds": 0.7836844000339624,
+              "observation_seconds": 0.07608029994298704,
+              "encoder_seconds": 0.10010710002825363
+            },
+            {
+              "phase_s": 300,
+              "population": 301,
+              "decisions": 120,
+              "ticks": 479,
+              "simulated_seconds": 7.9833333333260725,
+              "physics_seconds": 2.161591400006728,
+              "observation_seconds": 0.2013261000320199,
+              "encoder_seconds": 0.12106359992321813
+            }
+          ]
+        }
+      ]
+    },
+    "thermal": {
+      "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+      "initial_c": 54.8,
+      "current_c": 68.5,
+      "peak_c": 69.6,
+      "mean_c": 67.98749999999998,
+      "samples": 184,
+      "limit_c": 90.0
+    }
+  },
+  "instrumented_seed_1101": {
+    "seed": 1101,
+    "profiles": {
+      "forest_rl_487s_whip_relocation_v1.json": {
+        "trajectory": {
+          "seed": 1101,
+          "wall_s": 26.593457000002672,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7309,
+          "decisions_per_s": 274.8420410328475,
+          "ticks_per_s": 1098.7665123792317,
+          "termination": "horizon",
+          "mean_enemies": 54.83294568340402,
+          "xp": 498,
+          "kills": 652,
+          "encounter": {
+            "regular_spawned": 2651,
+            "special_spawned": 505,
+            "removed": 2425,
+            "peak_alive": 190,
+            "relocated": 58
+          }
+        },
+        "timings": {
+          "separate_enemies": {
+            "seconds": 12.329580499754229,
+            "calls": 29205,
+            "contacts": 0
+          },
+          "clip": {
+            "seconds": 0.0,
+            "calls": 0,
+            "contacts": 0
+          },
+          "_hit": {
+            "seconds": 0.3106432998320088,
+            "calls": 7803,
+            "contacts": 0
+          }
+        }
+      },
+      "forest_rl_487s_obstacles_v1.json": {
+        "trajectory": {
+          "seed": 1101,
+          "wall_s": 29.667647999995097,
+          "simulated_s": 486.9999999999991,
+          "ticks": 29220,
+          "decisions": 7310,
+          "decisions_per_s": 246.396343923226,
+          "ticks_per_s": 984.9112406890101,
+          "termination": "horizon",
+          "mean_enemies": 60.11751025991792,
+          "xp": 644,
+          "kills": 1011,
+          "encounter": {
+            "regular_spawned": 2376,
+            "special_spawned": 605,
+            "removed": 1887,
+            "peak_alive": 193,
+            "relocated": 19
+          }
+        },
+        "timings": {
+          "separate_enemies": {
+            "seconds": 12.500234399063629,
+            "calls": 29205,
+            "contacts": 0
+          },
+          "clip": {
+            "seconds": 1.5509724079383886,
+            "calls": 1797566,
+            "contacts": 108812
+          },
+          "_hit": {
+            "seconds": 0.4012816002868931,
+            "calls": 8956,
+            "contacts": 0
+          }
+        }
+      }
+    },
+    "thermal": {
+      "sensor": "HWiNFO CPU (Tctl/Tdie) [°C]",
+      "initial_c": 68.5,
+      "current_c": 66.6,
+      "peak_c": 68.9,
+      "mean_c": 67.87142857142857,
+      "samples": 28,
+      "limit_c": 90.0
+    }
+  }
+}

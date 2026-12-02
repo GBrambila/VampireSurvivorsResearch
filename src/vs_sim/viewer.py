@@ -73,6 +73,19 @@ def _draw_hitbox(pygame, screen, x: int, y: int, radius: int) -> None:
     pygame.draw.line(screen, color, (x, y - 2), (x, y + 2))
 
 
+def _draw_obstacles(pygame, screen, obstacles, world_to_screen, center, world_size) -> None:
+    px, py = center
+    half_width, half_height = world_size[0] / 2, world_size[1] / 2
+    cells = obstacles.visible_cells(px - half_width, py - half_height, px + half_width, py + half_height)
+    for x, y, size, player_only in cells:
+        left, top = world_to_screen(x, y)
+        right, bottom = world_to_screen(x + size, y + size)
+        fill, border = ((68, 48, 35), (142, 115, 77)) if player_only else ((41, 60, 65), (94, 138, 146))
+        rect = pygame.Rect(left, top, right - left, bottom - top)
+        pygame.draw.rect(screen, fill, rect)
+        pygame.draw.rect(screen, border, rect, width=1)
+
+
 def _draw_slash(pygame, screen, attack: Attack, world_to_screen, time: float, show_hitboxes: bool) -> None:
     left, top, right, bottom = attack.body.bounds
     x0, y0 = world_to_screen(left, top)
@@ -742,6 +755,8 @@ def main() -> None:
             sy = quantize(y)
             pygame.draw.line(screen, (28, 38, 31), (left, sy), (right, sy))
             y += spacing
+        if sim.obstacles is not None:
+            _draw_obstacles(pygame, screen, sim.obstacles, world_to_screen, (sim.player.x, sim.player.y), world_size)
         attack = sim.last_horizontal_attack
         if attack is not None and not sim.done and sim.t - attack.time < _ATTACK_FLASH_SECONDS:
             x0, y0 = world_to_screen(attack.x, attack.y - cfg.weapon_area_width / 2)

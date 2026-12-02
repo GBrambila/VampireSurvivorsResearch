@@ -11,6 +11,7 @@ from .config import WaveSpec
 from .config import load_config
 from .config import validate_config
 from .encounter import Encounter, SCHEDULE_MARGIN
+from .obstacles import ObstacleMap
 from .player_stats import PlayerStats
 from .progression import Progression, UpgradeOption
 from .spatial import body_offset, resolve_player_contact, separate_enemies
@@ -198,6 +199,7 @@ class Simulation:
         else:
             validate_config(config)
         self.cfg = config
+        self.obstacles = ObstacleMap(config.forest_obstacles) if config.forest_obstacles is not None else None
         self.seed = int(seed)
         self.rng = random.Random(
             self.seed
@@ -217,6 +219,7 @@ class Simulation:
         self.t = 0.0
         self.done = False
         self.victory = False
+        self.wall_blocked_sides: tuple[str, ...] = ()
         contact = self.cfg.contact_fidelity
         self.player = Player(
             x=0.0,
@@ -388,6 +391,8 @@ class Simulation:
             self.player.last_move_dir = self.player.facing
             if movement[0] and (self.cfg.weapon_mode == "horizontal_area" or self.cfg.horizontal_slash is not None):
                 self.player.horizontal_facing = 1 if movement[0] > 0 else -1
+        if self.obstacles is not None:
+            movement = self._clip_player_at_walls(previous_x, previous_y, movement)
 
         existing_enemies = len(self.enemies)
         if wave is not None and self.encounter is None:
@@ -683,12 +688,44 @@ class Simulation:
             separate_enemies(self.enemies, None, self.cfg.separation, offsets=offsets)
         px, py = player.body_center
         now = self.t + dt
+        walls = self.obstacles
         for enemy, (x, y) in zip(self.enemies, starts, strict=True):
-            ox, oy = offsets[enemy.id]
+            offset = offsets[enemy.id]
+            ox, oy = offset
+            if walls is not None:
+                clipped = walls.clip(x, y, enemy.x, enemy.y, enemy.radius, offset)
+                if clipped is not None:
+                    enemy.x, enemy.y = clipped
+                wall_x, wall_y = enemy.x, enemy.y
             dx, dy = enemy.x + ox - px, enemy.y + oy - py
             if resolve_player_contact(enemy, dx, dy, player.radius + enemy.radius, contact.separation_slop):
+                if walls is not None:
+                    clipped = walls.clip(wall_x, wall_y, enemy.x, enemy.y, enemy.radius, offset)
+                    if clipped is not None:
+                        enemy.x, enemy.y = clipped
                 self._process_physical_contact(enemy, now, contact.damage_lock, armor, floor)
             enemy.applied_velocity = (enemy.x - x) / dt, (enemy.y - y) / dt
+
+    def _clip_player_at_walls(self, x: float, y: float, movement: tuple[float, float]) -> tuple[float, float]:
+        player = self.player
+        self.wall_blocked_sides = ()
+        clipped = self.obstacles.clip(x, y, player.x, player.y, player.radius, player.body_offset, player=True)
+        if clipped is None:
+            return movement
+        end_x, end_y = clipped
+        blocked_x, blocked_y = abs(end_x - player.x) > 1e-10, abs(end_y - player.y) > 1e-10
+        if blocked_x or blocked_y:
+            dx, dy = movement
+            sides = []
+            if blocked_x:
+                sides.append("right" if dx > 0 else "left")
+            if blocked_y:
+                sides.append("down" if dy > 0 else "up")
+            self.wall_blocked_sides = tuple(sorted(sides))
+            vx, vy = player.velocity
+            player.velocity = 0.0 if blocked_x else vx, 0.0 if blocked_y else vy
+        player.x, player.y = end_x, end_y
+        return end_x - x, end_y - y
 
     def _process_physical_contact(self, enemy: Enemy, now: float, lock: float, armor: float, floor: float) -> None:
         player = self.player
