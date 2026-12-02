@@ -119,7 +119,8 @@ class Progression:
         runtime = None
         if spec.behavior == "HorizontalSlash":
             totals = self.weapon_totals.setdefault(spec.id, WeaponTotals()) if self.spec.track_weapons else None
-            runtime = HorizontalSlash(sim.cfg.horizontal_slash, spec.id if totals is not None else None, totals)
+            runtime = HorizontalSlash(sim.cfg.horizontal_slash, spec.id if totals is not None else None,
+                                      totals, fidelity=sim.cfg.whip_fidelity)
             sim.slash = runtime
         elif spec.weapon is not None:
             totals = self.weapon_totals.setdefault(spec.id, WeaponTotals())

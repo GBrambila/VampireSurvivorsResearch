@@ -37,6 +37,11 @@ class HorizontalSlashSpec:
 
 
 @dataclass(frozen=True)
+class WhipFidelitySpec:
+    level_1_growth: float
+
+
+@dataclass(frozen=True)
 class AttackRectangle:
     x: float
     y: float
@@ -197,10 +202,12 @@ class PatternAttack(Attack):
 
 
 class HorizontalSlash(WeaponRuntime):
-    def __init__(self, spec: HorizontalSlashSpec, equipment_id=None, totals=None) -> None:
+    def __init__(self, spec: HorizontalSlashSpec, equipment_id=None, totals=None, *,
+                 fidelity: WhipFidelitySpec | None = None) -> None:
         super().__init__(equipment_id, totals)
         self.base_spec = spec
         self.spec = spec
+        self.fidelity = fidelity
         self.attacks: list[Attack] = []
         self.shots: tuple[SlashShot, ...] = ()
         self.stats: EffectiveWeaponStats | None = None
@@ -208,7 +215,8 @@ class HorizontalSlash(WeaponRuntime):
 
     def configure_attributes(self, level: int, definition: WeaponDefinition, stats: EffectiveWeaponStats) -> None:
         self.stats = stats
-        self.grow_time = definition.levels[level - 1].hitbox_growth
+        self.grow_time = (self.fidelity.level_1_growth if level == 1 and self.fidelity is not None
+                          else definition.levels[level - 1].hitbox_growth)
         self.spec = replace(
             self.base_spec, level=level, lifetime=stats.duration,
             geometry=tuple(replace(frame, width=frame.width * stats.area, height=frame.height * stats.area)
@@ -267,12 +275,18 @@ class HorizontalSlash(WeaponRuntime):
         self._hit(sim, attack, time)
 
     def _hit(self, sim: Simulation, attack: Attack, time: float) -> None:
-        if not attack.body.width or not attack.body.height:
+        body = attack.body
+        if not body.width or not body.height:
             return
         dead = []
         spec = attack.emission.spec if isinstance(attack, PatternAttack) else self.spec
+        physical_targets = self.fidelity is not None
         for enemy in sim.enemies:
-            if not attack.body.intersects_circle(enemy.x, enemy.y, enemy.radius):
+            if physical_targets and enemy.body_offset_samples:
+                x, y = enemy.body_center
+            else:
+                x, y = enemy.x, enemy.y
+            if not body.intersects_circle(x, y, enemy.radius):
                 continue
             self._event(sim, "intersection", time, attack.id, enemy.id)
             last_hit = attack.hit_times.get(enemy.id)

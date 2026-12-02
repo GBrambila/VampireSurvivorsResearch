@@ -70,6 +70,7 @@ def _resolve(config, worktree, project):
 def _run_metadata(plan, digest):
     source = plan["source"] or {}
     return {
+        **({"scenario_transfer": plan["scenario_transfer"]} if "scenario_transfer" in plan else {}),
         "format_version": FORMAT_VERSION, "plan_sha256": digest, "name": plan["name"], "mode": plan["mode"],
         "parent_checkpoint": source.get("checkpoint"), "parent_manifest_sha256": source.get("manifest_sha256"),
         "parent_model_sha256": source.get("model_sha256"), "parent_timesteps": plan["inherited_timesteps"],

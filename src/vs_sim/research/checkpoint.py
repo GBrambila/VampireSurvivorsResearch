@@ -19,7 +19,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.torch_layers import FlattenExtractor
 
 from .. import __version__
-from ..config import SimConfig, parse_config
+from ..config import SCENARIO_FIDELITY_FIELDS, SimConfig, parse_config
 from ..rl import ACTION_KEYS, Action, discrete_direction
 from .architecture import DEFAULT_ARCHITECTURE, policy_options
 from .domain_randomization import validate_domain_progress
@@ -218,6 +218,17 @@ def _validate_experiment_run(run, manifest: dict) -> None:
     reference = Path(run["initial_checkpoint"])
     if reference.parent != Path("checkpoints") or not reference.name.startswith("step-"):
         raise ValueError("Proveniência do experimento declarativo incompatível")
+    if "scenario_transfer" in run:
+        transfer = run["scenario_transfer"]
+        scenario = manifest["scenario"]
+        if (not isinstance(transfer, dict) or set(transfer) != {"parent_sha256", "added_fidelity"}
+                or not isinstance(added := transfer["added_fidelity"], dict)
+                or not added or not added.keys() <= SCENARIO_FIDELITY_FIELDS
+                or not added.keys() <= scenario.keys()
+                or _scenario_digest(added) != _scenario_digest({key: scenario[key] for key in added})
+                or _scenario_digest({key: value for key, value in scenario.items() if key not in added})
+                != transfer["parent_sha256"]):
+            raise ValueError("Proveniência das correções de fidelidade incompatível com o cenário")
 
 
 @dataclass(frozen=True)

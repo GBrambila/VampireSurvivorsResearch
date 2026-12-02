@@ -32,7 +32,7 @@ Após uma interrupção forçada, a retomada usa o último checkpoint publicado 
 | `name` | Identificador de até 100 caracteres, começando por letra ou número. Aceita letras ASCII, números, pontos, hífens e underscores. |
 | `description`, `hypothesis` | Textos opcionais. |
 | `output` | Diretório novo dentro de `runs/` do worktree atual. |
-| `scenario`, `experiment` | Use em treino do zero. `scenario` aponta para um perfil existente. `experiment` aceita o caminho de um JSON-base ou o objeto completo com os campos abaixo. |
+| `scenario`, `experiment` | No treino do zero, `scenario` aponta para um perfil e `experiment` aceita o caminho de um JSON-base ou o objeto completo. Na ramificação, `scenario` é opcional e só pode adicionar correções versionadas de fidelidade ao cenário de origem. |
 | `source_checkpoint`, `transfer` | Use em ramificação. O caminho aponta diretamente para o diretório que contém `manifest.json` e `model.zip`. Declare uma das políticas da matriz abaixo. O cenário resolvido e o experimento são herdados. |
 | `source_hashes` | Objeto opcional da ramificação com `manifest_sha256` e/ou `model_sha256` esperados. O leitor sempre valida os hashes internos do checkpoint. |
 | `overrides` | Objeto opcional com as mesmas chaves de `experiment`. Objetos são mesclados por campo. Arrays são substituídos integralmente. |
@@ -99,7 +99,11 @@ começam do zero. O manifesto informa os contadores da origem e os iniciais da e
   das ações, observação e política de melhorias. Para mudar um contrato neural, use
   a migração específica existente ou treine do zero. O treino novo pode escolher entre
   os cenários e arquiteturas já implementados. A ramificação herda o cenário resolvido,
-  com horizonte configurável até a duração disponível.
+  com horizonte configurável até a duração disponível. Um `scenario` explícito pode
+  acrescentar as correções em `fidelity_profile`, como
+  [Whip V1](config/forest_rl_487s_whip_v1.json). O hash do restante do cenário deve
+  coincidir com o cenário de origem. O manifesto registra o hash de origem e as
+  adições em `experiment_run.scenario_transfer`. A avaliação inicial usa o novo cenário.
 - O intervalo de seeds de treinamento é mantido na ramificação para preservar os
   cursores. Ao mudar `n_envs`, a partição é reconstruída com o histórico de consumo.
   Isso altera os segmentos temporais usados pelo GAE. O desenvolvimento pode mudar.

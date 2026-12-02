@@ -2,6 +2,7 @@ from dataclasses import asdict, replace
 from datetime import datetime
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from xml.etree import ElementTree
 
 import pytest
@@ -14,7 +15,9 @@ from scripts import ppo_experiment as runner
 from vs_sim.config import read_config_data
 from vs_sim.research import thermal as thermal_module
 from vs_sim.research import train as trainer
-from vs_sim.research.checkpoint import _file_digest, load_policy, optimizer_sha256, read_checkpoint
+from vs_sim.research.checkpoint import (
+    _file_digest, _scenario_digest, load_policy, optimizer_sha256, read_checkpoint, save_checkpoint,
+)
 from vs_sim.research.experiment import Experiment
 from vs_sim.research.experiment_plan import CURRENT_FILE, DEFINITION_FILE, FROZEN_FILE, resolve_plan
 from vs_sim.research.monitoring import published_checkpoint, read_status, writer_lock
@@ -78,6 +81,41 @@ def _branch(source, mode="preserve"):
 
 def _start(project, definition):
     return runner.execute("start", project, project, config=_json(project / DEFINITION_FILE, definition))
+
+
+def test_checkpoint_branch_only_adds_versioned_fidelity(project):
+    scenario = read_config_data("config/forest_rl_487s_v1.json")
+    experiment = _settings(geometry=True)
+    encoder = experiment.encoder()
+    model = SimpleNamespace(observation_space=SimpleNamespace(shape=encoder.shape), num_timesteps=8,
+                            policy_kwargs={"features_extractor_kwargs": {"encoder_spec": encoder.specification()}},
+                            save=lambda path: path.write_bytes(b"model fixture"))
+    source = save_checkpoint(project / "runs/origin/checkpoints/step-00000008", model, scenario, experiment, 1)
+    manifest_digest = _file_digest(source / "manifest.json")
+    definition = {**_branch(source), "scenario": "corrected.json", "overrides": {"ppo": {"transitions": 8}}}
+    target = read_config_data("config/forest_rl_487s_whip_v1.json")
+    _json(project / "corrected.json", target)
+    plan, _ = resolve_plan(definition, project, project)
+    assert plan["encoder"] == encoder.specification()
+    assert plan["scenario_transfer"] == {"parent_sha256": _scenario_digest(scenario),
+                                         "added_fidelity": {"whip_fidelity": target["whip_fidelity"]}}
+    assert plan["critic_target_changes"] == ["scenario.whip_fidelity"]
+    run = runner._run_metadata(plan, _scenario_digest(plan))
+    run["initial_checkpoint"] = "checkpoints/step-00000008"
+    published = save_checkpoint(project / "runs/branch" / run["initial_checkpoint"], model, target,
+                                experiment, 1, experiment_run=run)
+    assert read_checkpoint(published).manifest["experiment_run"]["scenario_transfer"] == plan["scenario_transfer"]
+    manifest_path = published / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    manifest["experiment_run"]["scenario_transfer"]["parent_sha256"] = "0" * 64
+    _json(manifest_path, manifest)
+    with pytest.raises(ValueError, match="correções de fidelidade"):
+        read_checkpoint(published)
+    target["player"]["max_hp"] += 1
+    _json(project / "corrected.json", target)
+    with pytest.raises(ValueError, match="cenário arquivado"):
+        resolve_plan(definition | {"output": "runs/incompatible"}, project, project)
+    assert _file_digest(source / "manifest.json") == manifest_digest
 
 
 @pytest.mark.parametrize("mode", ("preserve", "reset_optimizer", "actor_only"))

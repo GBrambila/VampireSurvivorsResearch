@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from ..config import parse_config, read_config_data
+from ..config import SCENARIO_FIDELITY_FIELDS, parse_config, read_config_data
 from .architecture import GEOMETRY_ARCHITECTURE
 from .checkpoint import Checkpoint, _file_digest, _scenario_digest, read_checkpoint
 from .domain_randomization import DomainRandomization, EnemyPhysics
@@ -170,9 +170,10 @@ def resolve_plan(data: dict, worktree: Path, project: Path) -> tuple[dict, Check
     source = None
     transfer = None
     identity = None
+    scenario_transfer = {}
     if "source_checkpoint" in data:
-        if "scenario" in data or "experiment" in data:
-            raise ValueError("Uma ramificação herda o cenário e a configuração do checkpoint")
+        if "experiment" in data:
+            raise ValueError("Uma ramificação herda a configuração do checkpoint")
         transfer = data.get("transfer")
         if not isinstance(transfer, str) or transfer not in TRANSFER_MODES:
             raise ValueError(f"Declare transfer como {', '.join(TRANSFER_MODES)}")
@@ -182,6 +183,18 @@ def resolve_plan(data: dict, worktree: Path, project: Path) -> tuple[dict, Check
             raise ValueError("A nova saída precisa ficar separada da execução de origem")
         source = read_checkpoint(directory)
         scenario = source.manifest["scenario"]
+        if "scenario" in data:
+            target = read_config_data(local_path(data["scenario"], worktree, project, "scenario"))
+            added = target.keys() - scenario.keys()
+            prefix = {key: value for key, value in target.items() if key not in added}
+            if (not added or not added <= SCENARIO_FIDELITY_FIELDS
+                    or _scenario_digest(prefix) != source.manifest["scenario_sha256"]):
+                raise ValueError("A ramificação só pode adicionar correções de fidelidade ao cenário arquivado")
+            scenario_transfer["scenario_transfer"] = {
+                "parent_sha256": source.manifest["scenario_sha256"],
+                "added_fidelity": {key: target[key] for key in sorted(added)},
+            }
+            scenario = target
         base = asdict(source.experiment)
         execution = source.manifest.get("training_execution", {})
         identity = {
@@ -252,12 +265,16 @@ def resolve_plan(data: dict, worktree: Path, project: Path) -> tuple[dict, Check
                      or name in ("ppo.gamma", "environment.horizon_s", "domain_randomization")
                      or name.startswith("domain_randomization.")]
     warnings = []
+    if scenario_transfer:
+        value_changes.extend(f"scenario.{name}" for name in scenario_transfer["scenario_transfer"]["added_fidelity"])
+        warnings.append("O cenário foi alterado por correções de fidelidade. A referência inicial usa a nova física.")
     if source and value_changes:
-        warnings.append("A recompensa, o desconto, o horizonte ou a distribuição de treino mudaram os alvos do crítico. "
+        warnings.append("As mudanças nas condições de treino afetam os alvos do crítico. "
                         "Consulte a política de transferência para saber se seu estado inicial foi preservado.")
     if source and ppo.n_envs != source.experiment.ppo.n_envs:
         warnings.append("A nova partição mantém o histórico dos cursores e reorganiza as trajetórias do rollout.")
     return {
+        **scenario_transfer,
         "format_version": FORMAT_VERSION, "definition": data, "name": name, "output": str(output),
         "mode": "branch" if source else "fresh", "source": identity,
         "transfer": transfer, "components": (TRANSFER_MODES[transfer] if source else

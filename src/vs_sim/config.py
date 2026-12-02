@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 import math
 from typing import Mapping
-from .attacks import HORIZONTAL_SLASH, HorizontalSlashSpec, SlashKeyframe, SlashShot
+from .attacks import HORIZONTAL_SLASH, HorizontalSlashSpec, SlashKeyframe, SlashShot, WhipFidelitySpec
 from .circular_weapons import CIRCULAR_BEHAVIORS, CircularWeaponSpec
 from .encounter import EncirclementFormation, EncounterSpec, SpawnEvent, SpawnRectangle, SwarmArc, SwarmFormation
 from .gems import GEM_APPEARANCES, GemDrop, GemSpec
@@ -17,6 +17,8 @@ from .progression import EquipmentModifiers, EquipmentSpec, ProgressionSpec
 from .spatial import experimental_to_world
 from .weapon_stats import OFFENSIVE_STATS, WeaponDefinition, WeaponLevelDelta
 from .weapons import TARGET_SELECTORS
+
+SCENARIO_FIDELITY_FIELDS = frozenset({"whip_fidelity"})
 
 @dataclass(frozen=True)
 class EnemySpec:
@@ -112,6 +114,7 @@ class SimConfig:
     encounter: EncounterSpec | None = None
     progression: ProgressionSpec | None = None
     contact_fidelity: ContactFidelitySpec | None = None
+    whip_fidelity: WhipFidelitySpec | None = None
 
 def default_config_path() -> Path:
     return _scenario_path("waves_0_5min.json")
@@ -170,6 +173,10 @@ def read_config_data(path: str | Path | None = None, *, contact_base: dict | Non
     raw = json.loads(config_path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
         raise ValueError("O cenário deve ser um objeto JSON")
+    if "fidelity_profile" in raw:
+        if set(raw) != {"fidelity_profile"} or contact_base is not None:
+            raise ValueError("fidelity_profile exige um perfil independente")
+        return _read_fidelity_profile(config_path, raw["fidelity_profile"])
     if "horizon_extension" in raw:
         return _read_horizon_extension(config_path, raw["horizon_extension"], contact_base)
     if "contact_fidelity_profile" in raw:
@@ -264,6 +271,30 @@ def _read_horizon_extension(path: Path, extension: dict, base: dict | None) -> d
     return scenario
 
 
+def _read_fidelity_profile(path: Path, profile: dict) -> dict:
+    if not isinstance(profile, dict):
+        raise ValueError("fidelity_profile deve ser um objeto")
+    changes = profile.keys() - {"base_profile"}
+    name = profile.get("base_profile")
+    if (not changes or not changes <= SCENARIO_FIDELITY_FIELDS
+            or not isinstance(name, str) or Path(name).name != name or Path(name).suffix != ".json"):
+        raise ValueError("fidelity_profile exige base_profile local e correções de fidelidade conhecidas")
+    base_path = path.with_name(name)
+    if "fidelity_profile" in json.loads(base_path.read_bytes()):
+        raise ValueError("Use diretamente o cenário-base e declare as correções no mesmo fidelity_profile")
+    base = read_config_data(base_path)
+    if changes & base.keys():
+        raise ValueError("fidelity_profile só pode adicionar correções ao cenário-base")
+    return base | {key: profile[key] for key in changes}
+
+
+def _read_whip_fidelity(raw: dict) -> WhipFidelitySpec:
+    if (not isinstance(raw, dict) or set(raw) != {"version", "level_1_growth_s"}
+            or type(raw["version"]) is not int or raw["version"] != 1):
+        raise ValueError("Versão ou campos de whip_fidelity desconhecidos")
+    return WhipFidelitySpec(_read_float(raw["level_1_growth_s"], "whip_fidelity.level_1_growth_s"))
+
+
 def _read_contact_fidelity(raw: dict) -> ContactFidelitySpec:
     if (not isinstance(raw, dict)
             or set(raw) != {"version", "player_offset_u", "enemy_offset_samples_u", "separation_slop_u", "damage_lock_s"}
@@ -337,6 +368,7 @@ def parse_config(raw: dict) -> SimConfig:
             encounter=encounter,
             progression=_read_progression(raw["progression"], player) if "progression" in raw else None,
             contact_fidelity=_read_contact_fidelity(raw["contact_fidelity"]) if "contact_fidelity" in raw else None,
+            whip_fidelity=_read_whip_fidelity(raw["whip_fidelity"]) if "whip_fidelity" in raw else None,
         )
     except (AttributeError, KeyError, TypeError) as exc:
         raise ValueError(f"Estrutura de configuração inválida: {exc}") from exc
@@ -606,6 +638,13 @@ def validate_config(config: SimConfig, *, require_full_coverage: bool = False) -
         _validate_encounter(config)
     if config.progression is not None:
         _validate_progression(config)
+    if (fidelity := config.whip_fidelity) is not None:
+        if (not isinstance(fidelity, WhipFidelitySpec) or config.contact_fidelity is None
+                or config.progression is None or not any(
+                    item.behavior == "HorizontalSlash" and item.definition is not None
+                    for item in config.progression.equipment)):
+            raise ValueError("whip_fidelity exige geometria de contato e Whip no modelo de atributos")
+        _validate_number(fidelity.level_1_growth, "whip_fidelity.level_1_growth_s", positive=True)
 
 
 def _validate_progression(config: SimConfig) -> None:
