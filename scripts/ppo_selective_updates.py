@@ -1,6 +1,6 @@
 """Observa o PPO nativo e permite fixar apenas a decisão do ator neste experimento."""
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from math import isfinite, sqrt
 from unittest.mock import patch
 
@@ -106,9 +106,9 @@ class UpdateObserver:
     def _weights(self):
         return {name: p.detach().numpy().copy() for group in self.components.values() for name, p in group.items()}
 
-    def _weight_delta(self, before):
+    def _weight_delta(self, before, groups=None):
         result = {}
-        for key, group in self.components.items():
+        for key, group in (self.components if groups is None else groups).items():
             deltas = [(p.detach().numpy().astype(np.float64) - before[name]) for name, p in group.items()]
             norm = sqrt(sum(_squared_norm(d) for d in deltas))
             base = sqrt(sum(_squared_norm(before[name]) for name in group))
@@ -118,6 +118,27 @@ class UpdateObserver:
 
     def final_weight_delta(self):
         return self._weight_delta(self.initial_weights)
+
+    def _apply_clip(self, native, parameters, max_norm, *args, **kwargs):
+        norm = native(parameters, max_norm, *args, **kwargs)
+        return norm, {"clip_factor": float(torch.clamp(max_norm / (norm + 1e-6), max=1.0))}
+
+    def _clip_batch(self, native, parameters, max_norm, *args, **kwargs):
+        pre = self._gradient_norms()
+        norm, factors = self._apply_clip(native, parameters, max_norm, *args, **kwargs)
+        if not isfinite(float(norm)):
+            raise FloatingPointError("Norma global não finita")
+        return norm, {"before": pre, "after": self._gradient_norms(), "native_norm_before": float(norm), **factors}
+
+    def _after_step(self, *_):
+        self._require_frozen()
+        self.completed += 1
+
+    def _batch_scope(self):
+        return nullcontext()
+
+    def _rollout_details(self, before):
+        return {}
 
     @contextmanager
     def observe(self):
@@ -131,24 +152,15 @@ class UpdateObserver:
             if tuple(map(id, parameters)) != expected or max_norm != model.max_grad_norm:
                 raise ValueError("O clipping do PPO mudou durante o experimento")
             self._require_frozen()
-            pre = self._gradient_norms()
-            norm = native_clip(parameters, max_norm, *args, **kwargs)
-            factor = float(torch.clamp(max_norm / (norm + 1e-6), max=1.0))
-            if not isfinite(float(norm)):
-                raise FloatingPointError("Norma global não finita")
-            rows.append({"minibatch": len(rows) + 1, "before": pre, "after": self._gradient_norms(),
-                         "native_norm_before": float(norm), "clip_factor": factor})
+            norm, row = self._clip_batch(native_clip, parameters, max_norm, *args, **kwargs)
+            rows.append({"minibatch": len(rows) + 1, **row})
             return norm
-
-        def after_step(*_):
-            self._require_frozen()
-            self.completed += 1
 
         start = self.completed
         pre_hook = self.optimizer.register_step_pre_hook(lambda *_: self.poll())
-        post_hook = self.optimizer.register_step_post_hook(after_step)
+        post_hook = self.optimizer.register_step_post_hook(self._after_step)
         try:
-            with patch.object(torch.nn.utils, "clip_grad_norm_", clip):
+            with self._batch_scope(), patch.object(torch.nn.utils, "clip_grad_norm_", clip):
                 yield
         finally:
             post_hook.remove()
@@ -165,7 +177,7 @@ class UpdateObserver:
         self.record({"timesteps": model.num_timesteps, "ppo_epochs": model._n_updates, "minibatches": rows,
                      "approx_kl": metrics["approx_kl"], "entropy": -metrics["entropy_loss"], "sb3": metrics,
                      "weights_delta": self._weight_delta(before), "adam_steps_by_component": self.verify(model),
-                     "frozen_invariant_checked": bool(self.frozen)})
+                     "frozen_invariant_checked": bool(self.frozen), **self._rollout_details(before)})
 
 
 class ObservedPPO(TimedPPO):

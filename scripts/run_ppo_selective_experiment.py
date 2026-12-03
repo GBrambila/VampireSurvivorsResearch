@@ -120,12 +120,13 @@ class ArmLog(TrainingLog):
         return path
 
 
-def train_arm(arm, output, checkpoint, plan, plan_sha, source_state, thermal, matching_rollout):
+def train_arm(arm, output, checkpoint, plan, plan_sha, source_state, thermal, matching_rollout, *,
+              model_type=ObservedPPO, log_type=ArmLog, make_observer=None, kind="selective_updates_v1"):
     source = checkpoint.manifest
     exp = checkpoint.experiment
     ppo = exp.ppo
     experiment = replace(exp, ppo=replace(ppo, transitions=TRANSITIONS))
-    metadata = {"format_version": 1, "kind": "selective_updates_v1", "name": arm, "transfer": "preserve",
+    metadata = {"format_version": 1, "kind": kind, "name": arm, "transfer": "preserve",
                 "plan_sha256": plan_sha, "parent_checkpoint": plan["origin"], "parent_timesteps": source["timesteps"],
                 "parent_model_sha256": source["model_sha256"], "parent_manifest_sha256": plan["source_sha256"][
                     str(checkpoint.directory / "manifest.json")], "parent_seed_cursor": source["training_seed_cursor"],
@@ -139,7 +140,7 @@ def train_arm(arm, output, checkpoint, plan, plan_sha, source_state, thermal, ma
         try:
             with workers(checkpoint, thermal.poll) as (seeds, vec, wrapped), \
                     (output / "updates.jsonl").open("x", encoding="utf-8") as log:
-                model = load_checkpoint_model(checkpoint, ObservedPPO, env=wrapped, force_reset=True)
+                model = load_checkpoint_model(checkpoint, model_type, env=wrapped, force_reset=True)
                 model.effective_ppo = effective_ppo(model, ppo)
                 if (training_state(model) != source_state or model.seed != ppo.policy_seed
                         or tuple(vec.get_attr("cursor")) != seeds.cursors):
@@ -150,10 +151,11 @@ def train_arm(arm, output, checkpoint, plan, plan_sha, source_state, thermal, ma
                     log.write(json.dumps(row, allow_nan=False) + "\n")
                     log.flush()
 
-                model.observer = UpdateObserver(model, arm == "B", thermal.poll, record)
-                callback = ArmLog(output, source["scenario"], experiment, seeds, source["timesteps"], perf_counter(),
-                                  None, thermal, None, source.get("geometry_migration"), journal=journal,
-                                  stop_requested=stop, matching_rollout=matching_rollout)
+                model.observer = (UpdateObserver(model, arm == "B", thermal.poll, record) if make_observer is None
+                                  else make_observer(model, thermal.poll, record))
+                callback = log_type(output, source["scenario"], experiment, seeds, source["timesteps"], perf_counter(),
+                                    None, thermal, None, source.get("geometry_migration"), journal=journal,
+                                    stop_requested=stop, matching_rollout=matching_rollout)
                 callback.experiment_run = metadata
                 callback.windows = TrainingWindows(checkpoint.config.waves, ppo.n_envs, exp.training_window_transitions, 0)
                 callback.init_callback(model)
@@ -222,14 +224,13 @@ def measure(task):
             "measurement_seconds": perf_counter() - started}
 
 
-def summarize(rows, seeds=SEEDS):
+def summarize(rows, seeds=SEEDS, *, samples=SAMPLES, contrasts=(("A", "B"), ("origin", "A"), ("origin", "B"))):
     table = {row["id"]: episode_scalars(row) for row in rows}
     rng = np.random.default_rng(BOOTSTRAP_SEED)
     modes = {}
-    contrasts = (("A", "B"), ("origin", "A"), ("origin", "B"))
     for mode in INFERENCE_KEYS:
-        by_sample = {sample: [table[episode_id(mode, seed, sample)] for seed in seeds] for sample in SAMPLES}
-        fields = tuple(by_sample["origin"][0])
+        by_sample = {sample: [table[episode_id(mode, seed, sample)] for seed in seeds] for sample in samples}
+        fields = tuple(by_sample[samples[0]][0])
         vectors = {sample: {key: np.asarray([row[key] for row in entries], dtype=np.float64) for key in fields}
                    for sample, entries in by_sample.items()}
         draws = rng.integers(0, len(seeds), (BOOTSTRAP_DRAWS, len(seeds)))
