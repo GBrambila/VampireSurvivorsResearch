@@ -1,3 +1,5 @@
+from dataclasses import replace
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -9,6 +11,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.logger import configure
 from stable_baselines3.common.vec_env import DummyVecEnv, VecCheckNan
 
+from scripts import diagnose_ppo_update_equivalence as pilot
 from scripts.diagnose_ppo_update_equivalence import (
     RolloutCapture, compare_updates, copy_rollout, model_state, restore_rng, rng_state, verify_evaluation, verify_rollout,
 )
@@ -16,15 +19,17 @@ from scripts.ppo_update_trace import UpdateTrace, adam_bias_scale
 from vs_sim.config import load_config, read_config_data
 from vs_sim.research.architecture import GEOMETRY_ARCHITECTURE, policy_options
 from vs_sim.research.checkpoint import load_checkpoint_model, read_checkpoint, save_checkpoint
+from vs_sim.research.domain_randomization import DomainRandomization
 from vs_sim.research.env import ResearchEnv
 from vs_sim.research.episode import EpisodeSettings, RewardWeights, hp_potential
 from vs_sim.research.experiment import Experiment, PPOSettings, SeedPlan
+from vs_sim.research.monitoring import atomic_json, published_checkpoint, read_status
 from vs_sim.research.observation import ObservationOptions
 from vs_sim.research.obstacle_migration import global_columns, global_input_weights
 from vs_sim.research.encoder import Encoder
 from vs_sim.research.stability import effective_ppo
 from vs_sim.research.train import TimedPPO
-from vs_sim.research.training_env import TrainingSeeds, WorkerSeeds
+from vs_sim.research.training_env import TrainingSeeds, WorkerSeeds, execution_settings
 
 
 PROFILE = Path(__file__).resolve().parents[1] / "config/forest_rl_487s_fidelity_v2.json"
@@ -170,6 +175,57 @@ def test_every_minibatch_matches_stock_ppo_and_adam_survives_load(models, tmp_pa
         model_file.write(b"fixture")
     with pytest.raises(ValueError, match="Hash do modelo"):
         read_checkpoint(saved)
+
+
+def test_temporary_publication_produces_a_readable_monitor(models, tmp_path):
+    local, source = models.local, models.checkpoint
+    exp = replace(source.experiment, domain_randomization=DomainRandomization(13, 0.5, (0.8, 1.2), (0.8, 1.2)))
+    seeds = WorkerSeeds.restore(exp.ppo.n_envs, source.manifest)
+    scenario = source.manifest["scenario"]
+    vec = DummyVecEnv([
+        lambda rank=rank, partition=partition: TrainingSeeds(
+            ResearchEnv(source.config, exp.environment, encoder=source.encoder), exp.seeds, partition,
+            seeds.cursors[rank], domain=exp.domain_randomization, origin=seeds.origin, rank=rank,
+        )
+        for rank, partition in enumerate(seeds.partitions(exp.seeds.train_count))
+    ])
+    scratch = tmp_path / "round-trip"
+    scratch.mkdir()
+    try:
+        initial = save_checkpoint(tmp_path / "source-with-dr", models.reference, scenario, exp, seeds.total,
+                                  training_execution=execution_settings(exp, vec, seeds.origin))
+        vec.reset()
+        for _ in range(exp.ppo.steps_per_env):
+            vec.step(np.zeros(exp.ppo.n_envs, dtype=int))
+        local.set_env(vec)
+        published = pilot.publish_copy(local, read_checkpoint(initial), seeds, scratch, SimpleNamespace(poll=lambda: None))
+        monitor = read_status(scratch)
+        assert monitor["status"] == "starting"
+        assert published_checkpoint(scratch, monitor, "latest") == published.directory
+        assert monitor["latest"]["timesteps"] == published.manifest["timesteps"] == local.num_timesteps
+        assert published.manifest["training_seed_cursor"] == seeds.total + exp.ppo.n_envs
+        assert model_state(load_checkpoint_model(published, PPO)) == model_state(local)
+    finally:
+        vec.close()
+
+
+def test_publication_failure_keeps_completed_results(tmp_path, monkeypatch):
+    def broken_publication(path, destination, thermal, progress, archive):
+        destination.mkdir()
+        artifact = destination / "updates.json"
+        atomic_json(artifact, {"identical": True})
+        progress("evaluation", identical=True, adam_steps_compared=32, artifacts={"updates.json": str(artifact)})
+        progress("publication", evaluation={"passed": True})
+        raise ValueError("Formato de monitor PPO incompatível")
+
+    monkeypatch.setattr(pilot, "audit_checkpoint", broken_publication)
+    report = {"checkpoints": []}
+    with pytest.raises(ValueError, match="Formato de monitor PPO incompatível"):
+        pilot.audit_with_progress(Path("step-00000000"), tmp_path, None, report)
+    saved, = json.loads((tmp_path / "results.json").read_bytes())["checkpoints"]
+    assert saved["status"] == "failed" and saved["stage"] == "publication"
+    assert saved["identical"] and saved["adam_steps_compared"] == 32 and saved["evaluation"]["passed"]
+    assert json.loads(Path(saved["artifacts"]["updates.json"]).read_bytes()) == {"identical": True}
 
 
 def test_first_divergence_identifies_misaligned_log_prob(models):

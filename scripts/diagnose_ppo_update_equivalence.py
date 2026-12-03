@@ -16,18 +16,20 @@ from vs_sim.research.performance import limit_numeric_threads
 if __name__ == "__main__":
     limit_numeric_threads()
 
+import gymnasium as gym
 import numpy as np
 import stable_baselines3 as sb3
 import torch
 from stable_baselines3.common.buffers import RolloutBuffer
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.logger import configure
-from stable_baselines3.common.vec_env import VecCheckNan
+from stable_baselines3.common.vec_env import DummyVecEnv, VecCheckNan
 
 from vs_sim.research.checkpoint import (
     _file_digest, load_checkpoint_model, optimizer_sha256, read_checkpoint, runtime_versions,
 )
 from vs_sim.research.development import evaluate_development
+from vs_sim.research.domain_randomization import empty_counts
 from vs_sim.research.encoder import DEFENSIVE_ENCODER_VERSION, Encoder, OBSTACLE_ENCODER_VERSION
 from vs_sim.research.monitoring import RunJournal, atomic_json, published_checkpoint, read_status, writer_lock
 from vs_sim.research.obstacle_migration import global_columns
@@ -310,11 +312,94 @@ def compare_updates(local, reference, checkpoint, scratch, poll):
             "local_stability": json.loads(native_metrics), "local_steps": rows, "reference_steps": stock.rows}
 
 
+class ArchivedWorker(gym.Env):
+    """Entrega as transições arquivadas de um único episódio ao coletor do SB3."""
+
+    def __init__(self, rank, arrays, episode, poll):
+        self.rank, self.arrays, self.poll = rank, arrays, poll
+        self.domain_episode = {key: value for key, value in episode.items()
+                               if key not in ("id", "transitions", "completed")}
+        self.cursor = episode["episode_cursor"]
+        self.domain_counts = empty_counts()
+        self.counts = self.domain_counts["original" if episode["original"] else "varied"]
+        self.observation_space = gym.spaces.Box(-1.0, 1.0, arrays["observations"].shape[2:], np.float32)
+        self.action_space = gym.spaces.Discrete(9)
+
+    def reset(self, *, seed=None, options=None):
+        super().reset(seed=seed)
+        if self.counts["episodes_started"]:
+            raise ValueError("O trabalhador arquivado admite um único reset")
+        self.cursor += 1
+        self.counts["episodes_started"] += 1
+        return self.arrays["observations"][0, self.rank], {"domain_episode": self.domain_episode}
+
+    def step(self, action):
+        self.poll()
+        step = self.counts["transitions"]
+        if action != self.arrays["actions"][step, self.rank, 0]:
+            raise ValueError(f"A ação reamostrada divergiu do arquivo em {step}/{self.rank}")
+        self.counts["transitions"] += 1
+        observations = self.arrays["observations"]
+        next_obs = observations[step + 1] if step + 1 < len(observations) else self.arrays["last_observation"]
+        return next_obs[self.rank], self.arrays["raw_rewards"][step, self.rank], False, False, {}
+
+
+def read_archived_rollout(path, checkpoint, poll):
+    execution = json.loads((path.parent / "results.json").read_bytes())
+    for name in ("manifest.json", "model.zip"):
+        source = checkpoint.directory / name
+        if execution["source_sha256"].get(str(source)) != _file_digest(source):
+            raise ValueError("O checkpoint não corresponde à origem do rollout arquivado")
+    if not execution["sources_unchanged"] or execution["versions"] != runtime_versions():
+        raise ValueError("A execução arquivada exige a mesma origem e as mesmas versões")
+    hashes = {name: _file_digest(path / name) for name in ("collection.json", "rollout.npz", "updates.json")}
+    collection = json.loads((path / "collection.json").read_bytes())
+    if collection["raw_file"] != {"path": "rollout.npz", "sha256": hashes["rollout.npz"]}:
+        raise ValueError("Hash do rollout diverge da coleta arquivada")
+    poll()
+    with np.load(path / "rollout.npz", allow_pickle=False) as archive:
+        arrays = {name: archive[name] for name in archive.files}
+    if {name: fingerprint(array) for name, array in arrays.items()} != collection["fingerprints"]:
+        raise ValueError("Arrays do rollout divergem das impressões digitais arquivadas")
+    ppo = checkpoint.experiment.ppo
+    seeds = WorkerSeeds.restore(ppo.n_envs, checkpoint.manifest)
+    if collection["starting_state"] != {"timesteps": checkpoint.manifest["timesteps"], "policy_seed": ppo.policy_seed,
+                                        "seed_origin_cursor": seeds.origin, "worker_episode_cursors": list(seeds.cursors)}:
+        raise ValueError("Timesteps, seed ou cursores divergem da coleta arquivada")
+    if (np.any(arrays["dones"]) or np.any(arrays["truncated"]) or collection["terminations"]
+            or len(collection["episodes"]) != ppo.n_envs):
+        raise ValueError("O replay arquivado exige um episódio sem término por worker")
+    for rank, episode in enumerate(collection["episodes"]):
+        if (episode["worker"] != rank or episode["episode_cursor"] != seeds.cursors[rank]
+                or episode["completed"] or episode["transitions"] != ppo.steps_per_env
+                or not np.all(arrays["episode_ids"][:, rank] == episode["id"])):
+            raise ValueError("Os episódios arquivados não correspondem aos workers")
+    updates = json.loads((path / "updates.json").read_bytes())
+    return arrays, collection, updates, hashes
+
+
+def verify_archived_updates(previous, current):
+    for key in ("identical", "first_difference", "state_before", "local_after", "reference_after",
+                "final_python_numpy_torch_rng_identical"):
+        if previous[key] != current[key]:
+            raise ValueError(f"O resultado arquivado não foi reproduzido em {key}")
+    for branch in ("local_steps", "reference_steps"):
+        for old, new in zip(previous[branch], current[branch], strict=True):
+            for key in ("indices", "fingerprints"):
+                if old[key] != new[key]:
+                    raise ValueError(f"O resultado arquivado divergiu em {branch}/{new['step']}/{key}")
+
+
 @contextmanager
-def workers(checkpoint, poll):
+def workers(checkpoint, poll, replay=None):
     seeds = WorkerSeeds.restore(checkpoint.experiment.ppo.n_envs, checkpoint.manifest)
     poll()
-    vec = training_env(checkpoint.config, checkpoint.experiment, seeds, poll=poll)
+    if replay is None:
+        vec = training_env(checkpoint.config, checkpoint.experiment, seeds, poll=poll)
+    else:
+        arrays, episodes = replay
+        vec = DummyVecEnv([lambda rank=rank, episode=episode: ArchivedWorker(rank, arrays, episode, poll)
+                           for rank, episode in enumerate(episodes)])
     try:
         yield seeds, vec, VecCheckNan(vec, raise_exception=True, warn_once=False)
     except BaseException:
@@ -352,13 +437,15 @@ def verify_evaluation(model, checkpoint, vec, poll):
 
 def publish_copy(model, checkpoint, seeds, scratch, thermal):
     files = checkpoint.manifest
-    previous_dr = files["training_execution"]["domain_randomization"]["counts"]
+    previous_dr = (files["training_execution"]["domain_randomization"]["counts"]
+                   if checkpoint.experiment.domain_randomization is not None else None)
     logger = TrainingLog(scratch, files["scenario"], checkpoint.experiment, seeds, files["timesteps"], perf_counter(),
                          None, thermal, None, files.get("geometry_migration"), previous_domain_counts=previous_dr)
     logger.experiment_run = model.update_transfer
+    journal = RunJournal(scratch)
+    journal.set_status("starting")
     destination = scratch / "checkpoints" / f"step-{model.num_timesteps:08d}"
     logger._save(destination, model)
-    journal = RunJournal(scratch)
     journal.record_checkpoint({"checkpoint": destination.relative_to(scratch).as_posix(), "timesteps": model.num_timesteps,
                                "training_seconds": model.optimization_seconds, "transitions_per_second": 0,
                                "phase": "checkpoint", "summary": None})
@@ -398,7 +485,7 @@ def verify_resume(model, published, panel, scratch, poll):
             "scratch_model_sha256": published.manifest["model_sha256"]}
 
 
-def audit_checkpoint(path, destination, thermal):
+def audit_checkpoint(path, destination, thermal, progress, archive=None):
     checkpoint = read_checkpoint(path)
     exp, files = checkpoint.experiment, checkpoint.manifest
     ppo = exp.ppo
@@ -410,55 +497,103 @@ def audit_checkpoint(path, destination, thermal):
         raise ValueError("O checkpoint precisa preceder o alvo congelado por pelo menos um rollout")
     started = perf_counter()
     destination.mkdir()
+    replay = None
+    if archive is not None:
+        arrays, collection, previous_updates, archive_hashes = read_archived_rollout(archive, checkpoint, thermal.poll)
+        replay = arrays, collection["episodes"]
+    collection_path = (archive or destination) / "collection.json"
+    rollout_file = (archive or destination) / "rollout.npz"
+    updates_file = destination / "updates.json"
+    artifacts = {"collection.json": str(collection_path), "rollout.npz": str(rollout_file)}
     with TemporaryDirectory(prefix="scratch-", dir=destination) as temporary:
         scratch = Path(temporary)
-        with workers(checkpoint, thermal.poll) as (seeds, vec, wrap):
+        with workers(checkpoint, thermal.poll, replay) as (seeds, vec, wrap):
             local = _declared_model(wrap, exp, checkpoint, run, True)
             collected_from = model_state(local)
             local.set_logger(configure(str(scratch / "timed-sb3"), []))
-            tape = RolloutCapture(vec, thermal.poll)
+            tape = RolloutCapture(vec, thermal.poll) if archive is None else None
             total, callback = local._setup_learn(remaining, callback=tape, reset_num_timesteps=False)
             callback.on_training_start({}, {})
             if not local.collect_rollouts(wrap, callback, local.rollout_buffer, local.n_steps):
                 raise RuntimeError("A coleta terminou antes de completar um rollout")
             callback.on_training_end()
             local._update_current_progress_remaining(local.num_timesteps, total)
-            arrays, collection = verify_rollout(local, tape, checkpoint.encoder, exp.environment, thermal.poll)
+            if archive is None:
+                arrays, collection = verify_rollout(local, tape, checkpoint.encoder, exp.environment, thermal.poll)
+                with rollout_file.open("xb") as stream:
+                    np.savez(stream, **arrays)
+                collection["raw_file"] = {"path": rollout_file.name, "sha256": _file_digest(rollout_file)}
+                collection["fingerprints"] = {name: fingerprint(value) for name, value in arrays.items()}
+                collection["starting_state"] = {
+                    "timesteps": files["timesteps"], "policy_seed": ppo.policy_seed,
+                    "seed_origin_cursor": seeds.origin, "worker_episode_cursors": list(seeds.cursors),
+                }
+                collection["seconds"] = perf_counter() - started
+                atomic_json(collection_path, collection)
+            else:
+                for name in BUFFER_FIELDS:
+                    np.testing.assert_array_equal(getattr(local.rollout_buffer, name), arrays[name], err_msg=name)
             if collection["transitions"] != ppo.rollout_steps or local.num_timesteps - files["timesteps"] != ppo.rollout_steps:
                 raise AssertionError("O piloto avançou uma quantidade inesperada de transições")
             assert model_state(local) == {**collected_from, "timesteps": local.num_timesteps}, "A coleta alterou a rede ou o Adam"
-            rollout_file = destination / "rollout.npz"
-            with rollout_file.open("xb") as stream:
-                np.savez(stream, **arrays)
-            collection["raw_file"] = {"path": rollout_file.name, "sha256": _file_digest(rollout_file)}
-            collection["fingerprints"] = {name: fingerprint(value) for name, value in arrays.items()}
-            collection["starting_state"] = {"timesteps": files["timesteps"], "policy_seed": ppo.policy_seed,
-                                            "seed_origin_cursor": seeds.origin, "worker_episode_cursors": list(seeds.cursors)}
             panel = arrays["observations"].reshape(-1, *checkpoint.encoder.shape)[:16].copy()
-            collection["seconds"] = perf_counter() - started
-            atomic_json(destination / "collection.json", collection)
+            reused = {"directory": str(archive), "sha256": archive_hashes} if archive is not None else None
+            progress("updates", timesteps=files["timesteps"], artifacts=artifacts,
+                     transitions_by_domain=collection["transitions_by_domain"], reused_rollout=reused)
             del arrays, tape
             rng = rng_state()
             reference = load_checkpoint_model(checkpoint, sb3.PPO)
             restore_rng(rng)
             result = compare_updates(local, reference, checkpoint, scratch, thermal.poll)
             result["updates"] = update_counts(local, run, check_tensors=True)
-            atomic_json(destination / "updates.json", result)
+            atomic_json(updates_file, result)
+            artifacts = {**artifacts, "updates.json": str(updates_file)}
+            progress("archive_comparison" if archive is not None else "evaluation",
+                     identical=result["identical"], first_difference=result["first_difference"],
+                     adam_steps_compared=len(result["local_steps"]), gradient_summary=result["summary"],
+                     artifacts=artifacts)
+            if archive is not None:
+                verify_archived_updates(previous_updates, result)
+                progress("evaluation", archived_updates_reproduced=True)
             del reference
             evaluation = verify_evaluation(local, checkpoint, vec, thermal.poll)
+            progress("publication", evaluation=evaluation)
             published = publish_copy(local, checkpoint, seeds, scratch, thermal)
+            progress("resume", publication={"passed": True, "timesteps": published.manifest["timesteps"],
+                                           "model_sha256": published.manifest["model_sha256"]})
         resumed = verify_resume(local, published, panel, scratch, thermal.poll)
-    return {"checkpoint": str(path), "timesteps": files["timesteps"], "identical": result["identical"],
-            "first_difference": result["first_difference"], "adam_steps_compared": len(result["local_steps"]),
-            "transitions_by_domain": collection["transitions_by_domain"], "gradient_summary": result["summary"],
-            "evaluation": evaluation, "resume": resumed,
-            "artifacts": {name: str(destination / name) for name in ("collection.json", "rollout.npz", "updates.json")},
-            "wall_seconds": perf_counter() - started}
+    progress("complete", resume=resumed)
+
+
+def audit_with_progress(path, output, thermal, report, archive=None):
+    record = {"checkpoint": str(path), "status": "running", "artifacts": {}}
+    report["checkpoints"].append(record)
+    started = perf_counter()
+
+    def progress(stage, **fields):
+        record.update(stage=stage, **fields)
+        atomic_json(output / "results.json", report)
+
+    try:
+        progress("collection")
+        audit_checkpoint(path, output / path.name, thermal, progress, archive)
+        record["status"] = "completed"
+    except (ThermalStop, KeyboardInterrupt):
+        record["status"] = "interrupted"
+        raise
+    except Exception:
+        record["status"] = "failed"
+        raise
+    finally:
+        record["wall_seconds"] = perf_counter() - started
+        atomic_json(output / "results.json", report)
+    return record
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, action="append", help="Diretório de checkpoint V4, repetível")
+    parser.add_argument("--reuse-rollout", type=Path, help="Pasta step-* de uma coleta arquivada sem término de episódios")
     parser.add_argument("--output", type=Path, required=True, help="Novo diretório de resultados")
     parser.add_argument("--project", type=Path, default=Path("../../.."), help="Raiz compartilhada para lock e sensor")
     add_thermal_arguments(parser)
@@ -471,8 +606,11 @@ def main():
     thermal = thermal_from_args(args)
     paths = [p.resolve() for p in args.checkpoint or DEFAULT_CHECKPOINTS]
     output = args.output.resolve()
+    archive = args.reuse_rollout.resolve() if args.reuse_rollout else None
     if any(output.is_relative_to(p.parent.parent) for p in paths) or len({p.name for p in paths}) != len(paths):
         parser.error("Use um destino fora das runs originais e checkpoints com nomes distintos")
+    if archive is not None and (archive.name not in {p.name for p in paths} or output.is_relative_to(archive.parent)):
+        parser.error("Selecione uma coleta de um dos checkpoints e use um novo destino fora da execução arquivada")
     sources = [p / name for p in paths for name in ("manifest.json", "model.zip")]
     hashes = {str(p): _file_digest(p) for p in sources}
     report = {"format_version": 1, "versions": runtime_versions(), "source_sha256": hashes, "checkpoints": []}
@@ -485,10 +623,9 @@ def main():
         report["status"] = "running"
         try:
             for path in paths:
-                record = audit_checkpoint(path, output / path.name, thermal)
-                report["checkpoints"].append(record)
+                record = audit_with_progress(path, output, thermal, report,
+                                             archive if archive is not None and archive.name == path.name else None)
                 print(f"{path.name} | {record['adam_steps_compared']} passos comparados | igualdade {record['identical']}", flush=True)
-                atomic_json(output / "results.json", report)
             report["status"] = "equivalent" if all(r["identical"] for r in report["checkpoints"]) else "diverged"
         except (ThermalStop, KeyboardInterrupt) as exc:
             report.update(status="interrupted", error=type(exc).__name__, reason=str(exc))
