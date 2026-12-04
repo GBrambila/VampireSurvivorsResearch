@@ -103,13 +103,14 @@ class GeometryRisk(nn.Module):
 
 
 class FrozenProbe(nn.Module):
-    def __init__(self, width, nonlinear):
+    def __init__(self, width, nonlinear, *, outputs=3, hidden=64):
         super().__init__()
-        self.head = (nn.Sequential(nn.Linear(width, 64), nn.Tanh(), nn.Linear(64, ACTIONS * 3)) if nonlinear
-                     else nn.Linear(width, ACTIONS * 3))
+        self.outputs = outputs
+        self.head = (nn.Sequential(nn.Linear(width, hidden), nn.Tanh(), nn.Linear(hidden, ACTIONS * outputs))
+                     if nonlinear else nn.Linear(width, ACTIONS * outputs))
 
     def forward(self, features):
-        return self.head(features).reshape(-1, ACTIONS, 3)
+        return self.head(features).reshape(-1, ACTIONS, self.outputs)
 
 
 def _expected_hp(logits):
@@ -122,39 +123,43 @@ def _loss(logits, values):
             + 0.5 * F.smooth_l1_loss(_expected_hp(logits), values[..., 2]))
 
 
+def _decode(logits):
+    return torch.cat((logits[..., :2].sigmoid(), _expected_hp(logits).unsqueeze(-1) * HP_SCALE), dim=-1)
+
+
 @torch.inference_mode()
-def predict(model, inputs, positions, poll):
+def predict(model, inputs, positions, poll, *, decode=_decode):
     model.eval()
     rows = []
     for indices in positions.split(BATCH):
         poll()
         logits = model(*(x[indices] for x in inputs))
-        rows.append(torch.cat((logits[..., :2].sigmoid(), _expected_hp(logits).unsqueeze(-1) * HP_SCALE), dim=-1))
+        rows.append(decode(logits))
     result = torch.cat(rows).numpy()
     if not np.isfinite(result).all():
         raise ValueError("A rede diagnóstica gerou previsões não finitas")
     return result
 
 
-def fit(model, inputs, values, train, validation, seed, epochs, poll):
+def fit(model, inputs, values, train, validation, seed, epochs, poll, *, loss_fn=_loss, weight_decay=0.0):
     """Somente o módulo diagnóstico é enviado ao otimizador."""
     began = perf_counter()
     rng = torch.Generator().manual_seed(seed + 503)
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.001, weight_decay=weight_decay)
     best, best_state, learning = None, None, []
     for epoch in range(1, epochs + 1):
         model.train()
         train_loss = 0.0
         for indices in train[torch.randperm(len(train), generator=rng)].split(BATCH):
             poll()
-            loss = _loss(model(*(x[indices] for x in inputs)), values[indices])
+            loss = loss_fn(model(*(x[indices] for x in inputs)), values[indices])
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             optimizer.step()
             train_loss += loss.item() * len(indices)
         model.eval()
         with torch.inference_mode():
-            val_loss = sum(len(indices) * _loss(model(*(x[indices] for x in inputs)), values[indices]).item()
+            val_loss = sum(len(indices) * loss_fn(model(*(x[indices] for x in inputs)), values[indices]).item()
                            for indices in validation.split(BATCH)) / len(validation)
         if not np.isfinite(val_loss):
             raise ValueError("Perda de validação não finita")
