@@ -2,7 +2,7 @@
 
 from bisect import bisect_right
 from collections import defaultdict
-from math import sqrt
+from math import isfinite, sqrt
 from unittest.mock import patch
 
 import numpy as np
@@ -49,11 +49,17 @@ def verify_adam_update(weight, before, gradient, updated, state, group):
 
 
 class ClippingObserver(UpdateObserver):
-    def __init__(self, model, poll, record, *, mode, collection_seed, first_path, reference=None):
+    def __init__(self, model, poll, record, *, mode, collection_seed, first_path, reference=None, branch_max_norms=None):
         super().__init__(model, False, poll, record)
         if mode not in ("global", "independent") or type(self.optimizer) is not torch.optim.Adam:
             raise ValueError("Modo de clipping ou Adam incompatível")
+        if branch_max_norms is not None and (
+            mode != "independent" or set(branch_max_norms) != set(BRANCHES)
+            or any(not isfinite(limit) or limit <= 0 for limit in branch_max_norms.values())
+        ):
+            raise ValueError("Limites de clipping por ramo incompatíveis")
         self.mode, self.first_path, self.reference = mode, first_path, reference
+        self.branch_max_norms = None if branch_max_norms is None else dict(branch_max_norms)
         self.collection_rng = (None if collection_seed is None else
                                torch.Generator(device="cpu").manual_seed(collection_seed).get_state())
         self.parameters = dict(model.policy.named_parameters())
@@ -91,8 +97,9 @@ class ClippingObserver(UpdateObserver):
         if self.mode == "global":
             norm, row = super()._apply_clip(native, parameters, max_norm, *args, **kwargs)
             return norm, {**row, "clip_factors": dict.fromkeys(BRANCHES, row["clip_factor"])}
-        norms = {key: native(group.values(), max_norm, *args, **kwargs) for key, group in self.branches.items()}
-        factors = {key: float(torch.clamp(max_norm / (norm + 1e-6), max=1.0)) for key, norm in norms.items()}
+        limits = self.branch_max_norms or dict.fromkeys(BRANCHES, max_norm)
+        norms = {key: native(group.values(), limits[key], *args, **kwargs) for key, group in self.branches.items()}
+        factors = {key: float(torch.clamp(limits[key] / (norm + 1e-6), max=1.0)) for key, norm in norms.items()}
         return torch.linalg.vector_norm(torch.stack(list(norms.values()))), {"clip_factors": factors}
 
     def _clip_batch(self, native, parameters, max_norm, *args, **kwargs):
@@ -133,6 +140,8 @@ class ClippingObserver(UpdateObserver):
         self.first.update(mode=self.mode, weight_delta_by_branch=self._weight_delta(self.initial_weights, self.branches),
                           weight_delta_by_layer=self._weight_delta(self.initial_weights, self.layers),
                           adam_reference_max_abs_error=errors, adam_moment_deltas_l2=moments)
+        if self.branch_max_norms is not None:
+            self.first["branch_max_norms"] = self.branch_max_norms
         atomic_json(self.first_path, self.first)
         del self.first_adam
 
