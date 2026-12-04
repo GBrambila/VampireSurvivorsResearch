@@ -214,6 +214,49 @@ def fixed_physics(kind, before, after, encoder):
     return encoded
 
 
+def project_boundary(capture, kind, encoder):
+    """Reconstrói os lados e o controle de atribuição antes de ramificar a física."""
+    source = capture.episode
+    enemies = {enemy.id: enemy for enemy in source.sim.enemies}
+    for _, enemy_id, positions in candidate_positions(source, kind):
+        enemy = enemies[enemy_id]
+        if not all(physically_valid(source, enemy, *point) for point in positions):
+            continue
+        sides = []
+        for x, y in positions:
+            episode = clone_episode(source)
+            moved = next(e for e in episode.sim.enemies if e.id == enemy_id)
+            moved.x, moved.y = x, y
+            sides.append(BoundarySide(episode, enemy_id))
+        if not matches_boundary(kind, *sides):
+            continue
+        control, before, after = sides
+        projected = [encoder.encode(side.episode.observe()) for side in sides]
+        fixed = fixed_physics(kind, before, after, encoder)
+        changed = [name for name in encoder.groups
+                   if not np.array_equal(encoder.view(projected[1], name), encoder.view(fixed, name))]
+        expected = {"quota": {"common"}, "detail": {"global", "common", "regions"},
+                    "ring": {"regions"}, "sector": {"regions"}}
+        if not changed or not set(changed) <= expected[kind]:
+            # Uma borda de detalhe pode também afetar a elegibilidade de uma gema.
+            continue
+        row = {"panel_index": capture.selection["index"], "trajectory": capture.selection["row"]["trajectory"],
+               "wave": capture.selection["row"]["wave"], "kind": kind, "enemy_id": enemy_id,
+               "max_source_edit_u": max(hypot(x - enemy.x, y - enemy.y) for x, y in positions),
+               "control_distance_u": hypot(*(b - a for a, b in zip(positions[0], positions[1], strict=True))),
+               "cross_distance_u": hypot(*(b - a for a, b in zip(positions[1], positions[2], strict=True))),
+               "distance_u": [side.distance for side in sides], "cell": [side.cell for side in sides],
+               "common": [side.common for side in sides], "priority": [side.priority for side in sides],
+               "fixed_physics_groups_changed": changed}
+        return row, (*projected, fixed), (control, before, after)
+    return None
+
+
+def label_boundary(sides, poll):
+    return {key: nine_actions(side.episode, poll)
+            for key, side in zip(("control", "before", "after"), sides, strict=True)}
+
+
 def boundary_pairs(captured, encoder, poll):
     rows, vectors, counts = [], [], Counter()
     for kind in KINDS:
@@ -225,47 +268,15 @@ def boundary_pairs(captured, encoder, poll):
             trajectory = capture.selection["row"]["trajectory"]
             if by_trajectory[trajectory] >= 2:
                 continue
-            source = capture.episode
-            enemies = {enemy.id: enemy for enemy in source.sim.enemies}
-            for _, enemy_id, positions in candidate_positions(source, kind):
-                enemy = enemies[enemy_id]
-                if not all(physically_valid(source, enemy, *point) for point in positions):
-                    continue
-                sides = []
-                for x, y in positions:
-                    episode = clone_episode(source)
-                    moved = next(e for e in episode.sim.enemies if e.id == enemy_id)
-                    moved.x, moved.y = x, y
-                    sides.append(BoundarySide(episode, enemy_id))
-                control, before, after = sides
-                if not matches_boundary(kind, *sides):
-                    continue
-                ix = len(rows)
-                projected = [encoder.encode(side.episode.observe()) for side in sides]
-                fixed = fixed_physics(kind, before, after, encoder)
-                changed = [name for name in encoder.groups
-                           if not np.array_equal(encoder.view(projected[1], name), encoder.view(fixed, name))]
-                expected = {"quota": {"common"}, "detail": {"global", "common", "regions"},
-                            "ring": {"regions"}, "sector": {"regions"}}
-                if not changed or not set(changed) <= expected[kind]:
-                    # Uma borda de detalhe pode também afetar a elegibilidade de uma gema.
-                    continue
-                names = ("control", "before", "after")
-                outcomes = {key: nine_actions(side.episode, poll) for key, side in zip(names, sides, strict=True)}
-                if state_signature(source, rng_copy(capture.before_rng)) != capture.before:
-                    raise ValueError("O teste de fronteira alterou o estado-fonte")
-                rows.append({
-                    "index": ix, "panel_index": capture.selection["index"], "trajectory": trajectory,
-                    "wave": capture.selection["row"]["wave"], "kind": kind, "enemy_id": enemy_id,
-                    "max_source_edit_u": max(hypot(x - enemy.x, y - enemy.y) for x, y in positions),
-                    "control_distance_u": hypot(*(b - a for a, b in zip(positions[0], positions[1], strict=True))),
-                    "cross_distance_u": hypot(*(b - a for a, b in zip(positions[1], positions[2], strict=True))),
-                    "distance_u": [side.distance for side in sides], "cell": [side.cell for side in sides],
-                    "common": [side.common for side in sides], "priority": [side.priority for side in sides],
-                    "fixed_physics_groups_changed": changed, "outcomes": outcomes,
-                })
-                vectors.extend((*projected, fixed))
-                counts[kind] += 1
-                by_trajectory[trajectory] += 1
-                break
+            boundary = project_boundary(capture, kind, encoder)
+            if boundary is None:
+                continue
+            row, packed, sides = boundary
+            outcomes = label_boundary(sides, poll)
+            if state_signature(capture.episode, rng_copy(capture.before_rng)) != capture.before:
+                raise ValueError("O teste de fronteira alterou o estado-fonte")
+            rows.append({"index": len(rows), **row, "outcomes": outcomes})
+            vectors.extend(packed)
+            counts[kind] += 1
+            by_trajectory[trajectory] += 1
     return rows, np.asarray(vectors, dtype=np.float32).reshape(-1, *encoder.shape)

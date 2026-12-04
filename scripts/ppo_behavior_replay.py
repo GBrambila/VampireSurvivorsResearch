@@ -85,7 +85,10 @@ def state_signature(episode, rng):
 
 
 def clone_episode(episode):
-    clone = deepcopy(episode)
+    encounter = episode.sim.cfg.encounter
+    # O deepcopy pode reordenar este frozenset de strings, alterando o hash do replay.
+    memo = {id(encounter.relocation_kinds): encounter.relocation_kinds} if encounter is not None else None
+    clone = deepcopy(episode, memo)
     if clone.sim is episode.sim or clone._adapter.simulation is not clone.sim or clone._observer._sim is not clone.sim:
         raise ValueError("A cópia não contém uma simulação independente ligada ao adaptador e ao observador")
     return clone
