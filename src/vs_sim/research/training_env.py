@@ -155,7 +155,7 @@ class _MeasuredEnv(gym.Wrapper):
 
 
 def _make_env(config: SimConfig, experiment: Experiment, partition: tuple[range, ...], cursor: int,
-              measure: bool, origin: int, rank: int) -> gym.Env:
+              measure: bool, origin: int, rank: int, wrapper=None) -> gym.Env:
     n_envs = experiment.ppo.n_envs
     if n_envs > 1:
         # O pai cuida da parada e da publicação de checkpoints.
@@ -166,10 +166,11 @@ def _make_env(config: SimConfig, experiment: Experiment, partition: tuple[range,
         torch.set_num_interop_threads(1)
     settings = experiment.environment
     simulation = ResearchEnv(config, settings, encoder=experiment.encoder())
-    wrapper = Monitor(TrainingSeeds(simulation, experiment.seeds, partition, cursor,
+    monitored = Monitor(TrainingSeeds(simulation, experiment.seeds, partition, cursor,
                                    domain=experiment.domain_randomization, origin=origin, rank=rank,
                                    track_episodes=bool(experiment.training_window_transitions)))
-    return _MeasuredEnv(wrapper) if measure else wrapper
+    env = _MeasuredEnv(monitored) if measure else monitored
+    return env if wrapper is None else wrapper(env)
 
 
 class TrainingSubprocVecEnv(SubprocVecEnv):
@@ -224,7 +225,7 @@ class TrainingSubprocVecEnv(SubprocVecEnv):
 
 
 def training_env(config: SimConfig, experiment: Experiment, seeds: WorkerSeeds, *,
-                 measure: bool = False, poll=None) -> VecEnv:
+                 measure: bool = False, poll=None, wrapper=None) -> VecEnv:
     if experiment.encoder().defensive_geometry and config.contact_fidelity is None:
         raise ValueError("O encoder defensivo exige um cenário com fidelidade de contato")
     if len(seeds.cursors) != experiment.ppo.n_envs:
@@ -232,7 +233,7 @@ def training_env(config: SimConfig, experiment: Experiment, seeds: WorkerSeeds, 
     if (domain := experiment.domain_randomization) is not None and domain.original_probability < 1.0:
         EnemyPhysics(domain.speed_range[1], domain.radius_range[1]).apply(config)
     partitions = seeds.partitions(experiment.seeds.train_count)
-    factories = [partial(_make_env, config, experiment, partition, cursor, measure, seeds.origin, rank)
+    factories = [partial(_make_env, config, experiment, partition, cursor, measure, seeds.origin, rank, wrapper)
                  for rank, (partition, cursor) in enumerate(zip(partitions, seeds.cursors, strict=True))]
     if len(factories) == 1:
         return DummyVecEnv(factories)

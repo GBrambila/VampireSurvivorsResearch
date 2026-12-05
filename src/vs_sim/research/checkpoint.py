@@ -28,6 +28,7 @@ from .experiment import Experiment
 
 
 CHECKPOINT_VERSION = 1
+CONTINUATION_FILE = "continuation.pkl.zlib"
 PPOType = TypeVar("PPOType", bound=PPO)
 _RENAME_DELAYS = (0.05, 0.10, 0.20, 0.40, 0.80, 1.00)
 _TRANSIENT_WINERRORS = {5, 32, 33}
@@ -100,7 +101,7 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
                     reward_stage: dict | None = None, training_execution: dict | None = None,
                     parallelism_change: dict | None = None, geometry_migration: dict | None = None,
                     contact_transfer: dict | None = None, training_progress: dict | None = None,
-                    experiment_run: dict | None = None) -> Path:
+                    experiment_run: dict | None = None, continuation: bytes | None = None) -> Path:
     encoder = experiment.encoder()
     if model.observation_space.shape != encoder.shape:
         raise ValueError("Espaço do modelo incompatível com o encoder do checkpoint")
@@ -146,6 +147,10 @@ def save_checkpoint(directory: Path, model: PPO, scenario: dict, experiment: Exp
             _validate_experiment_run(experiment_run, manifest)
         if training_progress is not None:
             manifest["training_progress"] = training_progress
+        if continuation is not None:
+            state_path = staged / CONTINUATION_FILE
+            state_path.write_bytes(continuation)
+            manifest["continuation_sha256"] = _file_digest(state_path)
         (staged / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
                                               encoding="utf-8")
         _publish_directory(staged, directory)
@@ -180,6 +185,10 @@ def read_checkpoint(directory: Path) -> Checkpoint:
         raise ValueError("Hash do cenário diverge do manifesto")
     if manifest.get("model_sha256") != _file_digest(directory / "model.zip"):
         raise ValueError("Hash do modelo diverge do manifesto")
+    if "continuation_sha256" in manifest:
+        state = directory / CONTINUATION_FILE
+        if not state.is_file() or manifest["continuation_sha256"] != _file_digest(state):
+            raise ValueError("Estado de continuidade ausente ou divergente do manifesto")
     if type(manifest.get("training_seed_cursor")) is not int or manifest["training_seed_cursor"] < 0:
         raise ValueError("Cursor de seeds inválido")
     run = manifest.get("experiment_run")
