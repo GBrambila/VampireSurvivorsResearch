@@ -32,6 +32,7 @@ OLD_NAMES = {"A1": ("global-7123", "s1-global"), "A2": ("global-7124", "s2-globa
              "B1": ("intermediate-7123", "s1-intermediate"), "B2": ("intermediate-7124", "s2-intermediate")}
 ANCHORS = {"main": (128, 256), "complementary": (256,)}
 PRIMARY = ("return", "time_s", "survival_p10", "death_before_120_s")
+REFINEMENT_CONTRAST = "return_refinement_128_to_256_B_minus_A"
 CRITERIA = {
     "primary_panel": "main",
     "milestones": [0, 128, 256],
@@ -190,7 +191,7 @@ def initialize(selected, settings, stop):
     _evaluation = {sample: load_policy(Path(item["checkpoint"])) for sample, item in selected.items()}, settings, stop
 
 
-def measure(task):
+def measure(task, *, phase_metrics=None):
     models, settings, stop = _evaluation
     model = models[task["sample"]]
 
@@ -199,13 +200,16 @@ def measure(task):
             raise InterruptedError("Avaliação interrompida")
 
     started = perf_counter()
+    phases = None if phase_metrics is None else phase_metrics()
     raw, _ = play_episode(model.model.policy, model.config, settings, model.checkpoint.encoder,
-                          task["seed"], task["mode"], poll)
+                          task["seed"], task["mode"], poll, on_decision=phases)
     waves = [(w.start, w.end) for w in model.config.waves]
-    return episode_row(raw, task, waves, settings.horizon_s, "executed", perf_counter() - started)
+    row = episode_row(raw, task, waves, settings.horizon_s, "executed", perf_counter() - started)
+    return row if phases is None else {**row, "phase_offense": phases.result(row)}
 
 
-def run_evaluation(root, plan, reused, thermal):
+def run_evaluation(root, plan, reused, thermal, *, measure_task=None):
+    measure_task = measure_task or measure
     root.mkdir(exist_ok=True)
     plan_path, report = root / "plan.json", root / "status.json"
     directory = root / "episodes"
@@ -231,7 +235,7 @@ def run_evaluation(root, plan, reused, thermal):
     try:
         pending = [task for key, task in sorted(plan["tasks"].items()) if key not in rows]
         settings = EpisodeSettings.from_dict(plan["settings"])
-        with closing(run_workers(pending, measure, initialize, (plan["selection"], settings), 4, thermal.poll)) as workers:
+        with closing(run_workers(pending, measure_task, initialize, (plan["selection"], settings), 4, thermal.poll)) as workers:
             for row in workers:
                 key = row["id"]
                 if key in rows or key not in plan["tasks"] or any(row[k] != v for k, v in plan["tasks"][key].items()):
@@ -304,10 +308,14 @@ def aggregate_contrast(pairs, draws):
                        for key in pairs[0][0]}}
 
 
-def learning_panel(rows, seeds, mode, panel, *, poll=lambda: None):
+def learning_panel(rows, seeds, mode, panel, *, poll=lambda: None,
+                   arm_pairs=((7123, "A1", "B1"), (7124, "A2", "B2")), treatment="independent",
+                   vectorize=vectors, contrast_key=REFINEMENT_CONTRAST):
+    regimes = tuple(zip(*(pair[1:] for pair in arm_pairs), strict=True))
+    arms = (*regimes[0], *regimes[1])
     table = {(row["sample"], row["seed"]): row for row in rows if row["panel"] == panel and row["mode"] == mode}
     samples = set(sample for sample, _ in table)
-    ordered = {sample: vectors([table[sample, seed] for seed in seeds]) for sample in sorted(samples)}
+    ordered = {sample: vectorize([table[sample, seed] for seed in seeds]) for sample in sorted(samples)}
     rng = np.random.default_rng(BOOTSTRAP_SEED)
     draws = rng.integers(0, len(seeds), (BOOTSTRAP_DRAWS, len(seeds)))
     checkpoints = {}
@@ -319,7 +327,7 @@ def learning_panel(rows, seeds, mode, panel, *, poll=lambda: None):
                                                         if fields["movement_decisions"].sum() else None)
         checkpoints[sample] = metrics
     trajectories, pairs, matched, aggregate = {}, {}, {}, {}
-    for arm in ARMS:
+    for arm in arms:
         poll()
         marks = ["origin", *sorted(sample for sample in samples if sample.startswith(f"{arm}-"))]
         curves = {key: [checkpoints[sample][key]["mean"] if key != "survival_p10"
@@ -339,7 +347,7 @@ def learning_panel(rows, seeds, mode, panel, *, poll=lambda: None):
     for rollout in (PREFIX, *ANCHORS[panel]):
         poll()
         mark = f"{rollout:03d}"
-        for stream, a, b in ((7123, "A1", "B1"), (7124, "A2", "B2")):
+        for stream, a, b in arm_pairs:
             aa, bb = f"{a}-{mark}", f"{b}-{mark}"
             if aa in samples and bb in samples:
                 pair = ordered[aa], ordered[bb]
@@ -350,7 +358,7 @@ def learning_panel(rows, seeds, mode, panel, *, poll=lambda: None):
     refinement = {}
     if panel == "main":
         effects = []
-        for stream, a, b in ((7123, "A1", "B1"), (7124, "A2", "B2")):
+        for stream, a, b in arm_pairs:
             a_gain = ordered[f"{a}-256"]["return"] - ordered[f"{a}-128"]["return"]
             b_gain = ordered[f"{b}-256"]["return"] - ordered[f"{b}-128"]["return"]
             effects.append(b_gain - a_gain)
@@ -358,7 +366,7 @@ def learning_panel(rows, seeds, mode, panel, *, poll=lambda: None):
         refinement["aggregate"] = paired_summary(np.mean(effects, axis=0), draws)
     aggregate_metrics = {}
     aggregate_evolution = {}
-    for regime, arms in (("global", ("A1", "A2")), ("independent", ("B1", "B2"))):
+    for regime, arms in zip(("global", treatment), regimes, strict=True):
         poll()
         common = [mark for mark in (PREFIX, *ANCHORS[panel])
                   if all(f"{arm}-{mark:03d}" in samples for arm in arms)]
@@ -380,12 +388,12 @@ def learning_panel(rows, seeds, mode, panel, *, poll=lambda: None):
                     [cell["time_s"]["percentiles"]["p10"] for cell in cells]))
     return {"seeds": list(seeds), "metrics": checkpoints, "trajectory": trajectories, "paired_by_stream": pairs,
             "equal_weight_two_streams": aggregate, "mean_of_stream_descriptives": aggregate_metrics,
-            "aggregate_evolution": aggregate_evolution, "return_refinement_128_to_256_B_minus_A": refinement}
+            "aggregate_evolution": aggregate_evolution, contrast_key: refinement}
 
 
-def consistency(panels):
+def consistency(panels, arms=tuple(ARMS)):
     results = {}
-    for arm in ARMS:
+    for arm in arms:
         by_mode = {}
         for mode, panel in panels["main"].items():
             trajectory = panel["trajectory"][arm]
@@ -398,7 +406,7 @@ def consistency(panels):
     return results
 
 
-def markdown(results):
+def markdown(results, *, comparison="B − A", contrast_key=REFINEMENT_CONTRAST):
     lines = ["# Refinamento PPO V4", "", f"Foram validadas **{results['new_episodes']} partidas novas** "
              f"e reaproveitadas **{results['reused_episodes']} partidas**.", "",
              "Os IC95% são pareados por seed dentro de cada painel e modo. O agregado dá o mesmo peso aos "
@@ -418,7 +426,7 @@ def markdown(results):
                              f"{metrics['death_before_60_s']['mean'] * n:.0f} / {metrics['death_before_120_s']['mean'] * n:.0f} | "
                              f"{metrics['xp_collected']['mean']:.2f} / {metrics['xp_per_minute']['mean']:.2f} / "
                              f"{metrics['kills']['mean']:.2f} | {metrics['complete_horizon']['mean'] * n:.0f} | {wall} |")
-            lines.extend(("", "| Contraste B − A | Retorno médio [IC95%] | P10 sobrevivência [IC95%] |",
+            lines.extend(("", f"| Contraste {comparison} | Retorno médio [IC95%] | P10 sobrevivência [IC95%] |",
                           "| --- | ---: | ---: |"))
             for key, effects in (*block["paired_by_stream"].items(), *block["equal_weight_two_streams"].items()):
                 pair = effects["paired"]["return"]
@@ -433,9 +441,9 @@ def markdown(results):
                                                                                trajectory["curves"]["return"], strict=True))
                 lines.append(f"| {arm} | {points} | {reg['largest_adjacent_drop']:.2f} | {reg['retained_final_gain']:+.2f} |")
             lines.append("")
-            if (refinement := block["return_refinement_128_to_256_B_minus_A"]):
+            if (refinement := block[contrast_key]):
                 result = refinement["aggregate"]
-                lines.extend((f"Entre 128 e 256, a diferença B − A no ganho de retorno foi {result['mean']:+.2f} "
+                lines.extend((f"Entre 128 e 256, a diferença {comparison} no ganho de retorno foi {result['mean']:+.2f} "
                               f"[{result['mean_ci95'][0]:+.2f}, {result['mean_ci95'][1]:+.2f}] no agregado.", ""))
     if "consistency" in results:
         lines.extend(("## Critério pré-especificado", "", CRITERIA["consistent_refinement"], ""))

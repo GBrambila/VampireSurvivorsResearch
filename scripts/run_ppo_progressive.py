@@ -156,9 +156,9 @@ def use_plan(root, plan, *, create=False):
     return _file_digest(file)
 
 
-def lock_check(root):
+def lock_check(root, arms=tuple(ARMS)):
     with ExitStack() as locks:
-        for arm in ARMS:
+        for arm in arms:
             path = root / arm
             if path.exists():
                 locks.enter_context(writer_lock(path))
@@ -202,20 +202,21 @@ def archive_attempt(root, arm, plan):
     print(f"{arm} | reinício explícito a partir da origem. Tentativa anterior em {target}", flush=True)
 
 
-def train_all(root, origin, plan, digest, thermal, restart):
+def train_all(root, origin, plan, digest, thermal, restart, *, arms=tuple(ARMS), arm_trainer=None):
+    arm_trainer = arm_trainer or train_arm
     if restart:
         archive_attempt(root, restart, plan)
     completed, elapsed_completed = 0, 0.0
     stage = {"status": "starting", "completed_arms": []}
     execution = root / "training-status.json"
     try:
-        for arm in ARMS:
+        for arm in arms:
             thermal.poll()
 
             def show(rollout, elapsed, published):
                 stride, goal = plan["rollout_transitions"], plan["new_rollouts"]
                 rate = rollout * stride / elapsed if rollout and elapsed else 0.0
-                done, all_rollouts = completed * goal + rollout, len(ARMS) * goal
+                done, all_rollouts = completed * goal + rollout, len(arms) * goal
                 overall_rate = done * stride / (elapsed + elapsed_completed) if done else 0.0
                 eta = (all_rollouts - done) * stride / overall_rate if overall_rate else None
                 arm_eta = (goal - rollout) * stride / rate if rate else None
@@ -233,7 +234,7 @@ def train_all(root, origin, plan, digest, thermal, restart):
                       f" | total {done}/{all_rollouts}, +{done * stride:,}, {overall_rate:.1f} tr/s, ETA {eta_label}"
                       f" | {temp} | publicado {published}", flush=True)
 
-            train_arm(root / arm, arm, origin, plan, digest, thermal, show)
+            arm_trainer(root / arm, arm, origin, plan, digest, thermal, show)
             completed += 1
             elapsed_completed += stage["arm_active_seconds"]
             stage["completed_arms"].append(arm)

@@ -130,7 +130,7 @@ class ReplayState:
 
 
 def play_episode(policy, config, settings, encoder, seed, mode, poll, *, archive=None, tape=None,
-                 panel_rows=(), selected=()):
+                 panel_rows=(), selected=(), on_decision=None):
     """Reaproveita a execução de origem para medir bloqueios e capturar estados."""
     episode = make_episode(config, settings, encoder, seed)
     wall, probe = WallCounts(), WallProbe(episode.sim)
@@ -157,7 +157,10 @@ def play_episode(policy, config, settings, encoder, seed, mode, poll, *, archive
         action = choose_action(policy, vector, rng)
         if tape is not None and (decision >= len(tape) or action != tape[decision]):
             raise ValueError(f"A ação do replay divergiu da sequência validada na decisão {decision}")
+        start_s = episode.sim.t
         info = step_with_walls(episode, action, probe)
+        if on_decision is not None:
+            on_decision(start_s, info)
         wall.add(probe)
         for capture in active[:]:
             if not capture.proof.decisions and rng is not None:

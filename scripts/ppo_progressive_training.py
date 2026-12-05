@@ -79,10 +79,10 @@ class ContinuationEnv(gym.Wrapper):
 
 
 @contextmanager
-def resumed_workers(checkpoint, poll):
+def resumed_workers(checkpoint, poll, *, wrapper=ContinuationEnv):
     seeds = WorkerSeeds.restore(checkpoint.experiment.ppo.n_envs, checkpoint.manifest)
     poll()
-    vec = training_env(checkpoint.config, checkpoint.experiment, seeds, poll=poll, wrapper=ContinuationEnv)
+    vec = training_env(checkpoint.config, checkpoint.experiment, seeds, poll=poll, wrapper=wrapper)
     try:
         yield seeds, vec, VecCheckNan(vec, raise_exception=True, warn_once=False)
     except BaseException:
@@ -200,7 +200,7 @@ def verified_checkpoints(run, arm, plan, digest, poll):
 
 def arm_metadata(arm, plan, digest):
     parent = plan["parent_timesteps"]
-    return {"format_version": 1, "kind": KIND, "name": arm, "transfer": "preserve",
+    return {"format_version": 1, "kind": plan.get("kind", KIND), "name": arm, "transfer": "preserve",
             "plan_sha256": digest, "parent_checkpoint": plan["origin"], "parent_timesteps": parent,
             "parent_seed_cursor": plan["parent_seed_cursor"], "new_transitions_budget": plan["new_transitions"],
             "target_step": parent + plan["new_transitions"], "initial_checkpoint": f"checkpoints/step-{parent:08d}",
@@ -310,7 +310,8 @@ def restore_continuation(checkpoint, model, vec, log, observer):
     restore_rng(state["rng"])
 
 
-def train_arm(run, arm, origin, plan, digest, thermal, show):
+def train_arm(run, arm, origin, plan, digest, thermal, show, *, model_type=ProgressivePPO,
+              observer_type=ClippingObserver, log_type=ProgressiveLog, worker_type=ContinuationEnv):
     run.mkdir(exist_ok=True)
     with writer_lock(run), _graceful_stop() as stop:
         journal = RunJournal(run)
@@ -350,8 +351,9 @@ def train_arm(run, arm, origin, plan, digest, thermal, show):
                                                                  transitions=plan["new_transitions"]))
             treatment = plan["arms"][arm]
             sample_seed = None if treatment["stream"] == 7123 else treatment["stream"]
-            with resumed_workers(last, thermal.poll) as (seeds, vec, wrapped), path.open("ab") as updates:
-                model = load_checkpoint_model(last, ProgressivePPO, env=wrapped, force_reset=previous is None)
+            with (resumed_workers(last, thermal.poll, wrapper=worker_type) as (seeds, vec, wrapped),
+                  path.open("ab") as updates):
+                model = load_checkpoint_model(last, model_type, env=wrapped, force_reset=previous is None)
                 model.effective_ppo = json_value(effective_ppo(model, experiment.ppo))
                 if model.effective_ppo != plan["effective_ppo"] or training_state(model) != (
                         previous["state"] if previous is not None else plan["initial"]):
@@ -368,13 +370,13 @@ def train_arm(run, arm, origin, plan, digest, thermal, show):
                     if stop():
                         raise InterruptedError("Parada solicitada durante a otimização")
 
-                observer = model.observer = ClippingObserver(
+                observer = model.observer = observer_type(
                     model, poll_update, record, mode=treatment["clip_mode"], collection_seed=sample_seed,
                     branch_max_norms=treatment["actor_critic_limits"], first_path=run / "first-minibatch.json")
                 observer.initial_steps = plan["initial"]["adam_steps_by_component"]
                 if previous is not None:
                     observer.completed = previous["rollout"] * plan["minibatches"]
-                log = ProgressiveLog(run, origin.manifest["scenario"], experiment, seeds, plan["parent_timesteps"],
+                log = log_type(run, origin.manifest["scenario"], experiment, seeds, plan["parent_timesteps"],
                                      perf_counter(), None, thermal, None, origin.manifest.get("geometry_migration"),
                                      journal=journal, stop_requested=stop,
                                      matching_rollout=plan["pilots"].get(arm, {}).get("first_rollout"),
