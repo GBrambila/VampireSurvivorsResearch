@@ -253,6 +253,39 @@ def test_paired_consolidation_without_running_episodes():
     assert not success({mode: summary}, consistency)[mode]["offense_phase_complete"]
 
 
+def test_report_displays_missing_hp_and_suffix_duration(monkeypatch):
+    from scripts.ppo_confirmation_common import descriptive
+    from scripts.ppo_curriculum_evaluation import markdown
+
+    monkeypatch.setattr(evaluation, "markdown", lambda *args, **kwargs: "")
+    metrics = {
+        "reach_315": descriptive([0.5]), "reach_360": descriptive([0.25]),
+        "hp_60_unconditional": descriptive([]), "hp_120_unconditional": descriptive([0]),
+        "xp_per_minute": descriptive([16.5]), "kills_per_minute": descriptive([20]),
+    }
+    training = {"totals": {"restored_resets": 0}, "suffix_duration_s": descriptive([]),
+                "resets_by_band": {"natural": 8}, "restored_transition_fraction": 0,
+                "state_uses": {}, "seed_uses": {}}
+    result = {"optimization": dict.fromkeys(ARMS, training), "decision": {},
+              "panels": {"complementary": {"stochastic": {"metrics": {"origin": metrics}}}}}
+    report = markdown(result)
+    assert "| complementary / stochastic | origin | 50% / 25% | — / 0.0 | 16.50 / 20.00 |" in report
+    assert "| D1 | 0 / 8 | 0.0% | 0 / 0 | indisponível |" in report
+
+
+def test_code_compatibility_keeps_other_protocol_hashes_frozen():
+    from scripts.ppo_curriculum_protocol import compatible_code
+    from scripts.ppo_curriculum_report_revision import REPORT_PATCH_HASHES
+
+    approved = "scripts/ppo_curriculum_training.py"
+    frozen = {approved: "original", **{path: before for path, (before, _) in REPORT_PATCH_HASHES.items()}}
+    patched = {**frozen, **{path: after for path, (_, after) in REPORT_PATCH_HASHES.items()}}
+    assert compatible_code(frozen, frozen)
+    assert compatible_code(frozen, patched)
+    assert not compatible_code(frozen, {**patched, approved: "unrelated_change"})
+    assert not compatible_code(frozen, {**patched, next(iter(REPORT_PATCH_HASHES)): "unknown_report_revision"})
+
+
 def test_authentic_terminals_live(local_bank, monkeypatch):
     """Prova opt-in de até 256 decisões, incluída no orçamento da validação local."""
     import os

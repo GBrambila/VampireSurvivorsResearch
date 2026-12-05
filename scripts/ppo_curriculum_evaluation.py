@@ -165,38 +165,44 @@ def consolidate(root, train_plan, digest, plan, reused, thermal):
               "new_episodes": len(rows), "reused_episodes": len(reused), "criteria": CRITERIA,
               "bootstrap_draws": BOOTSTRAP_DRAWS, "panels": panels, "consistency": consistency,
               "optimization": optimization, "decision": success(panels["main"], consistency)}
+    report = markdown(result)
     thermal.poll()
     evaluation.plot_curves(panels, folder / "learning-curves.png")
     atomic_json(folder / "summary.json", result)
+    (folder / "REPORT.md").write_text(report, encoding="utf-8")
+    print(f"Relatório consolidado em {folder / 'REPORT.md'}", flush=True)
+
+
+def markdown(result):
     lines = [evaluation.markdown(result, comparison="D − A", contrast_key=REFINEMENT),
              "## Currículo e exposição", "",
              "| Braço | Resets autênticos / todos | Transições de sufixo | Estados / seeds usados | Sufixo mediano (s) |",
              "| --- | ---: | ---: | ---: | ---: |"]
     for arm in ARMS:
-        row = optimization[arm]
+        row = result["optimization"][arm]
         counts = row["totals"]
-        duration = row["suffix_duration_s"]["median"]
+        duration = row["suffix_duration_s"].get("median")
         label = f"{duration:.1f}" if duration is not None else "indisponível"
         lines.append(f"| {arm} | {counts.get('restored_resets', 0)} / {sum(row['resets_by_band'].values())} | "
                      f"{row['restored_transition_fraction']:.1%} | {len(row['state_uses'])} / {len(row['seed_uses'])} | {label} |")
     lines.extend(("", "O efeito de interesse foi medido nas partidas iniciadas em 0 s, em ambos os modos.", "",
                   "| Painel / modo | Checkpoint | 315 / 360 s | HP60 / HP120 | XP/min / abates/min |",
                   "| --- | --- | ---: | ---: | ---: |"))
-    for panel, modes in panels.items():
+    for panel, modes in result["panels"].items():
         for mode, block in modes.items():
             for sample, row in block["metrics"].items():
                 def show(key, spec):
-                    value = row[key]["mean"]
+                    value = row[key].get("mean")
                     return "—" if value is None else format(value, spec)
 
                 lines.append(f"| {panel} / {mode} | {sample} | {show('reach_315', '.0%')} / {show('reach_360', '.0%')} | "
                              f"{show('hp_60_unconditional', '.1f')} / {show('hp_120_unconditional', '.1f')} | "
                              f"{show('xp_per_minute', '.2f')} / {show('kills_per_minute', '.2f')} |")
-    lines.extend(("", "## Critérios do currículo", ""))
+    lines.extend(("", "O símbolo — indica que não há observações disponíveis para a métrica.",
+                  "", "## Critérios do currículo", ""))
     for mode, verdict in result["decision"].items():
         conclusion = "atendidas nos dois streams" if verdict["concordant"] else "aquém do protocolo"
         phase = "cobertura completa" if verdict["offense_phase_complete"] else "cobertura histórica parcial"
         lines.append(f"- {mode}. Direção, guardas observadas e refinamento {conclusion}. Ofensiva por fase com {phase}.")
     lines.extend(("", "[Curvas de aprendizado](learning-curves.png) · [Contrastes pareados e cobertura](summary.json)", ""))
-    (folder / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
-    print(f"Relatório consolidado em {folder / 'REPORT.md'}", flush=True)
+    return "\n".join(lines)

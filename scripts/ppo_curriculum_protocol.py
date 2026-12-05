@@ -11,6 +11,7 @@ from vs_sim.research.monitoring import read_status
 from . import ppo_progressive_evaluation as evals
 from .ppo_confirmation_common import read_json
 from .ppo_curriculum_bank import DOMAINS, MIXTURE, REPORT, validate_bank
+from .ppo_curriculum_report_revision import REPORT_PATCH_HASHES
 from .ppo_late_protocol import CONTROL_RUN, OUTPUT as LATE_RUN, controls_and_evaluations, historical_plan
 from .ppo_progressive_training import read_update_prefix, verified_checkpoints
 from .run_ppo_selective_experiment import file_hashes
@@ -62,11 +63,20 @@ def prepare_inputs(poll):
     return origin, baseline, baseline_sha, current_code(code), controls, reused, bank_sha, bank, sources
 
 
+def compatible_code(frozen, current):
+    if frozen == current:
+        return True
+    # Aceita somente a revisão do relatório especificada pelos hashes, mantendo o plano original.
+    if any(frozen.get(path) != before for path, (before, _) in REPORT_PATCH_HASHES.items()):
+        return False
+    return current == {**frozen, **{path: after for path, (_, after) in REPORT_PATCH_HASHES.items()}}
+
+
 def prepare(poll):
     origin, baseline, baseline_sha, code, controls, reused, bank_sha, bank, sources = prepare_inputs(poll)
     proof = read_json(VALIDATION)
     if (proof["status"] != "completed" or proof["bank_sha256"] != bank_sha
-            or proof["original_progressive_plan_sha256"] != baseline_sha or proof["code_sha256"] != code
+            or proof["original_progressive_plan_sha256"] != baseline_sha or not compatible_code(proof["code_sha256"], code)
             or proof["decisions"] > 8192 or not proof["sources_unchanged"]
             or not all(proof["checks"].values()) or set(proof["controls"]) != {"A1", "A2"}):
         raise ValueError("A validação dinâmica do currículo está ausente ou incompatível")
@@ -80,7 +90,7 @@ def prepare(poll):
     plan = {**baseline, "kind": "authentic_curriculum_v1", "arms": ARMS, "pilots": {},
             "controls": {arm: {"arm": control, "stream": stream, "disabled_equivalence": proof["controls"][control]}
                          for stream, control, arm in PAIRS},
-            "criteria": CRITERIA, "code_sha256": code, "original_progressive_plan_sha256": baseline_sha,
+            "criteria": CRITERIA, "code_sha256": proof["code_sha256"], "original_progressive_plan_sha256": baseline_sha,
             "bank": {"manifest": (BANK / "manifest.json").as_posix(), "sha256": bank_sha,
                      "suffix_holdout_seeds": bank["suffix_holdout_seeds"]},
             "sources_sha256": {**baseline["sources_sha256"], **sources, **bank["source_sha256"],
