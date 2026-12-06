@@ -1,0 +1,41 @@
+{
+  "versao": 1,
+  "dados_quantitativos": "results.json",
+  "interpretacao": "../PPO_RESEARCH_SYNTHESIS_V4.md",
+  "hipoteses": [
+    {"id": "implementacao_ppo", "classificacao": "contradita", "alcance": "Erros de atualização no caminho testado. Dois rollouts e 64 passos Adam reproduziram SB3.", "fonte": "../UPDATE_EQUIVALENCE.md"},
+    {"id": "adam_migracao", "classificacao": "contradita", "alcance": "Corrupção de estados nos checkpoints inspecionados. O contador herdado afeta a correção de viés nas colunas novas.", "fonte": "../UPDATE_EQUIVALENCE.md"},
+    {"id": "instabilidade", "classificacao": "sustentada", "alcance": "Regressões pareadas entre checkpoints. KL, argmax e magnitude da atualização não bastam para predizer a queda.", "fonte": "../POLICY_COMPARISON.md"},
+    {"id": "acoplamento_clipping", "classificacao": "sustentada", "alcance": "Clipping reescala os dois ramos. Benefício comportamental de separá-los sem confirmação.", "fonte": "../INDEPENDENT_CLIPPING.md"},
+    {"id": "esquecimento", "classificacao": "parcialmente sustentada", "alcance": "Perdas localizadas de HP inicial. Perda incondicional da competência e causa ainda incertas.", "fonte": "../CURRICULUM_ANALYSIS_V4.md"},
+    {"id": "representacao", "classificacao": "parcialmente sustentada", "alcance": "Fronteiras discretas afetam a política em estados fisicamente próximos. Impacto nas regressões permanece em aberto.", "fonte": "../REPRESENTATION_V4.md"},
+    {"id": "perda_ampla_pos_pooling", "classificacao": "contradita", "alcance": "Sondas ainda recuperam sinal físico do extrator; AUROC e AUPRC variam em sentidos distintos.", "fonte": "../DECODING_V4.md"},
+    {"id": "leitura_pela_cabeca", "classificacao": "parcialmente sustentada", "alcance": "AUPRC linear mais baixa após camadas de decisão, sinal ainda recuperável com sonda não linear e efeitos comportamentais sensíveis ao painel.", "fonte": "../DECODING_V4.md"},
+    {"id": "observabilidade_parcial", "classificacao": "sustentada", "alcance": "A trava interna de contato produz resultados distintos de HP em V4 idênticas. Evidência local para quatro ticks.", "fonte": "../DECODING_V4.md"},
+    {"id": "distribuicao_das_experiencias", "classificacao": "parcialmente sustentada", "alcance": "Ponderação e currículo alteram exposição e desempenho. A distribuição ótima e sua contribuição causal separada são desconhecidas.", "fonte": "../LATE_WEIGHTING_ANALYSIS_V4.md"},
+    {"id": "escassez_tardia", "classificacao": "sustentada", "alcance": "4,85% das decisões A/B após 300 s e concentração tardia em poucos episódios.", "fonte": "../LEARNING_DYNAMICS_V4.md"},
+    {"id": "credito_temporal", "classificacao": "inconclusiva", "alcance": "Horizonte teórico de GAE curto e incerteza da calibração do crítico. Efeito causal do crédito temporal carece de suporte.", "fonte": "../CONFIRMATION_AND_CRITIC.md"},
+    {"id": "alinhamento_recompensa", "classificacao": "parcialmente sustentada", "alcance": "O retorno permite trocas entre HP e XP. Reponderação não explica as regressões principais.", "fonte": "../LEARNING_DYNAMICS_V4.md"},
+    {"id": "conflito_defesa_ofensiva_xp", "classificacao": "parcialmente sustentada", "alcance": "Trade-offs em episódios e alternativas dominadas em alguns estados. O horizonte estratégico amplia a incerteza.", "fonte": "../BEHAVIORAL_PILOT.md"},
+    {"id": "generalizacao_seeds_dominios", "classificacao": "inconclusiva", "alcance": "Resultados mudam entre painéis e modos. Avaliação da Parte 3 com física nominal.", "fonte": "../PPO_RESEARCH_SYNTHESIS_V4.md"},
+    {"id": "memoria_e_hierarquia", "classificacao": "ainda não investigada adequadamente", "alcance": "Faltam contrastes controlados de memória observável e objetivos de composição.", "fonte": "../PPO_RESEARCH_SYNTHESIS_V4.md"}
+  ],
+  "candidatos": [
+    {"papel": "controle", "run": "g5-obstacles-v4-7m", "step": 15368704},
+    {"papel": "defesa", "run": "v4-authentic-curriculum-256/D1", "step": 15630848},
+    {"papel": "balanco_defesa_ofensiva", "run": "v4-authentic-curriculum-256/D1", "step": 15892992},
+    {"papel": "ofensiva", "run": "v4-progressive-clipping-256/B2", "step": 15892992},
+    {"papel": "recuperacao_parcial", "run": "v4-selective-kl-retention-128/E2", "step": 15892992},
+    {"papel": "referencia_historica_media", "run": "g5-obstacles-v4-7m", "step": 12847616},
+    {"papel": "referencia_historica_minimo", "run": "g5-obstacles-v4-7m", "step": 10502656}
+  ],
+  "proximo_teste": {
+    "direcao": "C",
+    "mecanismo": "PPO com preferência supervisionada por alternativas de dano imediatamente evitável que preservam ataque e XP.",
+    "controle": "A1/A2-041, após equivalência sem o termo auxiliar.",
+    "teto_decisoes_novas": 167936,
+    "teto_partidas_novas": 80,
+    "criterio_de_parada": "Cobertura insuficiente, equivalência neutra ausente, falha de transferência a partidas naturais, violação sistemática das guardas ou falta de replicação.",
+    "status": "proposto"
+  }
+}
