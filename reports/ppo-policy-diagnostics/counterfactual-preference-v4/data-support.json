@@ -1,0 +1,241 @@
+{
+  "status": "passed",
+  "coverage": {
+    "train": {
+      "original_states": 256,
+      "states": 68,
+      "pairs": 920,
+      "trajectories": 16,
+      "states_by_seed": {
+        "43101": 6,
+        "43102": 4,
+        "43103": 3,
+        "43104": 7,
+        "43109": 3,
+        "43110": 3,
+        "43111": 1,
+        "43112": 5,
+        "43117": 4,
+        "43118": 5,
+        "43119": 8,
+        "43120": 3,
+        "43125": 4,
+        "43126": 6,
+        "43127": 2,
+        "43128": 4
+      },
+      "wave": {
+        "1": 30,
+        "2": 15,
+        "3": 19,
+        "4": 3,
+        "5": 1
+      },
+      "sample": {
+        "risk": 68
+      },
+      "source_checkpoint": {
+        "12847616": 20,
+        "15368704": 12,
+        "15452672": 20,
+        "10502656": 16
+      },
+      "favored": {
+        "IDLE": 80,
+        "EAST": 93,
+        "SOUTHEAST": 100,
+        "SOUTH": 104,
+        "SOUTHWEST": 76,
+        "WEST": 102,
+        "NORTHWEST": 102,
+        "NORTHEAST": 146,
+        "NORTH": 117
+      },
+      "dominated": {
+        "NORTH": 157,
+        "WEST": 79,
+        "NORTHWEST": 111,
+        "IDLE": 90,
+        "EAST": 128,
+        "SOUTHEAST": 97,
+        "SOUTH": 65,
+        "SOUTHWEST": 95,
+        "NORTHEAST": 98
+      },
+      "max_trajectory_share": 0.11764705882352941,
+      "hp_at_most_30pct": 2,
+      "hp_at_least_70pct": 54,
+      "enemy_within_025u": 58,
+      "enemy_within_050u": 68,
+      "enemy_distance_missing": 0,
+      "any_offense_any_action": 12,
+      "pairs_with_offense": 88,
+      "pairs_both_offense_zero": 832,
+      "pairs_unequal_ticks": 0,
+      "pairs_dominated_death": 0,
+      "states_with_offensive_pair": 9,
+      "states_with_both_zero_pair": 62
+    },
+    "validation": {
+      "original_states": 128,
+      "states": 36,
+      "pairs": 524,
+      "trajectories": 8,
+      "states_by_seed": {
+        "43105": 3,
+        "43106": 6,
+        "43113": 2,
+        "43114": 6,
+        "43121": 4,
+        "43122": 8,
+        "43129": 5,
+        "43130": 2
+      },
+      "wave": {
+        "2": 4,
+        "3": 14,
+        "1": 17,
+        "4": 1
+      },
+      "sample": {
+        "risk": 35,
+        "representative": 1
+      },
+      "source_checkpoint": {
+        "12847616": 9,
+        "15368704": 8,
+        "15452672": 12,
+        "10502656": 7
+      },
+      "favored": {
+        "NORTH": 60,
+        "EAST": 45,
+        "SOUTHEAST": 55,
+        "NORTHEAST": 90,
+        "IDLE": 53,
+        "SOUTH": 47,
+        "SOUTHWEST": 34,
+        "WEST": 69,
+        "NORTHWEST": 71
+      },
+      "dominated": {
+        "NORTHWEST": 49,
+        "IDLE": 42,
+        "SOUTH": 66,
+        "SOUTHWEST": 73,
+        "WEST": 34,
+        "NORTH": 81,
+        "EAST": 91,
+        "SOUTHEAST": 59,
+        "NORTHEAST": 29
+      },
+      "max_trajectory_share": 0.2222222222222222,
+      "hp_at_most_30pct": 3,
+      "hp_at_least_70pct": 22,
+      "enemy_within_025u": 33,
+      "enemy_within_050u": 36,
+      "enemy_distance_missing": 0,
+      "any_offense_any_action": 7,
+      "pairs_with_offense": 68,
+      "pairs_both_offense_zero": 456,
+      "pairs_unequal_ticks": 0,
+      "pairs_dominated_death": 0,
+      "states_with_offensive_pair": 6,
+      "states_with_both_zero_pair": 32
+    },
+    "test": {
+      "original_states": 128,
+      "states": 44,
+      "pairs": 529,
+      "trajectories": 8,
+      "states_by_seed": {
+        "43107": 5,
+        "43108": 6,
+        "43115": 3,
+        "43116": 6,
+        "43123": 8,
+        "43124": 5,
+        "43131": 6,
+        "43132": 5
+      },
+      "wave": {
+        "1": 18,
+        "3": 13,
+        "6": 2,
+        "2": 10,
+        "4": 1
+      },
+      "sample": {
+        "risk": 42,
+        "representative": 2
+      },
+      "source_checkpoint": {
+        "12847616": 11,
+        "15368704": 9,
+        "15452672": 13,
+        "10502656": 11
+      },
+      "favored": {
+        "IDLE": 66,
+        "EAST": 57,
+        "SOUTHEAST": 39,
+        "SOUTH": 47,
+        "SOUTHWEST": 44,
+        "WEST": 56,
+        "NORTHWEST": 65,
+        "NORTHEAST": 94,
+        "NORTH": 61
+      },
+      "dominated": {
+        "NORTH": 121,
+        "WEST": 36,
+        "NORTHWEST": 53,
+        "EAST": 81,
+        "SOUTHEAST": 71,
+        "SOUTH": 50,
+        "IDLE": 29,
+        "SOUTHWEST": 53,
+        "NORTHEAST": 35
+      },
+      "max_trajectory_share": 0.18181818181818182,
+      "hp_at_most_30pct": 6,
+      "hp_at_least_70pct": 21,
+      "enemy_within_025u": 34,
+      "enemy_within_050u": 44,
+      "enemy_distance_missing": 0,
+      "any_offense_any_action": 13,
+      "pairs_with_offense": 113,
+      "pairs_both_offense_zero": 416,
+      "pairs_unequal_ticks": 34,
+      "pairs_dominated_death": 31,
+      "states_with_offensive_pair": 13,
+      "states_with_both_zero_pair": 33
+    }
+  },
+  "minimum": {
+    "train": [
+      32,
+      8
+    ],
+    "test": [
+      16,
+      4
+    ]
+  },
+  "ambiguity": {
+    "exact_duplicate_groups": [],
+    "exact_label_conflicts": [],
+    "exact_cross_split_groups": [],
+    "different_trajectory_same_wave_neighbors": 511,
+    "neighbor_rms_minimum": 0.1367223207801928,
+    "neighbor_rms_median": 0.22073988066803724,
+    "neighbors_at_rms_001_or_less": 0,
+    "near_neighbors_disagree_safe_set": 0,
+    "near_neighbors_disagree_outcomes": 0
+  },
+  "sources_sha256": {
+    "reports\\ppo-policy-diagnostics\\decoding-v4-20261204-panel\\panel.json": "d605e8949a21a85b8cddd08a71a34f758d2df2b3b490aed747f894d407a9ce46",
+    "reports\\ppo-policy-diagnostics\\decoding-v4-20261204-panel\\panel.npz": "b81b6f1ceb48b92ee9b6fd95c5b2531c7b72e6735fd7d753423fef597fa39ce0",
+    "reports\\ppo-policy-diagnostics\\decoding-v4-20261204-panel\\results.json": "ce18f0b2771643993f2244454ca43445d89b9b894f98538ac1a9e0a645345f04"
+  }
+}
