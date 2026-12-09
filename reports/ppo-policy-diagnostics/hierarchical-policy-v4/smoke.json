@@ -1,0 +1,93 @@
+{
+  "plan_sha256": "235ed7e8fa5265875ebf9810b85217d1fffc10634d3858be71708602f192a79f",
+  "state": "replay-416",
+  "initial": {
+    "episode_sha256": "1d0c35f9cced6c474f18e05af55785ca5f6cedd4f23ccf7929accb15a7e5fde0",
+    "defense_sha256": "fb90b86a291e890a0d4fc42ee2c920764f660a4d0fff9abae913575f21bd7478",
+    "physics_rng_sha256": "8908dd6e798b0ba4af55e5a66e71d704ee29f47102ba8dfdbaff0f42b8ac89a5",
+    "action_rng": null
+  },
+  "marks": {
+    "1": {
+      "elapsed_s": 1.0000000000000142,
+      "status": "observed",
+      "termination": null,
+      "survived_to_deadline": true,
+      "hp": 120.0,
+      "hp_lost": 0.0,
+      "xp_collected": 0,
+      "kills": 0,
+      "level": 1,
+      "reward_components": {
+        "survival": 0.1000000000000012,
+        "xp": 0.0,
+        "death": 0.0,
+        "hp_potential": -0.0014999999999998348
+      },
+      "return": 0.09850000000000136,
+      "complete_decisions": 15,
+      "partial_action": false,
+      "partial_wall_steps": 0,
+      "full_wall_steps": 0,
+      "blocked_decisions": 0,
+      "blocked_decision_fraction": 0.0,
+      "death": 0,
+      "movement_decisions": 12,
+      "blocked_per_move": 0.0
+    },
+    "3": {
+      "elapsed_s": 3.000000000000014,
+      "status": "observed",
+      "termination": null,
+      "survived_to_deadline": true,
+      "hp": 120.0,
+      "hp_lost": 0.0,
+      "xp_collected": 0,
+      "kills": 0,
+      "level": 1,
+      "reward_components": {
+        "survival": 0.3000000000000024,
+        "xp": 0.0,
+        "death": 0.0,
+        "hp_potential": -0.004499999999999504
+      },
+      "return": 0.29550000000000287,
+      "complete_decisions": 45,
+      "partial_action": false,
+      "partial_wall_steps": 0,
+      "full_wall_steps": 0,
+      "blocked_decisions": 0,
+      "blocked_decision_fraction": 0.0,
+      "death": 0,
+      "movement_decisions": 34,
+      "blocked_per_move": 0.0
+    },
+    "10": {
+      "elapsed_s": 9.999999999999986,
+      "status": "observed",
+      "termination": null,
+      "survived_to_deadline": true,
+      "hp": 116.0,
+      "hp_lost": 4.0,
+      "xp_collected": 5,
+      "kills": 9,
+      "level": 2,
+      "reward_components": {
+        "survival": 1.000000000000004,
+        "xp": 0.5,
+        "death": 0.0,
+        "hp_potential": -0.018309333333332345
+      },
+      "return": 1.4816906666666716,
+      "complete_decisions": 150,
+      "partial_action": false,
+      "partial_wall_steps": 16,
+      "full_wall_steps": 8,
+      "blocked_decisions": 6,
+      "blocked_decision_fraction": 0.04,
+      "death": 0,
+      "movement_decisions": 120,
+      "blocked_per_move": 0.05
+    }
+  }
+}

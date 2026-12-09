@@ -1,0 +1,535 @@
+{
+  "format_version": 1,
+  "runtime": {
+    "python": "3.12.6",
+    "simulator": "0.1.0",
+    "numpy": "2.2.6",
+    "gymnasium": "1.2.3",
+    "torch": "2.7.1+cpu",
+    "stable-baselines3": "2.7.1"
+  },
+  "policies": {
+    "origin": "runs\\ppo-experiments\\g5-obstacles-v4-7m\\checkpoints\\step-15368704",
+    "D1-128": "runs\\ppo-experiments\\v4-authentic-curriculum-256\\D1\\checkpoints\\step-15630848",
+    "D1-256": "runs\\ppo-experiments\\v4-authentic-curriculum-256\\D1\\checkpoints\\step-15892992",
+    "C2-256": "runs\\ppo-experiments\\v4-late-experience-weighting-256\\C2\\checkpoints\\step-15892992",
+    "F2-41": "runs\\ppo-experiments\\v4-counterfactual-preference-41\\F2\\checkpoints\\step-15452672"
+  },
+  "windows_s": [
+    1,
+    3,
+    10
+  ],
+  "settings": {
+    "horizon_s": 487,
+    "action_ticks": 4,
+    "upgrades": "prefer_slash",
+    "reward": {
+      "survival_per_second": 0.1,
+      "raw_xp": 0.1,
+      "death_penalty": 2,
+      "xp_by_level": [],
+      "hp_potential_v1_gamma": 0.9998
+    },
+    "observation": {
+      "common_limit": 32,
+      "property_limit": 512,
+      "detail_radius": null
+    },
+    "defense_metrics": true,
+    "defense_hp_marks_s": [
+      15,
+      30,
+      45,
+      60,
+      90,
+      120,
+      180,
+      240,
+      300,
+      315,
+      360,
+      420,
+      456.07,
+      487
+    ]
+  },
+  "bank_sha256": "4085af25e0e1aaf4f327db7fe43693336f03f566962009b9759f85f9c680fe2c",
+  "criteria": {
+    "gap_u": 0.4,
+    "gem_u": 0.85,
+    "min_wins": 3
+  },
+  "states": [
+    {
+      "id": "replay-416",
+      "source": "replay",
+      "index": 416,
+      "seed": 43127,
+      "time_s": 7.266666666666666,
+      "band": "early",
+      "context": "danger",
+      "features": {
+        "clearance_u": 0.08824188361085855,
+        "gem_u": 2.180530958317531
+      },
+      "archive_split": "train",
+      "domain": "nominal",
+      "obs_sha256": "9d941d15086a124008bd447345312da113004d419d7c2ff46fef9c5597edc3c5",
+      "split": "development"
+    },
+    {
+      "id": "replay-001",
+      "source": "replay",
+      "index": 1,
+      "seed": 43101,
+      "time_s": 31.66666666666663,
+      "band": "early",
+      "context": "danger",
+      "features": {
+        "clearance_u": 0.038638419180428346,
+        "gem_u": 1.9029939906887305
+      },
+      "archive_split": "train",
+      "domain": "nominal",
+      "obs_sha256": "e3fe91553a54e99f13e2a38ce9b294536ea54bf4155f3e44b702a5482fbebdac",
+      "split": "development"
+    },
+    {
+      "id": "replay-053",
+      "source": "replay",
+      "index": 53,
+      "seed": 43104,
+      "time_s": 113.34999999999998,
+      "band": "early",
+      "context": "farm",
+      "features": {
+        "clearance_u": 0.5501970292148906,
+        "gem_u": 0.4621963069173189
+      },
+      "archive_split": "train",
+      "domain": "nominal",
+      "obs_sha256": "a2ab96b90ac318e46eeb124fcf96f7b7b0b6dfce3dea1406fa07d0b082be429d",
+      "split": "development"
+    },
+    {
+      "id": "replay-469",
+      "source": "replay",
+      "index": 469,
+      "seed": 43130,
+      "time_s": 53.16666666666666,
+      "band": "early",
+      "context": "conflict",
+      "features": {
+        "clearance_u": 0.06506268897304526,
+        "gem_u": 0.3128042234028212
+      },
+      "archive_split": "validation",
+      "domain": "nominal",
+      "obs_sha256": "bcbeb5b5715ec574632540c45c062d95967c928f3235e67820e63474f63e5eac",
+      "split": "development"
+    },
+    {
+      "id": "A2-r192-w7",
+      "source": "bank",
+      "seed": 1335,
+      "time_s": 178.68333333333348,
+      "band": "middle",
+      "context": "danger",
+      "features": {
+        "clearance_u": 0.25287559302612217,
+        "gem_u": 1.0258633600840574
+      },
+      "domain": "randomized",
+      "obs_sha256": "49d8ed47ec91491cba0001fb34d4594e55be68676acc631547ad3457eddccb85",
+      "split": "development"
+    },
+    {
+      "id": "B2-r040-w2",
+      "source": "bank",
+      "seed": 1130,
+      "time_s": 151.05000000000004,
+      "band": "middle",
+      "context": "danger",
+      "features": {
+        "clearance_u": 0.243415400990707,
+        "gem_u": 1.063236938530955
+      },
+      "domain": "randomized",
+      "obs_sha256": "e0c6e2616f87e94b8cfc3bd1cf8d27e2870d7345c1fe363adad9ae50e051a9ac",
+      "split": "development"
+    },
+    {
+      "id": "B2-r152-w7",
+      "source": "bank",
+      "seed": 1311,
+      "time_s": 218.60000000000008,
+      "band": "middle",
+      "context": "farm",
+      "features": {
+        "clearance_u": 2.59348655682225,
+        "gem_u": 0.6636979696510945
+      },
+      "domain": "nominal",
+      "obs_sha256": "81e5f24f7f80dd7c94a4b61ecff69e9e14a51da4bddddd82dac9363c6704b53d",
+      "split": "development"
+    },
+    {
+      "id": "B1-r136-w2",
+      "source": "bank",
+      "seed": 1178,
+      "time_s": 145.416666666667,
+      "band": "middle",
+      "context": "conflict",
+      "features": {
+        "clearance_u": 0.3545042670349539,
+        "gem_u": 0.3083034768319825
+      },
+      "domain": "nominal",
+      "obs_sha256": "5cb035f05d1c19e981904f3aa9e59da22adb93f9348bc180490bc9cd07f1e4d0",
+      "split": "development"
+    },
+    {
+      "id": "B2-r041-w5",
+      "source": "bank",
+      "seed": 1253,
+      "time_s": 378.86666666666633,
+      "band": "late",
+      "context": "farm",
+      "features": {
+        "clearance_u": 0.6553840626235358,
+        "gem_u": 0.8403709668604936
+      },
+      "domain": "randomized",
+      "obs_sha256": "fec902868d51fec93c1d0ccb46c4c6a9c0502a147b5b7512f43be69029e95f7c",
+      "split": "development"
+    },
+    {
+      "id": "B1-r168-w5",
+      "source": "bank",
+      "seed": 1317,
+      "time_s": 352.0999999999999,
+      "band": "late",
+      "context": "farm",
+      "features": {
+        "clearance_u": null,
+        "gem_u": 0.2930170713386542
+      },
+      "domain": "randomized",
+      "obs_sha256": "ba72ea02d57f41a89066294229d64db96d7e3ca8526e48fd63f7fa0e1e83f5f4",
+      "split": "development"
+    },
+    {
+      "id": "A2-r160-w7",
+      "source": "bank",
+      "seed": 1319,
+      "time_s": 454.0,
+      "band": "late",
+      "context": "conflict",
+      "features": {
+        "clearance_u": 0.03799501021665646,
+        "gem_u": 0.14416138510047125
+      },
+      "domain": "nominal",
+      "obs_sha256": "2e62edf59d984a7b32c221fd7b708cb6c44556ee43a3a1f37c22f6b7c1cb14bf",
+      "split": "development"
+    },
+    {
+      "id": "C2-r248-w5",
+      "source": "bank",
+      "seed": 1373,
+      "time_s": 317.43333333333294,
+      "band": "late",
+      "context": "conflict",
+      "features": {
+        "clearance_u": 0.36433251503519054,
+        "gem_u": 0.3002920519785824
+      },
+      "domain": "nominal",
+      "obs_sha256": "c1b88860ff8f2411e113ef657b3742b7d089897be232412c3681cfed1397e869",
+      "split": "development"
+    },
+    {
+      "id": "replay-497",
+      "source": "replay",
+      "index": 497,
+      "seed": 43132,
+      "time_s": 20.333333333333314,
+      "band": "early",
+      "context": "danger",
+      "features": {
+        "clearance_u": 0.08390123632172009,
+        "gem_u": null
+      },
+      "archive_split": "test",
+      "domain": "nominal",
+      "obs_sha256": "4f1b35a95bb3ea52f24863b26672e4a7c90ee2ff851a6f625be45fc5267097ab",
+      "split": "verification"
+    },
+    {
+      "id": "replay-115",
+      "source": "replay",
+      "index": 115,
+      "seed": 43108,
+      "time_s": 27.566666666666634,
+      "band": "early",
+      "context": "danger",
+      "features": {
+        "clearance_u": 0.06591261965454287,
+        "gem_u": null
+      },
+      "archive_split": "test",
+      "domain": "nominal",
+      "obs_sha256": "07a0d90097c05050ee1cb7115eb782171f632ce36f62c8996beba09c059db293",
+      "split": "verification"
+    },
+    {
+      "id": "replay-231",
+      "source": "replay",
+      "index": 231,
+      "seed": 43115,
+      "time_s": 63.06666666666666,
+      "band": "early",
+      "context": "farm",
+      "features": {
+        "clearance_u": 0.41170719879219503,
+        "gem_u": 0.6388146904806282
+      },
+      "archive_split": "test",
+      "domain": "nominal",
+      "obs_sha256": "84a20710f957280d7c6c271453531cc7f00df41f5190cdfdc5f03dd5638ceca3",
+      "split": "verification"
+    },
+    {
+      "id": "replay-484",
+      "source": "replay",
+      "index": 484,
+      "seed": 43131,
+      "time_s": 68.93333333333328,
+      "band": "early",
+      "context": "conflict",
+      "features": {
+        "clearance_u": 9.999999701955607e-07,
+        "gem_u": 0.2205230525949444
+      },
+      "archive_split": "test",
+      "domain": "nominal",
+      "obs_sha256": "18de5821c706940bba565afe02924f21b5dbb351d478c478edd3eeb573267363",
+      "split": "verification"
+    },
+    {
+      "id": "A1-r224-w4",
+      "source": "bank",
+      "seed": 1284,
+      "time_s": 174.51666666666668,
+      "band": "middle",
+      "context": "danger",
+      "features": {
+        "clearance_u": 0.09216202748773863,
+        "gem_u": 0.9848789208781122
+      },
+      "domain": "randomized",
+      "obs_sha256": "c85c42ef68b955ac8803008801ff2234f9e06d5c71c5c616ca1f763522608220",
+      "split": "verification"
+    },
+    {
+      "id": "B2-r208-w4",
+      "source": "bank",
+      "seed": 1300,
+      "time_s": 146.0833333333334,
+      "band": "middle",
+      "context": "danger",
+      "features": {
+        "clearance_u": 0.3540699183431655,
+        "gem_u": 1.0443388834616556
+      },
+      "domain": "randomized",
+      "obs_sha256": "094b33f0655fe4086206102b0012b42d96eee87b372d7d9a04b5745db2aac8ff",
+      "split": "verification"
+    },
+    {
+      "id": "A2-r024-w0",
+      "source": "bank",
+      "seed": 1000,
+      "time_s": 227.86666666666676,
+      "band": "middle",
+      "context": "farm",
+      "features": {
+        "clearance_u": 0.990327360450033,
+        "gem_u": 0.27930974692540467
+      },
+      "domain": "nominal",
+      "obs_sha256": "749beb6955a7cb0d584b0b1607c9382e38b4bba88dbd4be9fb3ab589b306518f",
+      "split": "verification"
+    },
+    {
+      "id": "C2-r088-w0",
+      "source": "bank",
+      "seed": 1032,
+      "time_s": 160.0833333333334,
+      "band": "middle",
+      "context": "conflict",
+      "features": {
+        "clearance_u": 0.36908216031683677,
+        "gem_u": 0.4771825066953127
+      },
+      "domain": "nominal",
+      "obs_sha256": "251171dbd91bbfda140fb38fc2d194b7a83c0e15ee9c223c091c859ca8c7d7d6",
+      "split": "verification"
+    },
+    {
+      "id": "B1-r136-w1",
+      "source": "bank",
+      "seed": 1113,
+      "time_s": 409.5333333333333,
+      "band": "late",
+      "context": "farm",
+      "features": {
+        "clearance_u": 0.9626945614327348,
+        "gem_u": 0.40749993403714985
+      },
+      "domain": "randomized",
+      "obs_sha256": "2b9995880c04bda70e681a373f033ad6d41beb0655d62bc5ad3607ef8a67a347",
+      "split": "verification"
+    },
+    {
+      "id": "C1-r072-w5",
+      "source": "bank",
+      "seed": 1269,
+      "time_s": 349.716666666666,
+      "band": "late",
+      "context": "farm",
+      "features": {
+        "clearance_u": null,
+        "gem_u": 0.5118373877611675
+      },
+      "domain": "randomized",
+      "obs_sha256": "5a33ae7d864653594798fdda00299f8577b570badc476abe81ea373d94889c5e",
+      "split": "verification"
+    },
+    {
+      "id": "A1-r248-w2",
+      "source": "bank",
+      "seed": 1242,
+      "time_s": 374.5999999999999,
+      "band": "late",
+      "context": "conflict",
+      "features": {
+        "clearance_u": 0.3327635194619842,
+        "gem_u": 0.5300076040042067
+      },
+      "domain": "nominal",
+      "obs_sha256": "6ff68f5e10f0c228dea7a71663fbeb59a21bce5d08682c05b72b5a73a7ce7ab1",
+      "split": "verification"
+    },
+    {
+      "id": "C1-r232-w6",
+      "source": "bank",
+      "seed": 1214,
+      "time_s": 376.2833333333331,
+      "band": "late",
+      "context": "conflict",
+      "features": {
+        "clearance_u": 0.3979948078839901,
+        "gem_u": 0.5718592002162454
+      },
+      "domain": "nominal",
+      "obs_sha256": "98c860298ff6802a3c99ce6e778d8a8fb8488814f2d86e1e629055cff665b89e",
+      "split": "verification"
+    }
+  ],
+  "sources_sha256": {
+    "reports\\ppo-policy-diagnostics\\decoding-v4-20261204-panel\\panel.json": "d605e8949a21a85b8cddd08a71a34f758d2df2b3b490aed747f894d407a9ce46",
+    "reports\\ppo-policy-diagnostics\\decoding-v4-20261204-panel\\panel.npz": "b81b6f1ceb48b92ee9b6fd95c5b2531c7b72e6735fd7d753423fef597fa39ce0",
+    "reports\\ppo-policy-diagnostics\\decoding-v4-20261204-panel\\results.json": "ce18f0b2771643993f2244454ca43445d89b9b894f98538ac1a9e0a645345f04",
+    "runs\\ppo-experiments\\v4-authentic-curriculum-256\\plan.json": "ee9ded9e15990e761c65e41b989140ba6f48bfbbc6783c02ce1c553cc70c76aa",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\manifest.json": "4085af25e0e1aaf4f327db7fe43693336f03f566962009b9759f85f9c680fe2c",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\A2-r192-w7.pkl.zlib": "26b2a0aece23a306ddca4c42be07ed8577abad04ac3043f6f0e2eeff91041006",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\B2-r040-w2.pkl.zlib": "61c7574f08dd268d848953eede0b5c1dc3387f5ef1068d0ad2c7d8a2abf8f467",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\B2-r152-w7.pkl.zlib": "2520d732461672459a159e6a5b5c26417dcbd37bc4b353a1ad4c87e41efec703",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\B1-r136-w2.pkl.zlib": "b587c38fcbe4d4df8767df68e37e886242e92696a5f4d53ba5442ddf9fdbcc54",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\B2-r041-w5.pkl.zlib": "b6907ffeac21904085c378a7049cb708d24f8f45cb517e9c86ff93936bd18de5",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\B1-r168-w5.pkl.zlib": "7d654567a51ffc5c98a14ac0404a55eb6833e7c893ff5e3bea8273209cd4666b",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\A2-r160-w7.pkl.zlib": "87713b38ce2ab2fe3ce92830fb00c6db7e08fbfb4b67e558789cbfd31b2b4839",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\C2-r248-w5.pkl.zlib": "1bddee7d971bf23323efe4f6352ce7c0ddf89214cf9eedd6ce1995e56d84a169",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\A1-r224-w4.pkl.zlib": "3c4a89f634f3ab19204f6bffa07727b469888046fba8d3152ff4182e2536c808",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\B2-r208-w4.pkl.zlib": "cada04551e1ce6852e9af3a586bd851dc4702676177733df95fd40ccf35afcf4",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\A2-r024-w0.pkl.zlib": "47149c85902980459c4c816ee3b85e90c233eb42eee244216460d008aeaa8640",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\C2-r088-w0.pkl.zlib": "7ae680118ec0dae2cb302972e03db83687220f024b34f815039506a14a068cc9",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\B1-r136-w1.pkl.zlib": "ebbb7601c0bdeeec5f1e81f1f188462dbce16f34a76cc80735652e799ca4edd1",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\C1-r072-w5.pkl.zlib": "fccbaca6e0b0a9622d859c092b44018ff61bce2fc15697f5142a3b92d03881f1",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\A1-r248-w2.pkl.zlib": "8cdf0a05f27045d43c53bc6630f812d21992993ffa36cd65e0e014e57e7e2ad7",
+    "reports\\ppo-policy-diagnostics\\authentic-curriculum-v4\\bank\\C1-r232-w6.pkl.zlib": "2af5c06c492916a23ee4be1de746f9d8eb8dad8573e1e9e58bc7247c790acc38",
+    "src\\vs_sim\\__init__.py": "19832a1ddb71fa59245f80fbe1a05ad053ecdaaa9330c63df194e6f9691330ec",
+    "src\\vs_sim\\attacks.py": "575d1decc2a38c324844b246dd07cb854acf0e2f9ae157f795f6cc0b0a5c2742",
+    "src\\vs_sim\\attribute_validation.py": "1baa3d3b069344fef797c636686b8e9ff5222f75da12bc8c357f989f0c5aa31e",
+    "src\\vs_sim\\benchmark.py": "e6364bc1be456e874e73d1d8a5d3f9f3492fa279baf069efb17cc6b3712e49af",
+    "src\\vs_sim\\circular_weapons.py": "58f0ffb08fd350b78e1969160d7c6e81c9af0e045436c50f3d0878ad765e07c0",
+    "src\\vs_sim\\cli.py": "a1a45a1225022fa961ce28f30f801bfa9f60792b70c4917af57eae0af528436e",
+    "src\\vs_sim\\config.py": "3e4f16d5680248b66ef0cc0f6730b7635ed8cd2943c82845ebc514a0aa380c35",
+    "src\\vs_sim\\dev.py": "8a76b46a6ef07663da976429c9a2730f3367833ed4dcd66067072ef63dfc4457",
+    "src\\vs_sim\\encounter.py": "d3b592f23eaf84ec1866a1562a8126ce977757aebbaf0992118912026f24c522",
+    "src\\vs_sim\\gems.py": "f8379efc41e118d1bc39d9f0b78209d700b598edd1dc0b2a3e61b12c8e7b6e87",
+    "src\\vs_sim\\landmark.py": "61f60049d55aa1e581257cf88e7fb80d873e9b86054d0605e662ec3128f03fb6",
+    "src\\vs_sim\\multiweapon_validation.py": "57e2a48dfd203546d3a66444e378aa59516e29c1ac94a770556055a9c4e1830f",
+    "src\\vs_sim\\obstacles.py": "c2ab30fad8e04af294ff9080276277500eecf686599dc784cfb3b54cc4a1675b",
+    "src\\vs_sim\\player_stats.py": "a124204e46704adf2859c8c0eb71a7c264e28970e518135f1a93eee000547715",
+    "src\\vs_sim\\progression.py": "78568237fd6208ea79a8fff3c68ac8103de63ce0cfe5db82796866860579b396",
+    "src\\vs_sim\\research\\__init__.py": "3c9f4b488d4ba776e17404c09b528fba0b495608ce767365dcfb513cbeeefc2a",
+    "src\\vs_sim\\research\\architecture.py": "5d7e477a46c1620f652a22cb2bbe3a84c90cc803e959112d5a35a00ead5d8586",
+    "src\\vs_sim\\research\\audit.py": "eca60e9771c9a950463a778937c40e046aefd87b2f1afb8481c63fdc6fbb5b00",
+    "src\\vs_sim\\research\\bench.py": "79c073386640960ff4ca337ee92ee55ff62b5b77910d4f8abea857addbc8e294",
+    "src\\vs_sim\\research\\checkpoint.py": "5386a16df2c75a0730189a4552c94febe59c550644b724147e866b211e97f6f3",
+    "src\\vs_sim\\research\\contact_transfer.py": "2b8990f000fce396f23808ebe67c27ddcbe18b3d312d9e3d693e545675503e73",
+    "src\\vs_sim\\research\\contract.py": "6c5eae2faa905d050d1c16654c7c6e5847640065e3fac6ef254b54360661361a",
+    "src\\vs_sim\\research\\deep_sets.py": "e11dfac2231b9e7c73bf6ac289526fa1ea58c982751633d937b4faa26ca72867",
+    "src\\vs_sim\\research\\defense.py": "4cc297ef1784213c740b144759449229c4d688084a8878e1a58d4c1af4ee8bab",
+    "src\\vs_sim\\research\\development.py": "21ee540de54026f80b46c56e73875db96abc7ec3798b5b6215fe059c823efa0f",
+    "src\\vs_sim\\research\\domain_randomization.py": "a7abc145545cc36dcfb055df11e888fef68c64945953f52628344970e51b533f",
+    "src\\vs_sim\\research\\encoder.py": "2a07039c71011ee06f509696bb47d3767a6a4fd397759e0e09ca347c78af14ca",
+    "src\\vs_sim\\research\\env.py": "2cb55d4097248ebd78144f46ef6abe59bd9f08767ce8ac0856cf6fe7c45caf62",
+    "src\\vs_sim\\research\\episode.py": "9e171992a748d84859485620e28a34b0529da625fd8b6680891d759dc4c8294d",
+    "src\\vs_sim\\research\\evaluate.py": "37151935968f93c691ec86a700250a64f7e48ce7d4be67a8c253085fba5ac854",
+    "src\\vs_sim\\research\\experiment.py": "ff8aa24abf2885082cf3fe59582096be53128697f9e08ad037eeaa3c99285014",
+    "src\\vs_sim\\research\\experiment_plan.py": "b8efdb6d9ef9214fd62e1e5ab5e91eb8967cabb4bf6f47f0458ff4d8ba304262",
+    "src\\vs_sim\\research\\geometry.py": "0f4b0d0195c3445085a4c43a1d9711092f3a4e76bf0a7ebe7c9b367db2167fb8",
+    "src\\vs_sim\\research\\geometry_migration.py": "994240eb03553db5e3638c8196bdc97fe285a78e1d28f9ce46bdc1b2db41fb95",
+    "src\\vs_sim\\research\\monitoring.py": "7738d5a1f6f45e9c129bd34932e270a3a6a52f9ae088ceabef0bdc5087638a85",
+    "src\\vs_sim\\research\\observation.py": "3af76ab0724a6ac02e3bcd12267b7d2d80a916680cd88fc4fed686a7618ac8a8",
+    "src\\vs_sim\\research\\obstacle_migration.py": "2a5eaad70d559bfb6c93ccde536643bdb6e9915efa782c0c079c083fc0a06ceb",
+    "src\\vs_sim\\research\\obstacle_observation.py": "8337869d1617aa79f753f598bf7f8fcc0589377888fe5ef98565cabe0c75685c",
+    "src\\vs_sim\\research\\parallel_bench.py": "4310c1a2ce689672860e30ed0b6e43c269442e539a7fd7077b60d5f27dedeabd",
+    "src\\vs_sim\\research\\performance.py": "082bb25335a233886142351fa34f9fa11af748b64e9bffcdfcbb85efc1457320",
+    "src\\vs_sim\\research\\playback.py": "4743cedce3703025044d4c161ac14eed17ef924dbf398809c78915211d53d4a8",
+    "src\\vs_sim\\research\\policy_panel.py": "2f1dd709fbf4a7a6eae08fa220f015d657ba170590198e1c0bd5800920035b2d",
+    "src\\vs_sim\\research\\spatial_observation.py": "98a611f6ac57fa5e184ccbf7a8116fc6f60c8b5b7060af1a1f116e3dbee0369c",
+    "src\\vs_sim\\research\\stability.py": "ee9551f5aea08da417549d0517ea75d6e96c69369bccc5cb3cbe1d28b88135ce",
+    "src\\vs_sim\\research\\thermal.py": "512905d00be3af86580c2c48554d34fae1aaa658508d2df62fe39d297f87a36e",
+    "src\\vs_sim\\research\\train.py": "ccbb78722f858389cb1a56fbb4c2cf7055ff9ac32f80fcc29ec98ba46aae71e9",
+    "src\\vs_sim\\research\\training_env.py": "778097af5bdb7c398cb9e0a54e34e8d02f601605c747267549847f0470e997df",
+    "src\\vs_sim\\research\\training_windows.py": "05173ad9b62ba04faed7225d5f2992f6ce147b8e4a0ef2a115aa6acf11beff8f",
+    "src\\vs_sim\\research\\transfer.py": "6fb97bc25ebadca01db83b99fd15b4ab70b18b4aade9c0a7df26f1054612a3dd",
+    "src\\vs_sim\\rl.py": "fd3994941c88adeae1c1aefbfa6e784cb73a854081eebeb008c55ba5dc651d5f",
+    "src\\vs_sim\\sim.py": "de4acef6e60d8b3b8a939892187a28ac4a947545bdbe1226f7f26660a08e48c3",
+    "src\\vs_sim\\spatial.py": "c68f9bbd9c2967003cfc122b7be9b1f3237e7ed9cd6477db12e9a36f0f0b2b83",
+    "src\\vs_sim\\swarm_calibration.py": "84582c6670ca281a490646c523d63531c1e661a2d08d99a2e9c6742bc6f3c538",
+    "src\\vs_sim\\validation.py": "c36cdb1e65ba652921b51ef01893682a9071739028afbea0e71697a9488ecaa8",
+    "src\\vs_sim\\viewer.py": "0e7388a483fbc178bdd24142f848c5ed5060fdfc557ca51c10ed16e81f22af01",
+    "src\\vs_sim\\weapon_stats.py": "ba5bf5c31ae84a6fe1eaf9ce92dd0290f98b4df750569b95dee4fba4809ea96e",
+    "src\\vs_sim\\weapon_telemetry.py": "463d550ac5aaa80dc689661bb605900b4b3fae0de8db6d518971c378ae349955",
+    "src\\vs_sim\\weapons.py": "74adcdb79b43caab96a79f2b5a5f899d942104b675c09dc43b61cfc8e7559d62",
+    "scripts\\diagnose_ppo_hierarchy.py": "133a4dfe2750f541100e4c155267cd2d68ce71fc83c5532517ad50b9b78a8843",
+    "scripts\\ppo_behavior_replay.py": "c0f6e546cfbaa22771e238c7abf9bd6c21aa052b80a153d3922f06644e59709e",
+    "scripts\\ppo_curriculum_bank.py": "ec9b32de5a47185a3555e048218428da6709b4a4b3a5188edb37439794cc8016",
+    "runs\\ppo-experiments\\g5-obstacles-v4-7m\\checkpoints\\step-15368704\\manifest.json": "75b655cc9775354ae344e6e979e56afa956daf194a045e6cc067f3868ec654cb",
+    "runs\\ppo-experiments\\g5-obstacles-v4-7m\\checkpoints\\step-15368704\\model.zip": "ed19d6a25b265dc4c6e09e7ba0beee75e75756617ca24df76fd87746f775977b",
+    "runs\\ppo-experiments\\v4-authentic-curriculum-256\\D1\\checkpoints\\step-15630848\\manifest.json": "53cb877af5929b501d0e727b4c61ca20883d898b2df1ee4629946f305fa62917",
+    "runs\\ppo-experiments\\v4-authentic-curriculum-256\\D1\\checkpoints\\step-15630848\\model.zip": "c5232469a22a17acdfa74e42afd40bc77a739aead22753e8787ba04676b44fb7",
+    "runs\\ppo-experiments\\v4-authentic-curriculum-256\\D1\\checkpoints\\step-15892992\\manifest.json": "24e97573885ae6c7435eee9368674de974a12467d2035555dde33b71c44ec924",
+    "runs\\ppo-experiments\\v4-authentic-curriculum-256\\D1\\checkpoints\\step-15892992\\model.zip": "147cce46b8269863a7e8dae13d5060e5117daa47031015b991380677816fa216",
+    "runs\\ppo-experiments\\v4-late-experience-weighting-256\\C2\\checkpoints\\step-15892992\\manifest.json": "2bef2f3210f5d13a1a19db6b7c22d9f6907b8fd1d1cca287a277433ab0901b23",
+    "runs\\ppo-experiments\\v4-late-experience-weighting-256\\C2\\checkpoints\\step-15892992\\model.zip": "61df1efcd2cccebc1a4f84cd1061480d9332276f7aeacb9406974c15c79b3603",
+    "runs\\ppo-experiments\\v4-counterfactual-preference-41\\F2\\checkpoints\\step-15452672\\manifest.json": "989507d785bef2979467c02bfc9f9632cfa8a9060985d16abf762417df27a5fd",
+    "runs\\ppo-experiments\\v4-counterfactual-preference-41\\F2\\checkpoints\\step-15452672\\model.zip": "5ecc3b0a00ee24d4817c1c0135bb70e19ae35ec15a61a6dd2bf7e5a58e24458c"
+  }
+}
