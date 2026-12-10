@@ -1,4 +1,8 @@
-# Simulador de pesquisa para Vampire Survivors
+# Vampire Survivors Research Simulator
+
+This research snapshot covers the historical 315-second V2-G arm E, the human benchmark and the original simulator and JEV research guidelines.
+
+Start with the [technical index](docs/README.md) or the [experiment index](experiments/README.md). Use the main branch for current development.
 
 Este simulador independente permite desenvolver, treinar e avaliar políticas
 para Vampire Survivors. Os primeiros cinco minutos de Mad Forest foram o
