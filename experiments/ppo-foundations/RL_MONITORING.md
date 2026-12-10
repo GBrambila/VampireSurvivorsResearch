@@ -1,6 +1,6 @@
 # PPO de 180 segundos com acompanhamento
 
-O [experimento de 180 segundos](config/rl_ppo_180s.json) usa o [perfil experimental](config/forest_rl_315s.json), quatro ticks a 60 Hz por decisão e a mesma arquitetura PPO em CPU do primeiro experimento. A rede é inicializada com a seed 7123 em uma execução nova. A recompensa é `0,10 × segundos ativos + 0,20 × XP bruto coletado − 2,00 em caso de morte`. O histórico do experimento de 60 segundos está no [relatório inicial](RL_IMPLEMENTATION_REPORT.md).
+O [experimento de 180 segundos](../../config/rl_ppo_180s.json) usa o [perfil experimental](../../config/forest_rl_315s.json), quatro ticks a 60 Hz por decisão e a mesma arquitetura PPO em CPU do primeiro experimento. A rede é inicializada com a seed 7123 em uma execução nova. A recompensa é `0,10 × segundos ativos + 0,20 × XP bruto coletado − 2,00 em caso de morte`. O histórico do experimento de 60 segundos está no [relatório inicial](RL_IMPLEMENTATION_REPORT.md).
 
 O teto padrão é de 500.000 transições. Como a atualização usa rollouts completos de 512, esse teto agenda 499.712 transições. O treino pode encerrar antes, com o limite padrão de 7.200 segundos de treino ou por interrupção. `--transitions` e `--max-wall-seconds` ajustam esses limites.
 

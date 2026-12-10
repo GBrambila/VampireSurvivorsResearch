@@ -2,7 +2,7 @@
 
 Os perfis de 300 e 315 s usam os parâmetros aprovados de movimentação,
 câmera, colisão e HorizontalSlash. O perfil de 60 s serve de regressão
-para as duas primeiras etapas. [Calibração espacial](FOREST_CALIBRATED.md) · [Combate](HORIZONTAL_SLASH.md)
+para as duas primeiras etapas. [Calibração espacial](FOREST_CALIBRATED.md) · [Combate](../mechanics/HORIZONTAL_SLASH.md)
 
 Na raiz do projeto, abra o visualizador com os diagnósticos ativos.
 

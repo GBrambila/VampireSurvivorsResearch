@@ -1,6 +1,6 @@
 # Preparação de arquiteturas neurais para o PPO de 315 s
 
-A MLP 64×64 reproduziu exatamente as probabilidades das nove ações e os valores do crítico dos dois checkpoints históricos. A troca entre inimigos comuns quase equidistantes mudou 1,24% dos argmax no melhor checkpoint e 1,13% no final. A permutação arbitrária dos mesmos conjuntos mudou 5,27% e 5,37%, respectivamente. O crítico concentrou gradientes nos primeiros slots de comuns. O JSON contém os agregados por checkpoint, por origem da observação e por teste. [Resultados](RL_ARCHITECTURE_DIAGNOSTICS.json) · [Script de diagnóstico](scripts/diagnose_ppo.py)
+A MLP 64×64 reproduziu exatamente as probabilidades das nove ações e os valores do crítico dos dois checkpoints históricos. A troca entre inimigos comuns quase equidistantes mudou 1,24% dos argmax no melhor checkpoint e 1,13% no final. A permutação arbitrária dos mesmos conjuntos mudou 5,27% e 5,37%, respectivamente. O crítico concentrou gradientes nos primeiros slots de comuns. O JSON contém os agregados por checkpoint, por origem da observação e por teste. [Resultados](../../RL_ARCHITECTURE_DIAGNOSTICS.json) · [Script de diagnóstico](../../scripts/diagnose_ppo.py)
 
 ## Amostra
 
@@ -82,7 +82,7 @@ As sondas mantiveram as máscaras, os grupos alheios e as relações locais desc
 
 ## Contrato da observação
 
-A Observação v2 decodificada usa a revisão de contrato `069ad104fa5cf391951bfc77d827679ec72ea0aa`. O encoder determinístico usa versão 1, `float32` e vetor achatado. `Encoder.specification()` fornece o offset, número de linhas, número de colunas, nomes e escala de cada campo, identidades dos passivos e bordas do histograma de HP. O JSON registra a especificação completa usada nesta amostra. [Encoder](src/vs_sim/research/encoder.py) · [Produtor espacial](src/vs_sim/research/spatial_observation.py) · [Casos de equivalência e máscaras](tests/test_rl_encoder.py)
+A Observação v2 decodificada usa a revisão de contrato `069ad104fa5cf391951bfc77d827679ec72ea0aa`. O encoder determinístico usa versão 1, `float32` e vetor achatado. `Encoder.specification()` fornece o offset, número de linhas, número de colunas, nomes e escala de cada campo, identidades dos passivos e bordas do histograma de HP. O JSON registra a especificação completa usada nesta amostra. [Encoder](../../src/vs_sim/research/encoder.py) · [Produtor espacial](../../src/vs_sim/research/spatial_observation.py) · [Casos de equivalência e máscaras](../../tests/test_rl_encoder.py)
 
 | Grupo | Offset com limite 32 | Linhas | Campos de valor por linha | Colunas por linha | Entradas |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -128,10 +128,10 @@ A captura de referência usou o código anterior da revisão `320aa70be03b6f7b4b
 
 ### Arquivos da entrega
 
-- [architecture.py](src/vs_sim/research/architecture.py) seleciona a política e encapsula a transferência do ator da MLP.
-- [experiment.py](src/vs_sim/research/experiment.py) valida a configuração e resolve o padrão legado. [checkpoint.py](src/vs_sim/research/checkpoint.py) grava o metadado e centraliza a restauração nativa.
-- [train.py](src/vs_sim/research/train.py) e [parallel_bench.py](src/vs_sim/research/parallel_bench.py) compartilham a construção da política. [test_rl_training.py](tests/test_rl_training.py) cobre dimensões configuráveis, ativação, inicialização, metadado, leitura legada e retomada.
-- [diagnose_ppo.py](scripts/diagnose_ppo.py), [RL_ARCHITECTURE_DIAGNOSTICS.json](RL_ARCHITECTURE_DIAGNOSTICS.json) e este relatório contêm a reprodução e as medições.
+- [architecture.py](../../src/vs_sim/research/architecture.py) seleciona a política e encapsula a transferência do ator da MLP.
+- [experiment.py](../../src/vs_sim/research/experiment.py) valida a configuração e resolve o padrão legado. [checkpoint.py](../../src/vs_sim/research/checkpoint.py) grava o metadado e centraliza a restauração nativa.
+- [train.py](../../src/vs_sim/research/train.py) e [parallel_bench.py](../../src/vs_sim/research/parallel_bench.py) compartilham a construção da política. [test_rl_training.py](../../tests/test_rl_training.py) cobre dimensões configuráveis, ativação, inicialização, metadado, leitura legada e retomada.
+- [diagnose_ppo.py](../../scripts/diagnose_ppo.py), [RL_ARCHITECTURE_DIAGNOSTICS.json](../../RL_ARCHITECTURE_DIAGNOSTICS.json) e este relatório contêm a reprodução e as medições.
 
 ## Benchmark e testes
 
@@ -158,7 +158,7 @@ O smoke criou `runs/rl-architecture-smoke`, fez 512 transições e retomou por m
 
 O viewer do simulador em SDL dummy carregou LATEST no passo 6.999.040, BEST no 6.085.120, HISTORICAL no 5.999.104 e retornou a LATEST, sempre iniciando em tempo zero com a seed 2001. O histórico do run tinha 53 entradas. A CLI de avaliação de desenvolvimento reproduziu tempo, retorno, XP e contagens de ações por seed do manifesto do melhor checkpoint. O retorno médio foi 513,528 e a sobrevida média foi 55,28 s nas cinco seeds. Os hashes históricos foram conferidos novamente após essas verificações.
 
-A suíte completa com Python 3.12.6 teve **537 aprovados e uma falha**, antes e depois. `test_full_horizon_profiles_differ_only_in_xp_reward` espera coeficiente de XP 0,50 no arquivo `config/rl_ppo_315s_xp050.json`. A alteração local preexistente usa 10,0 e foi preservada. O teste expandido de treino compara dimensões, `Tanh`, inicialização ortogonal, metadado, pesos e estados do Adam ao ler o formato legado. Os demais testes relevantes passaram, incluindo troca de taxa na retomada, transferência do ator com reinício de crítico e Adam, acompanhamento, histórico, interrupção térmica e coleta em subprocessos. Também conferi a conservação de linhas completas nas permutações e das máscaras nas edições de campos. [Teste do perfil](tests/test_rl_experiment.py#L68) · [Teste de treino e retomada](tests/test_rl_training.py#L32)
+A suíte completa com Python 3.12.6 teve **537 aprovados e uma falha**, antes e depois. `test_full_horizon_profiles_differ_only_in_xp_reward` espera coeficiente de XP 0,50 no arquivo `config/rl_ppo_315s_xp050.json`. A alteração local preexistente usa 10,0 e foi preservada. O teste expandido de treino compara dimensões, `Tanh`, inicialização ortogonal, metadado, pesos e estados do Adam ao ler o formato legado. Os demais testes relevantes passaram, incluindo troca de taxa na retomada, transferência do ator com reinício de crítico e Adam, acompanhamento, histórico, interrupção térmica e coleta em subprocessos. Também conferi a conservação de linhas completas nas permutações e das máscaras nas edições de campos. [Teste do perfil](../../tests/test_rl_experiment.py#L68) · [Teste de treino e retomada](../../tests/test_rl_training.py#L32)
 
 ## Próxima implementação
 
