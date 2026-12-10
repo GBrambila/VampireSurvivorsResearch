@@ -11,4 +11,4 @@ The human benchmark and the historical V2-G arm E use the exact simulator revisi
 - [JEV data gaps](../reports/rl-human-benchmark-and-arm-e/JEV_DATA_GAPS.md)
 - [Project context](../docs/PROJECT_CONTEXT.md)
 
-The [human fidelity report](../reports/rl-human-benchmark-and-arm-e/FIDELITY_REPORT.md) is read by the PPO retention audit from this worktree. It keeps its original path and relative links to the companion reports and [swarm calibration](../SWARM_CALIBRATION.md).
+The [human fidelity report](../reports/rl-human-benchmark-and-arm-e/FIDELITY_REPORT.md) is read by the PPO retention audit from this worktree. Its archived links are available in revision `6e94923`. See also [swarm calibration](calibration/SWARM_CALIBRATION.md).

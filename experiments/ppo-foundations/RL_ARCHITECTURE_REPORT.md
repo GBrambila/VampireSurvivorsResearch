@@ -1,6 +1,6 @@
 # Preparação de arquiteturas neurais para o PPO de 315 s
 
-A MLP 64×64 reproduziu exatamente as probabilidades das nove ações e os valores do crítico dos dois checkpoints históricos. A troca entre inimigos comuns quase equidistantes mudou 1,24% dos argmax no melhor checkpoint e 1,13% no final. A permutação arbitrária dos mesmos conjuntos mudou 5,27% e 5,37%, respectivamente. O crítico concentrou gradientes nos primeiros slots de comuns. O JSON contém os agregados por checkpoint, por origem da observação e por teste. [Resultados](../../RL_ARCHITECTURE_DIAGNOSTICS.json) · [Script de diagnóstico](../../scripts/diagnose_ppo.py)
+A MLP 64×64 reproduziu exatamente as probabilidades das nove ações e os valores do crítico dos dois checkpoints históricos. A troca entre inimigos comuns quase equidistantes mudou 1,24% dos argmax no melhor checkpoint e 1,13% no final. A permutação arbitrária dos mesmos conjuntos mudou 5,27% e 5,37%, respectivamente. O crítico concentrou gradientes nos primeiros slots de comuns. O JSON contém os agregados por checkpoint, por origem da observação e por teste. [Resultados](RL_ARCHITECTURE_DIAGNOSTICS.json) · [Script de diagnóstico](../../scripts/diagnose_ppo.py)
 
 ## Amostra
 
@@ -131,7 +131,7 @@ A captura de referência usou o código anterior da revisão `320aa70be03b6f7b4b
 - [architecture.py](../../src/vs_sim/research/architecture.py) seleciona a política e encapsula a transferência do ator da MLP.
 - [experiment.py](../../src/vs_sim/research/experiment.py) valida a configuração e resolve o padrão legado. [checkpoint.py](../../src/vs_sim/research/checkpoint.py) grava o metadado e centraliza a restauração nativa.
 - [train.py](../../src/vs_sim/research/train.py) e [parallel_bench.py](../../src/vs_sim/research/parallel_bench.py) compartilham a construção da política. [test_rl_training.py](../../tests/test_rl_training.py) cobre dimensões configuráveis, ativação, inicialização, metadado, leitura legada e retomada.
-- [diagnose_ppo.py](../../scripts/diagnose_ppo.py), [RL_ARCHITECTURE_DIAGNOSTICS.json](../../RL_ARCHITECTURE_DIAGNOSTICS.json) e este relatório contêm a reprodução e as medições.
+- [diagnose_ppo.py](../../scripts/diagnose_ppo.py), [RL_ARCHITECTURE_DIAGNOSTICS.json](RL_ARCHITECTURE_DIAGNOSTICS.json) e este relatório contêm a reprodução e as medições.
 
 ## Benchmark e testes
 
