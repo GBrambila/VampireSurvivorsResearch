@@ -6,7 +6,7 @@ Este documento acompanha as hipóteses e medições de comportamento. O [roadmap
 
 O visualizador agora abre `config/mad_forest_reference.json`, que utiliza
 Antonio/Whip e a composição documentada da primeira onda. Veja
-[REFERENCE_PROFILE.md](REFERENCE_PROFILE.md) para valores, hipóteses,
+[REFERENCE_PROFILE.md](../experiments/calibration/REFERENCE_PROFILE.md) para valores, hipóteses,
 testes e limitações. O perfil está implementado, mas não calibrado contra
 uma partida real. A configuração headless legada continua como referência de
 regressão. A seguir: comparar movimento, golpes e contatos com o jogo real,
@@ -14,7 +14,7 @@ implementar progressão de armas e expandir para as ondas seguintes.
 
 ## Linha de base histórica
 
-A configuração padrão [waves_0_5min.json](config/waves_0_5min.json) usa a arma provisória `nearest_target_proxy`, que seleciona um alvo por proximidade. O ataque direcional em retângulo está ativado no cenário sintético [research_demo.json](config/research_demo.json). Ambos são modelos de pesquisa. O retângulo instantâneo e a seleção pelo centro dos inimigos são aproximações do simulador.
+A configuração padrão [waves_0_5min.json](../config/waves_0_5min.json) usa a arma provisória `nearest_target_proxy`, que seleciona um alvo por proximidade. O ataque direcional em retângulo está ativado no cenário sintético [research_demo.json](../config/research_demo.json). Ambos são modelos de pesquisa. O retângulo instantâneo e a seleção pelo centro dos inimigos são aproximações do simulador.
 
 ## Próximo recorte
 
@@ -42,7 +42,7 @@ O próximo marco verifica o primeiro ataque e a primeira onda com evidência rep
 
 ## Bancada funcional de calibração
 
-O cenário independente [calibration_demo.json](config/calibration_demo.json) exercita redução de dano, ataque horizontal, curva de XP e reposição durante 60 s. Os limiares 5 e 15 de XP para os dois primeiros avanços vêm da [ficha de progressão](https://vampire.survivors.wiki/w/Level_up). HP, armadura, piso de dano, dimensões do ataque, cadência, contagens e intervalos do cenário são controles sintéticos. Depois dos dois limiares documentados, o cenário volta à fórmula configurável do MVP para continuar os testes.
+O cenário independente [calibration_demo.json](../config/calibration_demo.json) exercita redução de dano, ataque horizontal, curva de XP e reposição durante 60 s. Os limiares 5 e 15 de XP para os dois primeiros avanços vêm da [ficha de progressão](https://vampire.survivors.wiki/w/Level_up). HP, armadura, piso de dano, dimensões do ataque, cadência, contagens e intervalos do cenário são controles sintéticos. Depois dos dois limiares documentados, o cenário volta à fórmula configurável do MVP para continuar os testes.
 
 - **Armadura:** neste modelo, o HP perde o dano nominal menos a armadura, limitado pelo piso configurado e pelo dano nominal. O campo `damage_taken` mantém a soma nominal. Para verificar a fórmula externa, registre o mesmo inimigo e variante em contatos isolados com e sem armadura opcional, incluindo um golpe de baixo dano. Identifique o HP antes e depois e descarte contatos simultâneos.
 - **Ataque horizontal:** a implementação usa o último sentido de movimento em X e um retângulo instantâneo que considera o centro do inimigo. Para medir outro modelo, capture a primeira ativação, sucessivas ativações, alternância de direção, movimento estritamente vertical e alvos dentro e fora dos limites. Anote quadro de efeito, quadro de dano, escala da câmera e posição relativa de cada alvo. A área, o atraso inicial e a janela efetiva da referência continuam desconhecidos.
