@@ -12,4 +12,4 @@
 
 For a behavior-preserving change, compare trajectories under the same profile, seed, actions and time steps. For a performance change, record the hardware, scenario, policy, `dt`, steps, simulated and wall time, and waves reached. Document controlled conditions such as increased HP. [Headless benchmarking method](../VALIDATION.md#desempenho-headless)
 
-Keep original experiment paths available while frozen plans refer to them. Record the source revision and destination of any derived evidence, without rewriting the source manifest. The [experiment index](../experiments/README.md#archive-preservation) records the outstanding preservation work for moving the historical archive.
+Keep original experiment paths available while frozen plans refer to them. Record the source revision and destination of any derived evidence, without rewriting the source manifest. The [experiment index](../experiments/README.md#archive-preservation) records the verified archive evidence and preservation rules.
