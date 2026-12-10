@@ -1,3 +1,5 @@
+from hashlib import sha256
+
 import numpy as np
 import pytest
 
@@ -42,3 +44,23 @@ def test_reference_kl_aggregates_only_eligible_mass_and_keeps_zero_gradient():
     assert result["kl_by_wave_domain"]["1/nominal"]["kl"] == pytest.approx(.175)
     assert result["gradient"]["kl_to_ppo"]["median"] == 0
     assert result["gradient"]["cosine"]["n"] == 0
+
+
+@pytest.mark.parametrize("name", ["RL_ARCHITECTURE_REPORT.md", "RL_DEEP_SETS_V2_G.md"])
+def test_verify_sources_resolves_legacy_root_reports(tmp_path, monkeypatch, name):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(analysis, "REPOSITORY_ROOT", tmp_path)
+    legacy = tmp_path / name
+    moved = tmp_path / "experiments" / "ppo-foundations" / name
+    moved.parent.mkdir(parents=True)
+    raw = b"archived report\n"
+    moved.write_bytes(raw)
+    expected = sha256(raw).hexdigest()
+
+    analysis.verify_sources({name: expected, legacy.as_posix(): expected, moved.as_posix(): expected})
+    with pytest.raises(FileNotFoundError):
+        analysis.verify_sources({(tmp_path / "other" / name).as_posix(): expected})
+
+    legacy.write_bytes(b"different report\n")
+    with pytest.raises(ValueError, match="Fonte alterada"):
+        analysis.verify_sources({name: expected})

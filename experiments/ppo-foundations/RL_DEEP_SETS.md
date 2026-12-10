@@ -1,6 +1,6 @@
 # Deep Sets V1 no PPO
 
-`ppo.architecture = "deep_sets"` seleciona a Deep Sets V1. A MLP 64×64 do experimento histórico continua sendo resolvida como `mlp` quando o metadado está ausente. A Deep Sets usa a observação v2 de 5.816 valores com `common_limit=32`, a política categórica de nove ações do SB3 e dois extratores independentes, um por ramo. Na bancada de 16.384 transições, atingiu **448,69 transições/s**, frente a **807,67 transições/s** da MLP medida na mesma sessão. O experimento de aprendizado de um milhão de transições fica a cargo do usuário. [Preparação e diagnóstico da MLP](../../RL_ARCHITECTURE_REPORT.md)
+`ppo.architecture = "deep_sets"` seleciona a Deep Sets V1. A MLP 64×64 do experimento histórico continua sendo resolvida como `mlp` quando o metadado está ausente. A Deep Sets usa a observação v2 de 5.816 valores com `common_limit=32`, a política categórica de nove ações do SB3 e dois extratores independentes, um por ramo. Na bancada de 16.384 transições, atingiu **448,69 transições/s**, frente a **807,67 transições/s** da MLP medida na mesma sessão. O experimento de aprendizado de um milhão de transições fica a cargo do usuário. [Preparação e diagnóstico da MLP](RL_ARCHITECTURE_REPORT.md)
 
 ## Rede e layout
 
@@ -53,7 +53,7 @@ A suíte completa passou de 537 para **554 testes aprovados**, com a mesma falha
 
 ## Benchmark em CPU
 
-Windows 11, Ryzen 5 5600, Python 3.12.6, PyTorch 2.7.1+cpu e SB3 2.7.1. Os dois modelos partiram de uma inicialização com seed neural 7123 e a mesma partição das seeds de treino 1000–1999. Quatro processos `spawn` coletaram 128 passos cada, com 32 rollouts de 512 transições, minibatch 128 e quatro épocas. PyTorch intraop, interop e as bibliotecas numéricas ficaram em uma thread por processo. O cenário resolvido é o do melhor checkpoint histórico (`361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e`). O monitor térmico padrão reportou o CSV indisponível e continuou conforme o procedimento do projeto. [Bancada paralela](../../src/vs_sim/research/parallel_bench.py) · [Referência histórica](../../RL_ARCHITECTURE_REPORT.md#benchmark-e-testes)
+Windows 11, Ryzen 5 5600, Python 3.12.6, PyTorch 2.7.1+cpu e SB3 2.7.1. Os dois modelos partiram de uma inicialização com seed neural 7123 e a mesma partição das seeds de treino 1000–1999. Quatro processos `spawn` coletaram 128 passos cada, com 32 rollouts de 512 transições, minibatch 128 e quatro épocas. PyTorch intraop, interop e as bibliotecas numéricas ficaram em uma thread por processo. O cenário resolvido é o do melhor checkpoint histórico (`361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e`). O monitor térmico padrão reportou o CSV indisponível e continuou conforme o procedimento do projeto. [Bancada paralela](../../src/vs_sim/research/parallel_bench.py) · [Referência histórica](RL_ARCHITECTURE_REPORT.md#benchmark-e-testes)
 
 | Medida | MLP histórica | MLP nesta sessão | Deep Sets V1 |
 | --- | ---: | ---: | ---: |
@@ -159,7 +159,7 @@ foreach ($arch in ('deep_sets', 'mlp')) {
 & $py -B -m pytest
 ```
 
-Para repetir a inferência, use `inference_benchmark(load_policy(checkpoint), vectors, thermal.poll)` de `scripts/diagnose_ppo.py` com `vectors` de `reports/rl-architecture/before-complete.npz`. A função mede `predict` e distribuição mais crítico nos batches 1 e 4. A referência em que se baseia a regressão histórica está documentada no relatório preparatório. [Reprodução da captura](../../RL_ARCHITECTURE_REPORT.md#reprodução)
+Para repetir a inferência, use `inference_benchmark(load_policy(checkpoint), vectors, thermal.poll)` de `scripts/diagnose_ppo.py` com `vectors` de `reports/rl-architecture/before-complete.npz`. A função mede `predict` e distribuição mais crítico nos batches 1 e 4. A referência em que se baseia a regressão histórica está documentada no relatório preparatório. [Reprodução da captura](RL_ARCHITECTURE_REPORT.md#reprodução)
 
 ### Arquivos da implementação
 

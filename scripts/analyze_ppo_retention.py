@@ -37,6 +37,8 @@ from .run_ppo_progressive import DIAGNOSTICS, RUN, require_live_csv
 
 
 OUTPUT = DIAGNOSTICS / "retention-analysis-v4"
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+LEGACY_ROOT_REPORTS = ("RL_ARCHITECTURE_REPORT.md", "RL_DEEP_SETS_V2_G.md")
 PREVIOUS_REPORTS = (
     "AUDIT", "UPDATE_EQUIVALENCE", "POLICY_COMPARISON", "BEHAVIORAL_PILOT", "CONFIRMATION_AND_CRITIC",
     "SELECTIVE_LEARNING", "INDEPENDENT_CLIPPING", "INTERMEDIATE_CLIPPING", "REPRESENTATION_V4",
@@ -137,10 +139,17 @@ def refinement(panels):
     return result
 
 
+def _source_file(path):
+    file = Path(path)
+    if file.name in LEGACY_ROOT_REPORTS and not file.exists() and file.resolve().parent == REPOSITORY_ROOT:
+        return REPOSITORY_ROOT / "experiments" / "ppo-foundations" / file.name
+    return file
+
+
 def verify_sources(sources, poll=lambda: None):
     for path, digest in sources.items():
         poll()
-        if _file_digest(Path(path)) != digest:
+        if _file_digest(_source_file(path)) != digest:
             raise ValueError(f"Fonte alterada durante a análise em {path}")
 
 
@@ -166,8 +175,10 @@ def archive_analysis():
         record_hash(path, sources, digest)
     for name in PREVIOUS_REPORTS:
         record_hash(DIAGNOSTICS / f"{name}.md", sources)
-    for path in ("RL_ARCHITECTURE_REPORT.md", "RL_DEEP_SETS_V2_G.md",
-                 "../../../reports/rl-representation-diagnostics/REPORT.md",
+    for path in LEGACY_ROOT_REPORTS:
+        # Keep the keys in archived SHA-256 maps when reading the new layout.
+        sources[path] = record_hash(_source_file(path), {}, expected=sources.get(path))
+    for path in ("../../../reports/rl-representation-diagnostics/REPORT.md",
                  "../../../reports/rl-human-benchmark-and-arm-e/FIDELITY_REPORT.md"):
         record_hash(path, sources)
     rows, checkpoints, assessment = evaluations(plans, approved, sources)
