@@ -3,10 +3,10 @@
 `forest_calibrated.json` configura um episódio de 60 s com Character01 e
 uma onda de FlyingEnemy03. As referências experimentais desta etapa vêm
 dos valores fornecidos e do CSV de movimento. A versão, a plataforma e o
-protocolo de coleta do experimento seguem desconhecidos. [Trajetória experimental](tests/fixtures/movement_reference_60s.csv)
+protocolo de coleta do experimento seguem desconhecidos. [Trajetória experimental](../../tests/fixtures/movement_reference_60s.csv)
 
 A configuração de combate apresentada aqui registra a Etapa 1. O perfil
-jogável atual usa o HorizontalSlash. [Combate e medições da Etapa 2](HORIZONTAL_SLASH.md)
+jogável atual usa o HorizontalSlash. [Combate e medições da Etapa 2](../mechanics/HORIZONTAL_SLASH.md)
 
 ## Execução
 

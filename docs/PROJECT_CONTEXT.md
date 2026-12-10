@@ -21,7 +21,7 @@ Este é um simulador computacional independente para pesquisa. Os primeiros cinc
 
 ## Mecânicas do MVP
 
-Todos os valores abaixo são parâmetros do simulador. A fonte é [waves_0_5min.json](config/waves_0_5min.json). Consulte [GAME_SPEC.md](GAME_SPEC.md) para referências do jogo.
+Todos os valores abaixo são parâmetros do simulador. A fonte é [waves_0_5min.json](../config/waves_0_5min.json). Consulte [GAME_SPEC.md](GAME_SPEC.md) para referências do jogo.
 
 - O jogador começa em `(0, 0)` num plano sem obstáculos ou limites, com 100 HP, velocidade de 120 unidades/s e raio de 12 unidades. A arma provisória `nearest_target_proxy` causa 10 de dano instantâneo ao inimigo mais próximo dentro de 260 unidades, com cooldown de 1 s.
 - `bat`, `zombie`, `ghost` e `skeleton` usam a mesma perseguição retilínea e o mesmo cooldown individual de contato de 0,55 s. Cada tipo tem HP, velocidade, dano, raio e XP próprios na configuração.
@@ -35,7 +35,7 @@ A suíte inicial passou com seis testes em 0,23 s. No benchmark inicial com as s
 - Na primeira etapa do roadmap, o temporizador passou a limitar o tempo acumulado sem inimigos e o passo passou a pular o ataque do jogador e a coleta após dano letal. Os dois casos têm testes de regressão. `damage_taken` mantém o dano nominal acumulado dos contatos processados no passo, inclusive o excedente acima do HP restante.
 - Na segunda etapa, cada chamada que cruza uma fronteira de onda passou a ser dividida em subpassos. A colisão de contato e a coleta agora incluem o trajeto dentro de cada subpasso, com margem para arredondamento na tangência. Inimigos e orbes que acabaram de surgir não podem interagir retroativamente com o caminho já percorrido. A ordem de dano de contato, ataque e coleta é mantida em cada subpasso.
 - A validação rejeita ações malformadas, números não finitos, pesos negativos, cooldown de arma não positivo e limiar de XP que não permite progressão. Frames de 0 ms não disparam atualizações do núcleo.
-- O módulo `weapons.py` oferece seleção por proximidade e por retângulo direcional. O cenário [research_demo.json](config/research_demo.json) exercita ataques múltiplos, rumo do jogador e três comportamentos de inimigos. Seus números são sintéticos. O JSON legado mantém seus parâmetros e comportamento padrão.
+- O módulo `weapons.py` oferece seleção por proximidade e por retângulo direcional. O cenário [research_demo.json](../config/research_demo.json) exercita ataques múltiplos, rumo do jogador e três comportamentos de inimigos. Seus números são sintéticos. O JSON legado mantém seus parâmetros e comportamento padrão.
 - Cada passo percorre inimigos e orbes. A arma percorre os inimigos a cada tentativa e orbes não coletados persistem. O carregamento padrão usa o JSON do checkout durante o desenvolvimento ou a cópia empacotada ao instalar a wheel. A suíte verifica a igualdade dos dois arquivos.
 
-As diretrizes permanentes estão em [AGENTS.md](AGENTS.md), os cenários de verificação em [VALIDATION.md](VALIDATION.md) e a ordem planejada em [ROADMAP.md](ROADMAP.md). Na revisão inicial, esta pasta e sua pasta pai estavam fora de um repositório Git.
+As diretrizes permanentes estão em [AGENTS.md](../AGENTS.md), os cenários de verificação em [VALIDATION.md](VALIDATION.md) e a ordem planejada em [ROADMAP.md](ROADMAP.md). Na revisão inicial, esta pasta e sua pasta pai estavam fora de um repositório Git.
