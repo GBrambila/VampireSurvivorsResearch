@@ -49,3 +49,7 @@ coverage.xml
 *.pt
 *.pth
 *.safetensors
+
+# Capturas e declarações locais
+/recordings/
+/config/*.local.json

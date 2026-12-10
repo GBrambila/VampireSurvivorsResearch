@@ -11,12 +11,18 @@ From the repository root on Windows, create an environment with Python 3.12, the
 ```powershell
 py -3.12 -m venv .venv
 $python = '.\.venv\Scripts\python.exe'
-& $python -m pip install -e '.[viewer]'
+& $python -m pip install -e .
 & $python -m vs_sim.cli --config config/research_demo.json --seconds 12 --seed 1 --policy circle --json
+```
+
+For manual play, install the viewer extra, which supplies Pygame and NumPy. Use WASD or the arrow keys to move and Esc to exit.
+
+```powershell
+& $python -m pip install -e '.[viewer]'
 & $python -m vs_sim.viewer --seed 1
 ```
 
-The headless simulator can be installed with `pip install -e .` alone. The viewer uses Pygame. Use WASD or the arrow keys to move and Esc to exit. For the optional PPO stack, see the [installation guide](docs/installation.md).
+Install `.[viewer,rl]` to play PPO checkpoints. Use a Git clone with `.[dev,rl]` for the full test suite. [Installation guide](docs/installation.md)
 
 <a id="perfil-jogável-padrão"></a>
 
@@ -41,3 +47,4 @@ The headless simulator can be installed with `pip install -e .` alone. The viewe
 | [`src/vs_sim/`](src/vs_sim) | Simulator, CLI, viewer and optional research stack |
 | [`config/`](config) | Scenario and experiment profiles |
 | [`scripts/`](scripts) · [`tests/`](tests) | Research tools, tests and reference fixtures |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution, validation and experiment preservation |

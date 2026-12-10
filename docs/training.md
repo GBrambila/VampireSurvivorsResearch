@@ -1,12 +1,12 @@
 # PPO training
 
-Use [`scripts/ppo_experiment.py`](../scripts/ppo_experiment.py) with a format v1 JSON declaration. Install the [RL extra](installation.md) and run from the repository checkout. Use a new output directory under that checkout's `runs/` for every new experiment.
+Use [`scripts/ppo_experiment.py`](../scripts/ppo_experiment.py) with a format v1 JSON declaration. Install `.[rl]` and run from a Git checkout so the plan can record its source revision. Use a new output directory under that checkout's `runs/` for every new experiment. [Installation](installation.md)
 
 In these examples, `python` means the interpreter from that environment. In PowerShell, use `& $python` if you set the variable from the installation guide.
 
 ## Validate a fresh definition
 
-Save the following as a local `config/ppo-example.local.json` when trying the workflow. It reuses the tracked 315-second experiment definition and sets an exact two-rollout budget. This is a workflow example.
+Save the following as `config/ppo-example.local.json`. Git ignores local declarations with this suffix. The example reuses the tracked 315-second experiment definition and sets an exact two-rollout budget.
 
 ```json
 {

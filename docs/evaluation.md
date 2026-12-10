@@ -1,6 +1,6 @@
 # Evaluation
 
-Use the [RL environment](installation.md) and run from the repository root. Choose the split explicitly. The CLI defaults to `evaluation`, the final split from the experiment configuration.
+Install `.[rl]` and run from the repository root. Choose the split explicitly. The CLI defaults to `evaluation`, the final split from the experiment configuration. [Installation](installation.md)
 
 In these examples, `python` means the interpreter from that environment. In PowerShell, use `& $python` if you set the variable from the installation guide.
 
@@ -14,7 +14,7 @@ This short check exercises the reference policies. Use the full, matched horizon
 
 ## Published PPO checkpoint
 
-With a compatible local run, replace `<run-directory>` with its path. The first command compares the PPO policy with the reference policies on development seeds. The second displays the run's best published checkpoint with the [viewer and RL extras](installation.md).
+With a compatible local run, replace `<run-directory>` with its path. The first command compares the PPO policy with the reference policies on development seeds. Install `.[viewer,rl]` to display the run's best published checkpoint with the second command.
 
 ```powershell
 python -B -m vs_sim.research.evaluate --run "<run-directory>" --which best --split development --inference deterministic

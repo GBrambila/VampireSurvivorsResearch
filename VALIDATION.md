@@ -4,15 +4,18 @@
 
 O ambiente de referência da Etapa 5.1 usa **Python 3.12.6**, **Pygame 2.6.1** e **pytest 8.4.2**. O manifesto aceita Python 3.11 ou superior.
 
-Execute a partir da raiz do projeto com o interpretador do ambiente em que o pacote está instalado com o extra `dev`. Nos exemplos, `python` representa esse executável. O `-B` e a opção do pytest evitam arquivos de bytecode e cache. [Instalação](README.md#instalação-windows)
+Execute a suíte integral na raiz de um clone Git com os perfis versionados em `config/` e as fixtures em `tests/fixtures/`. Instale os extras `dev` e `rl` no ambiente usado para os testes. Nos exemplos, `python` representa esse executável. O `-B` e a opção do pytest evitam arquivos de bytecode e cache. [Instalação](docs/installation.md)
 
 ```powershell
+python -m pip install -e '.[dev,rl]'
 python -B -m pytest -p no:cacheprovider
 python -B -m vs_sim.validation movement tests/fixtures/movement_reference_60s.csv
 python -B -m vs_sim.cli --seconds 300 --seed 1 --policy circle --json
 python -B -m vs_sim.benchmark --episodes 10 --seconds 300
 python -B -m vs_sim.benchmark --config config/research_demo.json --episodes 10 --seconds 12
 ```
+
+O candidato `88495ad` registrou **938 aprovações e seis testes ignorados** em um clone limpo. Os seis testes usam o banco histórico do currículo, checkpoints legados ou um checkpoint defensivo indicado localmente.
 
 A Etapa 5.1 registrou **424 testes aprovados**. O replay de referência tem 3.533 atualizações físicas. Os erros máximo e final devem ficar abaixo de 0,0002 unidade de mundo. [Resultados da Etapa 5.1](ATTRIBUTE_MODEL.md)
 
