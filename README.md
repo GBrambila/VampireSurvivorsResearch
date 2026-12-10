@@ -1,4 +1,8 @@
-# VS Mad Forest Simulator — MVP 0..5 min
+# Vampire Survivors Research Simulator
+
+This research snapshot covers the 487-second G5 continuation with XP 0.10 under its recorded defensive settings.
+
+Start with the [technical index](docs/README.md) or the [experiment index](experiments/README.md). Use the main branch for current development.
 
 Este projeto contém um simulador computacional independente para pesquisa.
 Os primeiros cinco minutos de Mad Forest servem como referência externa
