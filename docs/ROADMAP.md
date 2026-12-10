@@ -10,7 +10,7 @@ Este roteiro registra a formação do núcleo e o primeiro ciclo de aprendizado 
 6. **Preparar integração externa (concluído).** O adaptador `vs_sim.rl.SimulationEnv` expõe observações imutáveis e ações discretas ou contínuas para replays determinísticos.
 7. **Validar o primeiro ciclo neural (concluído).** O perfil experimental, a projeção v2, o ambiente Gymnasium, o PPO e a reprodução visual compõem um ciclo offline verificável. O [relatório de RL](../experiments/ppo-foundations/RL_IMPLEMENTATION_REPORT.md) registra compatibilidade, resultados e lacunas para transferência.
 
-Os procedimentos de trabalho, validação e registro de alterações estão nas diretrizes do projeto. [AGENTS.md](../AGENTS.md)
+Consulte a [metodologia de validação](VALIDATION.md) para reproduzir as verificações e registrar os resultados.
 
 A revisão da etapa 3 estabeleceu o contrato de retorno dos seletores e cobriu as oito direções, as bordas da área e as entradas inválidas. A adoção de novas hitboxes e padrões de ataque depende de cenários e evidências específicos.
 
