@@ -5,13 +5,13 @@
 - Desenvolva um simulador independente para pesquisa, com código, cenários e recursos próprios. Use os primeiros cinco minutos de Mad Forest como referência externa de comparação.
 - Priorize fidelidade, execução headless rápida, determinismo e código modular, testável e expansível.
 - Mantenha aprendizado por reforço e suas dependências opcionais fora do núcleo. As políticas da CLI servem como referências de execução e verificação.
-- Use `PROJECT_CONTEXT.md` para o contrato com a telemetria e os limites de observação da política. Trabalhe com o plugin somente para leitura e não abra o jogo nem instale DLLs automaticamente.
+- Use `docs/PROJECT_CONTEXT.md` para o contrato com a telemetria e os limites de observação da política. Trabalhe com o plugin somente para leitura e não abra o jogo nem instale DLLs automaticamente.
 - Escreva a documentação e responda em português brasileiro.
 
 ## Antes de implementar
 
-- Consulte `PROJECT_CONTEXT.md`, `GAME_SPEC.md`, `VALIDATION.md` e `ROADMAP.md`. Use o contexto como ponto de partida e confira o comportamento no código e nos testes.
-- Use o ambiente Python 3.12 verificado neste workspace, documentado em `VALIDATION.md`. Siga as convenções do código existente e use pytest para testes do projeto.
+- Consulte `docs/PROJECT_CONTEXT.md`, `docs/GAME_SPEC.md`, `docs/VALIDATION.md` e `docs/ROADMAP.md`. Use o contexto como ponto de partida e confira o comportamento no código e nos testes.
+- Use o ambiente Python 3.12 verificado neste workspace, documentado em `docs/VALIDATION.md`. Siga as convenções do código existente e use pytest para testes do projeto.
 - Peça aprovação antes de alterar dependências ou fazer mudanças em serviços externos. Quando houver um repositório Git, use commits descritivos e associe cada correção à verificação correspondente.
 
 ## Fidelidade e parâmetros
@@ -44,6 +44,6 @@ python -m vs_sim.viewer --seed 1
 
 ## Perfil jogável atual
 
-- O visualizador abre `forest_attributes_315s.json` por padrão. Consulte `ATTRIBUTE_MODEL.md` para esse perfil e `REFERENCE_PROFILE.md` para o cenário legado `mad_forest_reference.json`.
+- O visualizador abre `forest_attributes_315s.json` por padrão. Consulte `docs/ATTRIBUTE_MODEL.md` para esse perfil e `experiments/calibration/REFERENCE_PROFILE.md` para o cenário legado `mad_forest_reference.json`.
 - Use `config/forest_rl_315s.json` explicitamente no experimento de movimentação. Registre as versões dos contratos e do encoder, o cenário resolvido, as seeds e os resultados fora do contexto permanente.
 - Priorize calibração e implementação concreta das mecânicas de referência. Preserve os perfis legados como regressão. A ausência de medição não impede hipóteses configuráveis claramente rotuladas.

@@ -9,15 +9,15 @@ Os primeiros cinco minutos de Mad Forest servem como referência externa
 para comparação.
 
 O experimento opcional de PPO usa `config/forest_rl_315s.json` e a percepção v2. O
-[relatório de RL](RL_IMPLEMENTATION_REPORT.md) reúne comandos de treino, retomada,
+[relatório de RL](experiments/ppo-foundations/RL_IMPLEMENTATION_REPORT.md) reúne comandos de treino, retomada,
 avaliação e reprodução do checkpoint no visualizador.
-O [guia do PPO de 180 segundos](RL_MONITORING.md) descreve o treino acompanhado,
+O [guia do PPO de 180 segundos](experiments/ppo-foundations/RL_MONITORING.md) descreve o treino acompanhado,
 a comparação com direções fixas e a reprodução simultânea do melhor checkpoint.
-O [guia de paralelismo em CPU](RL_CPU_PARALLEL.md) reúne a configuração opcional,
+O [guia de paralelismo em CPU](docs/RL_CPU_PARALLEL.md) reúne a configuração opcional,
 o procedimento térmico e a bancada curta de PPO.
-O [relatório da Deep Sets V1](RL_DEEP_SETS.md) descreve a arquitetura, a
+O [relatório da Deep Sets V1](experiments/ppo-foundations/RL_DEEP_SETS.md) descreve a arquitetura, a
 comparação com a MLP e os comandos do experimento de 315 segundos.
-O [relatório da Deep Sets V2 contextualizada](RL_DEEP_SETS_V2.md) registra a
+O [relatório da Deep Sets V2 contextualizada](experiments/ppo-foundations/RL_DEEP_SETS_V2.md) registra a
 validação e os comandos para comparar as duas versões em oito ambientes.
 
 ## Objetivos
@@ -36,9 +36,9 @@ O núcleo foi separado da renderização para permitir:
 `python -m vs_sim.viewer` abre `forest_attributes_315s.json`, com oito níveis por arma e doze passivos.
 Com `--dev`, **F12** abre o painel de equipamentos e **Tab** alterna para a tabela de atributos.
 O perfil da Etapa 5 está disponível em `--config config/forest_multiweapon_315s.json`.
-[Atributos, controles e benchmarks](ATTRIBUTE_MODEL.md)
+[Atributos, controles e benchmarks](docs/ATTRIBUTE_MODEL.md)
 
-O [perfil de referência de 60 s](REFERENCE_PROFILE.md) continua disponível
+O [perfil de referência de 60 s](experiments/calibration/REFERENCE_PROFILE.md) continua disponível
 em `--config config/mad_forest_reference.json`,
 com dez morcegos iniciais, ataque horizontal automático e parâmetros
 publicamente documentados de Antonio/Whip. Geometria, velocidades e parte da
@@ -51,10 +51,10 @@ O padrão headless legado continua disponível e inalterado como configuração.
 
 O perfil `config/forest_calibrated.json` usa unidades de mundo, câmera
 ortográfica e separação física configurável. Os parâmetros, os controles
-de depuração e as medições estão na [documentação da calibração](FOREST_CALIBRATED.md).
+de depuração e as medições estão na [documentação da calibração](experiments/calibration/FOREST_CALIBRATED.md).
 
 O HorizontalSlash é a arma automática desse perfil. A simulação registra
-seu ciclo de vida e os acertos na telemetria. [Combate do perfil calibrado](HORIZONTAL_SLASH.md)
+seu ciclo de vida e os acertos na telemetria. [Combate do perfil calibrado](experiments/mechanics/HORIZONTAL_SLASH.md)
 
 ```powershell
 python -m vs_sim.viewer --config config/forest_calibrated.json
@@ -64,7 +64,7 @@ python -m vs_sim.viewer --config config/forest_calibrated.json
 
 O perfil de 300 s usa ondas periódicas e eventos especiais. A variante
 de 315 s inclui o cercamento de 05:00. **H** alterna as hitboxes e as
-contagens, e **G** mostra o mapa de geração e remoção. [Cenário ampliado e benchmarks](FOREST_EXPANDED.md)
+contagens, e **G** mostra o mapa de geração e remoção. [Cenário ampliado e benchmarks](experiments/calibration/FOREST_EXPANDED.md)
 
 ```powershell
 python -m vs_sim.viewer --config config/forest_calibrated_300s.json
@@ -113,14 +113,14 @@ renderização, amostragem do relatório e espera da janela.
 
 `config/forest_progression_315s.json` acrescenta gemas, experiência
 cumulativa e escolhas de equipamentos. No modo de desenvolvimento,
-**F11** alterna as escolhas automáticas. [Progressão, parâmetros e API](PROGRESSION.md)
+**F11** alterna as escolhas automáticas. [Progressão, parâmetros e API](experiments/mechanics/PROGRESSION.md)
 
 ## Cenário de pesquisa
 
 O exemplo em [research_demo.json](config/research_demo.json) define uma arena
 sintética de 12 segundos com duas ondas. As escolhas de dano, cadência, geometria,
 atributos e composição são parâmetros de demonstração em unidades do simulador.
-[GAME_SPEC.md](GAME_SPEC.md) reúne as referências públicas para comparação.
+[GAME_SPEC.md](docs/GAME_SPEC.md) reúne as referências públicas para comparação.
 
 ```powershell
 python -m vs_sim.cli --config config/research_demo.json --seed 1 --seconds 12 --json
@@ -249,7 +249,7 @@ tests/test_sim.py
 
 Não é necessário ativar o ambiente virtual.
 
-Em um checkout novo, crie o ambiente dentro desta pasta. Use Python 3.12.6 para reproduzir a validação da Etapa 5.1. [Versões de referência](VALIDATION.md#testes-locais)
+Em um checkout novo, crie o ambiente dentro desta pasta. Use Python 3.12.6 para reproduzir a validação da Etapa 5.1. [Versões de referência](docs/VALIDATION.md#testes-locais)
 
 
 
