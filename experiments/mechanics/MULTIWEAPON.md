@@ -26,7 +26,7 @@ Os rodapés indicam `game_exit`, com 22.248 frames de replay,
 chegou a 343,053 s. Os eventos foram unidos ao replay por partida
 e frame Unity. As cadências e vidas abaixo usam o tempo de jogo.
 As estatísticas completas incluem relógio de parede em coluna própria.
-[Extração por arma e nível](../../WEAPON_TELEMETRY.json)
+[Extração por arma e nível](data/WEAPON_TELEMETRY.json)
 
 | ID / arma | Nível | Disparos | Cadência mediana (s) | Poder configurado | Projetéis por disparo | Vida mediana (s) | Dano solicitado / perda de HP registrada |
 |---|---:|---:|---:|---:|---|---:|---|
@@ -149,7 +149,7 @@ números de CPU por passo excluem tempo em fila.
 Todas as execuções completaram 315 s e conservaram XP. O JSON inclui
 população total e por tipo, mortes, dano e mortes por arma e o XP
 restante dentro do nível e no mundo em cada minuto e aos 315 s.
-[Benchmark bruto](../../MULTIWEAPON_BENCHMARK.json)
+[Benchmark bruto](data/MULTIWEAPON_BENCHMARK.json)
 
 ```powershell
 & '.\.venv\Scripts\python.exe' -m vs_sim.weapon_telemetry '<diretório da sessão>'
