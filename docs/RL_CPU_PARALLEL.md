@@ -85,7 +85,7 @@ Os dois benchmarks longos completaram 131.072 transições e 256 atualizações 
 | CPU média dos processos | 8,29% | 18,44% |
 | Temperatura inicial / pico | 52,0 / 64,9 °C | 53,0 / 67,0 °C |
 
-Quatro ambientes deram **1,92× no comando** (48,0% menos tempo), **1,98× no aprendizado** e **2,28× na coleta**. O custo da otimização ficou em cerca de 38 s com os dois arranjos. O pico medido com quatro ambientes foi de 67 °C. As fontes são [comparativo-1-long.json](reports/rl-parallel/comparativo-1-long.json) e [comparativo-4-long.json](reports/rl-parallel/comparativo-4-long.json).
+Quatro ambientes deram **1,92× no comando** (48,0% menos tempo), **1,98× no aprendizado** e **2,28× na coleta**. O custo da otimização ficou em cerca de 38 s com os dois arranjos. O pico medido com quatro ambientes foi de 67 °C. As fontes são [comparativo-1-long.json](../reports/rl-parallel/comparativo-1-long.json) e [comparativo-4-long.json](../reports/rl-parallel/comparativo-4-long.json).
 
 A matriz curta usou 2.016 transições, 504 por rollout e minibatch de 126 em todos os casos, incluindo seis ambientes. O custo de inicialização teve peso maior nessas execuções.
 
