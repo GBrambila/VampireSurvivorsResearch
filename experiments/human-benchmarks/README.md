@@ -8,7 +8,7 @@
 
 ## Original Git sources
 
-Commit `6e94923` on `research/rl-observation-v2` holds the integrated results, fidelity audit, JEV data gaps and executable analysis. Its descendant `f7a89a5` consolidates the permanent guidelines and context.
+Commit `6e94923` on `research/rl-observation-v2` holds the integrated results, fidelity audit, JEV data gaps and executable analysis. Its descendant `f7a89a5` consolidates the permanent guidelines and context. The [integrated report](../../reports/rl-human-benchmark-and-arm-e/REPORT.md), [fidelity audit](../../reports/rl-human-benchmark-and-arm-e/FIDELITY_REPORT.md) and [JEV data gaps](../../reports/rl-human-benchmark-and-arm-e/JEV_DATA_GAPS.md) are available at their original paths.
 
 ```text
 git show 6e94923:reports/rl-human-benchmark-and-arm-e/REPORT.md
@@ -21,4 +21,10 @@ git show f7a89a5:AGENTS.md
 git show f7a89a5:PROJECT_CONTEXT.md
 ```
 
-**Reproduce.** Use the original revision and reproduction section. In the **local archive**, retain `recordings/human-benchmark/` and `reports/rl-human-benchmark-and-arm-e/` together. The latter contains `comparison.json`, `fidelity-summary.json` and `kiting-maneuvers.json`. Match the checkpoint identities, horizon and recording hashes.
+## Reproduction and compatibility
+
+Use `6e94923` and the [original reproduction procedure](../../reports/rl-human-benchmark-and-arm-e/REPORT.md#reprodução-e-validação) for an exact rerun. In the **local archive**, retain `recordings/human-benchmark/` and `reports/rl-human-benchmark-and-arm-e/` together. The latter contains `comparison.json`, `fidelity-summary.json`, `kiting-maneuvers.json` and the generated figures. The fidelity audit also uses the archived `reports/rl-survival-diagnostics-v2-7m/REPORT.md`. Restore those files to their original relative paths in an isolated reconstruction and use a fresh output directory. Match the checkpoint identities, horizon and recording hashes.
+
+The [human analysis CLI](../../scripts/diagnose_human_benchmark.py), [arm E analysis CLI](../../scripts/diagnose_arm_e.py), [summarizer](../../scripts/summarize_human_benchmark.py), [plotting CLI](../../scripts/plot_human_benchmark.py) and [fixture tests](../../tests/test_human_benchmark_diagnostics.py) retain the exact source blobs from `6e94923`. Use the [RL environment](../../docs/installation.md) for the diagnostics. Plotting additionally requires Matplotlib. The human CLI accepts an explicit `--source` recording path. Its original optional JEV checkout path is used to fingerprint provenance files if present.
+
+The current PPO reader loads the tested archived V2-G and V4 checkpoints with their respective encoder layouts. Exact replay of the archived trajectories has a separate revision requirement. In a four-action synthetic check with the same legacy profile and seed, sampled transition metrics matched across revisions, while the pickle-based state digest differed. The current simulator includes additional serialized fields for obstacles, damage lock and wall blocking. Keep the historical simulator and diagnostics at `6e94923` wherever the protocol checks terminal hashes. The consolidated tree keeps the current state digest and PPO implementation.

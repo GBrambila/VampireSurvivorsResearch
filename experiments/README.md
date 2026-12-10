@@ -18,7 +18,7 @@ Tracked evidence uses relative links. **Local archive** paths are relative to th
 
 ## Arm E and human benchmark
 
-The unnumbered V2-G fresh-training arms B–E used a 315-second profile. The numbered V4 arms A1–F2 used a 487-second profile and separate protocols. The [human benchmark index](human-benchmarks/README.md#original-git-sources) locates the reports exclusive to Observação v2.
+The unnumbered V2-G fresh-training arms B–E used a 315-second profile. The numbered V4 arms A1–F2 used a 487-second profile and separate protocols. The [human benchmark index](human-benchmarks/README.md) links to the integrated reports and the original Observação v2 Git sources.
 
 ## Archive preservation
 
