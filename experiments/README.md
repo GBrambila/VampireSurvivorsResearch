@@ -27,3 +27,9 @@ Preserve the `research/rl-observation-v2` reference in the future publication fo
 ## Archive preservation
 
 The backup archive contains 7,666 objects, including nine recovered historical sources. The operator reported full integrity verification and a sample restore. The index audit confirmed the persisted catalog, object count, nine source hashes and restored sample. Use the local recovery catalog to map original paths to verified objects. Preserve paths used by frozen plans and keep reserved partitions bound to the original studies. [Experimental methodology](../docs/methodology.md)
+
+## Paths used by archived analysis
+
+The [retention audit](../scripts/analyze_ppo_retention.py) reads and hashes `RL_ARCHITECTURE_REPORT.md`, `RL_DEEP_SETS_V2_G.md` and the reports listed in `PREVIOUS_REPORTS`. The [archived evidence matrix](../reports/ppo-policy-diagnostics/retention-analysis-v4/matriz-evidencias.json) also uses relative paths under `reports/ppo-policy-diagnostics/`. The [Deep Sets V2 report](../RL_DEEP_SETS_V2.md), [obstacle migration report](../reports/obstacle-encoder-v4/REPORT.md), [infrastructure performance report](../reports/rl-infrastructure-v2/PERFORMANCE_REPORT.md) and [late weighting protocol](../reports/ppo-policy-diagnostics/LATE_EXPERIENCE_WEIGHTING_V4.md) keep the relative paths used by those sources.
+
+The [human fidelity report](../reports/rl-human-benchmark-and-arm-e/FIDELITY_REPORT.md) uses its original location for the audit and its relative links to the companion notes and [swarm calibration](../SWARM_CALIBRATION.md).

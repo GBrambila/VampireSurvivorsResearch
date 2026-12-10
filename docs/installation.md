@@ -17,7 +17,7 @@ The base installation runs the headless simulator. Install the extras needed for
 | `& $python -m pip install -e '.[viewer,rl]'` | Visual playback of PPO checkpoints |
 | `& $python -m pip install -e '.[dev,rl]'` | Full development environment including tests and viewer |
 
-The extras and versions are defined in [`pyproject.toml`](../pyproject.toml). Once installed, the module entry points also have console aliases `vs-sim`, `vs-view` and `vs-bench`. Use the current checkout's environment when switching between research revisions. Run the full test suite from a Git clone so the tracked profiles and fixtures are available. [Validation commands](../VALIDATION.md#testes-locais)
+The extras and versions are defined in [`pyproject.toml`](../pyproject.toml). Once installed, the module entry points also have console aliases `vs-sim`, `vs-view` and `vs-bench`. Use the current checkout's environment when switching between research revisions. Run the full test suite from a Git clone so the tracked profiles and fixtures are available. [Validation commands](VALIDATION.md#testes-locais)
 
 ## Local checks
 
@@ -28,4 +28,4 @@ The extras and versions are defined in [`pyproject.toml`](../pyproject.toml). On
 
 With `.[viewer]` installed, run `& $python -m vs_sim.viewer --seed 1` for the default 315-second manual profile.
 
-The demo is a synthetic scenario. Choose a [documented research profile](../experiments/README.md) for any experiment whose results will be compared with historical measurements. [Reference versions and prior checks](../VALIDATION.md#testes-locais)
+The demo is a synthetic scenario. Choose a [documented research profile](../experiments/README.md) for any experiment whose results will be compared with historical measurements. [Reference versions and prior checks](VALIDATION.md#testes-locais)

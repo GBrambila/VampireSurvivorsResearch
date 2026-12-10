@@ -12,17 +12,17 @@
 ## Antes de trabalhar
 
 - Confira a branch, os worktrees e as alterações locais. Preserve as mudanças do usuário e os worktrees usados por treinamentos ativos. Use commits descritivos, limitados à tarefa, e registre a verificação correspondente.
-- Leia o contexto, as referências de mecânica, a metodologia e o histórico técnico. Confira o comportamento no código e nos testes antes de implementar. [Índice da documentação](docs/README.md) · [GAME_SPEC.md](GAME_SPEC.md) · [VALIDATION.md](VALIDATION.md) · [Histórico científico](experiments/README.md)
+- Leia o contexto, as referências de mecânica, a metodologia e o histórico técnico. Confira o comportamento no código e nos testes antes de implementar. [Índice da documentação](docs/README.md) · [GAME_SPEC.md](docs/GAME_SPEC.md) · [VALIDATION.md](docs/VALIDATION.md) · [Histórico científico](experiments/README.md)
 - Consulte o checkout principal para a edição de referência das instruções ao trabalhar em um worktree histórico. Ao criar worktrees, use a revisão técnica adequada à tarefa. Registre qualquer pendência de propagação documental que exija conciliar branches divergentes ou aguardar o fim de uma execução.
-- Use o ambiente Python 3.12 validado localmente e pytest para o código do projeto. Peça aprovação antes de alterar dependências ou serviços externos. [Instalação](docs/installation.md) · [Ambiente e verificações](VALIDATION.md#testes-locais)
+- Use o ambiente Python 3.12 validado localmente e pytest para o código do projeto. Peça aprovação antes de alterar dependências ou serviços externos. [Instalação](docs/installation.md) · [Ambiente e verificações](docs/VALIDATION.md#testes-locais)
 
 ## Implementação e verificação
 
 - Mantenha dados calibráveis na configuração. Para alterações de mecânica, registre a fonte ou medição reproduzível, a versão e a plataforma, as condições, as unidades e os casos de borda. Identifique as aproximações com sua justificativa e as lacunas como desconhecidas.
 - Preserve o núcleo headless independente de Pygame, do relógio de parede, de operações de entrada e saída durante `step` e das dependências opcionais de aprendizado. Reutilize os mecanismos existentes quando atenderem ao caso.
 - Preserve os contratos de `Simulation.reset`, `step`, `advance_ticks`, `result` e `snapshot`, salvo mudança prevista pela tarefa. Use o RNG da instância, desempates estáveis e passos fixos em testes de replay e desempenho.
-- Execute a suíte antes e depois de alterações de código e cubra as regressões específicas pertinentes. Para mudanças exclusivamente documentais, confira a coerência das instruções, os links e o diff. [Metodologia de validação](VALIDATION.md)
-- Meça alterações no custo por passo com cargas headless comparáveis. Registre cenário, seed, `dt`, passos, tempo simulado, tempo de parede e ondas alcançadas. Respeite os locks de execução e as proteções térmicas e operacionais do experimento. [Desempenho headless](VALIDATION.md#desempenho-headless) · [Paralelismo e monitoramento térmico](RL_CPU_PARALLEL.md)
+- Execute a suíte antes e depois de alterações de código e cubra as regressões específicas pertinentes. Para mudanças exclusivamente documentais, confira a coerência das instruções, os links e o diff. [Metodologia de validação](docs/VALIDATION.md)
+- Meça alterações no custo por passo com cargas headless comparáveis. Registre cenário, seed, `dt`, passos, tempo simulado, tempo de parede e ondas alcançadas. Respeite os locks de execução e as proteções térmicas e operacionais do experimento. [Desempenho headless](docs/VALIDATION.md#desempenho-headless) · [Paralelismo e monitoramento térmico](docs/RL_CPU_PARALLEL.md)
 
 ## Experimentos e artefatos
 

@@ -11,7 +11,7 @@ python -B -m pytest -p no:cacheprovider
 python -B -m vs_sim.cli --config config/research_demo.json --seconds 12 --seed 1 --policy circle --json
 ```
 
-For packaging changes, check the affected extras in an isolated environment. For documentation changes, check commands, links and the diff. Use synthetic or development seeds for smoke checks. The validation guide identifies the optional archive-dependent tests. [Validation methodology](VALIDATION.md#testes-locais)
+For packaging changes, check the affected extras in an isolated environment. For documentation changes, check commands, links and the diff. Use synthetic or development seeds for smoke checks. The validation guide identifies the optional archive-dependent tests. [Validation methodology](docs/VALIDATION.md#testes-locais)
 
 ## Experimental evidence
 
