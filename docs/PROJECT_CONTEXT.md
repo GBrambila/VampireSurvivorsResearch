@@ -13,7 +13,7 @@ O simulador permite desenvolver, treinar e avaliar políticas em tempo acelerado
 | **Simulador** em `C:\Projetos\VampireSurvivorsResearch\vs-simulator` | Reprodução funcional, física, colisões, combate, inimigos, ondas, progressão e equipamentos. Calibração por evidências do jogo original. Ambiente de RL, arquiteturas neurais, políticas, encoder, adaptador de observações, recompensas e hiperparâmetros. Infraestrutura de treinamento, checkpoints, continuidade do aprendizado, visualização, avaliação, benchmarks, diagnóstico comportamental e análise de fidelidade Sim-to-Real. |
 | **JEV** em `C:\Projetos\jev-vampire-survivor-main\jev-vampire-survivor-main` | Instrumentação BepInEx e Unity IL2CPP, extração de informações, telemetria e gravações experimentais. Publicação e transporte de observações, bridge externo, agendamento da inferência, execução de comandos no jogo original, watchdog, `action_timeouts`, proteções operacionais e diagnóstico da execução real dos comandos. |
 
-O simulador pode fornecer políticas, encoders e adaptadores ao bridge. O uso desses artefatos no jogo original, inclusive por comandos normais de teclado, pertence ao JEV. O trabalho neste repositório consulta o JEV em modo somente leitura. [Limites de atuação e encaminhamento](../AGENTS.md#identidade-e-limites-de-atuação)
+O simulador pode fornecer políticas, encoders e adaptadores ao bridge. O uso desses artefatos no jogo original, inclusive por comandos normais de teclado, pertence ao JEV. O trabalho neste repositório consulta o JEV em modo somente leitura. [Contratos Sim-to-Real](#contratos-sim-to-real)
 
 ## Arquitetura
 
@@ -36,6 +36,6 @@ O simulador pode fornecer políticas, encoders e adaptadores ao bridge. O uso de
 
 ## Onde consultar
 
-- [AGENTS.md](../AGENTS.md) orienta a atuação do Codex. [README.md](../README.md) descreve a instalação, os perfis e o uso local.
+- [README.md](../README.md) descreve a instalação, os perfis e o uso local.
 - [GAME_SPEC.md](GAME_SPEC.md) reúne referências do jogo. [VALIDATION.md](VALIDATION.md) registra metodologia e bancadas. [ROADMAP.md](ROADMAP.md) e [FIDELITY_ROADMAP.md](FIDELITY_ROADMAP.md) registram as etapas iniciais de desenvolvimento e calibração.
 - Os guias e relatórios de cada experimento ficam na respectiva revisão do simulador. Consulte os manifestos de execução em `runs/` e as análises em `reports/` no checkout ou worktree de origem.
