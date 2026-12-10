@@ -1,49 +1,31 @@
-# Diretrizes do vs_mad_forest_sim
+# Diretrizes do simulador Vampire Survivors
 
-## Escopo
+## Identidade e limites de atuação
 
-- Desenvolva um simulador independente para pesquisa, com código, cenários e recursos próprios. Use os primeiros cinco minutos de Mad Forest como referência externa de comparação.
-- Priorize fidelidade, execução headless rápida, determinismo e código modular, testável e expansível.
-- Mantenha aprendizado por reforço e suas dependências opcionais fora do núcleo. As políticas da CLI servem como referências de execução e verificação.
-- Use `PROJECT_CONTEXT.md` para o contrato com a telemetria e os limites de observação da política. Trabalhe com o plugin somente para leitura e não abra o jogo nem instale DLLs automaticamente.
-- Escreva a documentação e responda em português brasileiro.
+- Trabalhe no simulador em `C:\Projetos\VampireSurvivorsResearch\vs-simulator`. Este projeto desenvolve e avalia políticas em um ambiente independente, com implementação e recursos próprios. O objetivo compartilhado com o JEV é chegar a um agente especialista no jogo original, capaz de generalizar entre personagens, armas, equipamentos e mapas. [Contexto e responsabilidades](docs/architecture.md) · [Responsabilidades do JEV](docs/sim-to-real.md)
+- Consulte o JEV em `C:\Projetos\jev-vampire-survivor-main\jev-vampire-survivor-main` exclusivamente para leitura, quando o ambiente permitir. Preserve seus arquivos, configurações, branches, worktrees, dependências e artefatos. Pedidos de permissão para escrita devem se limitar ao simulador.
+- O JEV opera a observação e a execução no jogo original. Ao identificar um problema de sua responsabilidade, registre no relatório pertinente a evidência, o impacto no simulador ou na transferência, os arquivos e campos envolvidos, o comportamento esperado e o encaminhamento sugerido ao responsável.
+- Documente e coordene com o JEV qualquer alteração em contratos compartilhados antes de adotá-la. Preserve a semântica dos campos existentes e versione mudanças incompatíveis. [Contratos Sim-to-Real](docs/sim-to-real.md)
+- Mantenha o jogo original fechado durante o trabalho do Codex. A instalação de DLLs e a operação no jogo ficam a cargo do responsável pelo ambiente real.
+- Responda em português brasileiro e mantenha a documentação pública principal em inglês. Preserve o idioma dos relatórios históricos. ChatGPT atua no planejamento, na análise e na revisão. Codex atua na implementação, na investigação técnica, nos testes e na documentação local.
 
-## Antes de implementar
+## Antes de trabalhar
 
-- Consulte `PROJECT_CONTEXT.md`, `GAME_SPEC.md`, `VALIDATION.md` e `ROADMAP.md`. Use o contexto como ponto de partida e confira o comportamento no código e nos testes.
-- Use o ambiente Python 3.12 verificado neste workspace, documentado em `VALIDATION.md`. Siga as convenções do código existente e use pytest para testes do projeto.
-- Peça aprovação antes de alterar dependências ou fazer mudanças em serviços externos. Quando houver um repositório Git, use commits descritivos e associe cada correção à verificação correspondente.
+- Confira a branch, os worktrees e as alterações locais. Preserve as mudanças do usuário e os worktrees usados por treinamentos ativos. Use commits descritivos, limitados à tarefa, e registre a verificação correspondente.
+- Leia o contexto, as referências de mecânica, a metodologia e o histórico técnico. Confira o comportamento no código e nos testes antes de implementar. [Índice da documentação](docs/README.md) · [GAME_SPEC.md](GAME_SPEC.md) · [VALIDATION.md](VALIDATION.md) · [Histórico científico](experiments/README.md)
+- Consulte o checkout principal para a edição de referência das instruções ao trabalhar em um worktree histórico. Ao criar worktrees, use a revisão técnica adequada à tarefa. Registre qualquer pendência de propagação documental que exija conciliar branches divergentes ou aguardar o fim de uma execução.
+- Use o ambiente Python 3.12 validado localmente e pytest para o código do projeto. Peça aprovação antes de alterar dependências ou serviços externos. [Instalação](docs/installation.md) · [Ambiente e verificações](VALIDATION.md#testes-locais)
 
-## Fidelidade e parâmetros
+## Implementação e verificação
 
-- Trate a configuração atual em `config/waves_0_5min.json` como aproximação do MVP. Mantenha essa indicação enquanto houver valores provisórios.
-- Use parâmetros do jogo de referência somente com fonte rastreável ou medição reproduzível. Registre a versão e a plataforma, as condições relevantes, as unidades e o método de medição. Marque lacunas como desconhecidas.
-- Aproximações configuráveis podem sustentar uma primeira implementação jogável. Identifique-as como provisórias, registre sua justificativa e mantenha distinta a evidência documental.
-- Mantenha dados calibráveis na configuração. Ao alterar ondas, combate, colisões, coleta ou XP, registre a evidência que sustenta a mudança e os casos de borda relevantes.
+- Mantenha dados calibráveis na configuração. Para alterações de mecânica, registre a fonte ou medição reproduzível, a versão e a plataforma, as condições, as unidades e os casos de borda. Identifique as aproximações com sua justificativa e as lacunas como desconhecidas.
+- Preserve o núcleo headless independente de Pygame, do relógio de parede, de operações de entrada e saída durante `step` e das dependências opcionais de aprendizado. Reutilize os mecanismos existentes quando atenderem ao caso.
+- Preserve os contratos de `Simulation.reset`, `step`, `advance_ticks`, `result` e `snapshot`, salvo mudança prevista pela tarefa. Use o RNG da instância, desempates estáveis e passos fixos em testes de replay e desempenho.
+- Execute a suíte antes e depois de alterações de código e cubra as regressões específicas pertinentes. Para mudanças exclusivamente documentais, confira a coerência das instruções, os links e o diff. [Metodologia de validação](VALIDATION.md)
+- Meça alterações no custo por passo com cargas headless comparáveis. Registre cenário, seed, `dt`, passos, tempo simulado, tempo de parede e ondas alcançadas. Respeite os locks de execução e as proteções térmicas e operacionais do experimento. [Desempenho headless](VALIDATION.md#desempenho-headless) · [Paralelismo e monitoramento térmico](RL_CPU_PARALLEL.md)
 
-## Núcleo e interfaces
+## Experimentos e artefatos
 
-- Preserve o núcleo headless independente de Pygame, do relógio de parede e de operações de entrada e saída durante `step`. Deixe a leitura e a validação de configuração em `config.py`, as políticas de execução na CLI e a entrada de teclado e a renderização no visualizador.
-- Preserve o determinismo para a mesma configuração, seed e sequência ordenada de ações e passos de tempo. Use o RNG da instância para eventos simulados e defina desempates estáveis. Use um `dt` fixo em testes de reprodução e comparações de desempenho.
-- Preserve os contratos de `Simulation.reset`, `step`, `result` e `snapshot` e o comportamento das entradas existentes, salvo quando a tarefa solicitar sua alteração. Reutilize as estruturas atuais quando preservarem a correção.
-- Mantenha as alterações limitadas à tarefa. Em análises e mudanças de documentação, preserve o comportamento da simulação.
-
-## Verificação
-
-- Execute a suíte antes e depois de alterações. Cubra regressões específicas de determinismo, transições de onda, limites de spawn, temporizadores, colisões ou encerramento quando a suíte atual deixar o caso descoberto.
-- Meça o desempenho headless em cenários comparáveis quando alterar o custo por passo. Registre seed ou intervalo de seeds, `dt`, passos, segundos efetivamente simulados e tempo de parede. Confira se a carga medida alcança as ondas que se pretende comparar.
-
-Execute os comandos na raiz do projeto, com Python 3.11 ou superior e a instalação editável descrita no `README.md`. O extra `dev` inclui as dependências de testes e do visualizador.
-
-```powershell
-python -m pytest
-python -m vs_sim.benchmark --episodes 10 --seconds 300
-python -m vs_sim.cli --seconds 300 --seed 1 --policy circle --json
-python -m vs_sim.viewer --seed 1
-```
-
-## Perfil jogável atual
-
-- O visualizador abre `forest_attributes_315s.json` por padrão. Consulte `ATTRIBUTE_MODEL.md` para esse perfil e `REFERENCE_PROFILE.md` para o cenário legado `mad_forest_reference.json`.
-- Use `config/forest_rl_315s.json` explicitamente no experimento de movimentação. Registre as versões dos contratos e do encoder, o cenário resolvido, as seeds e os resultados fora do contexto permanente.
-- Priorize calibração e implementação concreta das mecânicas de referência. Preserve os perfis legados como regressão. A ausência de medição não impede hipóteses configuráveis claramente rotuladas.
+- Selecione explicitamente o cenário de treinamento ou avaliação. Preserve os perfis legados como referência de regressão. `waves_0_5min.json` é o perfil provisório do MVP. [Configuração legada](config/waves_0_5min.json) · [Perfis disponíveis](docs/architecture.md)
+- Reaproveite configurações, gravações, evidências e testes. Justifique qualquer repetição de trabalho validado. Preserve replays, resultados e checkpoints históricos. Use destinos próprios para novos experimentos, migrações e testes.
+- Registre cenário resolvido, versões dos contratos e do encoder, seeds, parâmetros e resultados nos manifestos e relatórios do experimento. Mantenha as seeds de avaliação final reservadas até concluir a seleção de políticas. [Princípios experimentais](docs/methodology.md)
