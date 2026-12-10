@@ -4,7 +4,7 @@
 
 ## Rede e layout
 
-O extrator recebe um tensor `float32` de forma `(B, 5816)`. `Encoder.specification()` fornece as formas e os offsets, além de identificar pela descrição dos campos o valor e a máscara de `distance_u`. Cada projeção recebe os valores já normalizados e as máscaras escalares originais das linhas usadas. As linhas dos conjuntos têm a presença como último canal. O extrator resolve as fatias ao ser construído. `B` pode ser 1 ou o tamanho do lote de coleta ou otimização. [Encoder](src/vs_sim/research/encoder.py)
+O extrator recebe um tensor `float32` de forma `(B, 5816)`. `Encoder.specification()` fornece as formas e os offsets, além de identificar pela descrição dos campos o valor e a máscara de `distance_u`. Cada projeção recebe os valores já normalizados e as máscaras escalares originais das linhas usadas. As linhas dos conjuntos têm a presença como último canal. O extrator resolve as fatias ao ser construído. `B` pode ser 1 ou o tamanho do lote de coleta ou otimização. [Encoder](../../src/vs_sim/research/encoder.py)
 
 | Grupo | Entrada por observação | Encoder por ramo | Saída |
 | --- | ---: | --- | ---: |
@@ -28,11 +28,11 @@ O extrator recebe um tensor `float32` de forma `(B, 5816)`. `Encoder.specificati
 | Parâmetros treináveis | 130.961 | 129.929 | 260.890 |
 | MACs lineares por observação | 373.200 | 372.176 | 745.376 |
 
-As contagens vêm dos parâmetros e das formas das entradas em cada `Linear` executada. Os MACs incluem todos os slots com limite 32. Máscaras, reduções, ativações e despacho do PyTorch acrescentam custo. A separação entre a projeção por linha (`enemy_encoder`, `gem_encoder`) e as reduções permite acessar os embeddings individuais em uma extensão futura. As entradas globais, de arma e de regiões têm projeções próprias. [Extrator](src/vs_sim/research/deep_sets.py) · [Seletor](src/vs_sim/research/architecture.py)
+As contagens vêm dos parâmetros e das formas das entradas em cada `Linear` executada. Os MACs incluem todos os slots com limite 32. Máscaras, reduções, ativações e despacho do PyTorch acrescentam custo. A separação entre a projeção por linha (`enemy_encoder`, `gem_encoder`) e as reduções permite acessar os embeddings individuais em uma extensão futura. As entradas globais, de arma e de regiões têm projeções próprias. [Extrator](../../src/vs_sim/research/deep_sets.py) · [Seletor](../../src/vs_sim/research/architecture.py)
 
 ## Invariância, treinamento e checkpoints
 
-As permutações deslocaram linhas completas, incluindo presença e validade. Cada caso sintético inclui conjuntos com padding, lotados e vazios. O caso de prioritários inclui vários chefes. O checkpoint usado para a medição foi o passo 1.536 do smoke paralelo. As 1.024 observações reais são da captura anterior com seeds 2001–2005. [Testes específicos](tests/test_rl_deep_sets.py)
+As permutações deslocaram linhas completas, incluindo presença e validade. Cada caso sintético inclui conjuntos com padding, lotados e vazios. O caso de prioritários inclui vários chefes. O checkpoint usado para a medição foi o passo 1.536 do smoke paralelo. As 1.024 observações reais são da captura anterior com seeds 2001–2005. [Testes específicos](../../tests/test_rl_deep_sets.py)
 
 | Linhas permutadas | Observações | Máx. \|Δ probabilidade\| | Máx. \|Δ valor\| | Máx. \|Δ gradiente\| | Argmax diferentes |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -45,15 +45,15 @@ As permutações deslocaram linhas completas, incluindo presença e validade. Ca
 Os testes também verificam uma entidade presente, distâncias indisponíveis, campos parcialmente válidos, embeddings negativos, padding arbitrário, máscaras de regiões e passivos presentes e ausentes, geometria ordenada e gradientes finitos. A troca de regiões desloca seus embeddings dentro dos 512 canais. A troca de retângulos ou passivos muda a representação do bloco correspondente. Batches individuais e múltiplos passaram com `common_limit` 1, 16, 32, 64 e 128. A dimensão final é 733 em todos esses layouts. O espaço de entrada e a especificação gravada vinculam cada checkpoint a seu limite de comuns.
 
 - **Treinamento e retomada.** O smoke serial executou 128 transições. O paralelo usou quatro processos e publicou 0, 512, 1.024 e 1.536, com duas retomadas de 512 e continuidade exata dos hashes dos pesos nas fronteiras. Em teste automatizado, os dois extratores tiveram parâmetros atualizados. Um processo Python novo reproduziu exatamente as probabilidades e os valores salvos. A verificação imediatamente antes da primeira atualização da retomada encontrou o mesmo Adam, pesos e contador de atualizações. O contador de transições e os cursores de seeds avançaram segundo os manifestos.
-- **Transferência na troca de recompensa.** A operação copia extrator do ator, rede de fusão do ator e cabeça de ações. O teste compara os três componentes com a origem e o crítico com uma inicialização nova na mesma seed. O Adam da nova etapa começa vazio. A compatibilidade é verificada antes da cópia e a retomada exige a mesma arquitetura do checkpoint. [Teste de etapa de recompensa](tests/test_rl_training.py)
+- **Transferência na troca de recompensa.** A operação copia extrator do ator, rede de fusão do ator e cabeça de ações. O teste compara os três componentes com a origem e o crítico com uma inicialização nova na mesma seed. O Adam da nova etapa começa vazio. A compatibilidade é verificada antes da cópia e a retomada exige a mesma arquitetura do checkpoint. [Teste de etapa de recompensa](../../tests/test_rl_training.py)
 - **Avaliação e viewer.** A CLI avaliou o melhor checkpoint nas cinco seeds de desenvolvimento em modo determinístico e estocástico. Os retornos médios foram 90,83 e 45,12 e as sobrevidas médias foram 68,27 s e 11,19 s. O viewer em SDL `dummy` executou ações com `LATEST` (1.536), `BEST` (1.024), `HISTORICAL` (512) e voltou a `LATEST`, com seed 2001. O smoke serve para verificar operação e aprendizado do otimizador.
-- **MLP histórica.** `step-06085120` e `step-06999040` carregaram como MLP. A inferência e a leitura pelo treinador reproduziram as probabilidades e valores das 1.024 entradas de referência com erro máximo zero em ambos os checkpoints. O SHA-256 do estado do Adam coincidiu com a captura anterior em cada caso. Os hashes dos arquivos históricos e dos manifestos também coincidiram. [Carregamento](src/vs_sim/research/checkpoint.py)
+- **MLP histórica.** `step-06085120` e `step-06999040` carregaram como MLP. A inferência e a leitura pelo treinador reproduziram as probabilidades e valores das 1.024 entradas de referência com erro máximo zero em ambos os checkpoints. O SHA-256 do estado do Adam coincidiu com a captura anterior em cada caso. Os hashes dos arquivos históricos e dos manifestos também coincidiram. [Carregamento](../../src/vs_sim/research/checkpoint.py)
 
-A suíte completa passou de 537 para **554 testes aprovados**, com a mesma falha de `test_full_horizon_profiles_differ_only_in_xp_reward` em ambas as execuções. O teste espera `raw_xp=0.50` no perfil `rl_ppo_315s_xp050.json`, cuja edição local tem `raw_xp=10.0`. [Teste do perfil](tests/test_rl_experiment.py)
+A suíte completa passou de 537 para **554 testes aprovados**, com a mesma falha de `test_full_horizon_profiles_differ_only_in_xp_reward` em ambas as execuções. O teste espera `raw_xp=0.50` no perfil `rl_ppo_315s_xp050.json`, cuja edição local tem `raw_xp=10.0`. [Teste do perfil](../../tests/test_rl_experiment.py)
 
 ## Benchmark em CPU
 
-Windows 11, Ryzen 5 5600, Python 3.12.6, PyTorch 2.7.1+cpu e SB3 2.7.1. Os dois modelos partiram de uma inicialização com seed neural 7123 e a mesma partição das seeds de treino 1000–1999. Quatro processos `spawn` coletaram 128 passos cada, com 32 rollouts de 512 transições, minibatch 128 e quatro épocas. PyTorch intraop, interop e as bibliotecas numéricas ficaram em uma thread por processo. O cenário resolvido é o do melhor checkpoint histórico (`361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e`). O monitor térmico padrão reportou o CSV indisponível e continuou conforme o procedimento do projeto. [Bancada paralela](src/vs_sim/research/parallel_bench.py) · [Referência histórica](RL_ARCHITECTURE_REPORT.md#benchmark-e-testes)
+Windows 11, Ryzen 5 5600, Python 3.12.6, PyTorch 2.7.1+cpu e SB3 2.7.1. Os dois modelos partiram de uma inicialização com seed neural 7123 e a mesma partição das seeds de treino 1000–1999. Quatro processos `spawn` coletaram 128 passos cada, com 32 rollouts de 512 transições, minibatch 128 e quatro épocas. PyTorch intraop, interop e as bibliotecas numéricas ficaram em uma thread por processo. O cenário resolvido é o do melhor checkpoint histórico (`361f86aa9569e640fa306d960c4fd088eb072fca35b8777a5052a9aa733ccb9e`). O monitor térmico padrão reportou o CSV indisponível e continuou conforme o procedimento do projeto. [Bancada paralela](../../src/vs_sim/research/parallel_bench.py) · [Referência histórica](RL_ARCHITECTURE_REPORT.md#benchmark-e-testes)
 
 | Medida | MLP histórica | MLP nesta sessão | Deep Sets V1 |
 | --- | ---: | ---: | ---: |
@@ -74,7 +74,7 @@ Windows 11, Ryzen 5 5600, Python 3.12.6, PyTorch 2.7.1+cpu e SB3 2.7.1. Os dois 
 | Maior tempo simulado em um episódio | — | 18,23 s | 24,42 s |
 | `model.zip` com Adam (bytes) | 9.275.751 no melhor | Mesmo checkpoint para inferência | 3.459.485 no passo 1.536 |
 
-Os picos de memória somam o processo principal e os quatro workers. Os dois treinos da bancada ficaram na primeira onda de 0–60 s. A comparação de inferência reutilizou as mesmas observações reais e a função `inference_benchmark` do diagnóstico preparatório. Cada caminho fez 64 chamadas de aquecimento e 24 repetições de 64 chamadas medidas por tamanho de batch, com PyTorch em uma thread. As medidas abaixo estão em µs por batch. O caminho de distribuição e crítico começa com o tensor pronto. `predict` inclui a conversão da observação e a ação retornada. [Bancada de inferência](scripts/diagnose_ppo.py)
+Os picos de memória somam o processo principal e os quatro workers. Os dois treinos da bancada ficaram na primeira onda de 0–60 s. A comparação de inferência reutilizou as mesmas observações reais e a função `inference_benchmark` do diagnóstico preparatório. Cada caminho fez 64 chamadas de aquecimento e 24 repetições de 64 chamadas medidas por tamanho de batch, com PyTorch em uma thread. As medidas abaixo estão em µs por batch. O caminho de distribuição e crítico começa com o tensor pronto. `predict` inclui a conversão da observação e a ação retornada. [Bancada de inferência](../../scripts/diagnose_ppo.py)
 
 | Caminho | Batch | MLP histórica, média | MLP nesta sessão, média / mediana / P95 | Deep Sets V1, média / mediana / P95 |
 | --- | ---: | ---: | ---: | ---: |
@@ -133,7 +133,7 @@ No viewer, `L` seleciona latest, `B` seleciona best, `[` e `]` navegam pelo hist
 
 ### Retomar a Deep Sets com oito ambientes
 
-No benchmark de CPU com 16.384 transições, a Deep Sets passou de 448,69 transições/s com quatro ambientes para 630,00 com oito, ganho de 40,4% no tempo de aprendizado ativo. O rollout total de 512, o minibatch de 128 e as quatro épocas foram mantidos. [Benchmark com oito ambientes](reports/rl-deep-sets-input/parallel-deepsets-8.json)
+No benchmark de CPU com 16.384 transições, a Deep Sets passou de 448,69 transições/s com quatro ambientes para 630,00 com oito, ganho de 40,4% no tempo de aprendizado ativo. O rollout total de 512, o minibatch de 128 e as quatro épocas foram mantidos. [Benchmark com oito ambientes](../../reports/rl-deep-sets-input/parallel-deepsets-8.json)
 
 Para levar a run de 99.840 a 999.936 transições acumuladas, execute na raiz do projeto.
 
@@ -142,9 +142,9 @@ Para levar a run de 99.840 a 999.936 transições acumuladas, execute na raiz do
     --resume runs/rl-315s-deepsets-xp1000-lr0001 --n-envs 8 --transitions 900160
 ```
 
-O treinador usa o checkpoint mais recente, na mesma pasta, e arredonda o orçamento adicional para 900.096 transições em rollouts completos. São 64 passos por ambiente em cada rollout. Pesos, Adam e taxa `0.0001` continuam a partir do checkpoint. A redistribuição das seeds e os trechos mais curtos mudam a trajetória de aprendizado. [Retomada e seeds](RL_CPU_PARALLEL.md#rollout-e-retomada)
+O treinador usa o checkpoint mais recente, na mesma pasta, e arredonda o orçamento adicional para 900.096 transições em rollouts completos. São 64 passos por ambiente em cada rollout. Pesos, Adam e taxa `0.0001` continuam a partir do checkpoint. A redistribuição das seeds e os trechos mais curtos mudam a trajetória de aprendizado. [Retomada e seeds](../../docs/RL_CPU_PARALLEL.md#rollout-e-retomada)
 
-O smoke da CLI usou uma cópia temporária da run de 99.840 passos. Cada retomada 4→8, 8→4 e 4→4 executou um rollout. A cópia terminou com 101.376 passos e os hashes dos 11 arquivos da origem permaneceram iguais. Os testes automatizados comparam todos os tensores da política e o estado do Adam antes da primeira atualização de cada retomada e exercitam a redistribuição após voltas desiguais das partições. [Testes de paralelismo](tests/test_rl_parallel.py)
+O smoke da CLI usou uma cópia temporária da run de 99.840 passos. Cada retomada 4→8, 8→4 e 4→4 executou um rollout. A cópia terminou com 101.376 passos e os hashes dos 11 arquivos da origem permaneceram iguais. Os testes automatizados comparam todos os tensores da política e o estado do Adam antes da primeira atualização de cada retomada e exercitam a redistribuição após voltas desiguais das partições. [Testes de paralelismo](../../tests/test_rl_parallel.py)
 
 ## Reproduzir as verificações
 
@@ -163,6 +163,6 @@ Para repetir a inferência, use `inference_benchmark(load_policy(checkpoint), ve
 
 ### Arquivos da implementação
 
-- `deep_sets.py` implementa projeções, reduções e integração dos grupos. `architecture.py` configura o SB3 e copia os parâmetros do ator na etapa de recompensa. [Extrator](src/vs_sim/research/deep_sets.py) · [Seletor](src/vs_sim/research/architecture.py)
-- `checkpoint.py` valida opções de rede e especificação na leitura. `train.py` expõe arquitetura e taxa inicial na CLI. `parallel_bench.py` seleciona arquitetura e mede os ticks efetivos e o tempo simulado. [Checkpoint](src/vs_sim/research/checkpoint.py) · [Treinador](src/vs_sim/research/train.py) · [Bancada](src/vs_sim/research/parallel_bench.py)
-- `test_rl_deep_sets.py`, `test_rl_training.py` e `test_rl_parallel.py` cobrem a nova rede, treinamento e retomada, transferência e medições. `README.md` aponta para este relatório. [Rede e serialização](tests/test_rl_deep_sets.py) · [Treino e transferência](tests/test_rl_training.py) · [Paralelismo](tests/test_rl_parallel.py)
+- `deep_sets.py` implementa projeções, reduções e integração dos grupos. `architecture.py` configura o SB3 e copia os parâmetros do ator na etapa de recompensa. [Extrator](../../src/vs_sim/research/deep_sets.py) · [Seletor](../../src/vs_sim/research/architecture.py)
+- `checkpoint.py` valida opções de rede e especificação na leitura. `train.py` expõe arquitetura e taxa inicial na CLI. `parallel_bench.py` seleciona arquitetura e mede os ticks efetivos e o tempo simulado. [Checkpoint](../../src/vs_sim/research/checkpoint.py) · [Treinador](../../src/vs_sim/research/train.py) · [Bancada](../../src/vs_sim/research/parallel_bench.py)
+- `test_rl_deep_sets.py`, `test_rl_training.py` e `test_rl_parallel.py` cobrem a nova rede, treinamento e retomada, transferência e medições. `README.md` aponta para este relatório. [Rede e serialização](../../tests/test_rl_deep_sets.py) · [Treino e transferência](../../tests/test_rl_training.py) · [Paralelismo](../../tests/test_rl_parallel.py)
