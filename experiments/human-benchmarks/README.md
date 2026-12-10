@@ -8,7 +8,7 @@
 
 ## Original Git sources
 
-Commit `6e94923` on `research/rl-observation-v2` holds the integrated results, fidelity audit, JEV data gaps and executable analysis. Its descendant `f7a89a5` consolidates the permanent guidelines and context. The [integrated report](../../reports/rl-human-benchmark-and-arm-e/REPORT.md), [fidelity audit](../../reports/rl-human-benchmark-and-arm-e/FIDELITY_REPORT.md) and [JEV data gaps](../../reports/rl-human-benchmark-and-arm-e/JEV_DATA_GAPS.md) are available at their original paths.
+Commit `6e94923` on `research/rl-observation-v2` holds the integrated results, fidelity audit, JEV data gaps and executable analysis. Its descendant `f7a89a5` records the permanent research context. The [integrated report](../../reports/rl-human-benchmark-and-arm-e/REPORT.md), [fidelity audit](../../reports/rl-human-benchmark-and-arm-e/FIDELITY_REPORT.md) and [JEV data gaps](../../reports/rl-human-benchmark-and-arm-e/JEV_DATA_GAPS.md) are available at their original paths.
 
 ```text
 git show 6e94923:reports/rl-human-benchmark-and-arm-e/REPORT.md
@@ -17,7 +17,6 @@ git show 6e94923:reports/rl-human-benchmark-and-arm-e/JEV_DATA_GAPS.md
 git show 6e94923:scripts/diagnose_human_benchmark.py
 git show 6e94923:scripts/diagnose_arm_e.py
 git show 6e94923:tests/test_human_benchmark_diagnostics.py
-git show f7a89a5:AGENTS.md
 git show f7a89a5:PROJECT_CONTEXT.md
 ```
 

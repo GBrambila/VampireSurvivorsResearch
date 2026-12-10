@@ -53,3 +53,9 @@ coverage.xml
 # Capturas e declarações locais
 /recordings/
 /config/*.local.json
+
+# Instruções locais de agentes
+/AGENTS.md
+
+# Perfis pessoais do PyCharm
+/.run/Simulador.run.xml
