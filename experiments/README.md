@@ -20,6 +20,8 @@ Tracked evidence uses relative links. **Local archive** paths are relative to th
 
 The unnumbered V2-G fresh-training arms B–E used a 315-second profile. The numbered V4 arms A1–F2 used a 487-second profile and separate protocols. The [human benchmark index](human-benchmarks/README.md) links to the integrated reports and the original Observação v2 Git sources.
 
+Preserve the `research/rl-observation-v2` reference in the future publication for exact replay and access to the original research guidance. [Publication checks](../docs/publication.md#historical-git-references)
+
 ## Archive preservation
 
 The backup archive contains 7,666 objects, including nine recovered historical sources. The operator reported full integrity verification and a sample restore. The index audit confirmed the persisted catalog, object count, nine source hashes and restored sample. Use the local recovery catalog to map original paths to verified objects. Preserve paths used by frozen plans and keep reserved partitions bound to the original studies. [Experimental methodology](../docs/methodology.md)
