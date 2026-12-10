@@ -2,6 +2,8 @@
 
 Tracked evidence uses relative links. **Local archive** paths are relative to the original repository root and can be resolved through the recovery catalog. A frozen plan and checkpoint manifest identify the effective settings.
 
+See the [branch and revision index](../docs/branches.md) for the Git references that preserve each research snapshot.
+
 | Group | Scope |
 | --- | --- |
 | [Calibration](calibration/README.md) | Mad Forest profiles, measurements and fidelity limits |
