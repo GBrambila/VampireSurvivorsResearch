@@ -9,7 +9,7 @@ The simulation owns the authoritative world state and the instance RNG. [`config
 | `advance_ticks(action, ticks)` | Repeat an action at 60 Hz and stop at the first terminal result |
 | `result()` and `snapshot()` | Summarize state and compare trajectories. A snapshot alone lacks the RNG state and next entity IDs required for full restoration. |
 
-Reproduce a trajectory by matching the resolved profile, seed, actions and time steps. The [temporal API record](../ROADMAP.md#interface-temporal) describes terminal and zero-tick behavior.
+Reproduce a trajectory by matching the resolved profile, seed, actions and time steps. The [temporal API record](ROADMAP.md#interface-temporal) describes terminal and zero-tick behavior.
 
 The headless [CLI](../src/vs_sim/cli.py) and [benchmark](../src/vs_sim/benchmark.py) drive the same core as the [Pygame viewer](../src/vs_sim/viewer.py). The default CLI and benchmark scenario is `waves_0_5min.json`. Manual viewer mode defaults to `forest_attributes_315s.json`. Packaged JSON profiles in [`src/vs_sim/data/`](../src/vs_sim/data) support installed use and mirror the corresponding checkout profiles in [`config/`](../config).
 

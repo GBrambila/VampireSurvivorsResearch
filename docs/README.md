@@ -13,4 +13,6 @@ Start with [installation](installation.md) for a local run. Use the [experiment 
 | [Branches and historical revisions](branches.md) | Current development, research snapshots and exact Git references |
 | [Publication preparation](publication.md) | Historical Git references and third-party provenance |
 
-The [contribution guide](../CONTRIBUTING.md) covers day-to-day changes and verification. The [mechanics reference](../GAME_SPEC.md), [validation record](../VALIDATION.md), [legacy roadmap](../ROADMAP.md) and [fidelity roadmap](../FIDELITY_ROADMAP.md) retain their original paths.
+The [contribution guide](../CONTRIBUTING.md) covers day-to-day changes and verification. The [mechanics reference](GAME_SPEC.md), [validation record](VALIDATION.md), [legacy roadmap](ROADMAP.md) and [fidelity roadmap](FIDELITY_ROADMAP.md) are available in this directory.
+
+The frozen manual profile uses the name `ATTRIBUTE_MODEL.md` for the [attribute model](ATTRIBUTE_MODEL.md).

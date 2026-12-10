@@ -20,7 +20,7 @@ A soma amostrada dos working sets do treino consolidado com oito ambientes ating
 
 ## Perfil físico e observacional
 
-A revisão Performance V1 mantém a otimização da separação espacial, das estatísticas regionais e do encoder. Comparada com Contact Fidelity V1, reduziu de aproximadamente 32,33 para 28,72 ms por decisão no estado de 300 s no piloto anterior. O solver manteve a mesma ordem de pares e a mesma aritmética. Na tentativa desta rodada, pré-empacotar o raio dos candidatos e detectar referências duplicadas uma vez por passo manteve os hashes, mas perdeu tempo em oito das dez medições de física ou do caminho completo e não entrou na revisão. A implementação permanece em Python e conserva o contrato estrutural do JEV. [Bancada da revisão anterior](../rl-performance-v1/REPORT.md)
+A revisão Performance V1 mantém a otimização da separação espacial, das estatísticas regionais e do encoder. Comparada com Contact Fidelity V1, reduziu de aproximadamente 32,33 para 28,72 ms por decisão no estado de 300 s no piloto anterior. O solver manteve a mesma ordem de pares e a mesma aritmética. Na tentativa desta rodada, pré-empacotar o raio dos candidatos e detectar referências duplicadas uma vez por passo manteve os hashes, mas perdeu tempo em oito das dez medições de física ou do caminho completo e não entrou na revisão. A implementação permanece em Python e conserva o contrato estrutural do JEV. [Bancada da revisão anterior](../../experiments/ppo-foundations/rl-performance-v1/REPORT.md)
 
 O painel de coleta reutiliza 24 estados nas fases 30, 60, 120, 180, 240 e 300 s. O personagem usa HP controlado apenas no painel. Cada configuração executa 1.536 transições e infere ator e crítico na mesma política congelada. O tempo ativo exclui inicialização de processos e hashing.
 
@@ -39,11 +39,11 @@ As seis janelas pareadas do replay de F-best usaram seed 1000, HP controlado e e
 
 ## Treinamento histórico
 
-F completo acumulou 10.219,73 s ativos e 5.303,78 s de avaliação cronometrada. A avaliação correspondeu a 34,17% da soma dos dois cronômetros. A taxa global foi cerca de 193,2 transições/s. O histórico foi de 483,5 no primeiro intervalo a uma mediana ativa de 249,0 nos intervalos encerrados a partir de 2M. O crescimento da duração dos episódios fornece evidência de mudança de exposição, com tempo crescente em ondas densas. A parcela de cada causa da queda permanece indeterminada. Nas janelas calibradas a separação cresceu com a densidade e com a quantidade de pares. Em coletas curtas o forward e backward do PPO também foram relevantes. [Histórico](historical-training.json) · [Estabilidade](PPO_STABILITY_REPORT.md)
+F completo acumulou 10.219,73 s ativos e 5.303,78 s de avaliação cronometrada. A avaliação correspondeu a 34,17% da soma dos dois cronômetros. A taxa global foi cerca de 193,2 transições/s. O histórico foi de 483,5 no primeiro intervalo a uma mediana ativa de 249,0 nos intervalos encerrados a partir de 2M. O crescimento da duração dos episódios fornece evidência de mudança de exposição, com tempo crescente em ondas densas. A parcela de cada causa da queda permanece indeterminada. Nas janelas calibradas a separação cresceu com a densidade e com a quantidade de pares. Em coletas curtas o forward e backward do PPO também foram relevantes. [Histórico](historical-training.json) · [Estabilidade](../../experiments/ppo-foundations/rl-infrastructure-v2/PPO_STABILITY_REPORT.md)
 
 ## Reprodução da bancada
 
-Use as variáveis de [operação](TRAINING_PLAN.md), confirme a leitura térmica e execute uma medição por vez. As duas referências usam a bancada do worktree Performance V1 com o respectivo `src`. A comparação PPO preserva rollout 512 e a cadência fixa nas três revisões. Nos testes de 4 e 8 workers, a duração das trajetórias por rollout difere. A série de 6 e 12 workers usa apenas o painel congelado.
+Use as variáveis de [operação](../../experiments/ppo-foundations/rl-infrastructure-v2/TRAINING_PLAN.md), confirme a leitura térmica e execute uma medição por vez. As duas referências usam a bancada do worktree Performance V1 com o respectivo `src`. A comparação PPO preserva rollout 512 e a cadência fixa nas três revisões. Nos testes de 4 e 8 workers, a duração das trajetórias por rollout difere. A série de 6 e 12 workers usa apenas o painel congelado.
 
 ```powershell
 $base = Join-Path $project 'runs/.worktrees/contact-fidelity-v1'

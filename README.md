@@ -34,7 +34,7 @@ Install `.[viewer,rl]` to play PPO checkpoints. Use a Git clone with `.[dev,rl]`
 
 ## Evidence and limits
 
-**Confirmed within the reported protocols.** The PPO V4 audit reproduced the tested optimizer updates against Stable-Baselines3. A separate offline study reported matching actions and probabilities between official playback and the bridge inference path for a defensive PPO checkpoint. [PPO update equivalence](reports/ppo-policy-diagnostics/UPDATE_EQUIVALENCE.md) · [Offline transfer validation](SIM_TO_REAL_V1.md#checkpoints-ppo-recentes-no-bridge)
+**Confirmed within the reported protocols.** The PPO V4 audit reproduced the tested optimizer updates against Stable-Baselines3. A separate offline study reported matching actions and probabilities between official playback and the bridge inference path for a defensive PPO checkpoint. [PPO update equivalence](reports/ppo-policy-diagnostics/UPDATE_EQUIVALENCE.md) · [Offline transfer validation](docs/SIM_TO_REAL_V1.md#checkpoints-ppo-recentes-no-bridge)
 
 **Research hypotheses and goals.** Progressive refinement, curriculum learning, retention, counterfactual preferences and hierarchical policies have separate protocols and evidence. Some checks use short restored windows with selected states. Generalization and robust live transfer remain research goals. Scenario fidelity depends on the version, platform, telemetry coverage and mechanics represented by each profile. [Experiment index](experiments/README.md) · [Experimental methodology](docs/methodology.md)
 
