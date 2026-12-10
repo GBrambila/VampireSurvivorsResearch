@@ -49,3 +49,12 @@ coverage.xml
 *.pt
 *.pth
 *.safetensors
+
+# Instruções locais de agentes
+/AGENTS.md
+
+# Perfis pessoais do PyCharm
+/.run/Acompanhar melhor PPO.run.xml
+/.run/Simulador.run.xml
+/.run/Treinar PPO.run.xml
+/.run/Ver política PPO.run.xml
