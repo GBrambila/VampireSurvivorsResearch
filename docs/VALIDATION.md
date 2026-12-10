@@ -4,7 +4,7 @@
 
 O ambiente de referência da Etapa 5.1 usa **Python 3.12.6**, **Pygame 2.6.1** e **pytest 8.4.2**. O manifesto aceita Python 3.11 ou superior.
 
-Execute a partir da raiz do projeto com o interpretador do ambiente em que o pacote está instalado com o extra `dev`. Nos exemplos, `python` representa esse executável. O `-B` e a opção do pytest evitam arquivos de bytecode e cache. [Instalação](README.md#instalação-windows)
+Execute a partir da raiz do projeto com o interpretador do ambiente em que o pacote está instalado com o extra `dev`. Nos exemplos, `python` representa esse executável. O `-B` e a opção do pytest evitam arquivos de bytecode e cache. [Instalação](../README.md#instalação-windows)
 
 ```powershell
 python -B -m pytest -p no:cacheprovider
@@ -24,7 +24,7 @@ Registre a configuração usada, a seed e a sequência ordenada de pares `(açã
 
 ## Coleta e progressão
 
-Os [testes de progressão](tests/test_progression.py) cobrem coleta na borda do raio, consumo único de orbes, XP abaixo e exatamente no limiar, avanço de vários níveis em um passo, excedente e reset. Os primeiros limiares são 9, 13 e 17 no cenário legado e 5, 7 e 9 no cenário sintético. `xp` representa o saldo para o próximo nível. O cenário de integração usa a seed 42 e compara snapshots após a morte de um inimigo, sua queda de orbe e a coleta em seguida. Fixtures isolam o spawn e o movimento em memória.
+Os [testes de progressão](../tests/test_progression.py) cobrem coleta na borda do raio, consumo único de orbes, XP abaixo e exatamente no limiar, avanço de vários níveis em um passo, excedente e reset. Os primeiros limiares são 9, 13 e 17 no cenário legado e 5, 7 e 9 no cenário sintético. `xp` representa o saldo para o próximo nível. O cenário de integração usa a seed 42 e compara snapshots após a morte de um inimigo, sua queda de orbe e a coleta em seguida. Fixtures isolam o spawn e o movimento em memória.
 
 ## Comparação com o jogo de referência
 
@@ -58,7 +58,7 @@ Identifique o benchmark com parâmetros padrão e o cenário controlado que for�
 
 A primeira suíte registrou seis testes aprovados em 0,23 s. Com as seeds 1–10, política circular e `dt = 1/60 s`, o benchmark inicial executou 39.345 passos e 655,750 s simulados em 1,231 s de parede, ou 532,8× o tempo real. As partidas duraram de 52,82 s a 81,58 s e alcançaram no máximo a segunda onda.
 
-No cenário controlado com HP elevado, duas execuções com seed 1 chegaram a 300 s em 18.000 passos, com igualdade dos resultados por passo e dos snapshots finais. [Perfil MVP](config/waves_0_5min.json)
+No cenário controlado com HP elevado, duas execuções com seed 1 chegaram a 300 s em 18.000 passos, com igualdade dos resultados por passo e dos snapshots finais. [Perfil MVP](../config/waves_0_5min.json)
 
 Na modularização do combate, a comparação controlada usou a seed 1, HP elevado, política circular e `dt = 1/60 s`. O MVP completou os mesmos 18.000 passos com resultados por passo e snapshot final idênticos antes e depois. Em duas execuções intercaladas por versão, o intervalo foi de 227,7–266,9× o tempo real antes e 226,2–249,9× depois. O cenário sintético de 12 s é uma carga complementar para medir a arma direcional e os comportamentos configuráveis.
 
@@ -93,7 +93,7 @@ Subdividir passos longos muda quando movimento, spawn, contato e ataque são ava
 
 ### Equivalência de lotes fixos
 
-O [protótipo de testes](tests/test_fixed_time.py) agrupa chamadas de 1/60 s sem mudar o motor. Em uma carga de 300 s com seed 1 e HP elevado em memória, 600 ações cardinais alternadas foram mantidas por 30 ticks cada. As 18.000 chamadas individuais levaram 1,070 s e as chamadas agrupadas pelo protótipo levaram 1,106 s. Os snapshots finais e o estado do RNG foram iguais. Essa medição inclui o laço Python e a verificação de terminal do protótipo.
+O [protótipo de testes](../tests/test_fixed_time.py) agrupa chamadas de 1/60 s sem mudar o motor. Em uma carga de 300 s com seed 1 e HP elevado em memória, 600 ações cardinais alternadas foram mantidas por 30 ticks cada. As 18.000 chamadas individuais levaram 1,070 s e as chamadas agrupadas pelo protótipo levaram 1,106 s. Os snapshots finais e o estado do RNG foram iguais. Essa medição inclui o laço Python e a verificação de terminal do protótipo.
 
 | Carga | Antes | Depois | Passos em ambas as rodadas |
 |---|---:|---:|---:|
@@ -105,4 +105,4 @@ Os benchmarks padrão e sintético usam seeds 1–10. A carga controlada usa see
 
 ## Perfil de referência de 60 s
 
-Resultados, fontes, aproximações e comandos em [REFERENCE_PROFILE.md](REFERENCE_PROFILE.md). O teste de equivalência do perfil também detectou e corrigiu um arredondamento no fim de 3600 ticks.
+Resultados, fontes, aproximações e comandos em [REFERENCE_PROFILE.md](../experiments/calibration/REFERENCE_PROFILE.md). O teste de equivalência do perfil também detectou e corrigiu um arredondamento no fim de 3600 ticks.

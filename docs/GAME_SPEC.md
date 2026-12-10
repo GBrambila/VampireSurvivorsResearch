@@ -1,6 +1,6 @@
 # Referências de mecânicas do jogo original
 
-As primeiras comparações usaram Mad Forest em modo Normal, com Antonio Belpaese e seu Chicote inicial, sem modificadores opcionais. Para calibrar uma regra, registre a plataforma e o build em que foi medida. Os dados abaixo reúnem referências documentais para comparar com o motor. O perfil MVP preserva seus valores provisórios. [Configuração legada](config/waves_0_5min.json) · [Contexto do projeto](PROJECT_CONTEXT.md)
+As primeiras comparações usaram Mad Forest em modo Normal, com Antonio Belpaese e seu Chicote inicial, sem modificadores opcionais. Para calibrar uma regra, registre a plataforma e o build em que foi medida. Os dados abaixo reúnem referências documentais para comparar com o motor. O perfil MVP preserva seus valores provisórios. [Configuração legada](../config/waves_0_5min.json) · [Contexto do projeto](PROJECT_CONTEXT.md)
 
 ## Personagem e arma
 
