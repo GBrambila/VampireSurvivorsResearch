@@ -8,8 +8,9 @@ experimentos e executar as migrações específicas já existentes.
 ## Fluxo pelo PyCharm
 
 1. Abra como projeto o checkout ou worktree que contém este guia e as configurações `.run/`.
-   O interpretador configurado usa o ambiente existente `.venv\Scripts\python.exe` do simulador.
-2. Salve a declaração em [config/ppo-next-experiment.json](config/ppo-next-experiment.json).
+   Selecione o ambiente do simulador com `.[rl]` como interpretador do módulo no PyCharm. [Configurações compartilhadas no PyCharm](https://www.jetbrains.com/help/pycharm/sharing-project-settings.html)
+2. Os perfis compartilhados usam a [declaração histórica do G5](config/ppo-next-experiment.json) por padrão.
+   Para uma nova execução, salve uma declaração `config/<nome>.local.json` e informe `--config` nos perfis locais de validação e início.
 3. Execute **Validar próximo experimento**. Confira as diferenças, a saída, a meta e o sensor.
 4. Execute **Treinar próximo experimento**. O início registra a configuração e publica uma
    avaliação inicial com a recompensa de destino, antes da primeira otimização.
@@ -131,7 +132,7 @@ começam do zero. O manifesto informa os contadores da origem e os iniciais da e
 
 O [exemplo versionado](config/ppo-next-experiment.json) herda `step-06248960` com
 XP 0,10 e usa `transfer: "preserve"` com learning rate 0,00001. Para iniciar do zero,
-use por exemplo este conteúdo no arquivo editável.
+salve este exemplo em `config/mlp-315s.local.json`.
 
 ```json
 {
@@ -155,25 +156,24 @@ Para alterar gamma com shaping ativo, inclua os dois campos
 Confira o dry-run antes de iniciar. Compare retornos brutos somente entre execuções
 com a mesma recompensa e protocolo de avaliação.
 
-```powershell
-$project = 'C:\Projetos\VampireSurvivorsResearch\vs-simulator'
-$worktree = Join-Path $project 'runs\.worktrees\ppo-experiments-v1'
-$python = Join-Path $project '.venv\Scripts\python.exe'
-Set-Location $worktree
+Execute na raiz do checkout selecionado, com o [ambiente PPO](docs/installation.md) criado nesse checkout.
 
-& $python -B scripts/ppo_experiment.py validate
-& $python -B scripts/ppo_experiment.py start
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$config = 'config/mlp-315s.local.json'
+& $python -B scripts/ppo_experiment.py validate --config $config
+& $python -B scripts/ppo_experiment.py start --config $config
 & $python -B scripts/ppo_experiment.py resume
 
 # Para inspecionar ou retomar uma run específica
-$run = 'runs/ppo-experiments/g5-xp010-lr00001-declarativo'
+$run = 'runs/ppo-experiments/mlp-315s'
 & $python -B scripts/ppo_experiment.py resume --run $run --dry-run
 & $python -B scripts/ppo_experiment.py resume --run $run
 
 # Para monitorar ou visualizar em outra janela
 Get-Content (Join-Path $run 'monitor.json') -Raw -Encoding UTF8
 Get-Content (Join-Path $run 'development.jsonl') -Tail 1 -Wait -Encoding UTF8
-$env:PYTHONPATH = Join-Path $worktree 'src'
+# Instale .[viewer,rl] neste ambiente para visualizar o checkpoint
 & $python -B -m vs_sim.viewer --follow $run --seed 2112
 ```
 

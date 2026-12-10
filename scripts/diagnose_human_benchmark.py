@@ -18,7 +18,7 @@ import numpy as np
 
 from .benchmark_fidelity import HumanPhysical, analyze_fidelity
 from .benchmark_maneuvers import detect_maneuvers, distance, gem_projection, quantiles
-from .benchmark_recording import JEV, SOURCE, read_human
+from .benchmark_recording import SOURCE, read_human
 from vs_sim.research.encoder import Encoder, GEOMETRY_ENCODER_VERSION
 from vs_sim.research.spatial_observation import region_index
 from vs_sim.research.thermal import add_thermal_arguments, thermal_from_args
@@ -162,7 +162,7 @@ def _add_event_curves(result, events):
                                           if lo <= x["time_s"] <= hi)
 
 
-def run(source, output, thermal):
+def run(source, output, thermal, *, jev_root=None):
     start = perf_counter()
     output.mkdir(parents=True, exist_ok=True)
     capture = HumanPhysical()
@@ -185,12 +185,13 @@ def run(source, output, thermal):
     fidelity["wall_seconds"] = perf_counter() - fidelity_start
     fidelity["source_sha256"] = {**{str(source / k): v["sha256"] for k, v in human["integrity"].items()},
         **{name: _digest(Path(name)) for name in ("config/forest_rl_315s.json", "config/forest_attributes_315s.json")}}
-    for relative in ("contracts/ai-observation-v2.md", "contracts/experimental-recording.md",
-                     "src/VampireSurvivorsJev.Mod/ExperimentalCapture.cs",
-                     "src/VampireSurvivorsJev.Mod/ObservationV2Probe.cs"):
-        path = JEV / relative
-        if path.is_file():
-            fidelity["source_sha256"][str(path)] = _digest(path)
+    if jev_root is not None:
+        for relative in ("contracts/ai-observation-v2.md", "contracts/experimental-recording.md",
+                         "src/VampireSurvivorsJev.Mod/ExperimentalCapture.cs",
+                         "src/VampireSurvivorsJev.Mod/ObservationV2Probe.cs"):
+            path = jev_root / relative
+            if path.is_file():
+                fidelity["source_sha256"][str(path)] = _digest(path)
     before = {str(source / k): v["sha256"] for k, v in human["integrity"].items()}
     if any(_digest(Path(k)) != v for k, v in before.items()):
         raise ValueError("A captura humana mudou durante o diagnóstico")
@@ -213,9 +214,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=SOURCE)
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--jev-root", type=Path, help="Checkout local do JEV para registrar hashes de proveniência")
     add_thermal_arguments(parser)
     args = parser.parse_args()
-    run(args.source, args.output, thermal_from_args(args))
+    run(args.source, args.output, thermal_from_args(args), jev_root=args.jev_root)
 
 
 if __name__ == "__main__":

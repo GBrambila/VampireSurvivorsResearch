@@ -2,6 +2,12 @@
 
 The simulator develops and evaluates policies offline. JEV owns telemetry capture, the external bridge, inference scheduling, watchdogs and action execution in the original game. The integration boundary is the decoded observation object. The simulator keeps versioned schemas and selected real fixtures for offline tests. [Fixture provenance](../tests/fixtures/observation_contract/README.md)
 
+Install `.[rl]` in the simulator environment for CPU inference. From the simulator checkout, use the following command to check which module Python loads. [Installation](installation.md)
+
+```powershell
+python -B -c "from vs_sim.research import transfer; print(transfer.__file__)"
+```
+
 ## Observation and policy
 
 Use only causal information observable at decision time and document units, axes, coverage and masks. Keep transport and instrumentation metadata, seeds, RNG, future spawns, internal IDs and source labels outside neural inputs. Equivalent decoded observations from the simulator and the game should produce equivalent features and masks. Check the observation schema and `Encoder.specification()` together. Coordinate changes with the JEV owner and version semantic changes even when tensor dimensions stay the same.

@@ -2,8 +2,8 @@
 
 ## Identidade e limites de atuação
 
-- Trabalhe no simulador em `C:\Projetos\VampireSurvivorsResearch\vs-simulator`. Este projeto desenvolve e avalia políticas em um ambiente independente, com implementação e recursos próprios. O objetivo compartilhado com o JEV é chegar a um agente especialista no jogo original, capaz de generalizar entre personagens, armas, equipamentos e mapas. [Contexto e responsabilidades](docs/architecture.md) · [Responsabilidades do JEV](docs/sim-to-real.md)
-- Consulte o JEV em `C:\Projetos\jev-vampire-survivor-main\jev-vampire-survivor-main` exclusivamente para leitura, quando o ambiente permitir. Preserve seus arquivos, configurações, branches, worktrees, dependências e artefatos. Pedidos de permissão para escrita devem se limitar ao simulador.
+- Trabalhe no checkout do simulador. Este projeto desenvolve e avalia políticas em um ambiente independente, com implementação e recursos próprios. O objetivo compartilhado com o JEV é chegar a um agente especialista no jogo original, capaz de generalizar entre personagens, armas, equipamentos e mapas. [Contexto e responsabilidades](docs/architecture.md) · [Responsabilidades do JEV](docs/sim-to-real.md)
+- Quando houver um checkout separado do JEV, consulte o caminho indicado pelo responsável exclusivamente para leitura. Preserve seus arquivos, configurações, branches, worktrees, dependências e artefatos. Pedidos de permissão para escrita devem se limitar ao simulador.
 - O JEV opera a observação e a execução no jogo original. Ao identificar um problema de sua responsabilidade, registre no relatório pertinente a evidência, o impacto no simulador ou na transferência, os arquivos e campos envolvidos, o comportamento esperado e o encaminhamento sugerido ao responsável.
 - Documente e coordene com o JEV qualquer alteração em contratos compartilhados antes de adotá-la. Preserve a semântica dos campos existentes e versione mudanças incompatíveis. [Contratos Sim-to-Real](docs/sim-to-real.md)
 - Mantenha o jogo original fechado durante o trabalho do Codex. A instalação de DLLs e a operação no jogo ficam a cargo do responsável pelo ambiente real.

@@ -12,7 +12,6 @@ from .benchmark_maneuvers import Frame, SAMPLE_S, quantiles
 
 
 SOURCE = Path("recordings/human-benchmark/20261129-232911-15700c47fdee44539c15ac853ace40e0-r000001")
-JEV = Path("C:/Projetos/jev-vampire-survivor-main/jev-vampire-survivor-main")
 
 
 def xy(value):
